@@ -29,8 +29,8 @@ Thực hiện đợt kiểm toán toàn diện (Read-Only đối với source co
 |---|------|-------|--------|-----------|-----------------|
 | 1.1 | Phân tích toàn diện sản phẩm hiện tại dưới góc nhìn Nghiệp vụ & Thị trường; đối sánh trực diện Linear, Jira, ClickUp, Asana, Lark/Base.vn; lập PRD Chiến lược Đột phá Top 1 Thị trường | `product-manager` | ✅ | `steps/STEP-1.1-pm-market-audit-and-prd.md` | 2026-12-04 00:19 |
 | 1.2 | Phân rã Ma trận Khoảng trống Nghiệp vụ (Feature Gap Matrix) theo từng vai trò & từng loại ứng dụng; định nghĩa danh mục Epics, User Stories trọng tâm & Acceptance Criteria cấp cao | `business-analyst` | ✅ | `steps/STEP-1.2-ba-feature-gap-and-epics.md` | 2026-12-04 00:38 |
-| 1.3 | *(Song song `∥` với 1.4)* Kiểm toán chuyên sâu UI & UX trên 5 loại ứng dụng theo quy chuẩn KZTEK R14 & SaaS chuẩn quốc tế; chỉ rõ Ưu/Nhược điểm trải nghiệm & thiết kế Kiến trúc UI/UX + Design System thế hệ mới | `ui-ux-designer` | ⬜ | `steps/STEP-1.3-ux-audit-and-design-blueprint.md` | - |
-| 1.4 | *(Song song `∥` với 1.3)* Kiểm toán chuyên sâu Kiến trúc Kỹ thuật, Hiệu năng, CSDL PostgreSQL 17, Bảo mật OWASP/STRIDE (cập nhật sau G0 & Task Lifecycle 2026-12-01) và Đồng bộ API đa nền tảng (`file:line` thật); đề xuất Kiến trúc Đích | `tech-lead` | ⬜ | `steps/STEP-1.4-tl-technical-architecture-audit.md` | - |
+| 1.3 | *(Song song `∥` với 1.4)* Kiểm toán chuyên sâu UI & UX trên 5 loại ứng dụng theo quy chuẩn KZTEK R14 & SaaS chuẩn quốc tế; chỉ rõ Ưu/Nhược điểm trải nghiệm & thiết kế Kiến trúc UI/UX + Design System thế hệ mới | `ui-ux-designer` | ✅ | `steps/STEP-1.3-ux-audit-and-design-blueprint.md` | 2026-12-04 01:02 |
+| 1.4 | *(Song song `∥` với 1.3)* Kiểm toán chuyên sâu Kiến trúc Kỹ thuật, Hiệu năng, CSDL PostgreSQL 17, Bảo mật OWASP/STRIDE (cập nhật sau G0 & Task Lifecycle 2026-12-01) và Đồng bộ API đa nền tảng (`file:line` thật); đề xuất Kiến trúc Đích | `tech-lead` | ✅ | `steps/STEP-1.4-tl-technical-architecture-audit.md` | 2026-12-04 01:01 |
 
 ### Phase 2: Lập Plan Thực thi Chi tiết cho Từng Loại Ứng dụng (Tính năng, UI, UX) & Phê duyệt Chiến lược
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
@@ -43,8 +43,8 @@ Thực hiện đợt kiểm toán toàn diện (Read-Only đối với source co
 ## Artifacts dự kiến (tổng)
 - [x] `docs/prd/PRD-market-leader-strategy-2026-12-03.md` (+ `.docx`, `.pdf`)
 - [x] `docs/specs/SPEC-feature-gap-and-epics-2026-12-03.md` (+ `.docx`, `.pdf`)
-- [ ] `docs/design/DESIGN-ui-ux-audit-and-blueprint-2026-12-03.md` (+ `.docx`, `.pdf`)
-- [ ] `docs/architecture/ARCH-AUDIT-comprehensive-2026-12-03.md` (+ `.docx`, `.pdf`)
+- [x] `docs/design/DESIGN-ui-ux-audit-and-blueprint-2026-12-03.md` (+ `.docx`, `.pdf`)
+- [x] `docs/architecture/ARCH-AUDIT-comprehensive-2026-12-03.md` (+ `.docx`, `.pdf`)
 - [ ] `docs/planning/RESOURCE-ALLOCATION-market-leader-2026-12-03.md` (+ `.docx`, `.pdf`)
 - [ ] `docs/planning/MASTER-PLAN-multi-app-roadmap-2026-12-03.md` (+ `.docx`, `.pdf`)
 - [ ] `docs/architecture/ADR-002-market-leader-product-roadmap.md` (+ `.docx`, `.pdf`)
@@ -65,6 +65,8 @@ Không có
 | 2026-12-04 | User xác nhận plan (`ok`), khởi tạo `PLAN-MASTER.md` và 8 step files | task-planner |
 | 2026-12-04 00:19 | Hoàn thành Bước 1.1: Kiểm toán sản phẩm 5 bề mặt, đối sánh 22 tiêu chí & xuất bản `PRD-market-leader-strategy-2026-12-03` (`.md`/`.docx`/`.pdf`) | product-manager |
 | 2026-12-04 00:38 | Hoàn thành Bước 1.2: Phân rã Ma trận 25 giao điểm (`R1–R5 × A1–A5`), 12 Epics, 12 User Stories, 18 BR & 12 EC trong `SPEC-feature-gap-and-epics-2026-12-03` (`.md`/`.docx`/`.pdf`) | business-analyst |
+| 2026-12-04 01:02 | Hoàn thành Bước 1.3 (`∥`): Kiểm toán UI/UX 5 ứng dụng (`file:line` thật) & thiết kế `DESIGN-ui-ux-audit-and-blueprint-2026-12-03` kèm 3 sơ đồ PNG 300 DPI | ui-ux-designer |
+| 2026-12-04 01:01 | Hoàn thành Bước 1.4 (`∥`): Kiểm toán Kiến trúc/OWASP/STRIDE 12/2026 & thiết kế `ARCH-AUDIT-comprehensive-2026-12-03` kèm 3 sơ đồ PNG 300 DPI | tech-lead |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
