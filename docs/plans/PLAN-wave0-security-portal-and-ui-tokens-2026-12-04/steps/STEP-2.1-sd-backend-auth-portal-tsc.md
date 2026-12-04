@@ -64,7 +64,7 @@ Thực thi trọn vẹn `A1-FEAT-01`, `A5-FEAT-01` và phần Backend của `A4-
 - next_inputs: `docs/tech/TDD-wave0-security-portal-and-ui-tokens-2026-12-04.md` — **Bước 2.2** đọc thẳng Mục 5.1 & Mục 5.3 (Design Tokens WCAG AA `#D94814`, `.dark` + `data-theme`, `KzConfirmPopover` xóa sạch `35/35` `confirm/alert` trên 17 tệp, `ticket-drawer.tsx`, `users/page.tsx` `Auto-Size *` R14.3, Mobile `≥ 44px` + `manifest.json`, `/desktop` Light/Dark + `cancelReason`); **Bước 2.3** đọc thẳng Mục 5.2 & Mục 5.3 (`desktop/main.js` `sandbox + contextIsolation + safeOpenExternal` + Tray single-instance, `mobile/` xóa pass cứng ở cả `LoginView.axaml` & `LoginViewModel.cs`, `DynamicResource`, `ListBox` `G018`, `TaskItem.cs`, và `KztekWorkManagement.Mobile.HeadlessTests`).
 
 ## Commit
-- Hash: pending-commit
+- Hash: 1c26972
 - Đã push: không
 
 ---
