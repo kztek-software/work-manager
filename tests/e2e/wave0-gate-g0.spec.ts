@@ -116,6 +116,18 @@ async function cleanupWave0TestRecords(db: Pool) {
   );
 
   await db.query(
+    `DELETE FROM "TransactionalOutbox"
+     WHERE "aggregateId" IN (
+       SELECT id FROM "Task"
+       WHERE title LIKE '[TEST]%'
+          OR "projectId" IN (SELECT id FROM "Project" WHERE name LIKE '[TEST]%' OR key = 'TSTG0')
+     )
+        OR "coalesceKey" LIKE 'task-burst:cqaprj%'
+        OR payload::text LIKE '%cqaadm%'
+        OR payload::text LIKE '%[TEST]%'`
+  );
+
+  await db.query(
     `DELETE FROM "Task"
      WHERE title LIKE '[TEST]%'
         OR "projectId" IN (SELECT id FROM "Project" WHERE name LIKE '[TEST]%')`
@@ -131,7 +143,8 @@ async function cleanupWave0TestRecords(db: Pool) {
 
   await db.query(
     `DELETE FROM "Notification"
-     WHERE title LIKE '[TEST]%'
+     WHERE title LIKE '%[TEST]%'
+        OR message LIKE '%[TEST]%'
         OR "userId" IN (SELECT id FROM "User" WHERE email LIKE 'test_wave0%@test.internal' OR name LIKE '[TEST]%')
         OR "actorId" IN (SELECT id FROM "User" WHERE email LIKE 'test_wave0%@test.internal' OR name LIKE '[TEST]%')`
   );
@@ -208,6 +221,7 @@ test.describe.serial("Wave 0 Gate G0 — Real Application E2E Verification Suite
 
   test.afterAll(async () => {
     if (!pool) return;
+    await new Promise((r) => setTimeout(r, 250));
     await cleanupWave0TestRecords(pool);
 
     const verifyRes = await pool.query(`
