@@ -66,15 +66,22 @@ ENV HOSTNAME=0.0.0.0
 RUN groupadd --system --gid 1001 nodejs \
     && useradd --system --uid 1001 --gid nodejs nextjs
 
-# public/uploads chứa file người dùng upload (src/app/api/upload/route.ts) —
-# mount volume ra ngoài container để không mất dữ liệu khi redeploy.
+# public/uploads chứa file người dùng upload (src/app/api/upload/route.ts) &
+# vùng cách ly portal-quarantine (src/app/api/upload/public/route.ts);
+# /app/data lưu cấu hình hệ thống & bản sao lưu (data/system-config.json) —
+# mount volume ra ngoài container để bảo toàn dữ liệu qua các lần redeploy.
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-RUN mkdir -p /app/public/uploads && chown -R nextjs:nodejs /app/public/uploads
+RUN mkdir -p /app/data /app/public/uploads/portal-quarantine \
+    && chown -R nextjs:nodejs /app/data /app/public/uploads
 
 USER nextjs
 EXPOSE 3000
+
+# Healthcheck bằng Node 20 built-in fetch (thay wget không có sẵn trên node:20-bookworm-slim)
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 
 CMD ["node", "server.js"]

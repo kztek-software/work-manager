@@ -56,17 +56,18 @@ services:
     environment:
       # Nối tới PostgreSQL (service db ở trên, hoặc server ngoài) — KHÔNG ghi mật khẩu ở đây, đặt trong .env
       DATABASE_URL: ${DATABASE_URL:?Cần đặt DATABASE_URL trong .env}
-      AUTH_SECRET: ${AUTH_SECRET:?Cần đặt AUTH_SECRET trong .env}
+      AUTH_SECRET: ${AUTH_SECRET:?Cần đặt AUTH_SECRET (>=32 ký tự) trong .env}
+      # ENCRYPTION_KEY (>=32 ký tự) được nạp qua env_file .env; runtime production fail-fast nếu thiếu hoặc <32 ký tự
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
     healthcheck:
-      # Kiểm tra sức khỏe container định kỳ qua endpoint /api/health (G0-6)
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1"]
+      # Kiểm tra sức khỏe container định kỳ qua /api/health bằng Node 20 fetch (thay wget thiếu trên bookworm-slim)
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 15s
       timeout: 5s
       retries: 3
       start_period: 20s
     volumes:
-      # Giữ lại file upload (ảnh/video/tài liệu) qua các lần deploy lại container
+      # Giữ lại file upload nội bộ & vùng cách ly khách hàng (/uploads/portal-quarantine) qua các lần redeploy
       - uploads-data:/app/public/uploads
       # Giữ lại file cấu hình và backup hệ thống (data/system-config.json) qua các lần redeploy
       - app-data:/app/data
