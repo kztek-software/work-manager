@@ -44,8 +44,8 @@ Triển khai trọn vẹn gói mã nguồn đầu tiên **`PLAN-01` (`Wave 0 / S
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
 |---|------|-------|--------|-----------|-----------------|
 | 3.1 | Code review toàn bộ PR Wave 0 (SOLID, Clean Code, Rule R9/R14, `/verify-pr` toàn `PASS`) + chạy bắt buộc `/security-audit-stride` (OWASP Top 10 + STRIDE) | `tech-lead-exec` | ✅ | `steps/STEP-3.1-tl-code-review-and-stride.md` | 2026-12-04 19:34 |
-| 3.2 | *(Song song `∥` với 3.3)* Chạy app thật & Avalonia Headless: chụp screenshot thực tế Light & Dark trên 5 bề mặt (`A1..A5`), phản biện 4 trục R1–R4, kiểm chứng tương phản WCAG AA `≥ 4.5:1`, vùng chạm `≥ 44px` & Rule R14 | `ux-ui-reflection` | ⬜ | `steps/STEP-3.2-uxr-real-app-visual-reflection.md` | - |
-| 3.3 | *(Song song `∥` với 3.2)* Chạy app thật & Automation E2E: thực thi `Vitest` + `Playwright` (`A2-UX-01` Mobile Ergonomics + `A5-UX-01` Portal Isolation & Scoped Upload) + `Avalonia.Headless`, verify thực tế `61/61` routes Auth, XSS, Electron Sandbox | `qa-engineer` | ⬜ | `steps/STEP-3.3-qae-real-app-e2e-verification.md` | - |
+| 3.2 | *(Song song `∥` với 3.3)* Chạy app thật & Avalonia Headless: chụp screenshot thực tế Light & Dark trên 5 bề mặt (`A1..A5`), phản biện 4 trục R1–R4, kiểm chứng tương phản WCAG AA `≥ 4.5:1`, vùng chạm `≥ 44px` & Rule R14 | `ux-ui-reflection` | ✅ | `steps/STEP-3.2-uxr-real-app-visual-reflection.md` | 2026-12-04 20:00 |
+| 3.3 | *(Song song `∥` với 3.2)* Chạy app thật & Automation E2E: thực thi `Vitest` + `Playwright` (`A2-UX-01` Mobile Ergonomics + `A5-UX-01` Portal Isolation & Scoped Upload) + `Avalonia.Headless`, verify thực tế `61/61` routes Auth, XSS, Electron Sandbox | `qa-engineer` | ✅ | `steps/STEP-3.3-qae-real-app-e2e-verification.md` | 2026-12-04 19:49 |
 | 3.4 | Thẩm định bằng chứng kiểm thử P0 từ QA Engineer & UX-UI Reflection, ký biên bản QA Release Sign-off cho Wave 0 | `qa-lead` | ⬜ | `steps/STEP-3.4-qal-p0-gate-signoff.md` | - |
 | 3.5 | Sửa `Dockerfile` (`chown /app/data`) & `docker-compose.yml` (`node fetch` healthcheck), dựng `.github/workflows/ci-gate-g0.yml`, khởi tạo chỉ mục 17 tài liệu SDLC (`Rule R13`) & kiểm chứng build/healthcheck | `devops-engineer` | ⬜ | `steps/STEP-3.5-doe-docker-ci-and-sdlc-index.md` | - |
 | 3.6 | Thẩm định hạ tầng CI/Docker, đối soát 100% chỉ tiêu **Cổng `GATE G0` (`ADR-002`)** và ký biên bản nghiệm thu mở khóa sang `Wave 1` | `devops-lead` | ⬜ | `steps/STEP-3.6-dol-gate-g0-approval.md` | - |
@@ -56,7 +56,7 @@ Triển khai trọn vẹn gói mã nguồn đầu tiên **`PLAN-01` (`Wave 0 / S
 - [x] Mã nguồn UI/UX Web, PWA & Portal (`theme-context.tsx`, `globals.css`, `KzConfirmPopover`, `users/page.tsx`, `app-shell.tsx`, `ticket-drawer.tsx`, `/desktop`, `public/manifest.json`)
 - [x] Mã nguồn Electron & C# Avalonia (`desktop/main.js`, `mobile/...`, `KztekWorkManagement.Mobile.HeadlessTests`) + `code-graph/CODE-GRAPH.md` (`.docx`, `.pdf`)
 - [x] `docs/tech/REVIEW-wave0-stride-audit-2026-12-04.md` (+ `.docx`, `.pdf`)
-- [ ] `docs/ux-review/UXR-wave0-gate-g0-2026-12-04.md` (+ screenshots thật + `.docx`, `.pdf`)
+- [x] `docs/ux-review/UXR-wave0-gate-g0-2026-12-04.md` (+ screenshots thật + `.docx`, `.pdf`)
 - [ ] `docs/qa/QA-REPORT-wave0-gate-g0-2026-12-04.md` & `docs/qa/QA-SIGNOFF-wave0-gate-g0-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [ ] `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci-gate-g0.yml`, `docs/SDLC-INDEX.md` & `docs/deploy/DEPLOY-wave0-gate-g0-2026-12-04.md` (+ `.docx`, `.pdf`)
 
@@ -77,6 +77,8 @@ Không có
 | 2026-12-04 19:21 | Hoàn thành Bước 2.2 (`∥`): Đồng bộ `.dark` + WCAG AA Tokens (`4.62:1`), xóa `35/35` `confirm/alert`, bảng `users` `Auto-Size *` R14.3, Mobile `≥ 44px`, Portal & `/desktop` Light/Dark + `cancelReason` | junior-developer |
 | 2026-12-04 19:18 | Hoàn thành Bước 2.3 (`∥`): Cứng hóa Electron (`sandbox + safeOpenExternal`), sửa Mobile Avalonia (sạch pass cứng, `DynamicResource`, `G012/G018`, `HeadlessTests 5/5 PASS`) & cập nhật `CODE-GRAPH` v2.5 | senior-developer |
 | 2026-12-04 19:34 | Hoàn thành Bước 3.1: Ký `APPROVED` Code Review & OWASP/STRIDE Audit (`10/10 Pass`, gỡ `src/proxy.ts` xung đột giúp `npm run build` xanh `39/39` trang, `41/41` tests PASS) và xuất bản `REVIEW-wave0-stride-audit-2026-12-04` | tech-lead-exec |
+| 2026-12-04 20:00 | Hoàn thành Bước 3.2 (`∥`): Khảo sát app thật & Avalonia Skia (`30/30` ảnh Light/Dark, `9.48/10 PASS`, WCAG AA `4.62:1`, `TicketDrawer` `15.33:1`, `users` `0px` tràn) và xuất bản `UXR-wave0-gate-g0-2026-12-04` | ux-ui-reflection |
+| 2026-12-04 19:49 | Hoàn thành Bước 3.3 (`∥`): Thực thi `Playwright E2E` (`5/5 PASS` cổng `3011`) + `Vitest` (`36/36`) + `Avalonia Headless` (`5/5`) = **`46/46 PASS`**, dọn sạch `COUNT([TEST])=0` và xuất bản `QA-REPORT-wave0-gate-g0-2026-12-04` | qa-engineer |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
