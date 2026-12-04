@@ -31,7 +31,7 @@ Triển khai trọn vẹn gói mã nguồn đầu tiên **`PLAN-01` (`Wave 0 / S
 ### Phase 1: Đặc tả Thiết kế Kỹ thuật Chi tiết (`TDD`) cho Gói Wave 0
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
 |---|------|-------|--------|-----------|-----------------|
-| 1.1 | Rà soát `git diff` hiện hữu, viết TDD chi tiết cho `Scoped Public Upload Token`, `middleware.ts` + ma trận `withApiAuth` đủ `61/61` routes, sửa 2 API Mobile (`405/404`), xử lý `tsc` và khóa ranh giới file cho Phase 2 | `tech-lead-exec` | ⬜ | `steps/STEP-1.1-tl-wave0-tdd.md` | - |
+| 1.1 | Rà soát `git diff` hiện hữu, viết TDD chi tiết cho `Scoped Public Upload Token`, `middleware.ts` + ma trận `withApiAuth` đủ `61/61` routes, sửa 2 API Mobile (`405/404`), xử lý `tsc` và khóa ranh giới file cho Phase 2 | `tech-lead-exec` | ✅ | `steps/STEP-1.1-tl-wave0-tdd.md` | 2026-12-04 18:27 |
 
 ### Phase 2: Triển khai Mã nguồn trên Toàn bộ 5 Bề mặt Ứng dụng (`A1 → A5`)
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
@@ -51,7 +51,7 @@ Triển khai trọn vẹn gói mã nguồn đầu tiên **`PLAN-01` (`Wave 0 / S
 | 3.6 | Thẩm định hạ tầng CI/Docker, đối soát 100% chỉ tiêu **Cổng `GATE G0` (`ADR-002`)** và ký biên bản nghiệm thu mở khóa sang `Wave 1` | `devops-lead` | ⬜ | `steps/STEP-3.6-dol-gate-g0-approval.md` | - |
 
 ## Artifacts dự kiến (tổng)
-- [ ] `docs/tech/TDD-wave0-security-portal-and-ui-tokens-2026-12-04.md` (+ `.docx`, `.pdf`)
+- [x] `docs/tech/TDD-wave0-security-portal-and-ui-tokens-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [ ] Mã nguồn Backend/Auth/Portal (`src/middleware.ts`, `src/lib/permissions-server.ts`, `61/61` routes `src/app/api/**`, `POST /api/upload/public`, `rich-markdown.tsx`, `next.config.ts`)
 - [ ] Mã nguồn UI/UX Web, PWA & Portal (`theme-context.tsx`, `globals.css`, `KzConfirmPopover`, `users/page.tsx`, `app-shell.tsx`, `ticket-drawer.tsx`, `/desktop`, `public/manifest.json`)
 - [ ] Mã nguồn Electron & C# Avalonia (`desktop/main.js`, `mobile/...`, `KztekWorkManagement.Mobile.HeadlessTests`) + `code-graph/CODE-GRAPH.md` (`.docx`, `.pdf`)
@@ -72,6 +72,7 @@ Không có
 | Ngày | Cập nhật | Agent |
 |------|----------|-------|
 | 2026-12-04 | User xác nhận `ok`, khởi tạo `PLAN-MASTER.md` và 10 step files cho gói `PLAN-01` (`Wave 0 / Gate G0`) | task-planner |
+| 2026-12-04 18:27 | Hoàn thành Bước 1.1: Xuất bản `TDD-wave0-security-portal-and-ui-tokens-2026-12-04` (`.md`, `.docx`, `.pdf` + 2 sơ đồ `300 DPI`) và bàn giao sang Bước 2.1 | tech-lead-exec |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
