@@ -11,6 +11,14 @@ import {
 import { notifyUserViaZalo } from "@/lib/zalo/notify";
 import { notifyUserViaDiscordDM, broadcastDiscordWebhook } from "@/lib/discord/notify";
 import { getUserNotificationPreference, isChannelEnabledForEvent } from "@/lib/notification-preferences";
+import {
+  DEFAULT_COALESCE_WINDOW_SEC,
+  formatCoalescedDigestSummary,
+  getDurableJobQueue,
+  type EnqueueOutboxOptions,
+  type OutboxRecord,
+  type OutboxTxClient,
+} from "@/lib/durable-queue";
 
 export type NotificationJob =
   | {
@@ -67,11 +75,107 @@ class NotificationQueue {
   private activeWorkers = 0;
 
   /**
-   * Đẩy công việc vào hàng đợi (Thực thi tức thì 0ms, non-blocking)
+   * Đẩy công việc vào hàng đợi bền vững TransactionalOutbox (0ms non-blocking).
+   * Tự động fallback sang hàng đợi RAM nếu chạy trong unit test mock Prisma.
    */
   public enqueue(job: NotificationJob): void {
+    if (this.shouldUseDurableOutbox()) {
+      const outboxOptions = this.toOutboxOptions(job);
+      const durable = getDurableJobQueue();
+      durable.startWorker();
+      void durable.enqueue(outboxOptions).catch((err) => {
+        console.error(
+          "[NotificationQueue] Ghi TransactionalOutbox lỗi, fallback xử lý trên RAM:",
+          err
+        );
+        this.enqueueMemoryFallback(job);
+      });
+      return;
+    }
+
+    this.enqueueMemoryFallback(job);
+  }
+
+  public async enqueueInTransaction(
+    tx: OutboxTxClient,
+    job: NotificationJob
+  ): Promise<{ id: string; coalesced: boolean; coalescedCount: number }> {
+    const durable = getDurableJobQueue();
+    const res = await durable.enqueueInTransaction(tx, this.toOutboxOptions(job));
+    return res;
+  }
+
+  private enqueueMemoryFallback(job: NotificationJob): void {
     this.queue.push(job);
     this.scheduleProcessing();
+  }
+
+  private shouldUseDurableOutbox(): boolean {
+    if (process.env.NEXT_PHASE === "phase-production-build") return false;
+    if (
+      process.env.NODE_ENV === "test" &&
+      process.env.OUTBOX_ENABLE_IN_TEST !== "true"
+    ) {
+      return false;
+    }
+    const maybeOutbox = (prisma as unknown as Record<string, unknown>)
+      ?.transactionalOutbox as Record<string, unknown> | undefined;
+    return Boolean(maybeOutbox && typeof maybeOutbox.create === "function");
+  }
+
+  public toOutboxOptions(job: NotificationJob): EnqueueOutboxOptions {
+    switch (job.type) {
+      case "TASK_COMMENT":
+        return {
+          topic: "NOTIFICATION_DISPATCH",
+          aggregateType: "TASK",
+          aggregateId: job.taskId,
+          coalesceKey: `task-burst:${job.projectId}:${job.taskId}:TASK_COMMENT`,
+          coalesceWindowSec: DEFAULT_COALESCE_WINDOW_SEC,
+          payload: { job },
+        };
+      case "TASK_STATUS_CHANGED":
+        return {
+          topic: "NOTIFICATION_DISPATCH",
+          aggregateType: "TASK",
+          aggregateId: job.taskId,
+          coalesceKey: `task-burst:${job.projectId}:${job.taskId}:TASK_STATUS_CHANGED`,
+          coalesceWindowSec: DEFAULT_COALESCE_WINDOW_SEC,
+          payload: { job },
+        };
+      case "TASK_ASSIGNED":
+        return {
+          topic: "NOTIFICATION_DISPATCH",
+          aggregateType: "TASK",
+          aggregateId: job.taskId,
+          coalesceKey: `task-burst:${job.projectId}:${job.taskId}:TASK_ASSIGNED:${job.assigneeId}`,
+          coalesceWindowSec: DEFAULT_COALESCE_WINDOW_SEC,
+          payload: { job },
+        };
+      case "TASK_MENTION":
+        return {
+          topic: "NOTIFICATION_DISPATCH",
+          aggregateType: "TASK",
+          aggregateId: job.taskId,
+          payload: { job },
+        };
+      case "CUSTOM_NOTIFICATION":
+        return {
+          topic: "NOTIFICATION_DISPATCH",
+          aggregateType: job.projectId ? "PROJECT" : "TICKET",
+          aggregateId: job.projectId ?? job.userId,
+          coalesceKey: `digest:${job.userId}:${job.projectId ?? "sys"}:${job.notificationType}`,
+          coalesceWindowSec: DEFAULT_COALESCE_WINDOW_SEC,
+          payload: { job },
+        };
+    }
+  }
+
+  public async processOutboxRecord(record: OutboxRecord): Promise<void> {
+    const rawJob = record.payload.job as NotificationJob | undefined;
+    if (!rawJob) return;
+    const coalescedCount = Number(record.payload.coalescedCount ?? 1);
+    await this.processJob(rawJob, coalescedCount);
   }
 
   /**
@@ -133,19 +237,19 @@ class NotificationQueue {
     }
   }
 
-  private async processJob(job: NotificationJob): Promise<void> {
+  private async processJob(job: NotificationJob, coalescedCount = 1): Promise<void> {
     switch (job.type) {
       case "TASK_ASSIGNED":
         await this.handleTaskAssigned(job);
         break;
       case "TASK_STATUS_CHANGED":
-        await this.handleTaskStatusChanged(job);
+        await this.handleTaskStatusChanged(job, coalescedCount);
         break;
       case "TASK_MENTION":
         await this.handleTaskMention(job);
         break;
       case "TASK_COMMENT":
-        await this.handleTaskComment(job);
+        await this.handleTaskComment(job, coalescedCount);
         break;
       case "CUSTOM_NOTIFICATION":
         await this.handleCustomNotification(job);
@@ -286,13 +390,16 @@ class NotificationQueue {
     }
   }
 
-  private async handleTaskStatusChanged(job: {
-    taskId: string;
-    actorId: string;
-    oldStatus: string;
-    newStatus: string;
-    projectId: string;
-  }): Promise<void> {
+  private async handleTaskStatusChanged(
+    job: {
+      taskId: string;
+      actorId: string;
+      oldStatus: string;
+      newStatus: string;
+      projectId: string;
+    },
+    coalescedCount = 1
+  ): Promise<void> {
     try {
       const [task, actor, project] = await Promise.all([
         prisma.task.findUnique({
@@ -334,7 +441,13 @@ class NotificationQueue {
       for (const recipient of recipientsToNotify.values()) {
         const pref = await getUserNotificationPreference(recipient.id);
         const notifyTitle = "Trạng thái công việc thay đổi";
-        const notifyMessage = `${actor.name} đã chuyển ${project.key}-${task.number} sang ${statusMeta(job.newStatus).label}`;
+        const notifyMessage =
+          coalescedCount > 1
+            ? `${formatCoalescedDigestSummary({
+                entityLabel: `công việc ${project.key}-${task.number}`,
+                coalescedCount,
+              })} (hiện tại: ${statusMeta(job.newStatus).label})`
+            : `${actor.name} đã chuyển ${project.key}-${task.number} sang ${statusMeta(job.newStatus).label}`;
 
         if (isChannelEnabledForEvent(pref, "inApp", "STATUS_CHANGED")) {
           await prisma.notification.create({
@@ -511,13 +624,16 @@ class NotificationQueue {
     }
   }
 
-  private async handleTaskComment(job: {
-    taskId: string;
-    authorId: string;
-    commentBody: string;
-    projectId: string;
-    excludeUserIds?: string[];
-  }): Promise<void> {
+  private async handleTaskComment(
+    job: {
+      taskId: string;
+      authorId: string;
+      commentBody: string;
+      projectId: string;
+      excludeUserIds?: string[];
+    },
+    coalescedCount = 1
+  ): Promise<void> {
     try {
       const [task, author, project] = await Promise.all([
         prisma.task.findUnique({
@@ -558,7 +674,13 @@ class NotificationQueue {
       for (const recipient of recipients.values()) {
         const pref = await getUserNotificationPreference(recipient.id);
         const notifyTitle = "Bình luận mới trong công việc";
-        const notifyMessage = `${author.name} đã bình luận trong task ${project.key}-${task.number}`;
+        const notifyMessage =
+          coalescedCount > 1
+            ? formatCoalescedDigestSummary({
+                entityLabel: `công việc ${project.key}-${task.number}`,
+                coalescedCount,
+              })
+            : `${author.name} đã bình luận trong task ${project.key}-${task.number}`;
 
         if (isChannelEnabledForEvent(pref, "inApp", "COMMENTED")) {
           await prisma.notification.create({
@@ -666,6 +788,15 @@ const globalForQueue = globalThis as unknown as {
 
 export const notificationQueue =
   globalForQueue.__kztek_notification_queue__ ?? new NotificationQueue();
+
+// Đăng ký bộ xử lý Outbox bền vững cho NOTIFICATION_DISPATCH & DIGEST_FLUSH
+const durableQueueSingleton = getDurableJobQueue();
+durableQueueSingleton.registerHandler("NOTIFICATION_DISPATCH", (rec) =>
+  notificationQueue.processOutboxRecord(rec)
+);
+durableQueueSingleton.registerHandler("DIGEST_FLUSH", (rec) =>
+  notificationQueue.processOutboxRecord(rec)
+);
 
 if (process.env.NODE_ENV !== "production") {
   globalForQueue.__kztek_notification_queue__ = notificationQueue;

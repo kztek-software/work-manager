@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getEffectiveZaloConfig } from "@/lib/system-config";
 import { sendOaTextMessage, sendZnsTemplateMessage, ZaloApiError } from "@/lib/zalo/client";
+import { tryAcquireZaloZnsQuota } from "@/lib/durable-queue";
 
 export type ZaloNotifyType = "ASSIGNED" | "STATUS_CHANGED" | "COMMENTED" | "MENTIONED" | "TEST";
 
@@ -48,6 +49,10 @@ export async function notifyUserViaZalo(
     }
 
     if (recipient.phone && cfg.znsTemplateId) {
+      // BR-08 / KS-05: Chốt cứng tối đa <= 1 tin ZNS trả phí / 15 phút cho mỗi người nhận (trừ bản tin TEST chủ động)
+      if (params.type !== "TEST" && !tryAcquireZaloZnsQuota(recipient.id, params.type)) {
+        return;
+      }
       await sendAndLogZns(recipient, params.type, cfg.znsTemplateId, params.title, params.message);
       return;
     }

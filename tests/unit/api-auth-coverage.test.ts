@@ -74,10 +74,10 @@ function collectAllRouteFiles(dir: string, baseDir = dir): string[] {
   return results.sort();
 }
 
-describe("KS-02 Zero-Trust API Auth Coverage (69/69 routes)", () => {
+describe("KS-02 Zero-Trust API Auth Coverage (71/71 routes)", () => {
   it("ensures 100% of src/app/api/**/route.ts are either in the 9-route public allowlist or wrapped with withApiAuth", () => {
     const allRoutes = collectAllRouteFiles(API_ROOT);
-    expect(allRoutes.length).toBe(69);
+    expect(allRoutes.length).toBe(71);
 
     const unguardedRoutes: string[] = [];
     const legacyGuardLeaks: string[] = [];
@@ -113,7 +113,7 @@ describe("KS-02 Zero-Trust API Auth Coverage (69/69 routes)", () => {
     }
 
     expect(publicCount).toBe(9);
-    expect(protectedCount).toBe(60);
+    expect(protectedCount).toBe(62);
     expect(unguardedRoutes).toEqual([]);
     expect(legacyGuardLeaks).toEqual([]);
 

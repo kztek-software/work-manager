@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
-import fs from "node:fs/promises";
 import path from "node:path";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
+import { getStorageAdapter } from "@/lib/storage-adapter";
 import {
   PORTAL_QUARANTINE_SUBDIR,
   PORTAL_QUARANTINE_URL_PREFIX,
@@ -14,13 +14,6 @@ import {
   validatePublicUploadMagicBytes,
   verifyPublicUploadToken,
 } from "@/lib/public-upload-token";
-
-const QUARANTINE_UPLOAD_DIR = path.join(
-  process.cwd(),
-  "public",
-  "uploads",
-  PORTAL_QUARANTINE_SUBDIR
-);
 
 export async function POST(req: NextRequest) {
   try {
@@ -148,20 +141,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 5. Ghi cô lập vào public/uploads/portal-quarantine/
-    await fs.mkdir(QUARANTINE_UPLOAD_DIR, { recursive: true });
+    // 5. Ghi cô lập vào vùng cách ly portal-quarantine qua IStorageAdapter (LocalFs <-> S3/MinIO)
+    const storage = getStorageAdapter();
 
     const uploadedResults = [];
     for (const item of validatedPayloads) {
       const savedFileName = `${Date.now()}-${crypto.randomUUID()}${item.canonicalExt}`;
-      const filePath = path.join(QUARANTINE_UPLOAD_DIR, savedFileName);
-
-      await fs.writeFile(filePath, item.buffer);
+      const stored = await storage.putObject({
+        key: `${PORTAL_QUARANTINE_SUBDIR}/${savedFileName}`,
+        body: item.buffer,
+        contentType: item.mimeType,
+      });
 
       uploadedResults.push({
         fileName: item.safeDisplayName,
         savedFileName,
-        fileUrl: `${PORTAL_QUARANTINE_URL_PREFIX}${savedFileName}`,
+        fileUrl:
+          storage.driver === "local"
+            ? `${PORTAL_QUARANTINE_URL_PREFIX}${savedFileName}`
+            : stored.publicUrl,
         fileType: item.fileType,
         fileSize: item.fileSize,
         mimeType: item.mimeType,

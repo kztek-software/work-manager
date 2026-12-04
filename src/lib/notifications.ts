@@ -1,4 +1,5 @@
-﻿import { notificationQueue } from "@/lib/notification-queue";
+﻿import { notificationQueue, type NotificationJob } from "@/lib/notification-queue";
+import type { OutboxTxClient } from "@/lib/durable-queue";
 
 export type NotificationType =
   | "ASSIGNED"
@@ -119,4 +120,14 @@ export function notifyTaskComment(params: {
     projectId: params.projectId,
     excludeUserIds: params.excludeUserIds,
   });
+}
+
+/**
+ * Ghi nguyên tử thông báo vào bảng TransactionalOutbox ngay bên trong `prisma.$transaction`.
+ */
+export async function enqueueNotificationInTransaction(
+  tx: OutboxTxClient,
+  job: NotificationJob
+): Promise<{ id: string; coalesced: boolean; coalescedCount: number }> {
+  return notificationQueue.enqueueInTransaction(tx, job);
 }

@@ -10,6 +10,7 @@
     "electron": "electron desktop/main.js",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "openapi:generate": "tsx scripts/generate-openapi.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "postinstall": "prisma generate",

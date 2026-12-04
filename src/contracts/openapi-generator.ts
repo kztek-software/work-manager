@@ -1,0 +1,463 @@
+import { z } from "zod";
+import { ApiErrorSchema, PageInfoSchema, PaginationQuerySchema } from "./common";
+import {
+  CreateTaskWbsRequestSchema,
+  HierarchyLevelSchema,
+  PatchTaskWbsRequestSchema,
+  SubtaskTier4Schema,
+  TaskWbsSchema,
+} from "./task-wbs";
+import {
+  CreateDependencyRequestSchema,
+  CriticalPathResponseSchema,
+  CycleDetectedErrorSchema,
+  DependencyTypeSchema,
+  TaskDependencySchema,
+} from "./dependency";
+import {
+  FieldConflictResponseSchema,
+  FieldMergePatchSchema,
+  SyncDeltaQuerySchema,
+  SyncDeltaResponseSchema,
+} from "./sync-merge";
+import {
+  OutboxJobSchema,
+  SearchHitDtoSchema,
+  SearchQuerySchema,
+  SearchResponseSchema,
+} from "./search-outbox";
+
+export interface OpenApi31Document {
+  openapi: "3.1.0";
+  jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema";
+  info: {
+    title: string;
+    version: string;
+    description: string;
+  };
+  servers: Array<{ url: string; description: string }>;
+  security: Array<Record<string, string[]>>;
+  components: {
+    securitySchemes: Record<string, Record<string, unknown>>;
+    schemas: Record<string, Record<string, unknown>>;
+  };
+  paths: Record<string, Record<string, unknown>>;
+}
+
+function toCleanJsonSchema(
+  schema: z.ZodType,
+  io: "input" | "output" = "output"
+): Record<string, unknown> {
+  const raw = z.toJSONSchema(schema, {
+    target: "draft-2020-12",
+    unrepresentable: "any",
+    io,
+  }) as Record<string, unknown>;
+
+  const copy = { ...raw };
+  delete copy.$schema;
+  return copy;
+}
+
+/**
+ * Xây dựng tài liệu đặc tả OpenAPI 3.1.0 chuẩn JSON Schema Draft 2020-12
+ * từ nguồn sự thật duy nhất `src/contracts/*` (DEC-02 / PLAN-02).
+ */
+export function buildOpenApi31Document(): OpenApi31Document {
+  const schemas: Record<string, Record<string, unknown>> = {
+    ApiError: toCleanJsonSchema(ApiErrorSchema),
+    PaginationQuery: toCleanJsonSchema(PaginationQuerySchema, "input"),
+    PageInfo: toCleanJsonSchema(PageInfoSchema),
+    HierarchyLevel: toCleanJsonSchema(HierarchyLevelSchema),
+    SubtaskTier4: toCleanJsonSchema(SubtaskTier4Schema),
+    TaskWbs: toCleanJsonSchema(TaskWbsSchema),
+    CreateTaskWbsRequest: toCleanJsonSchema(CreateTaskWbsRequestSchema, "input"),
+    PatchTaskWbsRequest: toCleanJsonSchema(PatchTaskWbsRequestSchema, "input"),
+    DependencyType: toCleanJsonSchema(DependencyTypeSchema),
+    CreateDependencyRequest: toCleanJsonSchema(CreateDependencyRequestSchema, "input"),
+    TaskDependency: toCleanJsonSchema(TaskDependencySchema),
+    CycleDetectedError: toCleanJsonSchema(CycleDetectedErrorSchema),
+    CriticalPathResponse: toCleanJsonSchema(CriticalPathResponseSchema),
+    FieldMergePatch: toCleanJsonSchema(FieldMergePatchSchema, "input"),
+    FieldConflictResponse: toCleanJsonSchema(FieldConflictResponseSchema),
+    SyncDeltaQuery: toCleanJsonSchema(SyncDeltaQuerySchema, "input"),
+    SyncDeltaResponse: toCleanJsonSchema(SyncDeltaResponseSchema),
+    SearchQuery: toCleanJsonSchema(SearchQuerySchema, "input"),
+    SearchHit: toCleanJsonSchema(SearchHitDtoSchema),
+    SearchResponse: toCleanJsonSchema(SearchResponseSchema),
+    OutboxJob: toCleanJsonSchema(OutboxJobSchema),
+  };
+
+  return {
+    openapi: "3.1.0",
+    jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
+    info: {
+      title: "KZTEK Work Management — Multi-Surface Backbone API",
+      version: "2.6.0",
+      description:
+        "Hợp đồng dữ liệu chuẩn OpenAPI 3.1.0 cho Web 60fps Grid, Desktop Workstation (Electron) và C# .NET 8 Avalonia Mobile App: WBS 4 tầng (ltree), Đồ thị phụ thuộc DAG, Field-Level Merge (EC-02), Delta Sync, Tìm kiếm tiếng Việt không dấu và Transactional Outbox.",
+    },
+    servers: [
+      {
+        url: "/",
+        description: "KZTEK Work Management Server (On-Premise / Cloud Cluster)",
+      },
+    ],
+    security: [{ BearerAuth: [] }, { SessionCookieAuth: [] }],
+    components: {
+      securitySchemes: {
+        BearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT",
+          description: "RFC 6750 Bearer JWT dành cho C# Avalonia Mobile & tích hợp API",
+        },
+        SessionCookieAuth: {
+          type: "apiKey",
+          in: "cookie",
+          name: "flowboard_session",
+          description: "HttpOnly Session Cookie dành cho Web App & Desktop Shell",
+        },
+      },
+      schemas,
+    },
+    paths: {
+      "/api/openapi": {
+        get: {
+          operationId: "getOpenApiDocument",
+          summary: "Xuất tài liệu đặc tả OpenAPI 3.1.0 hiện hành",
+          tags: ["Contracts"],
+          responses: {
+            "200": {
+              description: "Tài liệu đặc tả OpenAPI 3.1.0 JSON",
+              content: {
+                "application/json": {
+                  schema: { type: "object" },
+                },
+              },
+            },
+            "401": {
+              description: "Chưa xác thực",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/ApiError" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/tasks": {
+        get: {
+          operationId: "listProjectTasks",
+          summary: "Danh sách công việc dự án (hỗ trợ Cursor Pagination & lọc WBS parentId)",
+          tags: ["Tasks & WBS"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+            { name: "cursor", in: "query", required: false, schema: { type: "string" } },
+            { name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 500 } },
+            { name: "parentId", in: "query", required: false, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": {
+              description: "Danh sách Task WBS kèm pageInfo khi truyền cursor/limit",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      tasks: { type: "array", items: { $ref: "#/components/schemas/TaskWbs" } },
+                      pageInfo: { $ref: "#/components/schemas/PageInfo" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        post: {
+          operationId: "createProjectTask",
+          summary: "Tạo mới công việc WBS (EPIC / STORY / TASK) kèm Subtask tầng 4",
+          tags: ["Tasks & WBS"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/CreateTaskWbsRequest" },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Tạo mới thành công",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      task: { $ref: "#/components/schemas/TaskWbs" },
+                    },
+                  },
+                },
+              },
+            },
+            "422": {
+              description: "Vi phạm độ sâu WBS tối đa 3 tầng hoặc chu trình cha-con",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/ApiError" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/tasks/{taskId}": {
+        get: {
+          operationId: "getProjectTaskDetail",
+          summary: "Chi tiết công việc WBS kèm Subtask tầng 4, bình luận và đính kèm",
+          tags: ["Tasks & WBS"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+            { name: "taskId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": {
+              description: "Chi tiết công việc",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      task: { $ref: "#/components/schemas/TaskWbs" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        patch: {
+          operationId: "patchProjectTask",
+          summary: "Cập nhật công việc với hòa giải xung đột cấp trường Field-Level Merge (EC-02)",
+          tags: ["Tasks & WBS"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+            { name: "taskId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/FieldMergePatch" },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Cập nhật thành công (bao gồm Auto-Merge khi sửa khác trường)",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      task: { $ref: "#/components/schemas/TaskWbs" },
+                      autoMerged: { type: "boolean" },
+                    },
+                  },
+                },
+              },
+            },
+            "409": {
+              description: "Xung đột chỉnh sửa đồng thời trên cùng một trường dữ liệu",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/FieldConflictResponse" },
+                },
+              },
+            },
+            "422": {
+              description: "Đầu việc đang bị chặn (TASK_BLOCKED) hoặc lỗi phân cấp WBS",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/ApiError" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/tasks/{taskId}/dependencies": {
+        get: {
+          operationId: "listTaskDependencies",
+          summary: "Danh sách các cạnh phụ thuộc chặn/bị chặn của một công việc",
+          tags: ["DAG Dependencies"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+            { name: "taskId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": {
+              description: "Danh sách cạnh DAG và trạng thái isBlocked",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      blocking: { type: "array", items: { $ref: "#/components/schemas/TaskDependency" } },
+                      blockedBy: { type: "array", items: { $ref: "#/components/schemas/TaskDependency" } },
+                      isBlocked: { type: "boolean" },
+                      activeBlockerCodes: { type: "array", items: { type: "string" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        post: {
+          operationId: "createTaskDependency",
+          summary: "Thêm cạnh phụ thuộc mới với kiểm tra chu trình Directed DFS < 15ms",
+          tags: ["DAG Dependencies"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+            { name: "taskId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/CreateDependencyRequest" },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Tạo cạnh phụ thuộc thành công",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      dependency: { $ref: "#/components/schemas/TaskDependency" },
+                      isBlocked: { type: "boolean" },
+                    },
+                  },
+                },
+              },
+            },
+            "422": {
+              description: "Phát hiện chu trình phụ thuộc vòng tròn (CYCLE_DETECTED)",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/CycleDetectedError" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/tasks/{taskId}/dependencies/{depId}": {
+        delete: {
+          operationId: "deleteTaskDependencyById",
+          summary: "Xóa cạnh phụ thuộc và ghi vết SyncTombstone",
+          tags: ["DAG Dependencies"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+            { name: "taskId", in: "path", required: true, schema: { type: "string" } },
+            { name: "depId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": {
+              description: "Đã xóa cạnh phụ thuộc",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      ok: { type: "boolean" },
+                      deletedId: { type: "string" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/critical-path": {
+        get: {
+          operationId: "getProjectCriticalPath",
+          summary: "Tính toán Đường găng dự án / Sprint (Forward & Backward Pass totalFloat === 0)",
+          tags: ["DAG Dependencies"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+            { name: "sprintId", in: "query", required: false, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": {
+              description: "Thông số Đường găng (ES/EF/LS/LF/totalFloat)",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/CriticalPathResponse" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/sync/delta": {
+        get: {
+          operationId: "getSyncDelta",
+          summary: "Đồng bộ vi sai (Delta Sync — KS-01) cho Web, Desktop và Mobile Avalonia",
+          tags: ["Sync & Merge"],
+          parameters: [
+            { name: "since", in: "query", required: true, schema: { type: "string", format: "date-time" } },
+            { name: "projectId", in: "query", required: false, schema: { type: "string" } },
+            { name: "projects", in: "query", required: false, schema: { type: "string" } },
+            { name: "cursor", in: "query", required: false, schema: { type: "string" } },
+            { name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 500 } },
+          ],
+          responses: {
+            "200": {
+              description: "Gói cập nhật vi sai (upsertedTasks, upsertedDependencies, tombstones)",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/SyncDeltaResponse" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/search": {
+        get: {
+          operationId: "searchVietnameseUnaccented",
+          summary: "Tìm kiếm toàn văn tiếng Việt không dấu (unaccent + tsvector + pg_trgm, P95 <= 15ms)",
+          tags: ["Search"],
+          parameters: [
+            { name: "q", in: "query", required: true, schema: { type: "string", maxLength: 120 } },
+            { name: "projectId", in: "query", required: false, schema: { type: "string" } },
+            { name: "projects", in: "query", required: false, schema: { type: "string" } },
+            { name: "types", in: "query", required: false, schema: { type: "string", enum: ["TASK", "TICKET", "ALL"] } },
+            { name: "includeCancelled", in: "query", required: false, schema: { type: "boolean" } },
+            { name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 50 } },
+          ],
+          responses: {
+            "200": {
+              description: "Kết quả tìm kiếm hợp nhất Task & Ticket cô lập theo quyền dự án",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/SearchResponse" },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  };
+}

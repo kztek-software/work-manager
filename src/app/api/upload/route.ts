@@ -1,11 +1,9 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { withApiAuth } from "@/lib/api-guard";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
-import fs from "node:fs/promises";
+import { getStorageAdapter } from "@/lib/storage-adapter";
 import path from "node:path";
 import crypto from "node:crypto";
-
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
 
 // 25MB cho ảnh/tài liệu, 100MB cho video
 const MAX_IMAGE_SIZE = 25 * 1024 * 1024;
@@ -148,9 +146,7 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
       return NextResponse.json({ error: "Không tìm thấy tệp để tải lên" }, { status: 400 });
     }
 
-    // Đảm bảo thư mục lưu trữ tồn tại
-    await fs.mkdir(UPLOAD_DIR, { recursive: true });
-
+    const storage = getStorageAdapter();
     const uploadedResults = [];
 
     for (const file of files) {
@@ -216,14 +212,18 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
         }
       }
 
-      // 5. Sinh tên tệp lưu trữ bằng UUID ngẫu nhiên, chống path traversal và code injection
+      // 5. Sinh tên tệp lưu trữ bằng UUID ngẫu nhiên, lưu qua IStorageAdapter (LocalFs <-> S3/MinIO)
       const randomId = crypto.randomUUID();
       const savedFileName = `${Date.now()}-${randomId}${ext}`;
-      const filePath = path.join(UPLOAD_DIR, savedFileName);
+      const mimeType = file.type || "application/octet-stream";
 
-      await fs.writeFile(filePath, buffer);
+      const stored = await storage.putObject({
+        key: savedFileName,
+        body: buffer,
+        contentType: mimeType,
+      });
 
-      const fileUrl = `/uploads/${savedFileName}`;
+      const fileUrl = stored.publicUrl;
 
       // Tên hiển thị làm sạch ký tự lạ
       const safeDisplayName = path.basename(originalName).slice(0, 100);
@@ -234,7 +234,7 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
         fileUrl,
         fileType,
         fileSize: file.size,
-        mimeType: file.type || "application/octet-stream",
+        mimeType,
         uploadedBy: user.name || user.email,
       });
     }
