@@ -35,7 +35,7 @@ Thực hiện đợt kiểm toán toàn diện (Read-Only đối với source co
 ### Phase 2: Lập Plan Thực thi Chi tiết cho Từng Loại Ứng dụng (Tính năng, UI, UX) & Phê duyệt Chiến lược
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
 |---|------|-------|--------|-----------|-----------------|
-| 2.1 | Ước lượng nguồn lực (`man-days`), phân bổ đội ngũ, lập ma trận ưu tiên đầu tư (Quick Wins → Competitive Parity → Market-Leader Moat) & quản trị rủi ro triển khai | `engineering-manager` | ⬜ | `steps/STEP-2.1-em-resource-and-priority-plan.md` | - |
+| 2.1 | Ước lượng nguồn lực (`man-days`), phân bổ đội ngũ, lập ma trận ưu tiên đầu tư (Quick Wins → Competitive Parity → Market-Leader Moat) & quản trị rủi ro triển khai | `engineering-manager` | ✅ | `steps/STEP-2.1-em-resource-and-priority-plan.md` | 2026-12-04 07:07 |
 | 2.2 | Lập **Master Implementation Plan chi tiết thực thi** tách bạch cho **5 loại ứng dụng** (Web App Core, Mobile Responsive Web, Desktop App, Native Mobile C# Avalonia, Customer Ticket Portal) theo đủ **3 trục (Tính năng / UI / UX)**, chia Phases/Sprints, dependencies & KPI nghiệm thu | `project-manager` | ⬜ | `steps/STEP-2.2-pjm-detailed-multi-app-plan.md` | - |
 | 2.3 | Thẩm định cấp điều hành (CTO Two-Eyes Review): rà soát chiến lược thương mại & kiến trúc đích, chốt lộ trình đầu tư vươn lên vị thế Top 1 thị trường và ban hành `ADR-002` | `cto` | ⬜ | `steps/STEP-2.3-cto-strategic-approval-adr.md` | - |
 | 2.4 | Kiểm định độc lập chất lượng hồ sơ tài liệu (5 trục nội dung, cấu trúc, độ chi tiết thực chiến chống sơ sài R15, dẫn chứng code thật và xuất bản `.docx`/`.pdf` theo Rule R1) | `documentation-reviewer` | ⬜ | `steps/STEP-2.4-doc-reviewer-quality-gate.md` | - |
@@ -45,7 +45,7 @@ Thực hiện đợt kiểm toán toàn diện (Read-Only đối với source co
 - [x] `docs/specs/SPEC-feature-gap-and-epics-2026-12-03.md` (+ `.docx`, `.pdf`)
 - [x] `docs/design/DESIGN-ui-ux-audit-and-blueprint-2026-12-03.md` (+ `.docx`, `.pdf`)
 - [x] `docs/architecture/ARCH-AUDIT-comprehensive-2026-12-03.md` (+ `.docx`, `.pdf`)
-- [ ] `docs/planning/RESOURCE-ALLOCATION-market-leader-2026-12-03.md` (+ `.docx`, `.pdf`)
+- [x] `docs/planning/RESOURCE-ALLOCATION-market-leader-2026-12-03.md` (+ `.docx`, `.pdf`)
 - [ ] `docs/planning/MASTER-PLAN-multi-app-roadmap-2026-12-03.md` (+ `.docx`, `.pdf`)
 - [ ] `docs/architecture/ADR-002-market-leader-product-roadmap.md` (+ `.docx`, `.pdf`)
 - [ ] `docs/qa/DOC-REVIEW-market-leader-roadmap-2026-12-03.md` (+ `.docx`, `.pdf`)
@@ -67,6 +67,7 @@ Không có
 | 2026-12-04 00:38 | Hoàn thành Bước 1.2: Phân rã Ma trận 25 giao điểm (`R1–R5 × A1–A5`), 12 Epics, 12 User Stories, 18 BR & 12 EC trong `SPEC-feature-gap-and-epics-2026-12-03` (`.md`/`.docx`/`.pdf`) | business-analyst |
 | 2026-12-04 01:02 | Hoàn thành Bước 1.3 (`∥`): Kiểm toán UI/UX 5 ứng dụng (`file:line` thật) & thiết kế `DESIGN-ui-ux-audit-and-blueprint-2026-12-03` kèm 3 sơ đồ PNG 300 DPI | ui-ux-designer |
 | 2026-12-04 01:01 | Hoàn thành Bước 1.4 (`∥`): Kiểm toán Kiến trúc/OWASP/STRIDE 12/2026 & thiết kế `ARCH-AUDIT-comprehensive-2026-12-03` kèm 3 sơ đồ PNG 300 DPI | tech-lead |
+| 2026-12-04 07:07 | Hoàn thành Bước 2.1: Định biên 4 Squads (`11.5 FTE`), ước lượng `1.040 MD` (+`156 MD` dự phòng), ma trận RICE & xuất bản `RESOURCE-ALLOCATION-market-leader-2026-12-03` kèm 3 biểu đồ PNG 300 DPI | engineering-manager |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
