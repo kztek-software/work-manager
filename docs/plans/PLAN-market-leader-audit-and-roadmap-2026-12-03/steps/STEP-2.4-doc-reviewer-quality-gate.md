@@ -48,7 +48,7 @@ Thẩm định độc lập trên 5 trục: (1) Độ chính xác kỹ thuật &
 - next_inputs: Sẵn sàng chuyển sang thực thi `PLAN-01` dựa trên `docs/architecture/ADR-002-market-leader-product-roadmap.md`, `docs/planning/MASTER-PLAN-multi-app-roadmap-2026-12-03.md` và biên bản nghiệm thu `docs/qa/DOC-REVIEW-market-leader-roadmap-2026-12-03.md`.
 
 ## Commit
-- Hash: (cập nhật ngay khi commit Bước 2.4)
+- Hash: c55e00c
 - Đã push: không
 
 ---
