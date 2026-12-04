@@ -1,25 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { parseBoardProjectsParam, resolveBoardProjects } from "@/lib/board-access";
-
-const taskInclude = {
-  assignee: { select: { id: true, name: true, avatarColor: true } },
-  labels: { include: { label: true } },
-  subtasks: true,
-  attachments: true,
-  _count: { select: { comments: true } },
-} as const;
+import { TASK_INCLUDE } from "@/lib/task-activity";
 
 /**
  * GET /api/board?projects=all|id1,id2,...
  * Dữ liệu Board Công Việc của NHIỀU dự án cùng lúc. Chỉ trả về dữ liệu của các dự án
  * mà user là thành viên (hoặc ADMIN hệ thống); id không có quyền bị loại bỏ phía server.
  */
-export async function GET(req: NextRequest) {
+export const GET = withApiAuth(async (req: NextRequest, _ctx, user) => {
   try {
-    const user = await requireUser(req);
-
     const requested = parseBoardProjectsParam(req.nextUrl.searchParams.get("projects"));
     const access = await resolveBoardProjects(user, requested);
     const projectIds = access.map((a) => a.id);
@@ -30,14 +21,11 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json(await loadBoardData(projectIds, roleByProject));
-  } catch (err: unknown) {
-    if (err instanceof Response && err.status === 401) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  } catch (err) {
     console.error("GET /api/board error:", err);
     return NextResponse.json({ error: "Lỗi tải Board công việc" }, { status: 500 });
   }
-}
+});
 
 async function loadBoardData(projectIds: string[], roleByProject: Map<string, string>) {
   const [projects, tasks, sprints, labels, members] = await Promise.all([
@@ -47,7 +35,7 @@ async function loadBoardData(projectIds: string[], roleByProject: Map<string, st
     }),
     prisma.task.findMany({
       where: { projectId: { in: projectIds } },
-      include: taskInclude,
+      include: TASK_INCLUDE,
       orderBy: { position: "asc" },
     }),
     prisma.sprint.findMany({ where: { projectId: { in: projectIds } }, orderBy: { createdAt: "asc" } }),

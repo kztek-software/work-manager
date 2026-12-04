@@ -4,15 +4,12 @@ import { consumeZaloLinkCode } from "@/lib/zalo/link";
 import { getEffectiveZaloConfig } from "@/lib/system-config";
 import crypto from "node:crypto";
 
-/**
- * Webhook tiếp nhận sự kiện từ Zalo Official Account (user follow/unfollow, gửi tin nhắn...).
- * Bắt buộc kiểm tra tính hợp lệ của chữ ký hoặc mã bí mật (G0-4).
- */
+const MAX_WEBHOOK_DRIFT_MS = 5 * 60 * 1000; // ±300s chống Replay Attack
+
 export async function POST(req: NextRequest) {
   const cfg = getEffectiveZaloConfig();
   const configuredSecret = cfg.oaSecretKey || process.env.ZALO_WEBHOOK_SECRET;
 
-  // 1. Kiểm tra cấu hình bảo vệ: nếu hệ thống chưa cấu hình secret -> từ chối 403
   if (!configuredSecret) {
     console.warn("[Zalo Webhook] Webhook bị gọi nhưng hệ thống chưa cấu hình oaSecretKey hoặc ZALO_WEBHOOK_SECRET");
     return NextResponse.json(
@@ -39,10 +36,22 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Payload không hợp lệ" }, { status: 400 });
   }
 
-  // 2. Xác thực tính hợp lệ của request
+  // Chống Replay Attack nếu payload có đính kèm timestamp hợp lệ (ms hoặc s)
+  if (body.timestamp) {
+    const rawTs = Number(body.timestamp);
+    if (Number.isFinite(rawTs) && rawTs > 0) {
+      const tsMs = rawTs < 1e12 ? rawTs * 1000 : rawTs;
+      if (Math.abs(Date.now() - tsMs) > MAX_WEBHOOK_DRIFT_MS) {
+        return NextResponse.json(
+          { error: "Timestamp sự kiện nằm ngoài cửa sổ thời gian cho phép (±300s)", code: "REPLAY_REJECTED" },
+          { status: 401 }
+        );
+      }
+    }
+  }
+
   let isAuthorized = false;
 
-  // Cách A: Header x-webhook-secret hoặc query param token/secret
   const customSecret =
     req.headers.get("x-webhook-secret") ||
     req.nextUrl.searchParams.get("secret") ||
@@ -50,20 +59,23 @@ export async function POST(req: NextRequest) {
 
   if (customSecret) {
     try {
-      const matchEnv = process.env.ZALO_WEBHOOK_SECRET &&
-        crypto.timingSafeEqual(Buffer.from(customSecret), Buffer.from(process.env.ZALO_WEBHOOK_SECRET));
-      const matchOa = cfg.oaSecretKey &&
+      const matchEnv =
+        process.env.ZALO_WEBHOOK_SECRET &&
+        crypto.timingSafeEqual(
+          Buffer.from(customSecret),
+          Buffer.from(process.env.ZALO_WEBHOOK_SECRET)
+        );
+      const matchOa =
+        cfg.oaSecretKey &&
         crypto.timingSafeEqual(Buffer.from(customSecret), Buffer.from(cfg.oaSecretKey));
       if (matchEnv || matchOa) {
         isAuthorized = true;
       }
     } catch {
-      // Buffer length mismatch
       isAuthorized = false;
     }
   }
 
-  // Cách B: Chữ ký chính thức Zalo OA Webhook (header x-zevent-signature)
   if (!isAuthorized && cfg.oaSecretKey) {
     const signatureHeader = req.headers.get("x-zevent-signature");
     if (signatureHeader) {

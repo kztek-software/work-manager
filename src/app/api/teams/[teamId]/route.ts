@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 
 const updateTeamSchema = z.object({
   name: z.string().min(2).max(100).optional(),
@@ -18,19 +18,9 @@ const updateTeamSchema = z.object({
 });
 
 // PATCH /api/teams/[teamId] — Cập nhật thông tin nhóm & danh sách thành viên
-export async function PATCH(
-  req: NextRequest,
-  context: { params: Promise<{ teamId: string }> }
-) {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-  if (user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Chỉ Quản trị viên (Admin) mới có quyền chỉnh sửa Nhóm" }, { status: 403 });
-  }
-
-  const { teamId } = await context.params;
+export const PATCH = withApiAuth<{ teamId: string }>(
+  async (req: NextRequest, { params }) => {
+    const { teamId } = await params;
   const team = await prisma.team.findUnique({ where: { id: teamId } });
   if (!team) {
     return NextResponse.json({ error: "Không tìm thấy nhóm/phòng ban" }, { status: 404 });
@@ -117,22 +107,14 @@ export async function PATCH(
   });
 
   return NextResponse.json({ team: updatedTeam });
-}
+  },
+  { requiredRole: "ADMIN" }
+);
 
 // DELETE /api/teams/[teamId] — Xóa nhóm/phòng ban (tự động gỡ teamId của các thành viên)
-export async function DELETE(
-  _req: NextRequest,
-  context: { params: Promise<{ teamId: string }> }
-) {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-  if (user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Chỉ Quản trị viên (Admin) mới có quyền xóa Nhóm" }, { status: 403 });
-  }
-
-  const { teamId } = await context.params;
+export const DELETE = withApiAuth<{ teamId: string }>(
+  async (_req: NextRequest, { params }) => {
+    const { teamId } = await params;
   const team = await prisma.team.findUnique({ where: { id: teamId } });
   if (!team) {
     return NextResponse.json({ error: "Không tìm thấy nhóm/phòng ban" }, { status: 404 });
@@ -147,4 +129,6 @@ export async function DELETE(
   await prisma.team.delete({ where: { id: teamId } });
 
   return NextResponse.json({ success: true });
-}
+  },
+  { requiredRole: "ADMIN" }
+);

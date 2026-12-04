@@ -1,55 +1,65 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
 import { notifyTaskComment, notifyTaskMention } from "@/lib/notifications";
+import {
+  TASK_ACTIVITY_ACTIONS,
+  requireProjectTaskAccess,
+} from "@/lib/task-activity";
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ projectId: string; taskId: string }> }
-) {
-  const user = await requireUser();
+export const GET = withApiAuth<{ projectId: string; taskId: string }>(
+  async (req: NextRequest, { params }, user) => {
   const { projectId, taskId } = await params;
 
-  const member = await prisma.projectMember.findUnique({
-    where: { projectId_userId: { projectId, userId: user.id } },
-  });
-  if (!member) return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+  const access = await requireProjectTaskAccess(user, projectId, taskId);
+  if (!access.ok) return access.response;
 
-  const [comments, activity] = await Promise.all([
-    prisma.comment.findMany({
-      where: { taskId },
-      include: { author: { select: { id: true, name: true, email: true, avatarColor: true } } },
-      orderBy: { createdAt: "asc" },
-    }),
+  const searchParams = req.nextUrl.searchParams;
+  const rawLimit = Number(searchParams.get("activityLimit") ?? "200");
+  const activityLimit = Number.isFinite(rawLimit)
+    ? Math.min(500, Math.max(1, Math.trunc(rawLimit)))
+    : 200;
+  const onlyActivity = searchParams.get("only") === "activity";
+
+  const [comments, activity, activityTotal] = await Promise.all([
+    onlyActivity
+      ? Promise.resolve(undefined)
+      : prisma.comment.findMany({
+          where: { taskId },
+          include: { author: { select: { id: true, name: true, email: true, avatarColor: true } } },
+          orderBy: { createdAt: "asc" },
+        }),
     prisma.activity.findMany({
       where: { taskId },
       include: { actor: { select: { id: true, name: true, avatarColor: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 30,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: activityLimit,
     }),
+    prisma.activity.count({ where: { taskId } }),
   ]);
 
-  return NextResponse.json({ comments, activity });
-}
+  if (onlyActivity) {
+    return NextResponse.json({ activity, activityTotal });
+  }
+
+  return NextResponse.json({ comments: comments ?? [], activity, activityTotal });
+});
 
 const commentSchema = z.object({
   body: z.string().min(1).max(3000),
   mentionedUserIds: z.array(z.string()).optional().default([]),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string; taskId: string }> }
-) {
-  const user = await requireUser();
+export const POST = withApiAuth<{ projectId: string; taskId: string }>(
+  async (req: NextRequest, { params }, user) => {
   const { projectId, taskId } = await params;
 
-  const member = await prisma.projectMember.findUnique({
-    where: { projectId_userId: { projectId, userId: user.id } },
+  const access = await requireProjectTaskAccess(user, projectId, taskId, {
+    requireEdit: true,
   });
-  if (!member) return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+  if (!access.ok) return access.response;
 
   const body = await req.json().catch(() => null);
   const parsed = commentSchema.safeParse(body);
@@ -62,7 +72,6 @@ export async function POST(
 
   // Tự động tìm thêm user IDs nếu trong nội dung có định dạng @[Name](userId) hoặc @username
   if (mentionedUserIds.length === 0 && commentText.includes("@")) {
-    // Tìm các project members có tên được nhắc đến trong comment
     const projectMembers = await prisma.projectMember.findMany({
       where: { projectId },
       include: { user: { select: { id: true, name: true, email: true } } },
@@ -81,18 +90,25 @@ export async function POST(
     }
   }
 
-  const comment = await prisma.comment.create({
-    data: { taskId, authorId: user.id, body: commentText },
-    include: { author: { select: { id: true, name: true, email: true, avatarColor: true } } },
-  });
+  const comment = await prisma.$transaction(async (tx) => {
+    const created = await tx.comment.create({
+      data: { taskId, authorId: user.id, body: commentText },
+      include: { author: { select: { id: true, name: true, email: true, avatarColor: true } } },
+    });
 
-  await prisma.activity.create({
-    data: {
-      taskId,
-      actorId: user.id,
-      action: "COMMENTED",
-      detail: mentionedUserIds.length > 0 ? `đã bình luận và nhắc đến ${mentionedUserIds.length} thành viên` : "đã bình luận",
-    },
+    await tx.activity.create({
+      data: {
+        taskId,
+        actorId: user.id,
+        action: TASK_ACTIVITY_ACTIONS.COMMENTED,
+        detail:
+          mentionedUserIds.length > 0
+            ? `đã bình luận và nhắc đến ${mentionedUserIds.length} thành viên`
+            : "đã bình luận",
+      },
+    });
+
+    return created;
   });
 
   publish(projectId, { type: "TASK_CHANGED", taskId, actorId: user.id });
@@ -118,5 +134,4 @@ export async function POST(
   });
 
   return NextResponse.json({ comment }, { status: 201 });
-}
-
+});

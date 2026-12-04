@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
+import {
+  TASK_ACTIVITY_ACTIONS,
+  buildAttachmentAddedDetail,
+  requireProjectTaskAccess,
+} from "@/lib/task-activity";
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -28,17 +33,12 @@ function getFileType(mimeType: string, extension: string): "image" | "video" | "
   return "other";
 }
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ projectId: string; taskId: string }> }
-) {
-  const user = await requireUser();
+export const GET = withApiAuth<{ projectId: string; taskId: string }>(
+  async (_req: NextRequest, { params }, user) => {
   const { projectId, taskId } = await params;
 
-  const member = await prisma.projectMember.findUnique({
-    where: { projectId_userId: { projectId, userId: user.id } },
-  });
-  if (!member) return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+  const access = await requireProjectTaskAccess(user, projectId, taskId);
+  if (!access.ok) return access.response;
 
   const attachments = await prisma.attachment.findMany({
     where: { taskId },
@@ -49,20 +49,17 @@ export async function GET(
   });
 
   return NextResponse.json({ attachments });
-}
+});
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string; taskId: string }> }
-) {
+export const POST = withApiAuth<{ projectId: string; taskId: string }>(
+  async (req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser();
     const { projectId, taskId } = await params;
 
-    const member = await prisma.projectMember.findUnique({
-      where: { projectId_userId: { projectId, userId: user.id } },
+    const access = await requireProjectTaskAccess(user, projectId, taskId, {
+      requireEdit: true,
     });
-    if (!member) return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+    if (!access.ok) return access.response;
 
     const contentType = req.headers.get("content-type") || "";
 
@@ -121,8 +118,8 @@ export async function POST(
           data: {
             taskId,
             actorId: user.id,
-            action: "UPDATED",
-            detail: `đã đính kèm ${createdAttachments.length} tệp/ảnh/video lỗi`,
+            action: TASK_ACTIVITY_ACTIONS.ATTACHMENT_ADDED,
+            detail: buildAttachmentAddedDetail(createdAttachments.map((a) => a.fileName)),
           },
         });
 
@@ -138,51 +135,53 @@ export async function POST(
       return NextResponse.json({ error: "Thiếu thông tin fileName hoặc fileUrl" }, { status: 400 });
     }
 
-    const attachment = await prisma.attachment.create({
-      data: {
-        taskId,
-        uploaderId: user.id,
-        fileName: body.fileName,
-        fileUrl: body.fileUrl,
-        fileType: body.fileType || "document",
-        fileSize: body.fileSize || null,
-        mimeType: body.mimeType || null,
-      },
-      include: {
-        uploader: { select: { id: true, name: true, avatarColor: true } },
-      },
-    });
+    const attachment = await prisma.$transaction(async (tx) => {
+      const created = await tx.attachment.create({
+        data: {
+          taskId,
+          uploaderId: user.id,
+          fileName: body.fileName,
+          fileUrl: body.fileUrl,
+          fileType: body.fileType || "document",
+          fileSize: body.fileSize || null,
+          mimeType: body.mimeType || null,
+        },
+        include: {
+          uploader: { select: { id: true, name: true, avatarColor: true } },
+        },
+      });
 
-    await prisma.activity.create({
-      data: {
-        taskId,
-        actorId: user.id,
-        action: "UPDATED",
-        detail: `đã đính kèm tệp ${body.fileName}`,
-      },
+      await tx.activity.create({
+        data: {
+          taskId,
+          actorId: user.id,
+          action: TASK_ACTIVITY_ACTIONS.ATTACHMENT_ADDED,
+          detail: buildAttachmentAddedDetail([body.fileName]),
+        },
+      });
+
+      return created;
     });
 
     publish(projectId, { type: "TASK_CHANGED", taskId, actorId: user.id });
 
     return NextResponse.json({ attachment }, { status: 201 });
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("Lỗi khi đính kèm file vào task:", error);
     return NextResponse.json({ error: "Không thể lưu tệp đính kèm" }, { status: 500 });
   }
-}
+});
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string; taskId: string }> }
-) {
+export const DELETE = withApiAuth<{ projectId: string; taskId: string }>(
+  async (req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser();
     const { projectId, taskId } = await params;
 
-    const member = await prisma.projectMember.findUnique({
-      where: { projectId_userId: { projectId, userId: user.id } },
+    const access = await requireProjectTaskAccess(user, projectId, taskId, {
+      requireEdit: true,
     });
-    if (!member) return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+    if (!access.ok) return access.response;
 
     const { searchParams } = new URL(req.url);
     const attachmentId = searchParams.get("attachmentId");
@@ -199,8 +198,19 @@ export async function DELETE(
       return NextResponse.json({ error: "Không tìm thấy tệp đính kèm" }, { status: 404 });
     }
 
-    await prisma.attachment.delete({
-      where: { id: attachmentId },
+    await prisma.$transaction(async (tx) => {
+      await tx.attachment.delete({
+        where: { id: attachmentId },
+      });
+
+      await tx.activity.create({
+        data: {
+          taskId,
+          actorId: user.id,
+          action: TASK_ACTIVITY_ACTIONS.ATTACHMENT_REMOVED,
+          detail: `đã xóa tệp đính kèm ${attachment.fileName}`,
+        },
+      });
     });
 
     // Optionally try to delete file from disk if local
@@ -209,20 +219,12 @@ export async function DELETE(
       fs.unlink(filePath).catch(() => {});
     }
 
-    await prisma.activity.create({
-      data: {
-        taskId,
-        actorId: user.id,
-        action: "UPDATED",
-        detail: `đã xóa tệp đính kèm ${attachment.fileName}`,
-      },
-    });
-
     publish(projectId, { type: "TASK_CHANGED", taskId, actorId: user.id });
 
     return NextResponse.json({ success: true });
   } catch (error) {
+    if (error instanceof Response) return error;
     console.error("Lỗi khi xóa attachment:", error);
     return NextResponse.json({ error: "Không thể xóa tệp" }, { status: 500 });
   }
-}
+});

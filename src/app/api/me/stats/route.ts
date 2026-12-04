@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { OPEN_STATUSES, TASK_STATUSES } from "@/lib/constants";
 
 const DAY_MS = 86400000;
@@ -35,10 +35,7 @@ function completionTime(t: { status: string; completedAt: Date | null; updatedAt
  * - scope=team: thống kê task của thành viên trong nhóm người dùng quản lý
  *   (trưởng nhóm — Team.leaderId; ADMIN xem được mọi nhóm). memberId để lọc 1 thành viên.
  */
-export async function GET(req: NextRequest) {
-  const user = await getSessionUser(req);
-  if (!user) return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-
+export const GET = withApiAuth(async (req: NextRequest, _ctx, user) => {
   const sp = new URL(req.url).searchParams;
   const now = new Date();
 
@@ -319,4 +316,4 @@ export async function GET(req: NextRequest) {
     overdueTasks: overdue.slice(0, 50).map(toItem),
     upcomingTasks: upcoming.slice(0, 50).map(toItem),
   });
-}
+});

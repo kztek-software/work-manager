@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 
 const createTeamSchema = z.object({
   name: z.string().min(2).max(100),
@@ -63,13 +63,9 @@ async function ensureDefaultTeams() {
 }
 
 // GET /api/teams — Lấy danh sách tất cả các nhóm/phòng ban
-export async function GET() {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-
+export const GET = withApiAuth(async (_req: NextRequest, _ctx, user) => {
   await ensureDefaultTeams();
+  const hideEmail = (user.role || "").toUpperCase() === "VIEWER";
 
   const teams = await prisma.team.findMany({
     include: {
@@ -114,9 +110,17 @@ export async function GET() {
       code: t.code,
       description: t.description,
       color: t.color,
-      leader: t.leader,
+      leader: t.leader
+        ? {
+            ...t.leader,
+            email: hideEmail ? undefined : t.leader.email,
+          }
+        : null,
       leaderId: t.leaderId,
-      members: t.members,
+      members: t.members.map((m) => ({
+        ...m,
+        email: hideEmail ? undefined : m.email,
+      })),
       memberCount: t.members.length,
       taskCount: totalAssignedTasks,
       createdAt: t.createdAt,
@@ -125,17 +129,11 @@ export async function GET() {
   });
 
   return NextResponse.json({ teams: formatted });
-}
+});
 
 // POST /api/teams — Tạo nhóm/phòng ban mới
-export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-  if (user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Chỉ Quản trị viên (Admin) mới có quyền tạo Nhóm mới" }, { status: 403 });
-  }
+export const POST = withApiAuth(
+  async (req: NextRequest) => {
 
   const body = await req.json().catch(() => null);
   const parsed = createTeamSchema.safeParse(body);
@@ -212,4 +210,6 @@ export async function POST(req: NextRequest) {
   });
 
   return NextResponse.json({ team: fullTeam }, { status: 201 });
-}
+  },
+  { requiredRole: "ADMIN" }
+);

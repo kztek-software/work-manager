@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { STATUSES, PRIORITIES, TASK_TYPES } from "@/lib/constants";
 import type { ProjectDashboardData } from "@/lib/types";
 
@@ -30,16 +30,9 @@ function safeIsoStringOrNull(val: unknown): string | null {
   }
 }
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const GET = withApiAuth<{ projectId: string }>(
+  async (_req: NextRequest, { params }, user) => {
   try {
-    const user = await getSessionUser(_req);
-    if (!user) {
-      return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-    }
-
     const { projectId } = await params;
 
     // Resolve target project by ID or Key, with graceful fallback to user's first project
@@ -551,8 +544,8 @@ export async function GET(
   } catch (error) {
     console.error("Error in GET /api/projects/[projectId]/dashboard:", error);
     return NextResponse.json(
-      { error: "Lỗi hệ thống khi tạo Dashboard", details: String(error) },
+      { error: "Lỗi hệ thống khi tạo Dashboard" },
       { status: 500 }
     );
   }
-}
+});

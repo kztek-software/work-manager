@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
-import { canManageMembers } from "@/lib/permissions";
+import { withApiAuth } from "@/lib/api-guard";
 import { checkUserPermission } from "@/lib/permissions-server";
 
 const addMemberSchema = z.object({
@@ -18,11 +17,8 @@ const updateRoleSchema = z.object({
   role: z.string().min(1),
 });
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
-  const user = await requireUser();
+export const GET = withApiAuth<{ projectId: string }>(
+  async (_req: NextRequest, { params }, user) => {
   const { projectId } = await params;
 
   const currentMember = await prisma.projectMember.findUnique({
@@ -91,13 +87,10 @@ export async function GET(
     ownerId: project?.ownerId,
     project,
   });
-}
+});
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
-  const user = await requireUser();
+export const POST = withApiAuth<{ projectId: string }>(
+  async (req: NextRequest, { params }, user) => {
   const { projectId } = await params;
 
   const permCheck = await checkUserPermission(user.id, "members.add", projectId, user.role);
@@ -173,13 +166,10 @@ export async function POST(
     addedCount: newMembers.length,
     members: newMembers,
   }, { status: 201 });
-}
+});
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
-  const user = await requireUser();
+export const PATCH = withApiAuth<{ projectId: string }>(
+  async (req: NextRequest, { params }, user) => {
   const { projectId } = await params;
 
   const permCheck = await checkUserPermission(user.id, "members.change_role", projectId, user.role);
@@ -214,13 +204,10 @@ export async function PATCH(
   });
 
   return NextResponse.json({ member: updated });
-}
+});
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
-  const user = await requireUser();
+export const DELETE = withApiAuth<{ projectId: string }>(
+  async (req: NextRequest, { params }, user) => {
   const { projectId } = await params;
 
   const permCheck = await checkUserPermission(user.id, "members.remove", projectId, user.role);
@@ -250,4 +237,4 @@ export async function DELETE(
   });
 
   return NextResponse.json({ ok: true });
-}
+});

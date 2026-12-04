@@ -5,6 +5,13 @@ import { createTicket } from "@/lib/tickets";
 import { sendNotification } from "@/lib/notifications";
 import { publish } from "@/lib/bus";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
+import {
+  PORTAL_QUARANTINE_URL_PREFIX,
+  PUBLIC_UPLOAD_MAX_FILES,
+  triggerOrphanedQuarantineCleanup,
+} from "@/lib/public-upload-token";
+
+const SAFE_QUARANTINE_URL_REGEX = /^\/uploads\/portal-quarantine\/[a-zA-Z0-9._-]+$/;
 
 const publicTicketSchema = z.object({
   projectId: z.string().optional().nullable(),
@@ -21,17 +28,28 @@ const publicTicketSchema = z.object({
   attachments: z
     .array(
       z.object({
-        fileName: z.string(),
-        fileUrl: z.string(),
+        fileName: z.string().min(1).max(200),
+        fileUrl: z
+          .string()
+          .refine(
+            (url) =>
+              url.startsWith(PORTAL_QUARANTINE_URL_PREFIX) &&
+              !url.includes("..") &&
+              SAFE_QUARANTINE_URL_REGEX.test(url),
+            {
+              message:
+                "Tệp đính kèm không hợp lệ (chỉ chấp nhận tệp đã qua kiểm định trên cổng Portal)",
+            }
+          ),
         fileType: z.string().optional(),
         fileSize: z.number().optional().nullable(),
         mimeType: z.string().optional().nullable(),
       })
     )
+    .max(PUBLIC_UPLOAD_MAX_FILES, `Tối đa ${PUBLIC_UPLOAD_MAX_FILES} tệp đính kèm`)
     .optional(),
 });
 
-// GET /api/tickets/public
 export async function GET() {
   return NextResponse.json({
     status: "ok",
@@ -39,10 +57,8 @@ export async function GET() {
   });
 }
 
-// POST /api/tickets/public -> Gửi ticket báo lỗi từ khách hàng (Không cần chọn dự án)
 export async function POST(req: NextRequest) {
   try {
-    // Rate limit: 5 requests / phút / IP chống spam tickets
     const clientIp = getClientIp(req);
     const rl = checkRateLimit(`ticket_public:${clientIp}`, { maxRequests: 5, windowMs: 60 * 1000 });
     if (!rl.success) {
@@ -61,7 +77,6 @@ export async function POST(req: NextRequest) {
 
     const d = parsed.data;
 
-    // Tìm Project nếu có cung cấp explicit (không bắt buộc)
     let targetProject = null;
     if (d.projectId) {
       targetProject = await prisma.project.findUnique({
@@ -75,7 +90,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Tạo ticket mới (projectId có thể null nếu chờ Admin điều phối)
     const ticket = await createTicket({
       projectId: targetProject?.id || null,
       title: d.title,
@@ -90,15 +104,16 @@ export async function POST(req: NextRequest) {
       attachments: d.attachments,
     });
 
-    // Gửi thông báo đến TẤT CẢ các tài khoản ADMIN để điều phối tới dự án phù hợp
+    triggerOrphanedQuarantineCleanup();
+
     try {
       const admins = await prisma.user.findMany({
         where: { role: "ADMIN" },
         select: { id: true, name: true, email: true },
       });
 
-      // Lấy 1 project bất kỳ nếu có để làm đường dẫn xem ticket
-      const anyProject = targetProject || (await prisma.project.findFirst({ select: { id: true } }));
+      const anyProject =
+        targetProject || (await prisma.project.findFirst({ select: { id: true } }));
       const ticketLink = anyProject
         ? `/projects/${anyProject.id}/tickets?ticketId=${ticket.id}`
         : `/portal/tickets/${ticket.trackingCode}`;
@@ -113,7 +128,6 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      // Publish global SSE event
       publish("GLOBAL", {
         type: "TICKET_CREATED",
         ticketId: ticket.id,

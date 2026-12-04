@@ -238,7 +238,10 @@ export const TaskScalarFieldEnum = {
   contactName: 'contactName',
   contactPhone: 'contactPhone',
   dueDate: 'dueDate',
+  startedAt: 'startedAt',
   completedAt: 'completedAt',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

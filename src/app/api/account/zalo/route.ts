@@ -1,18 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { generateZaloLinkCode, unlinkZalo } from "@/lib/zalo/link";
 import { getEffectiveZaloConfig } from "@/lib/system-config";
 
-/**
- * GET: Trạng thái liên kết Zalo của user hiện tại (dùng cho modal "Kết nối Zalo" trong menu tài khoản).
- */
-export async function GET() {
-  const currentUser = await getSessionUser();
-  if (!currentUser) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-
+export const GET = withApiAuth(async (_req: NextRequest, _ctx, currentUser) => {
   const user = await prisma.user.findUnique({
     where: { id: currentUser.id },
     select: { zaloUserId: true, zaloLinkedAt: true, phone: true },
@@ -27,17 +19,9 @@ export async function GET() {
     integrationEnabled: cfg.enabled,
     oaId: cfg.oaId,
   });
-}
+});
 
-/**
- * POST: Sinh mã liên kết 6 số mới để user gửi tới Zalo OA của KZTEK.
- */
-export async function POST() {
-  const currentUser = await getSessionUser();
-  if (!currentUser) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-
+export const POST = withApiAuth(async (_req: NextRequest, _ctx, currentUser) => {
   const cfg = getEffectiveZaloConfig();
   if (!cfg.enabled || !cfg.oaId) {
     return NextResponse.json(
@@ -51,19 +35,14 @@ export async function POST() {
     return NextResponse.json({ code, expiresAt, oaId: cfg.oaId });
   } catch (error) {
     console.error("Lỗi khi sinh mã liên kết Zalo:", error);
-    return NextResponse.json({ error: "Không thể sinh mã liên kết, vui lòng thử lại" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Không thể sinh mã liên kết, vui lòng thử lại" },
+      { status: 500 }
+    );
   }
-}
+});
 
-/**
- * DELETE: Hủy liên kết Zalo hiện tại của user.
- */
-export async function DELETE(_req: NextRequest) {
-  const currentUser = await getSessionUser();
-  if (!currentUser) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-
+export const DELETE = withApiAuth(async (_req: NextRequest, _ctx, currentUser) => {
   await unlinkZalo(currentUser.id);
   return NextResponse.json({ ok: true });
-}
+});

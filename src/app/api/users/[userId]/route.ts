@@ -20,7 +20,7 @@ const updateUserSchema = z.object({
 /**
  * Chỉ Quản trị viên (ADMIN) mới có quyền cập nhật thông tin, trạng thái và phân quyền người dùng
  */
-export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
+export const PATCH = withApiAuth<{ userId: string }>(
   async (req: NextRequest, { params }, currentUser) => {
     const { userId } = await params;
 
@@ -127,7 +127,7 @@ export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
 /**
  * Chỉ Quản trị viên (ADMIN) mới có quyền xóa người dùng
  */
-export const DELETE = withApiAuth<{ params: Promise<{ userId: string }> }>(
+export const DELETE = withApiAuth<{ userId: string }>(
   async (_req: NextRequest, { params }, currentUser) => {
     const { userId } = await params;
 

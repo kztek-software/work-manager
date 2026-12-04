@@ -1,30 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { getMaskedSystemConfigAsync, updateSystemConfigAsync } from "@/lib/system-config";
 
-export async function GET() {
-  try {
-    const user = await getSessionUser();
-    if (!user) {
-      return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
+export const GET = withApiAuth(
+  async (_req: NextRequest, _ctx, user) => {
+    try {
+      const config = await getMaskedSystemConfigAsync();
+      return NextResponse.json({ config, currentUserRole: user.role });
+    } catch (error) {
+      console.error("Lỗi khi tải cấu hình hệ thống:", error);
+      return NextResponse.json({ error: "Lỗi máy chủ khi lấy cấu hình" }, { status: 500 });
     }
-
-    // Bảo mật: Chỉ ADMIN mới có quyền truy cập cấu hình hệ thống
-    if (user.role !== "ADMIN") {
-      return NextResponse.json(
-        { error: "Truy cập bị từ chối. Chỉ Quản trị viên (ADMIN) mới có quyền xem cấu hình hệ thống." },
-        { status: 403 }
-      );
-    }
-
-    const config = await getMaskedSystemConfigAsync();
-    return NextResponse.json({ config, currentUserRole: user.role });
-  } catch (error) {
-    console.error("Lỗi khi tải cấu hình hệ thống:", error);
-    return NextResponse.json({ error: "Lỗi máy chủ khi lấy cấu hình" }, { status: 500 });
-  }
-}
+  },
+  { requiredRole: "ADMIN" }
+);
 
 const updateConfigSchema = z.object({
   smtp: z
@@ -102,22 +92,10 @@ const updateConfigSchema = z.object({
     .optional(),
 });
 
-export async function POST(req: NextRequest) {
-  try {
-    const user = await getSessionUser();
-    if (!user) {
-      return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-    }
-
-    // Bảo mật: Chỉ ADMIN mới có quyền lưu cấu hình
-    if (user.role !== "ADMIN") {
-      return NextResponse.json(
-        { error: "Truy cập bị từ chối. Chỉ Quản trị viên (ADMIN) mới có quyền thay đổi cấu hình hệ thống." },
-        { status: 403 }
-      );
-    }
-
-    const body = await req.json().catch(() => ({}));
+export const POST = withApiAuth(
+  async (req: NextRequest, _ctx, user) => {
+    try {
+      const body = await req.json().catch(() => ({}));
 
     const parsed = updateConfigSchema.safeParse(body);
     if (!parsed.success) {
@@ -135,11 +113,14 @@ export async function POST(req: NextRequest) {
       message: "Cập nhật cấu hình hệ thống thành công",
       config: maskedConfig,
     });
-  } catch (error: any) {
-    console.error("  ❌ Lỗi khi lưu cấu hình hệ thống:", error?.message || error);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Lỗi máy chủ khi lưu cấu hình";
+    console.error("  ❌ Lỗi khi lưu cấu hình hệ thống:", msg);
     return NextResponse.json(
-      { error: error?.message || "Lỗi máy chủ khi lưu cấu hình" },
+      { error: "Lỗi máy chủ khi lưu cấu hình" },
       { status: 400 }
     );
   }
-}
+},
+  { requiredRole: "ADMIN" }
+);

@@ -8,10 +8,6 @@ const nextConfig: NextConfig = {
   // Ẩn dev indicator badge (nút tròn N) để không che khuất bottom navigation trên mobile
   devIndicators: false,
 
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-
   // Cho phép kết nối WebSocket HMR và truy cập từ mọi máy trong mạng nội bộ (LAN / Wi-Fi)
   allowedDevOrigins: [
     "localhost",

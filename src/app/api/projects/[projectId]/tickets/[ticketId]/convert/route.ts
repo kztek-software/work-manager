@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
 import { notifyTaskAssigned } from "@/lib/notifications";
 import { getTicketById, updateTicket } from "@/lib/tickets";
@@ -16,19 +16,23 @@ const convertSchema = z.object({
   cancelReason: z.string().max(2000).nullable().optional(),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string; ticketId: string }> }
-) {
+export const POST = withApiAuth<{ projectId: string; ticketId: string }>(
+  async (req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser();
+    if ((user.role || "").toUpperCase() === "VIEWER") {
+      return NextResponse.json(
+        { error: "Tài khoản Người xem (VIEWER) không có quyền chuyển đổi Ticket thành công việc", code: "FORBIDDEN_VIEWER" },
+        { status: 403 }
+      );
+    }
+
     const { projectId, ticketId } = await params;
 
     const member = await prisma.projectMember.findUnique({
       where: { projectId_userId: { projectId, userId: user.id } },
     });
-    if (!member) {
-      return NextResponse.json({ error: "Không có quyền truy cập dự án" }, { status: 403 });
+    if ((!member || member.role.toUpperCase() === "VIEWER") && user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Không có quyền thao tác trên dự án" }, { status: 403 });
     }
 
     const ticket = await getTicketById(ticketId, true);
@@ -120,6 +124,8 @@ export async function POST(
         assigneeId: d.assigneeId || null,
         sprintId: d.sprintId || null,
         creatorId: user.id,
+        contactName: ticket.customerName || null,
+        contactPhone: ticket.customerPhone || null,
         position: (maxPos._max.position ?? 0) + 1000,
         startedAt: lifecycle.startedAt,
         completedAt: lifecycle.completedAt,
@@ -198,4 +204,4 @@ export async function POST(
     console.error("Lỗi khi chuyển đổi ticket sang task:", error);
     return NextResponse.json({ error: "Lỗi máy chủ khi chuyển đổi" }, { status: 500 });
   }
-}
+});

@@ -61,7 +61,7 @@ export default function TicketTrackingPage({
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/tickets/${encodeURIComponent(trackingCode)}`);
+      const res = await fetch(`/api/tickets/track/${encodeURIComponent(trackingCode)}`);
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Không tìm thấy thông tin ticket với mã này");
@@ -96,7 +96,7 @@ export default function TicketTrackingPage({
     setCommentError("");
 
     try {
-      const res = await fetch(`/api/tickets/${encodeURIComponent(trackingCode)}/comments`, {
+      const res = await fetch(`/api/tickets/track/${encodeURIComponent(trackingCode)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

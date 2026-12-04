@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
-import { LABEL_COLORS, PROJECT_STATUSES } from "@/lib/constants";
+import { withApiAuth } from "@/lib/api-guard";
+import { LABEL_COLORS } from "@/lib/constants";
 import { checkUserPermission } from "@/lib/permissions-server";
 
-export async function GET(req: NextRequest) {
+export const GET = withApiAuth(async (_req: NextRequest, _ctx, user) => {
   try {
-    const user = await requireUser(req);
     const isAdmin = user.role?.toUpperCase() === "ADMIN";
 
     const projects = await prisma.project.findMany({
@@ -33,14 +32,11 @@ export async function GET(req: NextRequest) {
       orderBy: { createdAt: "asc" },
     });
     return NextResponse.json({ projects });
-  } catch (err: any) {
-    if (err instanceof Response && err.status === 401) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  } catch (err) {
     console.error("GET /api/projects error:", err);
     return NextResponse.json({ error: "Lỗi tải danh sách dự án" }, { status: 500 });
   }
-}
+});
 
 const createSchema = z.object({
   name: z.string().min(2, "Tên dự án phải từ 2 ký tự").max(100),
@@ -62,10 +58,8 @@ const createSchema = z.object({
     .optional(),
 });
 
-export async function POST(req: NextRequest) {
+export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
   try {
-    const user = await requireUser(req);
-
     const permCheck = await checkUserPermission(user.id, "projects.create", undefined, user.role);
     if (!permCheck.allowed) {
       return NextResponse.json(
@@ -165,11 +159,8 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ project }, { status: 201 });
-  } catch (err: any) {
-    if (err instanceof Response && err.status === 401) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  } catch (err) {
     console.error("POST /api/projects error:", err);
     return NextResponse.json({ error: "Lỗi tạo dự án" }, { status: 500 });
   }
-}
+});

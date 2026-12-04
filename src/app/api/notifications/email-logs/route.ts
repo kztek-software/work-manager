@@ -45,7 +45,7 @@ export const GET = withApiAuth(
       return NextResponse.json({ error: "Lỗi máy chủ khi tải logs" }, { status: 500 });
     }
   },
-  { requiredRole: "ADMIN" }
+  { requiredPermission: "email.config" }
 );
 
 const testEmailSchema = z.object({
@@ -83,7 +83,7 @@ export const POST = withApiAuth(
       return NextResponse.json({ error: "Không thể gửi email thử nghiệm" }, { status: 500 });
     }
   },
-  { requiredRole: "ADMIN" }
+  { requiredPermission: "email.config" }
 );
 
 /**
@@ -98,5 +98,5 @@ export const DELETE = withApiAuth(
       return NextResponse.json({ error: "Lỗi khi xóa lịch sử" }, { status: 500 });
     }
   },
-  { requiredRole: "ADMIN" }
+  { requiredPermission: "email.config" }
 );

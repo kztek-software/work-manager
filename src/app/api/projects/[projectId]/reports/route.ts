@@ -1,22 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 
 function dayKey(d: Date) {
   return d.toISOString().slice(0, 10);
 }
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
-  const user = await requireUser();
+export const GET = withApiAuth<{ projectId: string }>(
+  async (_req: NextRequest, { params }, user) => {
   const { projectId } = await params;
 
   const member = await prisma.projectMember.findUnique({
     where: { projectId_userId: { projectId, userId: user.id } },
   });
-  if (!member) return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+  if (!member && user.role !== "ADMIN") {
+    return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+  }
 
   const [sprints, tasks, members] = await Promise.all([
     prisma.sprint.findMany({ where: { projectId }, orderBy: { createdAt: "asc" } }),
@@ -237,6 +236,6 @@ export async function GET(
     priorityDist,
     accountReports,
     summary,
-    currentRole: member.role,
+    currentRole: member?.role ?? "ADMIN",
   });
-}
+});

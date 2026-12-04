@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getTicketsByProject, createTicket } from "@/lib/tickets";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
 
-export async function GET(req: NextRequest) {
+export const GET = withApiAuth(async (req: NextRequest, _ctx, user) => {
   try {
-    const user = await requireUser(req);
     const { searchParams } = new URL(req.url);
 
     const projectId = searchParams.get("projectId") || "ALL";
@@ -23,21 +22,39 @@ export async function GET(req: NextRequest) {
       unassignedOnly,
     });
 
-    return NextResponse.json(result);
-  } catch (err: any) {
-    if (err instanceof Response && err.status === 401) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const isViewer = (user.role || "").toUpperCase() === "VIEWER";
+    if (isViewer) {
+      return NextResponse.json({
+        ...result,
+        tickets: result.tickets.map((t) => ({
+          ...t,
+          internalNotes: undefined,
+          comments: (t.comments || []).filter((c) => !c.isInternalOnly),
+        })),
+      });
     }
+
+    return NextResponse.json(result);
+  } catch (err) {
     console.error("GET /api/tickets error:", err);
     return NextResponse.json({ error: "Lỗi tải danh sách tickets" }, { status: 500 });
   }
-}
+});
 
-export async function POST(req: NextRequest) {
+export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
   try {
-    // Rate limit: 5 requests / phút / IP
+    if ((user.role || "").toUpperCase() === "VIEWER") {
+      return NextResponse.json(
+        { error: "Tài khoản Người xem (VIEWER) không có quyền tạo Ticket nội bộ", code: "FORBIDDEN_VIEWER" },
+        { status: 403 }
+      );
+    }
+
     const clientIp = getClientIp(req);
-    const rl = checkRateLimit(`ticket_create:${clientIp}`, { maxRequests: 5, windowMs: 60 * 1000 });
+    const rl = checkRateLimit(`ticket_create:${clientIp}`, {
+      maxRequests: 5,
+      windowMs: 60 * 1000,
+    });
     if (!rl.success) {
       return createRateLimitResponse(
         "Bạn đã tạo quá nhiều tickets trong thời gian ngắn. Vui lòng thử lại sau 1 phút.",
@@ -55,8 +72,8 @@ export async function POST(req: NextRequest) {
 
     const ticket = await createTicket(body);
     return NextResponse.json({ ticket }, { status: 201 });
-  } catch (err: any) {
+  } catch (err) {
     console.error("POST /api/tickets error:", err);
     return NextResponse.json({ error: "Lỗi tạo ticket" }, { status: 500 });
   }
-}
+});

@@ -1,32 +1,66 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
+import { publish } from "@/lib/bus";
+import { TASK_ACTIVITY_ACTIONS, requireProjectTaskAccess } from "@/lib/task-activity";
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const DELETE = withApiAuth<{ id: string }>(async (_req: NextRequest, { params }, user) => {
   try {
-    const user = await getSessionUser(req);
-    if (!user) {
-      return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-    }
-
     const { id } = await params;
 
-    // Kiểm tra tệp đính kèm tồn tại
     const attachment = await prisma.attachment.findUnique({
       where: { id },
+      include: {
+        task: { select: { id: true, projectId: true } },
+      },
     });
 
     if (!attachment) {
       return NextResponse.json({ error: "Không tìm thấy tệp đính kèm" }, { status: 404 });
     }
 
-    // Kiểm tra quyền xóa: ADMIN | Người tải lên (uploader) | Quản lý dự án (OWNER / MANAGER)
+    // Nếu là attachment gắn với Task: bảo toàn 100% logic requireProjectTaskAccess + $transaction + ATTACHMENT_REMOVED + SSE
+    if (attachment.taskId && attachment.task) {
+      const access = await requireProjectTaskAccess(
+        user,
+        attachment.task.projectId,
+        attachment.task.id,
+        { requireEdit: true }
+      );
+      if (!access.ok) return access.response;
+
+      await prisma.$transaction(async (tx) => {
+        await tx.attachment.delete({ where: { id } });
+        await tx.activity.create({
+          data: {
+            taskId: attachment.task!.id,
+            actorId: user.id,
+            action: TASK_ACTIVITY_ACTIONS.ATTACHMENT_REMOVED,
+            detail: `đã xóa tệp đính kèm ${attachment.fileName}`,
+          },
+        });
+      });
+
+      publish(attachment.task.projectId, {
+        type: "TASK_CHANGED",
+        taskId: attachment.task.id,
+        actorId: user.id,
+      });
+
+      return NextResponse.json({ success: true, message: "Đã xóa tệp đính kèm" });
+    }
+
+    const userRoleUpper = (user.role || "MEMBER").toUpperCase();
+    if (userRoleUpper === "VIEWER") {
+      return NextResponse.json(
+        { error: "Tài khoản Người xem (VIEWER) không có quyền xóa tệp đính kèm", code: "FORBIDDEN_VIEWER" },
+        { status: 403 }
+      );
+    }
+
     let canDelete = false;
 
-    if (user.role === "ADMIN") {
+    if (userRoleUpper === "ADMIN") {
       canDelete = true;
     } else if (attachment.uploaderId && attachment.uploaderId === user.id) {
       canDelete = true;
@@ -60,4 +94,4 @@ export async function DELETE(
     console.error("Lỗi xóa attachment:", error);
     return NextResponse.json({ error: "Không thể xóa tệp đính kèm" }, { status: 500 });
   }
-}
+});

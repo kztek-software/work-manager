@@ -471,9 +471,10 @@ export default function CustomerPortalPage({
                 <FileUploadZone
                   files={attachments}
                   onChange={setAttachments}
-                  maxFiles={8}
+                  uploadMode="public-portal"
+                  maxFiles={5}
                   label="Đính kèm hình ảnh, video quay lỗi hoặc tài liệu (Khuyên dùng)"
-                  helperText="Kéo thả hoặc tải lên ảnh chụp màn hình, video quay lỗi hoặc file log để kỹ thuật xử lý nhanh nhất"
+                  helperText="Hỗ trợ PNG, JPG, GIF, WebP, PDF (tối đa 15MB) và video MP4, WebM (tối đa 50MB) — tối đa 5 tệp"
                 />
 
                 <div className="space-y-1.5">

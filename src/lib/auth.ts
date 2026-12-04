@@ -3,13 +3,22 @@ import { cookies, headers } from "next/headers";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { prisma } from "./prisma";
+import {
+  SESSION_COOKIE_NAME,
+  extractTokenFromRequestHeaders,
+  getAuthSecretBytes,
+  isNextBuildPhase,
+  resetAuthSecretCacheForTests,
+} from "./auth-edge";
+
+export {
+  SESSION_COOKIE_NAME,
+  getAuthSecretBytes,
+  isNextBuildPhase,
+  resetAuthSecretCacheForTests,
+};
 
 const scryptAsync = promisify(scrypt);
-
-const SECRET = new TextEncoder().encode(
-  process.env.AUTH_SECRET ?? "flowboard-dev-secret-change-me-in-production"
-);
-const COOKIE_NAME = "flowboard_session";
 const SESSION_DAYS = 7;
 
 /** Băm mật khẩu bất đồng bộ không block Event Loop */
@@ -55,47 +64,54 @@ export type SessionUser = {
 
 export async function createJwtToken(
   userId: string,
-  extraPayload?: { role?: string; tokenVersion?: number }
+  extraPayload?: { role?: string; tokenVersion?: number; mustChangePassword?: boolean }
 ): Promise<string> {
   const jwt = new SignJWT({
     sub: userId,
     ...(extraPayload?.role ? { role: extraPayload.role } : {}),
     ...(extraPayload?.tokenVersion !== undefined ? { tokenVersion: extraPayload.tokenVersion } : {}),
+    ...(extraPayload?.mustChangePassword !== undefined
+      ? { mustChangePassword: extraPayload.mustChangePassword }
+      : {}),
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_DAYS}d`);
 
-  return await jwt.sign(SECRET);
+  return await jwt.sign(getAuthSecretBytes());
 }
 
 export async function createSession(
   userId: string,
   tokenVersion?: number,
-  role?: string
+  role?: string,
+  mustChangePassword?: boolean
 ): Promise<string> {
   let tv = tokenVersion;
   let userRole = role;
+  let mustChange = mustChangePassword;
 
-  if (tv === undefined || userRole === undefined) {
+  if (tv === undefined || userRole === undefined || mustChange === undefined) {
     const u = await prisma.user.findUnique({
       where: { id: userId },
-      select: { tokenVersion: true, role: true },
+      select: { tokenVersion: true, role: true, mustChangePassword: true },
     });
     if (u) {
       if (tv === undefined) tv = u.tokenVersion;
       if (userRole === undefined) userRole = u.role;
+      if (mustChange === undefined) mustChange = u.mustChangePassword;
     }
   }
 
   const token = await createJwtToken(userId, {
     tokenVersion: tv ?? 1,
     role: userRole ?? "MEMBER",
+    mustChangePassword: mustChange ?? false,
   });
 
   try {
     const store = await cookies();
-    store.set(COOKIE_NAME, token, {
+    store.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.COOKIE_SECURE === "true",
@@ -112,7 +128,7 @@ export async function createSession(
 export async function destroySession() {
   try {
     const store = await cookies();
-    store.set(COOKIE_NAME, "", {
+    store.set(SESSION_COOKIE_NAME, "", {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.COOKIE_SECURE === "true",
@@ -129,17 +145,7 @@ export async function getSessionUser(req?: Request | null): Promise<SessionUser 
 
   // 1. Kiểm tra Header Authorization & Cookie từ request truyền vào
   if (req) {
-    const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-      token = authHeader.substring(7).trim();
-    }
-    if (!token) {
-      const cookieHeader = req.headers.get("cookie");
-      if (cookieHeader) {
-        const match = cookieHeader.match(new RegExp(`${COOKIE_NAME}=([^;]+)`));
-        if (match) token = match[1];
-      }
-    }
+    token = extractTokenFromRequestHeaders(req);
   }
 
   // 2. Kiểm tra Header Authorization từ next/headers
@@ -159,7 +165,7 @@ export async function getSessionUser(req?: Request | null): Promise<SessionUser 
   if (!token) {
     try {
       const store = await cookies();
-      token = store.get(COOKIE_NAME)?.value;
+      token = store.get(SESSION_COOKIE_NAME)?.value;
     } catch {
       // cookies() có thể ném exception
     }
@@ -167,8 +173,10 @@ export async function getSessionUser(req?: Request | null): Promise<SessionUser 
 
   if (!token) return null;
 
+  const secretBytes = getAuthSecretBytes();
+
   try {
-    const { payload } = await jwtVerify(token, SECRET);
+    const { payload } = await jwtVerify(token, secretBytes);
     if (!payload.sub) return null;
 
     const user = await prisma.user.findUnique({

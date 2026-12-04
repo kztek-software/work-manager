@@ -1,14 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
+export const GET = withApiAuth(async (_req: NextRequest, _ctx, user) => {
 
   // Lấy các dự án user có quyền truy cập
   const projects = await prisma.project.findMany({
@@ -144,4 +140,4 @@ export async function GET() {
       unassigned: unassignedTasks.length,
     },
   });
-}
+});

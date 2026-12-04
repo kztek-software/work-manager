@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
+import { hasPermission } from "@/lib/permissions-server";
 import {
   testNotionConnection,
   getNotionDatabases,
@@ -13,9 +14,14 @@ const notionRequestSchema = z.object({
   databaseId: z.string().optional(),
 });
 
-export async function POST(req: NextRequest) {
+export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
   try {
-    await requireUser();
+    if ((user.role || "").toUpperCase() === "VIEWER" || !(await hasPermission(user.role, "tasks.create"))) {
+      return NextResponse.json(
+        { error: "Tài khoản không có quyền kết nối và nhập công việc từ Notion", code: "FORBIDDEN" },
+        { status: 403 }
+      );
+    }
 
     const body = await req.json().catch(() => null);
     const parsed = notionRequestSchema.safeParse(body);
@@ -29,7 +35,6 @@ export async function POST(req: NextRequest) {
 
     const { action, apiKey, databaseId } = parsed.data;
 
-    // 1. Kiểm tra kết nối token
     if (action === "test") {
       const result = await testNotionConnection(apiKey);
       if (!result.success) {
@@ -38,7 +43,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(result);
     }
 
-    // 2. Lấy danh sách database
     if (action === "databases") {
       const result = await getNotionDatabases(apiKey);
       if (!result.success) {
@@ -47,7 +51,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(result);
     }
 
-    // 3. Lấy danh sách tasks từ database được chọn
     if (action === "tasks") {
       if (!databaseId) {
         return NextResponse.json(
@@ -64,7 +67,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: "Action không hỗ trợ" }, { status: 400 });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Lỗi máy chủ nội bộ";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error("POST /api/integrations/notion error:", err);
+    return NextResponse.json({ error: "Lỗi máy chủ nội bộ" }, { status: 500 });
   }
-}
+});

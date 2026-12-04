@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import {
   PERMISSION_CATEGORIES,
   ALL_PERMISSION_KEYS,
 } from "@/lib/permissions";
-import { checkUserPermission, ensureDefaultRoles, invalidateRolePermissionsCache } from "@/lib/permissions-server";
+import { ensureDefaultRoles, invalidateRolePermissionsCache } from "@/lib/permissions-server";
 
 const createRoleSchema = z.object({
   key: z
@@ -20,22 +20,13 @@ const createRoleSchema = z.object({
   permissions: z.array(z.string()),
 });
 
-// GET /api/roles — Lấy danh sách vai trò và ma trận quyền
-export async function GET() {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-
-  // Khởi tạo các vai trò mẫu nếu DB rỗng
+export const GET = withApiAuth(async () => {
   await ensureDefaultRoles();
 
-  // 3 query độc lập — chạy song song thay vì tuần tự
   const [roleDefs, users, members] = await Promise.all([
     prisma.roleDefinition.findMany({
       orderBy: [{ isSystem: "desc" }, { createdAt: "asc" }],
     }),
-    // Đếm số lượng thành viên đang giữ từng vai trò
     prisma.user.findMany({ select: { role: true } }),
     prisma.projectMember.findMany({ select: { role: true } }),
   ]);
@@ -75,58 +66,56 @@ export async function GET() {
     categories: PERMISSION_CATEGORIES,
     allPermissions: ALL_PERMISSION_KEYS,
   });
-}
+});
 
-// POST /api/roles — Tạo vai trò tùy chỉnh mới
-export async function POST(req: NextRequest) {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-  const permCheck = await checkUserPermission(user.id, "roles.manage", undefined, user.role);
-  if (!permCheck.allowed) {
-    return NextResponse.json({ error: "Chỉ Quản trị viên mới có quyền tạo vai trò mới" }, { status: 403 });
-  }
+export const POST = withApiAuth(
+  async (req: NextRequest) => {
+    const body = await req.json().catch(() => null);
+    const parsed = createRoleSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "Dữ liệu vai trò không hợp lệ" },
+        { status: 400 }
+      );
+    }
 
-  const body = await req.json().catch(() => null);
-  const parsed = createRoleSchema.safeParse(body);
-  if (!parsed.success) {
+    const key = parsed.data.key.toUpperCase();
+    const existing = await prisma.roleDefinition.findUnique({ where: { key } });
+    if (existing) {
+      return NextResponse.json(
+        { error: `Mã vai trò "${key}" đã tồn tại trong hệ thống` },
+        { status: 409 }
+      );
+    }
+
+    invalidateRolePermissionsCache();
+
+    const newRole = await prisma.roleDefinition.create({
+      data: {
+        key,
+        name: parsed.data.name,
+        description: parsed.data.description,
+        color: parsed.data.color,
+        isSystem: false,
+        permissions: JSON.stringify(parsed.data.permissions),
+      },
+    });
+
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "Dữ liệu vai trò không hợp lệ" },
-      { status: 400 }
+      {
+        role: {
+          id: newRole.id,
+          key: newRole.key,
+          name: newRole.name,
+          description: newRole.description,
+          color: newRole.color,
+          isSystem: newRole.isSystem,
+          permissions: parsed.data.permissions,
+          userCount: 0,
+        },
+      },
+      { status: 201 }
     );
-  }
-
-  const key = parsed.data.key.toUpperCase();
-  const existing = await prisma.roleDefinition.findUnique({ where: { key } });
-  if (existing) {
-    return NextResponse.json({ error: `Mã vai trò "${key}" đã tồn tại trong hệ thống` }, { status: 409 });
-  }
-
-  // Xóa cache khi tạo role mới để không ảnh hưởng tới lookup cũ
-  invalidateRolePermissionsCache();
-
-  const newRole = await prisma.roleDefinition.create({
-    data: {
-      key,
-      name: parsed.data.name,
-      description: parsed.data.description,
-      color: parsed.data.color,
-      isSystem: false,
-      permissions: JSON.stringify(parsed.data.permissions),
-    },
-  });
-
-  return NextResponse.json({
-    role: {
-      id: newRole.id,
-      key: newRole.key,
-      name: newRole.name,
-      description: newRole.description,
-      color: newRole.color,
-      isSystem: newRole.isSystem,
-      permissions: parsed.data.permissions,
-      userCount: 0,
-    },
-  }, { status: 201 });
-}
+  },
+  { requiredPermission: "roles.manage" }
+);

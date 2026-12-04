@@ -1,23 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
-import { canCreateTask } from "@/lib/permissions";
 import { notifyTaskAssigned } from "@/lib/notifications";
 import { checkUserPermission } from "@/lib/permissions-server";
-import { TASK_INCLUDE, requireAuthUser } from "@/lib/task-activity";
+import { TASK_INCLUDE } from "@/lib/task-activity";
 import {
   TASK_STATUS_VALUES,
   parseOptionalDateInput,
   resolveTaskLifecycleTransition,
 } from "@/lib/task-lifecycle";
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
-  const user = await requireUser(_req);
+export const GET = withApiAuth<{ projectId: string }>(
+  async (_req: NextRequest, { params }, user) => {
   const { projectId } = await params;
 
   const member = await prisma.projectMember.findUnique({
@@ -61,7 +57,7 @@ export async function GET(
     members,
     currentRole: member?.role ?? (user.role === "ADMIN" ? "OWNER" : "MEMBER"),
   });
-}
+});
 
 const createTaskSchema = z.object({
   title: z.string().min(1).max(200),
@@ -98,15 +94,17 @@ const createTaskSchema = z.object({
     .optional(),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const POST = withApiAuth<{ projectId: string }>(
+  async (req: NextRequest, { params }, user) => {
   try {
-    const auth = await requireAuthUser(req);
-    if (!auth.ok) return auth.response;
-    const { user } = auth;
     const { projectId } = await params;
+
+    if ((user.role || "").toUpperCase() === "VIEWER") {
+      return NextResponse.json(
+        { error: "Tài khoản Người xem (VIEWER) không có quyền tạo công việc mới", code: "FORBIDDEN_VIEWER" },
+        { status: 403 }
+      );
+    }
 
     const permCheck = await checkUserPermission(user.id, "tasks.create", projectId, user.role);
     if (!permCheck.allowed) {
@@ -254,11 +252,11 @@ export async function POST(
     }
 
     return NextResponse.json({ task }, { status: 201 });
-  } catch (err: any) {
+  } catch (err) {
     console.error("POST /api/projects/[projectId]/tasks error:", err);
     return NextResponse.json(
-      { error: err.message || "Đã xảy ra lỗi khi tạo công việc mới" },
+      { error: "Đã xảy ra lỗi khi tạo công việc mới" },
       { status: 500 }
     );
   }
-}
+});

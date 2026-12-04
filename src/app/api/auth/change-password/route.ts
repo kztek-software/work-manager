@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, verifyPassword, createSession } from "@/lib/auth";
+import { hashPassword, verifyPassword, createSession, SESSION_COOKIE_NAME } from "@/lib/auth";
 import { withApiAuth } from "@/lib/api-guard";
 
 const schema = z.object({
@@ -42,11 +42,11 @@ export const POST = withApiAuth(
       select: { id: true, tokenVersion: true, role: true },
     });
 
-    // Cấp phiên mới tương ứng với tokenVersion vừa cập nhật
-    const newToken = await createSession(updated.id, updated.tokenVersion, updated.role);
+    // Cấp phiên mới tương ứng với tokenVersion vừa cập nhật và mustChangePassword: false
+    const newToken = await createSession(updated.id, updated.tokenVersion, updated.role, false);
 
     const res = NextResponse.json({ ok: true, token: newToken });
-    res.cookies.set("flowboard_session", newToken, {
+    res.cookies.set(SESSION_COOKIE_NAME, newToken, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.COOKIE_SECURE === "true",

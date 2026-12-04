@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
 import { resolveTaskLifecycleTransition } from "@/lib/task-lifecycle";
 import {
   mapNotionStatusToKztek,
   mapNotionPriorityToKztek,
-  type NotionTaskItem,
 } from "@/lib/notion";
 
 const importSchema = z.object({
@@ -25,19 +24,23 @@ const importSchema = z.object({
   sprintId: z.string().nullable().optional(),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const POST = withApiAuth<{ projectId: string }>(
+  async (req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser();
     const { projectId } = await params;
+
+    if ((user.role || "").toUpperCase() === "VIEWER") {
+      return NextResponse.json(
+        { error: "Tài khoản Người xem (VIEWER) không có quyền nhập dữ liệu công việc", code: "FORBIDDEN_VIEWER" },
+        { status: 403 }
+      );
+    }
 
     const member = await prisma.projectMember.findUnique({
       where: { projectId_userId: { projectId, userId: user.id } },
     });
-    if (!member) {
-      return NextResponse.json({ error: "Không có quyền truy cập dự án này" }, { status: 403 });
+    if ((!member || member.role.toUpperCase() === "VIEWER") && user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Không có quyền thao tác trên dự án này" }, { status: 403 });
     }
 
     const body = await req.json().catch(() => null);
@@ -142,7 +145,7 @@ export async function POST(
       tasks: createdTasks,
     });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Lỗi khi import dữ liệu Notion";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error("POST /api/projects/[projectId]/notion/import error:", err);
+    return NextResponse.json({ error: "Lỗi khi import dữ liệu Notion" }, { status: 500 });
   }
-}
+});
