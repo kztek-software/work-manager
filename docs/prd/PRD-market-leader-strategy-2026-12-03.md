@@ -27,7 +27,7 @@ Tài liệu này xác lập chiến lược nâng cấp sản phẩm từ một 
 
 ## 2. Kiểm Kê Trung Thực Hệ Sinh Thái Hiện Tại Trên 5 Bề Mặt Ứng Dụng
 
-Kết quả kiểm toán trực tiếp mã nguồn (`src/`, `prisma/`, `desktop/`, `windows-tools/`, `mobile/`) xác nhận hệ thống đang vận hành trên CSDL quan hệ **PostgreSQL 17** với **21 bảng dữ liệu (Prisma models)** trong `prisma/schema.prisma` (`User`, `UserNotificationPreference`, `Team`, `RoleDefinition`, `Notification`, `Project`, `ProjectMember`, `Sprint`, `Task`, `Label`, `TaskLabel`, `Subtask`, `Comment`, `Activity`, `CustomerTicket`, `TicketComment`, `Attachment`, `SystemSetting`, `DiscordMessageLog`, `ZaloMessageLog`, `ZaloLinkCode`) và **57 REST API Route Handlers** dưới `src/app/api/`.
+Kết quả kiểm toán trực tiếp mã nguồn (`src/`, `prisma/`, `desktop/`, `windows-tools/`, `mobile/`) xác nhận hệ thống đang vận hành trên CSDL quan hệ **PostgreSQL 17** với **21 bảng dữ liệu (Prisma models)** trong `prisma/schema.prisma` (`User`, `UserNotificationPreference`, `Team`, `RoleDefinition`, `Notification`, `Project`, `ProjectMember`, `Sprint`, `Task`, `Label`, `TaskLabel`, `Subtask`, `Comment`, `Activity`, `CustomerTicket`, `TicketComment`, `Attachment`, `SystemSetting`, `DiscordMessageLog`, `ZaloMessageLog`, `ZaloLinkCode`) và **61 REST API Route Handlers** dưới `src/app/api/`.
 
 | STT | Bề mặt ứng dụng | Đường dẫn mã nguồn xác thực (`CONFIRMED`) | Các phân hệ & tính năng thực tế đang hoạt động | Mức độ hoàn thiện hiện tại |
 |---|---|---|---|---|

@@ -2,7 +2,7 @@
 task: market-leader-audit-and-roadmap
 created: 2026-12-04
 updated: 2026-12-04
-status: in_progress
+status: done
 workflow: WF-FEATURE
 priority: P1
 ---
@@ -38,7 +38,7 @@ Thực hiện đợt kiểm toán toàn diện (Read-Only đối với source co
 | 2.1 | Ước lượng nguồn lực (`man-days`), phân bổ đội ngũ, lập ma trận ưu tiên đầu tư (Quick Wins → Competitive Parity → Market-Leader Moat) & quản trị rủi ro triển khai | `engineering-manager` | ✅ | `steps/STEP-2.1-em-resource-and-priority-plan.md` | 2026-12-04 07:07 |
 | 2.2 | Lập **Master Implementation Plan chi tiết thực thi** tách bạch cho **5 loại ứng dụng** (Web App Core, Mobile Responsive Web, Desktop App, Native Mobile C# Avalonia, Customer Ticket Portal) theo đủ **3 trục (Tính năng / UI / UX)**, chia Phases/Sprints, dependencies & KPI nghiệm thu | `project-manager` | ✅ | `steps/STEP-2.2-pjm-detailed-multi-app-plan.md` | 2026-12-04 08:05 |
 | 2.3 | Thẩm định cấp điều hành (CTO Two-Eyes Review): rà soát chiến lược thương mại & kiến trúc đích, chốt lộ trình đầu tư vươn lên vị thế Top 1 thị trường và ban hành `ADR-002` | `cto` | ✅ | `steps/STEP-2.3-cto-strategic-approval-adr.md` | 2026-12-04 08:16 |
-| 2.4 | Kiểm định độc lập chất lượng hồ sơ tài liệu (5 trục nội dung, cấu trúc, độ chi tiết thực chiến chống sơ sài R15, dẫn chứng code thật và xuất bản `.docx`/`.pdf` theo Rule R1) | `documentation-reviewer` | ⬜ | `steps/STEP-2.4-doc-reviewer-quality-gate.md` | - |
+| 2.4 | Kiểm định độc lập chất lượng hồ sơ tài liệu (5 trục nội dung, cấu trúc, độ chi tiết thực chiến chống sơ sài R15, dẫn chứng code thật và xuất bản `.docx`/`.pdf` theo Rule R1) | `documentation-reviewer` | ✅ | `steps/STEP-2.4-doc-reviewer-quality-gate.md` | 2026-12-04 08:33 |
 
 ## Artifacts dự kiến (tổng)
 - [x] `docs/prd/PRD-market-leader-strategy-2026-12-03.md` (+ `.docx`, `.pdf`)
@@ -48,7 +48,7 @@ Thực hiện đợt kiểm toán toàn diện (Read-Only đối với source co
 - [x] `docs/planning/RESOURCE-ALLOCATION-market-leader-2026-12-03.md` (+ `.docx`, `.pdf`)
 - [x] `docs/planning/MASTER-PLAN-multi-app-roadmap-2026-12-03.md` (+ `.docx`, `.pdf`)
 - [x] `docs/architecture/ADR-002-market-leader-product-roadmap.md` (+ `.docx`, `.pdf`)
-- [ ] `docs/qa/DOC-REVIEW-market-leader-roadmap-2026-12-03.md` (+ `.docx`, `.pdf`)
+- [x] `docs/qa/DOC-REVIEW-market-leader-roadmap-2026-12-03.md` (+ `.docx`, `.pdf`)
 
 ## Blockers
 Không có
@@ -70,6 +70,7 @@ Không có
 | 2026-12-04 07:07 | Hoàn thành Bước 2.1: Định biên 4 Squads (`11.5 FTE`), ước lượng `1.040 MD` (+`156 MD` dự phòng), ma trận RICE & xuất bản `RESOURCE-ALLOCATION-market-leader-2026-12-03` kèm 3 biểu đồ PNG 300 DPI | engineering-manager |
 | 2026-12-04 08:05 | Hoàn thành Bước 2.2: Lập Master Implementation Plan 5 ứng dụng (`A1..A5`) × 3 trụ cột (`Features/UI/UX`), lộ trình 13 Sprints, 11 gói `PLAN-*` & 3 biểu đồ PNG 300 DPI | project-manager |
 | 2026-12-04 08:16 | Hoàn thành Bước 2.3: Thẩm định cấp điều hành (CTO Two-Eyes), phê duyệt Phương án C (`1.196 Net MD`), 7 lệnh `DEC-01..07`, 4 cổng `G0..G3`, 6 Kill-Switches & xuất bản `ADR-002` kèm 2 sơ đồ PNG 300 DPI | cto |
+| 2026-12-04 08:33 | Hoàn thành Bước 2.4 & Đóng Plan (`status: done`): Kiểm định độc lập 5 trục + Recipient Persona trên 7 hồ sơ (`108/108 file:line`, `20/20 PNG 300 DPI`, `0` LaTeX), cấp chứng nhận `APPROVED — PASS 100%` tại `DOC-REVIEW-market-leader-roadmap-2026-12-03` (`.md`/`.docx`/`.pdf`) | documentation-reviewer |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
