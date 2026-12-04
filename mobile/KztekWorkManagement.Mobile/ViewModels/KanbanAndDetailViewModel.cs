@@ -16,6 +16,7 @@ namespace KztekWorkManagement.Mobile.ViewModels
         private readonly Action _openCreateTask;
 
         private Project? _currentProject;
+        private TaskItem? _selectedTask;
         private string _selectedStatusTab = "TODO"; // TODO | IN_PROGRESS | IN_REVIEW | DONE | ALL
         private string _selectedPriority = "ALL";
         private string _searchKeyword = "";
@@ -30,6 +31,12 @@ namespace KztekWorkManagement.Mobile.ViewModels
                     _ = LoadTasksAsync();
                 }
             }
+        }
+
+        public TaskItem? SelectedTask
+        {
+            get => _selectedTask;
+            set => SetProperty(ref _selectedTask, value);
         }
 
         public string SelectedStatusTab
@@ -92,7 +99,11 @@ namespace KztekWorkManagement.Mobile.ViewModels
             CreateTaskCommand = new RelayCommand(() => _openCreateTask());
             SelectTaskCommand = new RelayCommand<TaskItem>((t) =>
             {
-                if (t != null) _openTaskDetail(t);
+                if (t != null)
+                {
+                    SelectedTask = t;
+                    _openTaskDetail(t);
+                }
             });
             SetStatusTabCommand = new RelayCommand<string>((tab) =>
             {
@@ -125,6 +136,7 @@ namespace KztekWorkManagement.Mobile.ViewModels
                 if (projects.Count > 0)
                 {
                     CurrentProject = projects[0];
+                    return;
                 }
             }
             await LoadTasksAsync();
@@ -157,12 +169,12 @@ namespace KztekWorkManagement.Mobile.ViewModels
             }
         }
 
-        private void ApplyFilter()
+        public void ApplyFilter()
         {
             DisplayedTasks.Clear();
-            var q = SearchKeyword.Trim().ToLower();
+            var q = SearchKeyword.Trim().ToLowerInvariant();
 
-            var matches = AllTasks.AsEnumerable();
+            var matches = AllTasks.Where(t => !t.IsCancelled);
 
             if (SelectedStatusTab != "ALL")
             {
@@ -177,9 +189,9 @@ namespace KztekWorkManagement.Mobile.ViewModels
             if (!string.IsNullOrEmpty(q))
             {
                 matches = matches.Where(t =>
-                    t.Title.ToLower().Contains(q) ||
+                    t.Title.ToLowerInvariant().Contains(q) ||
                     t.Number.ToString().Contains(q) ||
-                    (t.Assignee?.Name.ToLower().Contains(q) ?? false));
+                    (t.Assignee?.Name.ToLowerInvariant().Contains(q) ?? false));
             }
 
             foreach (var t in matches)
@@ -228,7 +240,8 @@ namespace KztekWorkManagement.Mobile.ViewModels
             {
                 if (Task != null && !string.IsNullOrEmpty(_projectId) && !string.IsNullOrEmpty(newStatus))
                 {
-                    await _taskService.UpdateTaskStatusAsync(_projectId, Task.Id, newStatus);
+                    var updated = await _taskService.UpdateTaskStatusAsync(_projectId, Task.Id, newStatus);
+                    Task = updated ?? Task;
                     Task.Status = newStatus;
                     OnPropertyChanged(nameof(Task));
                 }

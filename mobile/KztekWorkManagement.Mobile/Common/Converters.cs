@@ -11,17 +11,18 @@ namespace KztekWorkManagement.Mobile.Common
 
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            var status = value?.ToString()?.ToUpper() ?? "";
+            var status = value?.ToString()?.ToUpperInvariant() ?? "";
             return status switch
             {
-                "TODO" => new SolidColorBrush(Color.Parse("#3B82F6")), // Blue
-                "IN_PROGRESS" => new SolidColorBrush(Color.Parse("#F05922")), // KZTEK Orange
-                "IN_REVIEW" => new SolidColorBrush(Color.Parse("#8B5CF6")), // Purple
-                "DONE" => new SolidColorBrush(Color.Parse("#10B981")), // Green
-                "OPEN" => new SolidColorBrush(Color.Parse("#EF4444")), // Red
-                "TRIAGED" => new SolidColorBrush(Color.Parse("#F59E0B")), // Yellow
-                "RESOLVED" => new SolidColorBrush(Color.Parse("#10B981")), // Green
-                _ => new SolidColorBrush(Color.Parse("#64748B")) // Slate
+                "TODO" => new SolidColorBrush(Color.Parse("#2563EB")),
+                "IN_PROGRESS" => new SolidColorBrush(Color.Parse("#D94814")), // WCAG AA KZTEK Orange
+                "IN_REVIEW" => new SolidColorBrush(Color.Parse("#7C3AED")),
+                "DONE" => new SolidColorBrush(Color.Parse("#059669")),
+                "CANCELLED" => new SolidColorBrush(Color.Parse("#64748B")),
+                "OPEN" => new SolidColorBrush(Color.Parse("#DC2626")),
+                "TRIAGED" => new SolidColorBrush(Color.Parse("#D97706")),
+                "RESOLVED" => new SolidColorBrush(Color.Parse("#059669")),
+                _ => new SolidColorBrush(Color.Parse("#64748B"))
             };
         }
 
@@ -34,15 +35,28 @@ namespace KztekWorkManagement.Mobile.Common
 
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            var priority = value?.ToString()?.ToUpper() ?? "";
+            var priority = value?.ToString()?.ToUpperInvariant() ?? "";
             return priority switch
             {
-                "URGENT" => new SolidColorBrush(Color.Parse("#EF4444")),
-                "HIGH" => new SolidColorBrush(Color.Parse("#F59E0B")),
-                "MEDIUM" => new SolidColorBrush(Color.Parse("#3B82F6")),
-                "LOW" => new SolidColorBrush(Color.Parse("#10B981")),
+                "URGENT" => new SolidColorBrush(Color.Parse("#DC2626")),
+                "HIGH" => new SolidColorBrush(Color.Parse("#D97706")),
+                "MEDIUM" => new SolidColorBrush(Color.Parse("#2563EB")),
+                "LOW" => new SolidColorBrush(Color.Parse("#059669")),
                 _ => new SolidColorBrush(Color.Parse("#64748B"))
             };
+        }
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
+    }
+
+    public class TicketCanResolveConverter : IValueConverter
+    {
+        public static readonly TicketCanResolveConverter Instance = new();
+
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            var status = value?.ToString()?.ToUpperInvariant() ?? "";
+            return !string.IsNullOrEmpty(status) && status != "RESOLVED" && status != "CLOSED" && status != "CANCELLED";
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();
@@ -87,8 +101,8 @@ namespace KztekWorkManagement.Mobile.Common
             if (string.IsNullOrEmpty(name)) return "K";
 
             var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
-            return $"{parts[0][0]}{parts[^1][0]}".ToUpper();
+            if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpperInvariant();
+            return $"{parts[0][0]}{parts[^1][0]}".ToUpperInvariant();
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotImplementedException();

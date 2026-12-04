@@ -10,23 +10,38 @@
 
       <!-- Profile Header Card -->
       <Border Classes="kz-card" Padding="20">
-        <Grid ColumnDefinitions="Auto,*" Margin="0,4">
+        <Grid ColumnDefinitions="Auto,*" Margin="0,4" VerticalAlignment="Center">
           <!-- Avatar -->
-          <Border Grid.Column="0" Background="{DynamicResource KzPrimary}" Width="56" Height="56" CornerRadius="28" Margin="0,0,16,0">
-            <TextBlock Text="{Binding CurrentUser.Name, Converter={x:Static conv:StringToInitialsConverter.Instance}}" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Border Grid.Column="0" Background="{DynamicResource KzPrimary}" Width="56" Height="56" CornerRadius="28" Margin="0,0,16,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding CurrentUser.Name, Converter={x:Static conv:StringToInitialsConverter.Instance}}" FontSize="20" FontWeight="Bold"
+                       Foreground="{DynamicResource KzTextOnPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
 
           <!-- User Info -->
           <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-            <TextBlock Text="{Binding CurrentUser.Name, FallbackValue='Quản trị viên KZTEK'}" FontSize="16" FontWeight="Bold" />
-            <TextBlock Text="{Binding CurrentUser.Email, FallbackValue='admin@kztek.net'}" FontSize="13" Foreground="{DynamicResource KzTextSecondary}" />
-            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
-              <Border Background="{DynamicResource KzAccentLight}" CornerRadius="4" Padding="6,2">
-                <TextBlock Text="{Binding CurrentUser.Role, FallbackValue='ADMIN'}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource KzAccent}" />
+            <TextBlock Text="{Binding CurrentUser.Name, FallbackValue='Nhân sự KZTEK'}" FontSize="16" FontWeight="Bold" />
+            <TextBlock Text="{Binding CurrentUser.Email, FallbackValue='Chưa đăng nhập'}" FontSize="13" Foreground="{DynamicResource KzTextSecondary}" />
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0" VerticalAlignment="Center">
+              <Border Background="{DynamicResource KzAccentLight}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CurrentUser.Role, FallbackValue='MEMBER'}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource KzAccent}" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{Binding CurrentUser.Title, FallbackValue='System Administrator'}" FontSize="11" Foreground="{DynamicResource KzTextMuted}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding CurrentUser.Title, FallbackValue='KZTEK Workspace'}" FontSize="11" Foreground="{DynamicResource KzTextMuted}" VerticalAlignment="Center" />
             </StackPanel>
           </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Appearance Theme Card (Light / Obsidian Dark) -->
+      <Border Classes="kz-card" Padding="20">
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+            <TextBlock Text="Chế độ Giao diện (Light / Obsidian Dark)" FontSize="15" FontWeight="Bold" />
+            <TextBlock Text="Đồng bộ tức thì qua DynamicResource chuẩn WCAG 2.1 AA" FontSize="12" Foreground="{DynamicResource KzTextSecondary}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="kz-btn-outline" Command="{Binding ToggleThemeCommand}"
+                  HotKey="Alt+T" ToolTip.Tip="Chuyển đổi Sáng / Tối (Alt+T)" Padding="12,8" MinHeight="40" VerticalAlignment="Center">
+            <TextBlock Text="Đổi Sáng/Tối" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </Button>
         </Grid>
       </Border>
 
@@ -39,11 +54,12 @@
           <TextBox Classes="kz-input" Text="{Binding ServerUrl, Mode=TwoWay}" Watermark="http://localhost:3000 hoặc IP máy chủ..." />
 
           <!-- Status Message -->
-          <TextBlock Text="{Binding StatusMessage}" Foreground="#10B981" FontSize="12" FontWeight="SemiBold"
+          <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource KzSuccessForeground}" FontSize="12" FontWeight="SemiBold"
                      IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-          <Button Classes="kz-btn-primary" Command="{Binding SaveServerUrlCommand}">
-            <TextBlock Text="Lưu địa chỉ máy chủ" />
+          <Button Classes="kz-btn-primary" Command="{Binding SaveServerUrlCommand}"
+                  HotKey="Ctrl+S" ToolTip.Tip="Lưu cấu hình máy chủ (Ctrl+S)" HorizontalAlignment="Stretch">
+            <TextBlock Text="Lưu địa chỉ máy chủ (Ctrl+S)" Foreground="{DynamicResource KzTextOnPrimary}" VerticalAlignment="Center" />
           </Button>
         </StackPanel>
       </Border>
@@ -52,20 +68,20 @@
       <Border Classes="kz-card" Padding="20">
         <StackPanel Spacing="8">
           <TextBlock Text="Thông tin ứng dụng" FontSize="15" FontWeight="Bold" />
-          <Grid ColumnDefinitions="*,Auto" Margin="0,4">
-            <TextBlock Grid.Column="0" Text="Phiên bản Mobile" FontSize="13" Foreground="{DynamicResource KzTextSecondary}" />
-            <TextBlock Grid.Column="1" Text="3.0.0 (Avalonia Cross-Platform)" FontSize="13" FontWeight="SemiBold" />
+          <Grid ColumnDefinitions="*,Auto" Margin="0,4" VerticalAlignment="Center">
+            <TextBlock Grid.Column="0" Text="Phiên bản Mobile" FontSize="13" Foreground="{DynamicResource KzTextSecondary}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="3.1.0 (Avalonia 11.0.10)" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
           </Grid>
-          <Grid ColumnDefinitions="*,Auto" Margin="0,4">
-            <TextBlock Grid.Column="0" Text="Nhà phát triển" FontSize="13" Foreground="{DynamicResource KzTextSecondary}" />
-            <TextBlock Grid.Column="1" Text="KZTEK Engineering" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource KzPrimary}" />
+          <Grid ColumnDefinitions="*,Auto" Margin="0,4" VerticalAlignment="Center">
+            <TextBlock Grid.Column="0" Text="Nhà phát triển" FontSize="13" Foreground="{DynamicResource KzTextSecondary}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="KZTEK Engineering" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource KzPrimary}" VerticalAlignment="Center" />
           </Grid>
         </StackPanel>
       </Border>
 
       <!-- Logout Button -->
-      <Button Classes="kz-btn-outline" Command="{Binding LogoutCommand}" Margin="0,8,0,0">
-        <TextBlock Text="Đăng xuất tài khoản" Foreground="#EF4444" FontWeight="Bold" />
+      <Button Classes="kz-btn-danger-outline" Command="{Binding LogoutCommand}" Margin="0,8,0,0" HorizontalAlignment="Stretch">
+        <TextBlock Text="Đăng xuất tài khoản" Foreground="{DynamicResource KzDangerForeground}" FontWeight="Bold" VerticalAlignment="Center" />
       </Button>
 
     </StackPanel>

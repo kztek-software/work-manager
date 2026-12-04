@@ -97,21 +97,22 @@ namespace KztekWorkManagement.Mobile.ViewModels
                 {
                     CurrentProject = projects[0];
                     var allTasks = await _taskService.GetTasksAsync(CurrentProject.Id);
+                    var activeTasks = allTasks.Where(t => !t.IsCancelled).ToList();
 
-                    TodoCount = allTasks.Count(t => t.Status == "TODO" || t.Status == "BACKLOG");
-                    InProgressCount = allTasks.Count(t => t.Status == "IN_PROGRESS" || t.Status == "IN_REVIEW");
-                    DoneCount = allTasks.Count(t => t.Status == "DONE");
-                    UrgentCount = allTasks.Count(t => t.Priority == "URGENT" || t.Priority == "HIGH");
+                    TodoCount = activeTasks.Count(t => t.Status == "TODO" || t.Status == "BACKLOG");
+                    InProgressCount = activeTasks.Count(t => t.Status == "IN_PROGRESS" || t.Status == "IN_REVIEW");
+                    DoneCount = activeTasks.Count(t => t.Status == "DONE");
+                    UrgentCount = activeTasks.Count(t => (t.Priority == "URGENT" || t.Priority == "HIGH") && t.Status != "DONE");
 
                     UrgentTasks.Clear();
-                    foreach (var t in allTasks.Where(t => t.Priority == "URGENT" || t.Priority == "HIGH").Take(5))
+                    foreach (var t in activeTasks.Where(t => (t.Priority == "URGENT" || t.Priority == "HIGH") && t.Status != "DONE").Take(5))
                     {
                         UrgentTasks.Add(t);
                     }
 
                     var currentUserId = _authService.CurrentUser?.Id;
                     MyAssignedTasks.Clear();
-                    foreach (var t in allTasks.Where(t => t.AssigneeId == currentUserId || string.IsNullOrEmpty(t.AssigneeId)).Take(5))
+                    foreach (var t in activeTasks.Where(t => t.AssigneeId == currentUserId || string.IsNullOrEmpty(t.AssigneeId)).Take(5))
                     {
                         MyAssignedTasks.Add(t);
                     }
@@ -133,9 +134,16 @@ namespace KztekWorkManagement.Mobile.ViewModels
         private readonly IProjectService _projectService;
         private readonly Action<Project> _onProjectSelected;
         private string _searchText = "";
+        private Project? _selectedProject;
 
         public ObservableCollection<Project> Projects { get; } = new();
         public ObservableCollection<Project> FilteredProjects { get; } = new();
+
+        public Project? SelectedProject
+        {
+            get => _selectedProject;
+            set => SetProperty(ref _selectedProject, value);
+        }
 
         public string SearchText
         {
@@ -197,10 +205,10 @@ namespace KztekWorkManagement.Mobile.ViewModels
         private void ApplyFilter()
         {
             FilteredProjects.Clear();
-            var q = SearchText.Trim().ToLower();
+            var q = SearchText.Trim().ToLowerInvariant();
             var matches = string.IsNullOrEmpty(q)
                 ? Projects
-                : Projects.Where(p => p.Name.ToLower().Contains(q) || p.Key.ToLower().Contains(q));
+                : Projects.Where(p => p.Name.ToLowerInvariant().Contains(q) || p.Key.ToLowerInvariant().Contains(q));
 
             foreach (var p in matches)
             {

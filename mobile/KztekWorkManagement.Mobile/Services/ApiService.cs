@@ -31,7 +31,7 @@ namespace KztekWorkManagement.Mobile.Services
         public string BaseUrl
         {
             get => _baseUrl;
-            set => _baseUrl = value.TrimEnd('/');
+            set => _baseUrl = (value ?? "http://localhost:3000").Trim().TrimEnd('/');
         }
 
         public string? AuthToken
@@ -41,11 +41,13 @@ namespace KztekWorkManagement.Mobile.Services
         }
 
         public ApiService()
+            : this(new HttpClient { Timeout = TimeSpan.FromSeconds(15) })
         {
-            _httpClient = new HttpClient
-            {
-                Timeout = TimeSpan.FromSeconds(15)
-            };
+        }
+
+        public ApiService(HttpClient httpClient)
+        {
+            _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         }
 
         private void PrepareHeaders(HttpRequestMessage request)
@@ -71,6 +73,7 @@ namespace KztekWorkManagement.Mobile.Services
             }
 
             var content = await response.Content.ReadAsStringAsync();
+            if (string.IsNullOrWhiteSpace(content)) return default;
             return JsonSerializer.Deserialize<T>(content, _jsonOptions);
         }
 

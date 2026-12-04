@@ -111,8 +111,26 @@ namespace KztekWorkManagement.Mobile.Models
         [JsonPropertyName("creator")]
         public User? Creator { get; set; }
 
+        [JsonPropertyName("contactName")]
+        public string? ContactName { get; set; }
+
+        [JsonPropertyName("contactPhone")]
+        public string? ContactPhone { get; set; }
+
+        [JsonPropertyName("startedAt")]
+        public DateTime? StartedAt { get; set; }
+
         [JsonPropertyName("dueDate")]
         public DateTime? DueDate { get; set; }
+
+        [JsonPropertyName("completedAt")]
+        public DateTime? CompletedAt { get; set; }
+
+        [JsonPropertyName("cancelledAt")]
+        public DateTime? CancelledAt { get; set; }
+
+        [JsonPropertyName("cancelReason")]
+        public string? CancelReason { get; set; }
 
         [JsonPropertyName("createdAt")]
         public DateTime CreatedAt { get; set; }
@@ -136,12 +154,41 @@ namespace KztekWorkManagement.Mobile.Models
         public string AssigneeColor => Assignee?.AvatarColor ?? "#94A3B8";
 
         [JsonIgnore]
+        public string StartedAtFormatted => StartedAt.HasValue ? StartedAt.Value.ToString("dd/MM/yyyy HH:mm") : "Chưa bắt đầu";
+
+        [JsonIgnore]
         public string DueDateFormatted => DueDate.HasValue ? DueDate.Value.ToString("dd/MM/yyyy") : "Không hạn";
+
+        [JsonIgnore]
+        public bool IsCancelled => string.Equals(Status, "CANCELLED", StringComparison.OrdinalIgnoreCase);
+
+        [JsonIgnore]
+        public bool HasContactInfo => !string.IsNullOrWhiteSpace(ContactName) || !string.IsNullOrWhiteSpace(ContactPhone);
+
+        [JsonIgnore]
+        public string ContactDisplay
+        {
+            get
+            {
+                var hasName = !string.IsNullOrWhiteSpace(ContactName);
+                var hasPhone = !string.IsNullOrWhiteSpace(ContactPhone);
+                if (hasName && hasPhone) return $"{ContactName} ({ContactPhone})";
+                if (hasName) return ContactName!;
+                if (hasPhone) return ContactPhone!;
+                return "Không có";
+            }
+        }
     }
 
     public class TasksResponse
     {
         [JsonPropertyName("tasks")]
         public List<TaskItem>? Tasks { get; set; }
+    }
+
+    public class TaskSingleResponse
+    {
+        [JsonPropertyName("task")]
+        public TaskItem? Task { get; set; }
     }
 }

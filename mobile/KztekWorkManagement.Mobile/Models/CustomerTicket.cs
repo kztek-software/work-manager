@@ -52,6 +52,12 @@ namespace KztekWorkManagement.Mobile.Models
         public List<CustomerTicket>? Tickets { get; set; }
     }
 
+    public class TicketSingleResponse
+    {
+        [JsonPropertyName("ticket")]
+        public CustomerTicket? Ticket { get; set; }
+    }
+
     public class NotificationItem
     {
         [JsonPropertyName("id")]
@@ -80,5 +86,14 @@ namespace KztekWorkManagement.Mobile.Models
 
         [JsonPropertyName("unreadCount")]
         public int UnreadCount { get; set; }
+    }
+
+    public class NotificationPatchResponse
+    {
+        [JsonPropertyName("ok")]
+        public bool Ok { get; set; }
+
+        [JsonPropertyName("unreadCount")]
+        public int? UnreadCount { get; set; }
     }
 }

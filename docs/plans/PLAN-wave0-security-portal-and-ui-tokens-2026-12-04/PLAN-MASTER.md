@@ -37,8 +37,8 @@ Triển khai trọn vẹn gói mã nguồn đầu tiên **`PLAN-01` (`Wave 0 / S
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
 |---|------|-------|--------|-----------|-----------------|
 | 2.1 | Thực thi `A1-FEAT-01`, `A5-FEAT-01` & phần API `A4-FEAT-01`: Khóa `POST /api/attachments`, xây `Scoped Public Upload Token` + `POST /api/upload/public`, chặn `VIEWER` sửa Ticket, `middleware.ts` + `withApiAuth` đủ `61/61` routes, khử XSS `rich-markdown.tsx`, mở `GET` Task & `PATCH` Notifications cho Mobile, gỡ `ignoreBuildErrors` đạt `tsc=0` + `Vitest` tests | `senior-developer` | ✅ | `steps/STEP-2.1-sd-backend-auth-portal-tsc.md` | 2026-12-04 18:54 |
-| 2.2 | *(Song song `∥` với 2.3)* Thực thi `A1-UI/UX-01`, `A2-FEAT/UI-01`, `A3-UI-01`, `A5-UI-01`: Đồng bộ `.dark`, nâng `#D94814` AA & tách `danger #DC2626`, sửa chữ trắng `ticket-drawer.tsx`, thay `confirm/alert` bằng `KzConfirmPopover` + `<kbd>` R14.2, sửa `users/page.tsx` `Auto-Size *` R14.3, nâng vùng chạm `A2 ≥ 44px` + `manifest.json`, đồng bộ Light/Dark & `cancelReason` trên `/desktop` | `junior-developer` | ⬜ | `steps/STEP-2.2-jd-web-pwa-portal-ui-tokens.md` | - |
-| 2.3 | *(Song song `∥` với 2.2)* Thực thi `A3-FEAT/UX-01` (Electron) & `A4-FEAT/UI/UX-01` (C# Avalonia): Bật `sandbox + contextIsolation + safeOpenExternal` & Tray single-instance trong `desktop/`; xóa pass cứng `LoginView.axaml`, chuyển sang `DynamicResource`, sửa chạm `ListBox` (`G018`), dựng `Avalonia.Headless` tests; sau khi hợp nhất chạy `/verify-pr` & cập nhật `CODE-GRAPH.md`/`.pdf` (Rule R3) | `senior-developer` | ⬜ | `steps/STEP-2.3-sd-electron-avalonia-codegraph.md` | - |
+| 2.2 | *(Song song `∥` với 2.3)* Thực thi `A1-UI/UX-01`, `A2-FEAT/UI-01`, `A3-UI-01`, `A5-UI-01`: Đồng bộ `.dark`, nâng `#D94814` AA & tách `danger #DC2626`, sửa chữ trắng `ticket-drawer.tsx`, thay `confirm/alert` bằng `KzConfirmPopover` + `<kbd>` R14.2, sửa `users/page.tsx` `Auto-Size *` R14.3, nâng vùng chạm `A2 ≥ 44px` + `manifest.json`, đồng bộ Light/Dark & `cancelReason` trên `/desktop` | `junior-developer` | ✅ | `steps/STEP-2.2-jd-web-pwa-portal-ui-tokens.md` | 2026-12-04 19:21 |
+| 2.3 | *(Song song `∥` với 2.2)* Thực thi `A3-FEAT/UX-01` (Electron) & `A4-FEAT/UI/UX-01` (C# Avalonia): Bật `sandbox + contextIsolation + safeOpenExternal` & Tray single-instance trong `desktop/`; xóa pass cứng `LoginView.axaml`, chuyển sang `DynamicResource`, sửa chạm `ListBox` (`G018`), dựng `Avalonia.Headless` tests; sau khi hợp nhất chạy `/verify-pr` & cập nhật `CODE-GRAPH.md`/`.pdf` (Rule R3) | `senior-developer` | ✅ | `steps/STEP-2.3-sd-electron-avalonia-codegraph.md` | 2026-12-04 19:18 |
 
 ### Phase 3: Kiểm toán An ninh, Phản biện UI Thật, Kiểm thử E2E & Đóng Cổng `GATE G0`
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
@@ -53,8 +53,8 @@ Triển khai trọn vẹn gói mã nguồn đầu tiên **`PLAN-01` (`Wave 0 / S
 ## Artifacts dự kiến (tổng)
 - [x] `docs/tech/TDD-wave0-security-portal-and-ui-tokens-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [x] Mã nguồn Backend/Auth/Portal (`src/middleware.ts`, `src/lib/permissions-server.ts`, `61/61` routes `src/app/api/**`, `POST /api/upload/public`, `rich-markdown.tsx`, `next.config.ts`)
-- [ ] Mã nguồn UI/UX Web, PWA & Portal (`theme-context.tsx`, `globals.css`, `KzConfirmPopover`, `users/page.tsx`, `app-shell.tsx`, `ticket-drawer.tsx`, `/desktop`, `public/manifest.json`)
-- [ ] Mã nguồn Electron & C# Avalonia (`desktop/main.js`, `mobile/...`, `KztekWorkManagement.Mobile.HeadlessTests`) + `code-graph/CODE-GRAPH.md` (`.docx`, `.pdf`)
+- [x] Mã nguồn UI/UX Web, PWA & Portal (`theme-context.tsx`, `globals.css`, `KzConfirmPopover`, `users/page.tsx`, `app-shell.tsx`, `ticket-drawer.tsx`, `/desktop`, `public/manifest.json`)
+- [x] Mã nguồn Electron & C# Avalonia (`desktop/main.js`, `mobile/...`, `KztekWorkManagement.Mobile.HeadlessTests`) + `code-graph/CODE-GRAPH.md` (`.docx`, `.pdf`)
 - [ ] `docs/tech/REVIEW-wave0-stride-audit-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [ ] `docs/ux-review/UXR-wave0-gate-g0-2026-12-04.md` (+ screenshots thật + `.docx`, `.pdf`)
 - [ ] `docs/qa/QA-REPORT-wave0-gate-g0-2026-12-04.md` & `docs/qa/QA-SIGNOFF-wave0-gate-g0-2026-12-04.md` (+ `.docx`, `.pdf`)
@@ -74,6 +74,8 @@ Không có
 | 2026-12-04 | User xác nhận `ok`, khởi tạo `PLAN-MASTER.md` và 10 step files cho gói `PLAN-01` (`Wave 0 / Gate G0`) | task-planner |
 | 2026-12-04 18:27 | Hoàn thành Bước 1.1: Xuất bản `TDD-wave0-security-portal-and-ui-tokens-2026-12-04` (`.md`, `.docx`, `.pdf` + 2 sơ đồ `300 DPI`) và bàn giao sang Bước 2.1 | tech-lead-exec |
 | 2026-12-04 18:54 | Hoàn thành Bước 2.1: Cứng hóa Zero-Trust `middleware.ts` + `65/65` API routes, `Scoped Public Upload Token` + `Magic Bytes`, khử XSS `rich-markdown.tsx`, mở 2 API Mobile (`200 OK`), gỡ `ignoreBuildErrors` (`tsc=0`, `Vitest 26/26 PASS`) | senior-developer |
+| 2026-12-04 19:21 | Hoàn thành Bước 2.2 (`∥`): Đồng bộ `.dark` + WCAG AA Tokens (`4.62:1`), xóa `35/35` `confirm/alert`, bảng `users` `Auto-Size *` R14.3, Mobile `≥ 44px`, Portal & `/desktop` Light/Dark + `cancelReason` | junior-developer |
+| 2026-12-04 19:18 | Hoàn thành Bước 2.3 (`∥`): Cứng hóa Electron (`sandbox + safeOpenExternal`), sửa Mobile Avalonia (sạch pass cứng, `DynamicResource`, `G012/G018`, `HeadlessTests 5/5 PASS`) & cập nhật `CODE-GRAPH` v2.5 | senior-developer |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped

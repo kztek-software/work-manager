@@ -7,25 +7,29 @@
 
   <Grid RowDefinitions="Auto,*,Auto" Background="{DynamicResource KzBackground}">
 
-    <!-- Mobile Top Header Bar -->
+    <!-- Mobile Top Header Bar (Pinned outside ScrollViewer per GOTCHAS G012) -->
     <Border Grid.Row="0" Background="{DynamicResource KzPrimary}" Padding="16,12" IsVisible="{Binding IsLoggedIn}">
-      <Grid ColumnDefinitions="Auto,*,Auto">
-        
+      <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+
         <!-- Brand Logo Icon -->
-        <Border Grid.Column="0" Background="{DynamicResource KzAccent}" Width="32" Height="32" CornerRadius="8" Margin="0,0,10,0">
-          <TextBlock Text="K" Foreground="#FFFFFF" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Border Grid.Column="0" Background="{DynamicResource KzAccent}" Width="32" Height="32" CornerRadius="8" Margin="0,0,10,0" VerticalAlignment="Center">
+          <TextBlock Text="K" Foreground="{DynamicResource KzOnAccentForeground}" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
 
         <!-- Dynamic Header Title -->
-        <TextBlock Grid.Column="1" Text="{Binding HeaderTitle}" Foreground="#FFFFFF" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" Text="{Binding HeaderTitle}" Foreground="{DynamicResource KzTextOnPrimary}" FontSize="16" FontWeight="Bold"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 
         <!-- Notification Bell Quick Action -->
-        <Button Grid.Column="2" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="NOTIFICATIONS" Padding="6">
-          <Grid>
-            <TextBlock Text="🔔" FontSize="16" VerticalAlignment="Center" />
-            <Border Background="{DynamicResource KzAccent}" Width="14" Height="14" CornerRadius="7" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-4,0"
+        <Button Grid.Column="2" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="NOTIFICATIONS"
+                ToolTip.Tip="Mở thông báo (Alt+4)" Padding="6" VerticalAlignment="Center">
+          <Grid VerticalAlignment="Center">
+            <TextBlock Text="🔔" FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Center" />
+            <Border Background="{DynamicResource KzAccent}" MinWidth="16" Height="16" CornerRadius="8" Padding="3,0"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-4,0"
                     IsVisible="{Binding NotificationsVM.UnreadCount}">
-              <TextBlock Text="{Binding NotificationsVM.UnreadCount}" Foreground="#FFFFFF" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding NotificationsVM.UnreadCount}" Foreground="{DynamicResource KzOnAccentForeground}" FontSize="9" FontWeight="Bold"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
           </Grid>
         </Button>
@@ -66,46 +70,51 @@
       </ContentControl.DataTemplates>
     </ContentControl>
 
-    <!-- Mobile Bottom Navigation Bar (Thumb Zone) -->
-    <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="{DynamicResource KzBorder}" BorderThickness="0,1,0,0" Padding="8,6"
+    <!-- Mobile Bottom Navigation Bar (Thumb Zone ≥ 44px, DynamicResource KzNavBackground) -->
+    <Border Grid.Row="2" Background="{DynamicResource KzNavBackground}" BorderBrush="{DynamicResource KzBorder}" BorderThickness="0,1,0,0" Padding="8,6"
             IsVisible="{Binding IsLoggedIn}">
-      <Grid ColumnDefinitions="*,*,*,*,*">
-        
+      <Grid ColumnDefinitions="*,*,*,*,*" VerticalAlignment="Center">
+
         <!-- Tab 1: Dashboard -->
-        <Button Grid.Column="0" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="DASHBOARD">
-          <StackPanel Spacing="2" HorizontalAlignment="Center">
+        <Button Grid.Column="0" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="DASHBOARD"
+                HotKey="Alt+D1" ToolTip.Tip="Tổng quan (Alt+1)" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBlock Text="📊" FontSize="18" HorizontalAlignment="Center" />
             <TextBlock Text="Tổng quan" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource KzTextPrimary}" HorizontalAlignment="Center" />
           </StackPanel>
         </Button>
 
         <!-- Tab 2: Board -->
-        <Button Grid.Column="1" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="BOARD">
-          <StackPanel Spacing="2" HorizontalAlignment="Center">
+        <Button Grid.Column="1" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="BOARD"
+                HotKey="Alt+D2" ToolTip.Tip="Bảng việc (Alt+2)" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBlock Text="📋" FontSize="18" HorizontalAlignment="Center" />
             <TextBlock Text="Bảng việc" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource KzTextPrimary}" HorizontalAlignment="Center" />
           </StackPanel>
         </Button>
 
         <!-- Tab 3: Tickets -->
-        <Button Grid.Column="2" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="TICKETS">
-          <StackPanel Spacing="2" HorizontalAlignment="Center">
+        <Button Grid.Column="2" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="TICKETS"
+                HotKey="Alt+D3" ToolTip.Tip="Báo lỗi (Alt+3)" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBlock Text="🎫" FontSize="18" HorizontalAlignment="Center" />
             <TextBlock Text="Báo lỗi" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource KzTextPrimary}" HorizontalAlignment="Center" />
           </StackPanel>
         </Button>
 
         <!-- Tab 4: Notifications -->
-        <Button Grid.Column="3" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="NOTIFICATIONS">
-          <StackPanel Spacing="2" HorizontalAlignment="Center">
+        <Button Grid.Column="3" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="NOTIFICATIONS"
+                HotKey="Alt+D4" ToolTip.Tip="Thông báo (Alt+4)" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBlock Text="🔔" FontSize="18" HorizontalAlignment="Center" />
             <TextBlock Text="Thông báo" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource KzTextPrimary}" HorizontalAlignment="Center" />
           </StackPanel>
         </Button>
 
         <!-- Tab 5: Settings -->
-        <Button Grid.Column="4" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="SETTINGS">
-          <StackPanel Spacing="2" HorizontalAlignment="Center">
+        <Button Grid.Column="4" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="SETTINGS"
+                HotKey="Alt+D5" ToolTip.Tip="Tài khoản &amp; Giao diện (Alt+5)" HorizontalAlignment="Stretch">
+          <StackPanel Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBlock Text="⚙️" FontSize="18" HorizontalAlignment="Center" />
             <TextBlock Text="Tài khoản" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource KzTextPrimary}" HorizontalAlignment="Center" />
           </StackPanel>

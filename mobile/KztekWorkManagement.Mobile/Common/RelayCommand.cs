@@ -36,9 +36,9 @@ namespace KztekWorkManagement.Mobile.Common
             _canExecute = canExecute;
         }
 
-        public bool CanExecute(object? parameter) => _canExecute == null || _canExecute((T?)parameter);
+        public bool CanExecute(object? parameter) => _canExecute == null || _canExecute(parameter is T typed ? typed : default);
 
-        public void Execute(object? parameter) => _execute((T?)parameter);
+        public void Execute(object? parameter) => _execute(parameter is T typed ? typed : default);
 
         public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }

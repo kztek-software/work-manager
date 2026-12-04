@@ -4,58 +4,76 @@
              x:Class="KztekWorkManagement.Mobile.Views.CreateTaskView"
              x:DataType="vm:CreateTaskViewModel">
 
-  <ScrollViewer Background="{DynamicResource KzBackground}">
-    <StackPanel Margin="16,16,16,80" Spacing="16">
+  <Grid RowDefinitions="Auto,*" Background="{DynamicResource KzBackground}">
 
-      <!-- Form Card -->
-      <Border Classes="kz-card" Padding="20">
-        <StackPanel Spacing="16">
-          <TextBlock Text="Tạo công việc mới" FontSize="18" FontWeight="Bold" />
+    <!-- Sticky Header Bar (Pinned outside ScrollViewer per GOTCHAS G012) -->
+    <Border Grid.Row="0" Background="{DynamicResource KzNavBackground}" BorderBrush="{DynamicResource KzBorder}" BorderThickness="0,0,0,1" Padding="16,10">
+      <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+        <Button Grid.Column="0" Classes="kz-btn-outline" Command="{Binding CancelCommand}"
+                HotKey="Escape" ToolTip.Tip="Hủy bỏ (Esc)" Padding="12,8" MinHeight="38">
+          <TextBlock Text="← Hủy bỏ (Esc)" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </Button>
+        <TextBlock Grid.Column="1" Text="Tạo công việc mới" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Classes="kz-btn-accent" Command="{Binding SubmitCommand}" IsEnabled="{Binding !IsBusy}"
+                HotKey="Ctrl+S" ToolTip.Tip="Lưu công việc (Ctrl+S)" Padding="12,8" MinHeight="38">
+          <TextBlock Text="Lưu (Ctrl+S)" Foreground="{DynamicResource KzOnAccentForeground}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+        </Button>
+      </Grid>
+    </Border>
 
-          <!-- Title Input -->
-          <StackPanel Spacing="6">
-            <TextBlock Text="Tiêu đề công việc *" FontSize="13" FontWeight="SemiBold" />
-            <TextBox Classes="kz-input" Text="{Binding Title, Mode=TwoWay}" Watermark="Nhập tóm tắt công việc cần làm..." />
+    <ScrollViewer Grid.Row="1" Background="{DynamicResource KzBackground}">
+      <StackPanel Margin="16,16,16,80" Spacing="16">
+
+        <!-- Form Card -->
+        <Border Classes="kz-card" Padding="20">
+          <StackPanel Spacing="16">
+
+            <!-- Title Input -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="Tiêu đề công việc *" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBox Classes="kz-input" Text="{Binding Title, Mode=TwoWay}" Watermark="Nhập tóm tắt công việc cần làm..." />
+            </StackPanel>
+
+            <!-- Description Input -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="Mô tả chi tiết" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBox Classes="kz-input" Height="100" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                       Text="{Binding Description, Mode=TwoWay}" Watermark="Mô tả các bước, yêu cầu và tiêu chí nghiệm thu..." />
+            </StackPanel>
+
+            <!-- Priority Selector -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="Mức độ ưu tiên" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBox Classes="kz-input" Text="{Binding Priority, Mode=TwoWay}" Watermark="LOW / MEDIUM / HIGH / URGENT" />
+            </StackPanel>
+
+            <!-- Type Selector -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="Loại công việc" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBox Classes="kz-input" Text="{Binding Type, Mode=TwoWay}" Watermark="TASK / BUG / STORY" />
+            </StackPanel>
+
+            <!-- Error Alert -->
+            <Border Classes="kz-alert-danger"
+                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource KzDangerForeground}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </Border>
+
+            <!-- Actions Grid -->
+            <Grid ColumnDefinitions="*,*" Margin="0,12,0,0">
+              <Button Grid.Column="0" Classes="kz-btn-outline" Command="{Binding CancelCommand}" Margin="0,0,6,0" HorizontalAlignment="Stretch">
+                <TextBlock Text="Hủy bỏ" VerticalAlignment="Center" />
+              </Button>
+              <Button Grid.Column="1" Classes="kz-btn-accent" Command="{Binding SubmitCommand}" Margin="6,0,0,0" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Stretch">
+                <TextBlock Text="Lưu công việc" Foreground="{DynamicResource KzOnAccentForeground}" FontWeight="Bold" VerticalAlignment="Center" />
+              </Button>
+            </Grid>
+
           </StackPanel>
+        </Border>
 
-          <!-- Description Input -->
-          <StackPanel Spacing="6">
-            <TextBlock Text="Mô tả chi tiết" FontSize="13" FontWeight="SemiBold" />
-            <TextBox Classes="kz-input" Height="100" AcceptsReturn="True" TextWrapping="Wrap" 
-                     Text="{Binding Description, Mode=TwoWay}" Watermark="Mô tả các bước, yêu cầu và tiêu chí nghiệm thu..." />
-          </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
 
-          <!-- Priority Selector -->
-          <StackPanel Spacing="6">
-            <TextBlock Text="Mức độ ưu tiên" FontSize="13" FontWeight="SemiBold" />
-            <TextBox Classes="kz-input" Text="{Binding Priority, Mode=TwoWay}" Watermark="LOW / MEDIUM / HIGH / URGENT" />
-          </StackPanel>
-
-          <!-- Type Selector -->
-          <StackPanel Spacing="6">
-            <TextBlock Text="Loại công việc" FontSize="13" FontWeight="SemiBold" />
-            <TextBox Classes="kz-input" Text="{Binding Type, Mode=TwoWay}" Watermark="TASK / BUG / STORY" />
-          </StackPanel>
-
-          <!-- Error Alert -->
-          <Border Background="#FEE2E2" BorderBrush="#F87171" BorderThickness="1" CornerRadius="8" Padding="12"
-                  IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock Text="{Binding ErrorMessage}" Foreground="#B91C1C" FontSize="13" TextWrapping="Wrap" />
-          </Border>
-
-          <!-- Actions Grid -->
-          <Grid ColumnDefinitions="*,*" Margin="0,12,0,0">
-            <Button Grid.Column="0" Classes="kz-btn-outline" Command="{Binding CancelCommand}" Margin="0,0,6,0">
-              <TextBlock Text="Hủy bỏ" />
-            </Button>
-            <Button Grid.Column="1" Classes="kz-btn-accent" Command="{Binding SubmitCommand}" Margin="6,0,0,0" IsEnabled="{Binding !IsBusy}">
-              <TextBlock Text="Lưu công việc" />
-            </Button>
-          </Grid>
-
-        </StackPanel>
-      </Border>
-
-    </StackPanel>
-  </ScrollViewer>
+  </Grid>
 </UserControl>

@@ -1,20 +1,22 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:KztekWorkManagement.Mobile.ViewModels"
+             xmlns:conv="using:KztekWorkManagement.Mobile.Common"
              x:Class="KztekWorkManagement.Mobile.Views.NotificationsView"
              x:DataType="vm:NotificationsViewModel">
 
   <Grid RowDefinitions="Auto,*" Background="{DynamicResource KzBackground}">
 
-    <!-- Header info -->
-    <Grid Grid.Row="0" Margin="16,12,16,8" ColumnDefinitions="*,Auto">
+    <!-- Header info (Pinned outside ListBox ScrollViewer per GOTCHAS G012) -->
+    <Grid Grid.Row="0" Margin="16,12,16,8" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
       <TextBlock Grid.Column="0" Text="{Binding UnreadCount, StringFormat='{}Tin chưa đọc: {0}'}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource KzPrimary}" VerticalAlignment="Center" />
-      <Button Grid.Column="1" Classes="kz-btn-outline" Command="{Binding RefreshCommand}" Padding="10,6">
-        <TextBlock Text="Làm mới" FontSize="11" />
+      <Button Grid.Column="1" Classes="kz-btn-outline" Command="{Binding RefreshCommand}"
+              HotKey="F5" ToolTip.Tip="Làm mới thông báo (F5)" Padding="12,8" MinHeight="38">
+        <TextBlock Text="Làm mới (F5)" FontSize="11" VerticalAlignment="Center" />
       </Button>
     </Grid>
 
-    <!-- Notifications List (Virtualized ListBox) -->
+    <!-- Notifications List (Virtualized ListBox — GOTCHAS G018 Safe) -->
     <Grid Grid.Row="1" Margin="0,0,0,80">
       <!-- Empty State -->
       <Border Classes="kz-card" Margin="16,4,16,8" Padding="24" HorizontalAlignment="Stretch" VerticalAlignment="Top"
@@ -26,7 +28,12 @@
       </Border>
 
       <!-- Notifications Items with Virtualized ListBox -->
-      <ListBox ItemsSource="{Binding Notifications}"
+      <ListBox x:Name="PART_NotificationsListBox"
+               ItemsSource="{Binding Notifications}"
+               SelectedItem="{Binding SelectedNotification, Mode=TwoWay}"
+               Tapped="OnNotificationsListBoxTapped"
+               DoubleTapped="OnNotificationsListBoxDoubleTapped"
+               KeyDown="OnNotificationsListBoxKeyDown"
                Background="Transparent"
                BorderThickness="0"
                Padding="16,4,16,16"
@@ -48,8 +55,8 @@
         <ListBox.ItemTemplate>
           <DataTemplate>
             <Border Classes="kz-card" Padding="14">
-              <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Grid.Column="0" Spacing="4">
+              <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
                   <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Bold" />
                   <TextBlock Text="{Binding Message}" FontSize="12" Foreground="{DynamicResource KzTextSecondary}" TextWrapping="Wrap" />
                   <TextBlock Text="{Binding CreatedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" FontSize="10" Foreground="{DynamicResource KzTextMuted}" />
@@ -57,8 +64,9 @@
 
                 <Button Grid.Column="1" Classes="kz-btn-outline"
                         Command="{Binding $parent[UserControl].((vm:NotificationsViewModel)DataContext).MarkAsReadCommand}"
-                        CommandParameter="{Binding}" Padding="8,4" MinHeight="30" VerticalAlignment="Center">
-                  <TextBlock Text="Đã đọc ✓" FontSize="10" />
+                        CommandParameter="{Binding}" Padding="10,6" MinHeight="34" VerticalAlignment="Center"
+                        IsVisible="{Binding Read, Converter={x:Static conv:InvertedBooleanConverter.Instance}}">
+                  <TextBlock Text="Đã đọc ✓" FontSize="10" VerticalAlignment="Center" />
                 </Button>
               </Grid>
             </Border>

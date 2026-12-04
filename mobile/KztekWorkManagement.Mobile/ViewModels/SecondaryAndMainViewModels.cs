@@ -2,6 +2,8 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Styling;
 using KztekWorkManagement.Mobile.Common;
 using KztekWorkManagement.Mobile.Models;
 using KztekWorkManagement.Mobile.Services;
@@ -11,8 +13,15 @@ namespace KztekWorkManagement.Mobile.ViewModels
     public class TicketsViewModel : ViewModelBase
     {
         private readonly ITicketService _ticketService;
+        private CustomerTicket? _selectedTicket;
         private string _selectedStatus = "ALL";
         private string _searchKeyword = "";
+
+        public CustomerTicket? SelectedTicket
+        {
+            get => _selectedTicket;
+            set => SetProperty(ref _selectedTicket, value);
+        }
 
         public string SelectedStatus
         {
@@ -41,19 +50,27 @@ namespace KztekWorkManagement.Mobile.ViewModels
         public ObservableCollection<CustomerTicket> Tickets { get; } = new();
 
         public RelayCommand RefreshCommand { get; }
+        public RelayCommand<CustomerTicket> SelectTicketCommand { get; }
         public RelayCommand<CustomerTicket> ResolveTicketCommand { get; }
 
         public TicketsViewModel(ITicketService ticketService)
         {
             _ticketService = ticketService;
             RefreshCommand = new RelayCommand(async () => await LoadTicketsAsync());
+            SelectTicketCommand = new RelayCommand<CustomerTicket>((t) =>
+            {
+                if (t != null) SelectedTicket = t;
+            });
             ResolveTicketCommand = new RelayCommand<CustomerTicket>(async (t) =>
             {
                 if (t != null)
                 {
-                    await _ticketService.UpdateTicketStatusAsync(t.Id, "RESOLVED", "Xử lý thành công từ Mobile App");
-                    t.Status = "RESOLVED";
-                    OnPropertyChanged(nameof(Tickets));
+                    var ok = await _ticketService.UpdateTicketStatusAsync(t.Id, "RESOLVED", "Xử lý thành công từ Mobile App");
+                    if (ok)
+                    {
+                        t.Status = "RESOLVED";
+                        await LoadTicketsAsync();
+                    }
                 }
             });
         }
@@ -91,7 +108,14 @@ namespace KztekWorkManagement.Mobile.ViewModels
     public class NotificationsViewModel : ViewModelBase
     {
         private readonly INotificationService _notificationService;
+        private NotificationItem? _selectedNotification;
         private int _unreadCount;
+
+        public NotificationItem? SelectedNotification
+        {
+            get => _selectedNotification;
+            set => SetProperty(ref _selectedNotification, value);
+        }
 
         public int UnreadCount
         {
@@ -108,16 +132,29 @@ namespace KztekWorkManagement.Mobile.ViewModels
         {
             _notificationService = notificationService;
             RefreshCommand = new RelayCommand(async () => await LoadNotificationsAsync());
-            MarkAsReadCommand = new RelayCommand<NotificationItem>(async (n) =>
+            MarkAsReadCommand = new RelayCommand<NotificationItem>(async (n) => await MarkItemAsReadAsync(n));
+        }
+
+        public async Task MarkItemAsReadAsync(NotificationItem? item)
+        {
+            if (item == null) return;
+            SelectedNotification = item;
+            if (item.Read) return;
+
+            try
             {
-                if (n != null && !n.Read)
+                var result = await _notificationService.MarkAsReadWithCountAsync(item.Id);
+                if (result == null || result.Ok)
                 {
-                    await _notificationService.MarkAsReadAsync(n.Id);
-                    n.Read = true;
-                    UnreadCount = Math.Max(0, UnreadCount - 1);
+                    item.Read = true;
+                    UnreadCount = result?.UnreadCount ?? Math.Max(0, UnreadCount - 1);
                     OnPropertyChanged(nameof(Notifications));
                 }
-            });
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Không thể cập nhật thông báo: {ex.Message}";
+            }
         }
 
         public override async Task InitializeAsync()
@@ -160,6 +197,7 @@ namespace KztekWorkManagement.Mobile.ViewModels
         private string _serverUrl;
         private User? _currentUser;
         private string _statusMessage = "";
+        private bool _isDarkMode;
 
         public User? CurrentUser
         {
@@ -179,7 +217,20 @@ namespace KztekWorkManagement.Mobile.ViewModels
             set => SetProperty(ref _statusMessage, value);
         }
 
+        public bool IsDarkMode
+        {
+            get => _isDarkMode;
+            set
+            {
+                if (SetProperty(ref _isDarkMode, value) && Application.Current != null)
+                {
+                    Application.Current.RequestedThemeVariant = value ? ThemeVariant.Dark : ThemeVariant.Light;
+                }
+            }
+        }
+
         public RelayCommand SaveServerUrlCommand { get; }
+        public RelayCommand ToggleThemeCommand { get; }
         public RelayCommand LogoutCommand { get; }
 
         public SettingsViewModel(IAuthService authService, IApiService apiService, Action onLogout)
@@ -190,11 +241,17 @@ namespace KztekWorkManagement.Mobile.ViewModels
 
             _serverUrl = _apiService.BaseUrl;
             _currentUser = _authService.CurrentUser;
+            _isDarkMode = Application.Current?.RequestedThemeVariant == ThemeVariant.Dark;
 
             SaveServerUrlCommand = new RelayCommand(() =>
             {
                 _apiService.BaseUrl = ServerUrl;
                 StatusMessage = "Đã lưu địa chỉ máy chủ thành công!";
+            });
+
+            ToggleThemeCommand = new RelayCommand(() =>
+            {
+                IsDarkMode = !IsDarkMode;
             });
 
             LogoutCommand = new RelayCommand(() =>
@@ -303,7 +360,7 @@ namespace KztekWorkManagement.Mobile.ViewModels
 
         public void NavigateToTab(string tab)
         {
-            ActiveTab = tab.ToUpper();
+            ActiveTab = tab.ToUpperInvariant();
             switch (ActiveTab)
             {
                 case "DASHBOARD":
@@ -336,20 +393,25 @@ namespace KztekWorkManagement.Mobile.ViewModels
 
         private void OpenTaskDetail(TaskItem task)
         {
-            if (KanbanVM.CurrentProject != null)
+            var projectId = !string.IsNullOrEmpty(task.ProjectId)
+                ? task.ProjectId
+                : (KanbanVM.CurrentProject?.Id ?? DashboardVM.CurrentProject?.Id);
+
+            if (!string.IsNullOrEmpty(projectId))
             {
                 HeaderTitle = $"Chi tiết việc #{task.Number}";
                 CurrentView = TaskDetailVM;
-                _ = TaskDetailVM.LoadTaskAsync(KanbanVM.CurrentProject.Id, task.Id);
+                _ = TaskDetailVM.LoadTaskAsync(projectId, task.Id);
             }
         }
 
         private void OpenCreateTask()
         {
-            if (KanbanVM.CurrentProject != null)
+            var projectId = KanbanVM.CurrentProject?.Id ?? DashboardVM.CurrentProject?.Id;
+            if (!string.IsNullOrEmpty(projectId))
             {
                 HeaderTitle = "Thêm công việc mới";
-                CreateTaskVM.SetProject(KanbanVM.CurrentProject.Id);
+                CreateTaskVM.SetProject(projectId);
                 CurrentView = CreateTaskVM;
             }
         }

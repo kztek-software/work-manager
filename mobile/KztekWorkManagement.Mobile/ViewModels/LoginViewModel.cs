@@ -31,8 +31,8 @@ namespace KztekWorkManagement.Mobile.ViewModels
         private readonly IApiService _apiService;
         private readonly Action _onLoginSuccess;
 
-        private string _email = "admin@kztek.net";
-        private string _password = "admin";
+        private string _email = string.Empty;
+        private string _password = string.Empty;
         private string _serverUrl = "http://localhost:3000";
 
         public string Email
@@ -87,6 +87,7 @@ namespace KztekWorkManagement.Mobile.ViewModels
                 var success = await _authService.LoginAsync(Email.Trim(), Password);
                 if (success)
                 {
+                    Password = string.Empty;
                     _onLoginSuccess();
                 }
                 else

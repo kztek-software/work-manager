@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KztekWorkManagement.Mobile.Models;
@@ -42,7 +43,7 @@ namespace KztekWorkManagement.Mobile.Services
         Task<List<TaskItem>> GetTasksAsync(string projectId, string? status = null, string? priority = null);
         Task<TaskItem?> GetTaskDetailAsync(string projectId, string taskId);
         Task<TaskItem?> CreateTaskAsync(string projectId, string title, string? description, string type, string status, string priority, string? sprintId = null);
-        Task<TaskItem?> UpdateTaskStatusAsync(string projectId, string taskId, string newStatus);
+        Task<TaskItem?> UpdateTaskStatusAsync(string projectId, string taskId, string newStatus, string? cancelReason = null);
         Task<bool> AddCommentAsync(string projectId, string taskId, string commentBody);
     }
 
@@ -57,10 +58,11 @@ namespace KztekWorkManagement.Mobile.Services
 
         public async Task<List<TaskItem>> GetTasksAsync(string projectId, string? status = null, string? priority = null)
         {
-            var query = $"api/projects/{projectId}/tasks";
+            var safeProjectId = Uri.EscapeDataString(projectId);
+            var query = $"api/projects/{safeProjectId}/tasks";
             var paramsList = new List<string>();
-            if (!string.IsNullOrEmpty(status)) paramsList.Add($"status={status}");
-            if (!string.IsNullOrEmpty(priority)) paramsList.Add($"priority={priority}");
+            if (!string.IsNullOrEmpty(status)) paramsList.Add($"status={Uri.EscapeDataString(status)}");
+            if (!string.IsNullOrEmpty(priority)) paramsList.Add($"priority={Uri.EscapeDataString(priority)}");
 
             if (paramsList.Count > 0)
             {
@@ -73,16 +75,15 @@ namespace KztekWorkManagement.Mobile.Services
 
         public async Task<TaskItem?> GetTaskDetailAsync(string projectId, string taskId)
         {
-            var res = await _apiService.GetAsync<Dictionary<string, TaskItem>>($"api/projects/{projectId}/tasks/{taskId}");
-            if (res != null && res.TryGetValue("task", out var task))
-            {
-                return task;
-            }
-            return null;
+            var safeProjectId = Uri.EscapeDataString(projectId);
+            var safeTaskId = Uri.EscapeDataString(taskId);
+            var res = await _apiService.GetAsync<TaskSingleResponse>($"api/projects/{safeProjectId}/tasks/{safeTaskId}");
+            return res?.Task;
         }
 
         public async Task<TaskItem?> CreateTaskAsync(string projectId, string title, string? description, string type, string status, string priority, string? sprintId = null)
         {
+            var safeProjectId = Uri.EscapeDataString(projectId);
             var payload = new
             {
                 title,
@@ -93,29 +94,28 @@ namespace KztekWorkManagement.Mobile.Services
                 sprintId
             };
 
-            var res = await _apiService.PostAsync<Dictionary<string, TaskItem>>($"api/projects/{projectId}/tasks", payload);
-            if (res != null && res.TryGetValue("task", out var task))
-            {
-                return task;
-            }
-            return null;
+            var res = await _apiService.PostAsync<TaskSingleResponse>($"api/projects/{safeProjectId}/tasks", payload);
+            return res?.Task;
         }
 
-        public async Task<TaskItem?> UpdateTaskStatusAsync(string projectId, string taskId, string newStatus)
+        public async Task<TaskItem?> UpdateTaskStatusAsync(string projectId, string taskId, string newStatus, string? cancelReason = null)
         {
-            var payload = new { status = newStatus };
-            var res = await _apiService.PatchAsync<Dictionary<string, TaskItem>>($"api/projects/{projectId}/tasks/{taskId}", payload);
-            if (res != null && res.TryGetValue("task", out var task))
-            {
-                return task;
-            }
-            return null;
+            var safeProjectId = Uri.EscapeDataString(projectId);
+            var safeTaskId = Uri.EscapeDataString(taskId);
+            object payload = string.IsNullOrWhiteSpace(cancelReason)
+                ? new { status = newStatus }
+                : new { status = newStatus, cancelReason = cancelReason.Trim() };
+
+            var res = await _apiService.PatchAsync<TaskSingleResponse>($"api/projects/{safeProjectId}/tasks/{safeTaskId}", payload);
+            return res?.Task;
         }
 
         public async Task<bool> AddCommentAsync(string projectId, string taskId, string commentBody)
         {
+            var safeProjectId = Uri.EscapeDataString(projectId);
+            var safeTaskId = Uri.EscapeDataString(taskId);
             var payload = new { body = commentBody };
-            var res = await _apiService.PostAsync<object>($"api/projects/{projectId}/tasks/{taskId}/comments", payload);
+            var res = await _apiService.PostAsync<object>($"api/projects/{safeProjectId}/tasks/{safeTaskId}/comments", payload);
             return res != null;
         }
     }
@@ -140,8 +140,8 @@ namespace KztekWorkManagement.Mobile.Services
         {
             var query = "api/tickets";
             var pList = new List<string>();
-            if (!string.IsNullOrEmpty(status) && status != "ALL") pList.Add($"status={status}");
-            if (!string.IsNullOrEmpty(priority) && priority != "ALL") pList.Add($"priority={priority}");
+            if (!string.IsNullOrEmpty(status) && status != "ALL") pList.Add($"status={Uri.EscapeDataString(status)}");
+            if (!string.IsNullOrEmpty(priority) && priority != "ALL") pList.Add($"priority={Uri.EscapeDataString(priority)}");
             if (!string.IsNullOrEmpty(search)) pList.Add($"search={Uri.EscapeDataString(search)}");
 
             if (pList.Count > 0) query += "?" + string.Join("&", pList);
@@ -152,15 +152,16 @@ namespace KztekWorkManagement.Mobile.Services
 
         public async Task<CustomerTicket?> GetTicketAsync(string ticketIdOrCode)
         {
-            var res = await _apiService.GetAsync<Dictionary<string, CustomerTicket>>($"api/tickets/{ticketIdOrCode}");
-            if (res != null && res.TryGetValue("ticket", out var ticket)) return ticket;
-            return null;
+            var safeId = Uri.EscapeDataString(ticketIdOrCode);
+            var res = await _apiService.GetAsync<TicketSingleResponse>($"api/tickets/{safeId}");
+            return res?.Ticket;
         }
 
         public async Task<bool> UpdateTicketStatusAsync(string ticketId, string newStatus, string? note = null)
         {
+            var safeId = Uri.EscapeDataString(ticketId);
             var payload = new { status = newStatus, internalNotes = note };
-            var res = await _apiService.PatchAsync<object>($"api/tickets/{ticketId}", payload);
+            var res = await _apiService.PatchAsync<object>($"api/tickets/{safeId}", payload);
             return res != null;
         }
     }
@@ -169,6 +170,7 @@ namespace KztekWorkManagement.Mobile.Services
     {
         Task<List<NotificationItem>> GetNotificationsAsync();
         Task<bool> MarkAsReadAsync(string notificationId);
+        Task<NotificationPatchResponse?> MarkAsReadWithCountAsync(string notificationId);
     }
 
     public class NotificationService : INotificationService
@@ -186,10 +188,16 @@ namespace KztekWorkManagement.Mobile.Services
             return res?.Notifications ?? new List<NotificationItem>();
         }
 
+        public async Task<NotificationPatchResponse?> MarkAsReadWithCountAsync(string notificationId)
+        {
+            var safeId = Uri.EscapeDataString(notificationId);
+            return await _apiService.PatchAsync<NotificationPatchResponse>($"api/notifications/{safeId}", new { read = true });
+        }
+
         public async Task<bool> MarkAsReadAsync(string notificationId)
         {
-            var res = await _apiService.PatchAsync<object>($"api/notifications/{notificationId}", new { read = true });
-            return res != null;
+            var res = await MarkAsReadWithCountAsync(notificationId);
+            return res?.Ok ?? false;
         }
     }
 }
