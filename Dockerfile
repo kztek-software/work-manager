@@ -49,6 +49,7 @@ COPY --from=deps /app/src/generated ./src/generated
 COPY package.json prisma.config.ts tsconfig.json ./
 COPY prisma ./prisma
 COPY src/lib/prisma.ts ./src/lib/prisma.ts
+COPY src/lib/pg17-bootstrap.ts ./src/lib/pg17-bootstrap.ts
 
 # db push KHÔNG dùng --accept-data-loss: nếu thay đổi schema làm mất dữ liệu thì
 # dừng lại báo lỗi (app không khởi động) thay vì tự xoá cột/bảng.

@@ -1,12 +1,16 @@
-name: CI Gate G0
+name: CI Gate G0 & Wave 1 Backbone
 
 # =============================================================================
-# KZTEK Work Management — Automated 3-Tier Quality & Security Gate (Gate G0)
+# KZTEK Work Management — Automated 3-Tier Quality & Security Gate (G0 + PLAN-02)
 # Chốt chặn tự động trước mọi PR và commit vào nhánh chính:
-#   1. web-security-and-typecheck : Prisma 7 + Next Typegen + tsc --noEmit (0 lỗi)
-#                                   + Vitest (36 Unit & Security tests) + Next Build
-#   2. playwright-e2e-gate-g0     : PostgreSQL 17 (ICU vi-VN) + Production Standalone
-#                                   + Playwright Chrome E2E (5 kịch bản Gate G0)
+#   1. web-security-and-typecheck : Prisma 7 + OpenAPI 3.1.0 Drift Gate
+#                                   + Docker Compose Dual-Mode Config Check
+#                                   + Next Typegen + tsc --noEmit (0 lỗi)
+#                                   + Vitest (66 Unit, DAG, Merge, Outbox & Security tests)
+#                                   + Next.js 16 Standalone Build
+#   2. playwright-e2e-gate-g0     : PostgreSQL 17 (ICU vi-VN + ltree + unaccent + pg_trgm)
+#                                   + PLAN-02 Unified SQL Migration & Catalog Audit
+#                                   + Playwright Chrome E2E (11 kịch bản: 5 Gate G0 + 6 PLAN-02)
 #   3. avalonia-mobile-headless   : .NET 8 SDK + Avalonia.Headless xUnit (5 tests)
 # =============================================================================
 
@@ -30,10 +34,10 @@ concurrency:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Tầng 1: Kiểm tra kiểu tĩnh TypeScript, Chính sách An ninh Vitest & Build Web
+  # Tầng 1: Hợp đồng OpenAPI 3.1.0, Dual-Mode Compose, TypeScript, Vitest & Build
   # ---------------------------------------------------------------------------
   web-security-and-typecheck:
-    name: Web Typecheck, Vitest Security (36 tests) & Production Build
+    name: OpenAPI 3.1, Compose Dual-Mode, Typecheck & Vitest (66 tests)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -43,6 +47,7 @@ jobs:
       AUTH_SECRET: "ci-ephemeral-auth-secret-wave0-gate-g0-min-32-chars!"
       ENCRYPTION_KEY: "ci-ephemeral-encryption-key-wave0-gate-g0-32chars!"
       DATABASE_URL: "postgresql://kztek_ci:kztek_ci_ephemeral@127.0.0.1:5432/WorkingManager?schema=public"
+      POSTGRES_PASSWORD: "kztek_ci_ephemeral"
 
     steps:
       - name: Checkout repository
@@ -54,30 +59,61 @@ jobs:
           node-version: "20"
           cache: "npm"
 
+      - name: Validate Docker Compose Dual-Mode Profiles (onprem default & cloud-ha)
+        run: |
+          cp .env.example .env
+          sed -i 's|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD="kztek_ci_ephemeral"|' .env
+          sed -i 's|^AUTH_SECRET=.*|AUTH_SECRET="ci-ephemeral-auth-secret-wave0-gate-g0-min-32-chars!"|' .env
+          sed -i 's|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY="ci-ephemeral-encryption-key-wave0-gate-g0-32chars!"|' .env
+          docker compose config --quiet
+          docker compose --profile cloud-ha config --quiet
+          docker compose --profile cloud-redis config --quiet
+          rm -f .env
+
       - name: Install dependencies (npm ci)
         run: npm ci
 
       - name: Generate Prisma 7 Client
         run: npx prisma generate
 
+      - name: Verify OpenAPI 3.1.0 Specification & Zero Contract Drift (RISK-P02-04)
+        run: |
+          npm run openapi:generate
+          node -e '
+            const fs = require("node:fs");
+            const spec = JSON.parse(fs.readFileSync("public/openapi.json", "utf8"));
+            if (spec.openapi !== "3.1.0") {
+              console.error("Invalid OpenAPI version:", spec.openapi);
+              process.exit(1);
+            }
+            const pathCount = Object.keys(spec.paths || {}).length;
+            const schemaCount = Object.keys((spec.components && spec.components.schemas) || {}).length;
+            if (pathCount < 8 || schemaCount < 20) {
+              console.error("Incomplete OpenAPI 3.1.0 spec:", { pathCount, schemaCount });
+              process.exit(1);
+            }
+            console.log(`OpenAPI ${spec.openapi} verified: ${pathCount} paths, ${schemaCount} schemas.`);
+          '
+          git diff --exit-code public/openapi.json
+
       - name: Generate Next.js 16 Route Types & Strict Typecheck (tsc --noEmit)
         run: |
           npx next typegen
           npx tsc --noEmit
 
-      - name: Run Vitest Unit & Security Policy Suite (36 tests)
+      - name: Run Vitest Unit, Domain Engine, Contract & Security Suite (66 tests)
         run: npx vitest run
 
       - name: Build Next.js 16 Production Standalone Output
         run: npm run build
 
   # ---------------------------------------------------------------------------
-  # Tầng 2: Kiểm thử E2E Ứng dụng Thật trên PostgreSQL 17 (ICU vi-VN) + Chrome
+  # Tầng 2: Kiểm thử E2E Ứng dụng Thật trên PostgreSQL 17 (ICU vi-VN + PLAN-02)
   # ---------------------------------------------------------------------------
   playwright-e2e-gate-g0:
-    name: Playwright Real-App E2E Gate G0 (PG17 ICU vi-VN)
+    name: Playwright Real-DB E2E (PG17 ltree/unaccent/pg_trgm — 11 specs)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     services:
       postgres:
@@ -100,6 +136,10 @@ jobs:
       DATABASE_URL: "postgresql://kztek_ci:kztek_ci_ephemeral_pass@127.0.0.1:5432/WorkingManager?schema=public"
       AUTH_SECRET: "ci-ephemeral-auth-secret-wave0-gate-g0-min-32-chars!"
       ENCRYPTION_KEY: "ci-ephemeral-encryption-key-wave0-gate-g0-32chars!"
+      INFRA_PROFILE: "ONPREM"
+      REALTIME_ADAPTER: "postgres"
+      OUTBOX_ADAPTER: "postgres"
+      STORAGE_DRIVER: "local"
       PLAYWRIGHT_PORT: "3011"
       PLAYWRIGHT_BASE_URL: "http://127.0.0.1:3011"
       COOKIE_SECURE: "false"
@@ -122,18 +162,52 @@ jobs:
           npm install --no-save @playwright/test@1.65.2
           npx playwright install --with-deps chrome chromium
 
-      - name: Sync PostgreSQL 17 Schema (Prisma Generate + DB Push)
+      - name: Sync PostgreSQL 17 Schema, Extensions (ltree/unaccent/pg_trgm) & PLAN-02 Migration
         run: |
           npx prisma generate
           npx prisma db push
+          node -e '
+            const fs = require("node:fs");
+            const { Client } = require("pg");
+            (async () => {
+              const sql = fs.readFileSync(
+                "prisma/migrations/20261204_plan02_wbs_dag_outbox_fts/migration.sql",
+                "utf8"
+              );
+              const client = new Client({ connectionString: process.env.DATABASE_URL });
+              await client.connect();
+              try {
+                await client.query(sql);
+                const extRes = await client.query(
+                  "SELECT extname FROM pg_extension WHERE extname IN (\x27ltree\x27, \x27unaccent\x27, \x27pg_trgm\x27) ORDER BY extname"
+                );
+                const exts = extRes.rows.map((r) => r.extname);
+                if (exts.length !== 3) {
+                  throw new Error("Missing PG17 extensions: " + JSON.stringify(exts));
+                }
+                const idxRes = await client.query(
+                  "SELECT indexname FROM pg_indexes WHERE schemaname = \x27public\x27 AND indexname IN (\x27idx_task_hierarchy_path_gist\x27, \x27idx_task_fts_vi_gin\x27, \x27idx_task_title_unaccent_trgm_gin\x27, \x27idx_ticket_fts_vi_gin\x27, \x27idx_ticket_title_unaccent_trgm_gin\x27, \x27idx_ticket_tracking_code_lower\x27)"
+                );
+                if (idxRes.rows.length !== 6) {
+                  throw new Error("Missing PG17 specialized indexes: " + JSON.stringify(idxRes.rows));
+                }
+                console.log("PG17 Migration & Catalog Audit PASSED:", { extensions: exts, indexes: idxRes.rows.length });
+              } finally {
+                await client.end();
+              }
+            })().catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
+          '
 
       - name: Prepare Persistent Runtime Directories & Build Production App
         run: |
           mkdir -p data public/uploads/portal-quarantine
           npm run build
 
-      - name: Execute Playwright E2E Gate G0 Suite (TC-G0-01 -> TC-G0-05)
-        run: npx playwright test tests/e2e/wave0-gate-g0.spec.ts
+      - name: Execute Playwright E2E Suites (Wave 0 Gate G0 + PLAN-02 Backbone — 11 tests)
+        run: npx playwright test tests/e2e/wave0-gate-g0.spec.ts tests/e2e/plan02-backbone.spec.ts
 
       - name: Verify Docker Node Fetch Healthcheck One-Liner Syntax
         run: |
@@ -154,7 +228,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-gate-g0-traces
+          name: playwright-gate-g0-plan02-traces
           path: test-results/
           retention-days: 7
 
