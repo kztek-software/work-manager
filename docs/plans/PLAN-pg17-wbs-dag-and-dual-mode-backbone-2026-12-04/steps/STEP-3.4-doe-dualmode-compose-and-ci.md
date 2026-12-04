@@ -60,7 +60,7 @@ Nâng cấp `docker-compose.yml` và `.env.example` hỗ trợ rõ ràng 2 chế
 - next_inputs: Đọc `steps/STEP-3.5-dol-plan02-release-approval.md`, `docs/deploy/INFRA-plan02-dualmode-and-migration-2026-12-04.md`, `prisma/migrations/20261204_plan02_wbs_dag_outbox_fts/migration.sql`, `docs/qa/QA-SIGNOFF-plan02-backbone-2026-12-04.md` và `docs/SDLC-INDEX.md`.
 
 ## Commit
-- Hash: (cập nhật ngay khi commit Bước 3.4)
+- Hash: 5456815
 - Đã push: không
 
 ---
