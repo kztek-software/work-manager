@@ -47,7 +47,7 @@ Triển khai trọn vẹn gói nền móng của **Wave 1 (`PLAN-02` — `84 MD`
 ### Phase 3: Kiểm toán Bảo mật Schema, Kiểm thử Hiệu năng Thực tế & Phê duyệt Lõi Wave 1
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
 |---|------|-------|--------|-----------|-----------------|
-| 3.1 | Code review toàn diện + chạy `/verify-pr` (`tsc = 0`, `npm run build`, `Vitest`, `dotnet test`) + kiểm toán `/security-audit-stride` cho DB Schema, FTS, Sync & Outbox | `tech-lead-exec` | ⬜ | `steps/STEP-3.1-tl-review-and-schema-stride.md` | - |
+| 3.1 | Code review toàn diện + chạy `/verify-pr` (`tsc = 0`, `npm run build`, `Vitest`, `dotnet test`) + kiểm toán `/security-audit-stride` cho DB Schema, FTS, Sync & Outbox | `tech-lead-exec` | ✅ | `steps/STEP-3.1-tl-review-and-schema-stride.md` | 2026-12-04 22:50 |
 | 3.2 | Chạy ứng dụng thật với PostgreSQL 17: kiểm thử E2E & đo benchmark chặn vòng lặp `DAG` (`HTTP 422 < 15ms`), cuộn tiến độ 4 tầng, `Field-Level Merge` đồng thời, FTS tiếng Việt bỏ dấu (`P95 ≤ 15ms`), bền vững `TransactionalOutbox`, tương thích ngược `0%` hồi quy UI & dọn sạch `[TEST]` | `qa-engineer` | ⬜ | `steps/STEP-3.2-qae-real-db-dag-fts-outbox.md` | - |
 | 3.3 | Thẩm định kết quả kiểm thử P0 (toàn vẹn dữ liệu, hiệu năng PG17, `0%` hồi quy) & ký **QA Release Sign-off** cho `PLAN-02` | `qa-lead` | ⬜ | `steps/STEP-3.3-qal-plan02-signoff.md` | - |
 | 3.4 | Nâng cấp `docker-compose.yml` hỗ trợ 2 profile (`onprem-pg` mặc định & `cloud-redis` tùy chọn), cập nhật `.github/workflows/ci-gate-g0.yml` kiểm tra migration/extensions PG17 + `openapi.json` & cập nhật `docs/SDLC-INDEX.md` | `devops-engineer` | ⬜ | `steps/STEP-3.4-doe-dualmode-compose-and-ci.md` | - |
@@ -58,7 +58,7 @@ Triển khai trọn vẹn gói nền móng của **Wave 1 (`PLAN-02` — `84 MD`
 - [x] `prisma/schema.prisma`, `prisma/migrations/20261204_plan02_wbs_dag_outbox_fts/migration.sql`
 - [x] `src/lib/dag-cycle-checker.ts`, `src/lib/task-rollup.ts`, `src/lib/field-merge.ts`, API Dependencies & `GET /api/sync/delta`
 - [x] `src/contracts/*`, `public/openapi.json` (hoặc `/api/openapi`), `src/lib/realtime-bus.ts`, `src/lib/durable-queue.ts`, `src/lib/storage-adapter.ts`, `src/app/api/search/route.ts`
-- [ ] `code-graph/CODE-GRAPH.md` v2.6 (+ `.docx`, `.pdf`) & `docs/tech/REVIEW-plan02-stride-audit-2026-12-04.md` (+ `.docx`, `.pdf`)
+- [x] `code-graph/CODE-GRAPH.md` v2.6 (+ `.docx`, `.pdf`) & `docs/tech/REVIEW-plan02-stride-audit-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [ ] `docs/qa/QA-REPORT-plan02-backbone-2026-12-04.md` & `docs/qa/QA-SIGNOFF-plan02-backbone-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [ ] `docker-compose.yml` (Dual-Mode profiles), `.github/workflows/ci-gate-g0.yml`, `docs/SDLC-INDEX.md` & `docs/deploy/DEPLOY-plan02-backbone-2026-12-04.md` (+ `.docx`, `.pdf`)
 
@@ -77,6 +77,7 @@ Không có
 | 2026-12-04 | Hoàn thành Bước 1.1: Kiểm chứng thực địa PostgreSQL 17.11 (`ltree`, `unaccent`, `pg_trgm`) & xuất bản `TDD-plan02-pg17-wbs-dag-and-dualmode-2026-12-04` (`.md`, `.docx`, `.pdf` + 2 sơ đồ 300 DPI) | tech-lead-exec |
 | 2026-12-04 | Hoàn thành Bước 2.1: Áp dụng Migration PG17 hợp nhất lên `WorkingManager` + `prisma generate`, triển khai `dag-cycle-checker.ts`, `task-rollup.ts`, `field-merge.ts`, `cursor-pagination.ts`, 4 API routes mới (`dependencies`, `critical-path`, `sync/delta`) & `51/51` Vitest PASS (`tsc = 0`) | senior-developer |
 | 2026-12-04 | Hoàn thành Bước 2.2: Triển khai `src/contracts/*` + `public/openapi.json` & `GET /api/openapi` (`OpenAPI 3.1.0`), `IRealtimeBus` (`PG LISTEN/NOTIFY` ↔ `Redis RESP`), `TransactionalOutbox` (`SKIP LOCKED` + `DigestCoalescer 180s`), `GET /api/search` FTS tiếng Việt không dấu, `IStorageAdapter` (`LocalFs` ↔ `S3/MinIO` AWS SigV4), cập nhật `CODE-GRAPH.md` v2.6 (+ `.docx`/`.pdf`) & `65/65` Vitest PASS (`next build = 0`) | senior-developer |
+| 2026-12-04 | Hoàn thành Bước 3.1: Code review toàn diện + sửa dứt điểm 5 điểm cứng hóa (`TL-FIX-01..05`: `BitmapOr` `0% Seq Scan` FTS PG17, chặn Cross-Project IDOR `sprintId`/`labelIds`, trần `8 MB` `RespStreamParser`, khử CRLF metadata S3, `rethrowOnFatal` Outbox retry), vượt `/verify-pr` (`tsc = 0`, `next build = 0`, `Vitest 66/66 PASS`, `.NET Headless 5/5 PASS`) & xuất bản `REVIEW-plan02-stride-audit-2026-12-04` (`10/10` OWASP + `6/6` STRIDE PASS) | tech-lead-exec |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped

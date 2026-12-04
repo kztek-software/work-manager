@@ -218,6 +218,11 @@ export async function executeVietnameseUnifiedSearch(
   // Khởi tạo lười 1 lần extensions/indexes cho cả môi trường chạy `prisma db push`
   await ensurePg17BackboneInitialized();
 
+  // Tách số hiệu Task ứng viên (VD: "KZ-205" hoặc "205" -> 205) để điều kiện OR trên bảng Task
+  // giữ nguyên 100% đơn bảng (single-table predicate), kích hoạt BitmapOr trên GIN/B-Tree không quét tuần tự
+  const codeNumMatch = cleanRawQuery.match(/^(?:[a-z0-9_-]+-)?(\d{1,9})$/i);
+  const candidateTaskNumber = codeNumMatch ? Number(codeNumMatch[1]) : -1;
+
   const shouldSearchTasks =
     (entityFilter === "ALL" || entityFilter === "TASK") && access.projectIds.length > 0;
   const shouldSearchTickets =
@@ -270,7 +275,7 @@ export async function executeVietnameseUnifiedSearch(
             t."projectId" = ANY(${access.projectIds}::text[])
             AND (${includeCancelled}::boolean = true OR t."status" <> 'CANCELLED')
             AND (
-              pg_catalog.lower(p."key" || '-' || t."number"::text) = norm.q_clean
+              (${candidateTaskNumber}::int > 0 AND t."number" = ${candidateTaskNumber}::int)
               OR (
                 pg_catalog.setweight(pg_catalog.to_tsvector('simple', public.kz_immutable_unaccent(COALESCE(t."title", ''))), 'A') ||
                 pg_catalog.setweight(pg_catalog.to_tsvector('simple', public.kz_immutable_unaccent(COALESCE(t."contactName", ''))), 'A') ||
@@ -338,10 +343,7 @@ export async function executeVietnameseUnifiedSearch(
                 pg_catalog.setweight(pg_catalog.to_tsvector('simple', public.kz_immutable_unaccent(COALESCE(ct."trackingCode", '') || ' ' || COALESCE(ct."title", ''))), 'A') ||
                 pg_catalog.setweight(pg_catalog.to_tsvector('simple', public.kz_immutable_unaccent(COALESCE(ct."customerName", '') || ' ' || COALESCE(ct."description", ''))), 'B')
               ) @@ norm.q_plain
-              OR public.similarity(
-                pg_catalog.lower(public.kz_immutable_unaccent(COALESCE(ct."title", ''))),
-                norm.q_clean
-              ) >= 0.3
+              OR pg_catalog.lower(public.kz_immutable_unaccent(COALESCE(ct."title", ''))) % norm.q_clean
             )
           ORDER BY "score" DESC, ct."updatedAt" DESC
           LIMIT ${limit}::int;

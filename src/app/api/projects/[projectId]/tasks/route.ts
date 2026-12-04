@@ -270,6 +270,40 @@ export const POST = withApiAuth<{ projectId: string }>(
         }
       }
 
+      // Chống Cross-Project IDOR trên sprintId và labelIds khi tạo Task mới (OWASP A01)
+      const normalizedSprintId =
+        d.sprintId === undefined || d.sprintId === null || d.sprintId.trim() === ""
+          ? null
+          : d.sprintId.trim();
+      if (normalizedSprintId) {
+        const validSprint = await prisma.sprint.findFirst({
+          where: { id: normalizedSprintId, projectId },
+          select: { id: true },
+        });
+        if (!validSprint) {
+          return NextResponse.json(
+            { error: "Sprint không tồn tại trong dự án này", code: "INVALID_SPRINT" },
+            { status: 400 }
+          );
+        }
+      }
+
+      const uniqueLabelIds = d.labelIds?.length
+        ? Array.from(new Set(d.labelIds.map((id) => id.trim()).filter(Boolean)))
+        : [];
+      if (uniqueLabelIds.length > 0) {
+        const validLabels = await prisma.label.findMany({
+          where: { id: { in: uniqueLabelIds }, projectId },
+          select: { id: true },
+        });
+        if (validLabels.length !== uniqueLabelIds.length) {
+          return NextResponse.json(
+            { error: "Một hoặc nhiều nhãn không thuộc dự án này", code: "INVALID_LABELS" },
+            { status: 400 }
+          );
+        }
+      }
+
       const placement = validateHierarchyPlacement({
         taskId: null,
         requestedLevel: d.hierarchyLevel,
@@ -386,15 +420,15 @@ export const POST = withApiAuth<{ projectId: string }>(
                 creatorId: user.id,
                 contactName: d.contactName ?? null,
                 contactPhone: d.contactPhone ?? null,
-                sprintId: d.sprintId ?? null,
+                sprintId: normalizedSprintId,
                 dueDate: parsedDueDate.value ?? null,
                 startedAt: lifecycle.startedAt,
                 position: nextPosition,
                 completedAt: lifecycle.completedAt,
                 cancelledAt: lifecycle.cancelledAt,
                 cancelReason: lifecycle.cancelReason,
-                labels: d.labelIds?.length
-                  ? { create: d.labelIds.map((labelId) => ({ labelId })) }
+                labels: uniqueLabelIds.length
+                  ? { create: uniqueLabelIds.map((labelId) => ({ labelId })) }
                   : undefined,
                 subtasks: normalizedSubtasks.length
                   ? { create: normalizedSubtasks }

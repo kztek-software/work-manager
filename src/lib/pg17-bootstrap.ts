@@ -116,6 +116,14 @@ CREATE INDEX IF NOT EXISTS "idx_ticket_fts_vi_gin"
       pg_catalog.setweight(pg_catalog.to_tsvector('simple', public.kz_immutable_unaccent(COALESCE("customerName", '') || ' ' || COALESCE("description", ''))), 'B')
     )
   );
+
+CREATE INDEX IF NOT EXISTS "idx_ticket_title_unaccent_trgm_gin"
+  ON "CustomerTicket" USING GIN (
+    (pg_catalog.lower(public.kz_immutable_unaccent(COALESCE("title", '')))) public.gin_trgm_ops
+  );
+
+CREATE INDEX IF NOT EXISTS "idx_ticket_tracking_code_lower"
+  ON "CustomerTicket" ((pg_catalog.lower("trackingCode")));
 `;
 
 const globalBootstrapState = globalThis as unknown as {

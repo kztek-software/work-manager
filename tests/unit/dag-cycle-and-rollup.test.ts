@@ -38,6 +38,15 @@ const prismaMock = vi.hoisted(() => ({
   activity: {
     create: vi.fn(),
   },
+  sprint: {
+    findFirst: vi.fn(),
+  },
+  label: {
+    findMany: vi.fn(),
+  },
+  roleDefinition: {
+    findUnique: vi.fn().mockResolvedValue(null),
+  },
   systemSetting: {
     findUnique: vi.fn().mockResolvedValue(null),
     create: vi.fn().mockResolvedValue({}),
@@ -52,6 +61,7 @@ vi.mock("@/lib/prisma", () => ({
 import { createJwtToken } from "@/lib/auth";
 import { POST as postDependencyHandler } from "@/app/api/projects/[projectId]/tasks/[taskId]/dependencies/route";
 import { DELETE as deleteDependencyByIdHandler } from "@/app/api/projects/[projectId]/tasks/[taskId]/dependencies/[depId]/route";
+import { POST as postProjectTaskHandler } from "@/app/api/projects/[projectId]/tasks/route";
 
 describe("DAG Cycle Checker, Critical Path & Blocked State (A1-FEAT-03)", () => {
   it("detects self-loop, 2-node loop, and transitive cycle returning exact cycleCodes", () => {
@@ -549,5 +559,82 @@ describe("Dependencies REST API Security, Cycle Guard (422) & Tombstone", () => 
         deletedById: "dev-1",
       },
     });
+  });
+
+  it("blocks Cross-Project IDOR on parentId, sprintId, and labelIds in POST /api/projects/[projectId]/tasks (OWASP A01)", async () => {
+    const adminToken = await createJwtToken("u-admin-1", {
+      role: "ADMIN",
+      tokenVersion: 1,
+      mustChangePassword: false,
+    });
+
+    prismaMock.user.findUnique.mockResolvedValue({
+      id: "u-admin-1",
+      name: "Admin",
+      email: "admin@kztek.net",
+      avatarColor: "#D94814",
+      title: "Admin",
+      role: "ADMIN",
+      mustChangePassword: false,
+      isActive: true,
+      tokenVersion: 1,
+    });
+
+    // 1. parentId thuộc dự án khác -> 400 INVALID_PARENT_TASK
+    prismaMock.task.findFirst.mockResolvedValueOnce(null);
+    const badParentRes = await postProjectTaskHandler(
+      new NextRequest("http://localhost:3000/api/projects/proj-1/tasks", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          title: "Task con giả mạo parent",
+          parentId: "task-from-project-2",
+        }),
+      }),
+      { params: Promise.resolve({ projectId: "proj-1" }) }
+    );
+    expect(badParentRes.status).toBe(400);
+    expect((await badParentRes.json()).code).toBe("INVALID_PARENT_TASK");
+
+    // 2. sprintId thuộc dự án khác -> 400 INVALID_SPRINT
+    prismaMock.sprint.findFirst.mockResolvedValueOnce(null);
+    const badSprintRes = await postProjectTaskHandler(
+      new NextRequest("http://localhost:3000/api/projects/proj-1/tasks", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          title: "Task gắn sprint dự án khác",
+          sprintId: "sprint-from-project-2",
+        }),
+      }),
+      { params: Promise.resolve({ projectId: "proj-1" }) }
+    );
+    expect(badSprintRes.status).toBe(400);
+    expect((await badSprintRes.json()).code).toBe("INVALID_SPRINT");
+
+    // 3. labelIds thuộc dự án khác -> 400 INVALID_LABELS
+    prismaMock.label.findMany.mockResolvedValueOnce([]);
+    const badLabelRes = await postProjectTaskHandler(
+      new NextRequest("http://localhost:3000/api/projects/proj-1/tasks", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          title: "Task gắn nhãn dự án khác",
+          labelIds: ["label-from-project-2"],
+        }),
+      }),
+      { params: Promise.resolve({ projectId: "proj-1" }) }
+    );
+    expect(badLabelRes.status).toBe(400);
+    expect((await badLabelRes.json()).code).toBe("INVALID_LABELS");
   });
 });

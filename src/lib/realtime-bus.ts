@@ -173,7 +173,9 @@ export class PostgresListenNotifyBus implements IRealtimeBus {
 
   constructor(options: PostgresListenNotifyBusOptions = {}) {
     this.instanceId = options.instanceId ?? crypto.randomUUID();
-    this.channelName = (options.channelName ?? PG_CHANNEL_NAME).replace(/[^A-Za-z0-9_]/g, "_");
+    this.channelName =
+      (options.channelName ?? PG_CHANNEL_NAME).replace(/[^A-Za-z0-9_]/g, "_") ||
+      PG_CHANNEL_NAME;
     this.connectionString = options.connectionString ?? process.env.DATABASE_URL;
     const hasInjectedMocks = Boolean(options.pgClientFactory || options.notifyFn);
     this.networkEnabled = isNetworkAllowedInCurrentEnv(
@@ -376,11 +378,18 @@ export function encodeRespCommand(args: Array<string | number>): Buffer {
   return Buffer.concat(parts);
 }
 
+const MAX_RESP_BUFFER_BYTES = 8 * 1024 * 1024; // 8 MB trần chống OOM DoS
+const MAX_RESP_ARRAY_ITEMS = 1024;
+
 export class RespStreamParser {
   private buffer: Buffer = Buffer.alloc(0);
 
   public push(chunk: Buffer | Uint8Array): RespValue[] {
     const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    if (this.buffer.length + buf.length > MAX_RESP_BUFFER_BYTES) {
+      this.buffer = Buffer.alloc(0);
+      throw new Error("RESP stream buffer exceeded maximum allowed ceiling (8MB)");
+    }
     this.buffer = this.buffer.length === 0 ? buf : Buffer.concat([this.buffer, buf]);
     const frames: RespValue[] = [];
 
@@ -419,6 +428,10 @@ export class RespStreamParser {
       const lenLine = this.readLine(offset + 1);
       if (!lenLine) return null;
       const byteLength = Number(lenLine.line);
+      if (!Number.isFinite(byteLength) || byteLength > MAX_RESP_BUFFER_BYTES) {
+        this.buffer = Buffer.alloc(0);
+        throw new Error("Invalid or oversized RESP bulk string frame");
+      }
       if (byteLength < 0) {
         return { value: null, nextOffset: lenLine.nextOffset };
       }
@@ -432,6 +445,10 @@ export class RespStreamParser {
       const countLine = this.readLine(offset + 1);
       if (!countLine) return null;
       const count = Number(countLine.line);
+      if (!Number.isFinite(count) || count > MAX_RESP_ARRAY_ITEMS) {
+        this.buffer = Buffer.alloc(0);
+        throw new Error("Invalid or oversized RESP array frame");
+      }
       if (count < 0) {
         return { value: null, nextOffset: countLine.nextOffset };
       }

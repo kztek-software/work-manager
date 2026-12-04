@@ -175,7 +175,7 @@ class NotificationQueue {
     const rawJob = record.payload.job as NotificationJob | undefined;
     if (!rawJob) return;
     const coalescedCount = Number(record.payload.coalescedCount ?? 1);
-    await this.processJob(rawJob, coalescedCount);
+    await this.processJob(rawJob, coalescedCount, true);
   }
 
   /**
@@ -237,22 +237,26 @@ class NotificationQueue {
     }
   }
 
-  private async processJob(job: NotificationJob, coalescedCount = 1): Promise<void> {
+  private async processJob(
+    job: NotificationJob,
+    coalescedCount = 1,
+    rethrowOnFatal = false
+  ): Promise<void> {
     switch (job.type) {
       case "TASK_ASSIGNED":
-        await this.handleTaskAssigned(job);
+        await this.handleTaskAssigned(job, rethrowOnFatal);
         break;
       case "TASK_STATUS_CHANGED":
-        await this.handleTaskStatusChanged(job, coalescedCount);
+        await this.handleTaskStatusChanged(job, coalescedCount, rethrowOnFatal);
         break;
       case "TASK_MENTION":
-        await this.handleTaskMention(job);
+        await this.handleTaskMention(job, rethrowOnFatal);
         break;
       case "TASK_COMMENT":
-        await this.handleTaskComment(job, coalescedCount);
+        await this.handleTaskComment(job, coalescedCount, rethrowOnFatal);
         break;
       case "CUSTOM_NOTIFICATION":
-        await this.handleCustomNotification(job);
+        await this.handleCustomNotification(job, rethrowOnFatal);
         break;
     }
   }
@@ -261,12 +265,15 @@ class NotificationQueue {
   // JOB HANDLERS: Xử lý ngầm từng loại nghiệp vụ
   // ==========================================
 
-  private async handleTaskAssigned(job: {
-    taskId: string;
-    assigneeId: string;
-    actorId: string;
-    projectId: string;
-  }): Promise<void> {
+  private async handleTaskAssigned(
+    job: {
+      taskId: string;
+      assigneeId: string;
+      actorId: string;
+      projectId: string;
+    },
+    rethrowOnFatal = false
+  ): Promise<void> {
     if (!job.assigneeId) return;
 
     try {
@@ -387,6 +394,7 @@ class NotificationQueue {
       });
     } catch (err) {
       console.error("[NotificationQueue] Lỗi trong handleTaskAssigned:", err);
+      if (rethrowOnFatal) throw err;
     }
   }
 
@@ -398,7 +406,8 @@ class NotificationQueue {
       newStatus: string;
       projectId: string;
     },
-    coalescedCount = 1
+    coalescedCount = 1,
+    rethrowOnFatal = false
   ): Promise<void> {
     try {
       const [task, actor, project] = await Promise.all([
@@ -517,16 +526,20 @@ class NotificationQueue {
       });
     } catch (err) {
       console.error("[NotificationQueue] Lỗi trong handleTaskStatusChanged:", err);
+      if (rethrowOnFatal) throw err;
     }
   }
 
-  private async handleTaskMention(job: {
-    taskId: string;
-    authorId: string;
-    commentBody: string;
-    mentionedUserIds: string[];
-    projectId: string;
-  }): Promise<void> {
+  private async handleTaskMention(
+    job: {
+      taskId: string;
+      authorId: string;
+      commentBody: string;
+      mentionedUserIds: string[];
+      projectId: string;
+    },
+    rethrowOnFatal = false
+  ): Promise<void> {
     try {
       const uniqueRecipientIds = Array.from(
         new Set(job.mentionedUserIds.filter((id) => id && id !== job.authorId))
@@ -621,6 +634,7 @@ class NotificationQueue {
       });
     } catch (err) {
       console.error("[NotificationQueue] Lỗi trong handleTaskMention:", err);
+      if (rethrowOnFatal) throw err;
     }
   }
 
@@ -632,7 +646,8 @@ class NotificationQueue {
       projectId: string;
       excludeUserIds?: string[];
     },
-    coalescedCount = 1
+    coalescedCount = 1,
+    rethrowOnFatal = false
   ): Promise<void> {
     try {
       const [task, author, project] = await Promise.all([
@@ -742,18 +757,22 @@ class NotificationQueue {
       });
     } catch (err) {
       console.error("[NotificationQueue] Lỗi trong handleTaskComment:", err);
+      if (rethrowOnFatal) throw err;
     }
   }
 
-  private async handleCustomNotification(job: {
-    userId: string;
-    actorId?: string | null;
-    notificationType: "ASSIGNED" | "STATUS_CHANGED" | "COMMENTED" | "MENTIONED" | "DUE_SOON" | "TICKET_CREATED" | "TICKET_UPDATED";
-    title: string;
-    message: string;
-    link?: string | null;
-    projectId?: string;
-  }): Promise<void> {
+  private async handleCustomNotification(
+    job: {
+      userId: string;
+      actorId?: string | null;
+      notificationType: "ASSIGNED" | "STATUS_CHANGED" | "COMMENTED" | "MENTIONED" | "DUE_SOON" | "TICKET_CREATED" | "TICKET_UPDATED";
+      title: string;
+      message: string;
+      link?: string | null;
+      projectId?: string;
+    },
+    rethrowOnFatal = false
+  ): Promise<void> {
     try {
       if (job.actorId && job.userId === job.actorId) return;
 
@@ -777,6 +796,7 @@ class NotificationQueue {
       }
     } catch (err) {
       console.error("[NotificationQueue] Lỗi trong handleCustomNotification:", err);
+      if (rethrowOnFatal) throw err;
     }
   }
 }
@@ -788,6 +808,7 @@ const globalForQueue = globalThis as unknown as {
 
 export const notificationQueue =
   globalForQueue.__kztek_notification_queue__ ?? new NotificationQueue();
+globalForQueue.__kztek_notification_queue__ = notificationQueue;
 
 // Đăng ký bộ xử lý Outbox bền vững cho NOTIFICATION_DISPATCH & DIGEST_FLUSH
 const durableQueueSingleton = getDurableJobQueue();

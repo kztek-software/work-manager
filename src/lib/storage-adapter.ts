@@ -472,8 +472,11 @@ export class S3MinioStorageAdapter implements IStorageAdapter {
     if (input.metadata) {
       for (const [mk, mv] of Object.entries(input.metadata)) {
         const cleanMetaKey = mk.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+        const cleanMetaVal = String(mv ?? "")
+          .replace(/[\r\n\0]+/g, " ")
+          .trim();
         if (cleanMetaKey) {
-          extraHeaders[`x-amz-meta-${cleanMetaKey}`] = mv;
+          extraHeaders[`x-amz-meta-${cleanMetaKey}`] = cleanMetaVal;
         }
       }
     }

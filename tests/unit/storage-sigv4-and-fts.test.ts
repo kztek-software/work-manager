@@ -181,7 +181,7 @@ describe("IStorageAdapter: LocalFs Path-Traversal Guard & S3/MinIO AWS Signature
       key: "portal-quarantine/evidence-01.png",
       body: Buffer.from([0x89, 0x50, 0x4e, 0x47]),
       contentType: "image/png",
-      metadata: { uploader: "customer" },
+      metadata: { uploader: "customer\r\nx-injected: evil" },
     });
 
     expect(putOut.etag).toBe("etag-minio-1");

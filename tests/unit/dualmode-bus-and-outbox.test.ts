@@ -218,6 +218,14 @@ describe("Dual-Mode Realtime Bus (PG LISTEN/NOTIFY <-> Redis RESP Pub/Sub)", () 
       ["message", "kztek:realtime", "xin chào Việt Nam"],
     ]);
 
+    // Chống OOM DoS khi nhận header Bulk String / Array vượt trần 8MB / 1024 phần tử
+    expect(() => parser.push(Buffer.from("$99999999\r\n", "utf8"))).toThrow(
+      /Invalid or oversized RESP bulk string frame/
+    );
+    expect(() => parser.push(Buffer.from("*5000\r\n", "utf8"))).toThrow(
+      /Invalid or oversized RESP array frame/
+    );
+
     const broker = new MockRespRedisBroker();
     const redisNode1 = new RedisPubSubBus({
       instanceId: "redis-node-1",
