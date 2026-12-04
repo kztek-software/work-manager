@@ -36,7 +36,7 @@ Triển khai trọn vẹn gói nền móng của **Wave 1 (`PLAN-02` — `84 MD`
 ### Phase 1: Thiết kế Kỹ thuật Chi tiết (`TDD`) & Schema PostgreSQL 17 Hợp Nhất
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
 |---|------|-------|--------|-----------|-----------------|
-| 1.1 | Thiết kế TDD cho Migration PostgreSQL 17 hợp nhất (`ltree`, `TaskDependency`, `TransactionalOutbox`, `unaccent + tsvector`), thuật toán `DAG DFS` / `Rollup` / `Field-Level Merge`, giao diện `Dual-Mode Bus/Queue/Storage` & `OpenAPI 3.1` | `tech-lead-exec` | ⬜ | `steps/STEP-1.1-tl-plan02-backbone-tdd.md` | - |
+| 1.1 | Thiết kế TDD cho Migration PostgreSQL 17 hợp nhất (`ltree`, `TaskDependency`, `TransactionalOutbox`, `unaccent + tsvector`), thuật toán `DAG DFS` / `Rollup` / `Field-Level Merge`, giao diện `Dual-Mode Bus/Queue/Storage` & `OpenAPI 3.1` | `tech-lead-exec` | ✅ | `steps/STEP-1.1-tl-plan02-backbone-tdd.md` | 2026-12-04 21:40 |
 
 ### Phase 2: Triển khai Lõi Dữ liệu PostgreSQL 17 & Hạ tầng Kép Đa Chế độ
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
@@ -54,7 +54,7 @@ Triển khai trọn vẹn gói nền móng của **Wave 1 (`PLAN-02` — `84 MD`
 | 3.5 | Thẩm định an toàn Migration PostgreSQL 17, Rollback SQL & ký phê duyệt nghiệm thu `PLAN-02` mở khóa toàn diện cho `PLAN-03`, `PLAN-04`, `PLAN-05` | `devops-lead` | ⬜ | `steps/STEP-3.5-dol-plan02-release-approval.md` | - |
 
 ## Artifacts dự kiến (tổng)
-- [ ] `docs/tech/TDD-plan02-pg17-wbs-dag-and-dualmode-2026-12-04.md` (+ `.docx`, `.pdf`)
+- [x] `docs/tech/TDD-plan02-pg17-wbs-dag-and-dualmode-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [ ] `prisma/schema.prisma`, `prisma/migrations/20261204_plan02_wbs_dag_outbox_fts/migration.sql`
 - [ ] `src/lib/dag-cycle-checker.ts`, `src/lib/task-rollup.ts`, `src/lib/field-merge.ts`, API Dependencies & `GET /api/sync/delta`
 - [ ] `src/contracts/*`, `public/openapi.json` (hoặc `/api/openapi`), `src/lib/realtime-bus.ts`, `src/lib/durable-queue.ts`, `src/lib/storage-adapter.ts`, `src/app/api/search/route.ts`
@@ -74,6 +74,7 @@ Không có
 | Ngày | Cập nhật | Agent |
 |------|----------|-------|
 | 2026-12-04 | User xác nhận `ok`, khởi tạo `PLAN-MASTER.md` và 8 step files cho gói `PLAN-02` (`Wave 1 Backbone`) | task-planner |
+| 2026-12-04 | Hoàn thành Bước 1.1: Kiểm chứng thực địa PostgreSQL 17.11 (`ltree`, `unaccent`, `pg_trgm`) & xuất bản `TDD-plan02-pg17-wbs-dag-and-dualmode-2026-12-04` (`.md`, `.docx`, `.pdf` + 2 sơ đồ 300 DPI) | tech-lead-exec |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
