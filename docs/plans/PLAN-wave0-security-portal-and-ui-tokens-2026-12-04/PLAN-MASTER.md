@@ -2,7 +2,7 @@
 task: wave0-security-portal-and-ui-tokens
 created: 2026-12-04
 updated: 2026-12-04
-status: in_progress
+status: done
 workflow: WF-FEATURE
 priority: P0
 ---
@@ -48,7 +48,7 @@ Triển khai trọn vẹn gói mã nguồn đầu tiên **`PLAN-01` (`Wave 0 / S
 | 3.3 | *(Song song `∥` với 3.2)* Chạy app thật & Automation E2E: thực thi `Vitest` + `Playwright` (`A2-UX-01` Mobile Ergonomics + `A5-UX-01` Portal Isolation & Scoped Upload) + `Avalonia.Headless`, verify thực tế `61/61` routes Auth, XSS, Electron Sandbox | `qa-engineer` | ✅ | `steps/STEP-3.3-qae-real-app-e2e-verification.md` | 2026-12-04 19:49 |
 | 3.4 | Thẩm định bằng chứng kiểm thử P0 từ QA Engineer & UX-UI Reflection, ký biên bản QA Release Sign-off cho Wave 0 | `qa-lead` | ✅ | `steps/STEP-3.4-qal-p0-gate-signoff.md` | 2026-12-04 20:06 |
 | 3.5 | Sửa `Dockerfile` (`chown /app/data`) & `docker-compose.yml` (`node fetch` healthcheck), dựng `.github/workflows/ci-gate-g0.yml`, khởi tạo chỉ mục 17 tài liệu SDLC (`Rule R13`) & kiểm chứng build/healthcheck | `devops-engineer` | ✅ | `steps/STEP-3.5-doe-docker-ci-and-sdlc-index.md` | 2026-12-04 20:25 |
-| 3.6 | Thẩm định hạ tầng CI/Docker, đối soát 100% chỉ tiêu **Cổng `GATE G0` (`ADR-002`)** và ký biên bản nghiệm thu mở khóa sang `Wave 1` | `devops-lead` | ⬜ | `steps/STEP-3.6-dol-gate-g0-approval.md` | - |
+| 3.6 | Thẩm định hạ tầng CI/Docker, đối soát 100% chỉ tiêu **Cổng `GATE G0` (`ADR-002`)** và ký biên bản nghiệm thu mở khóa sang `Wave 1` | `devops-lead` | ✅ | `steps/STEP-3.6-dol-gate-g0-approval.md` | 2026-12-04 20:38 |
 
 ## Artifacts dự kiến (tổng)
 - [x] `docs/tech/TDD-wave0-security-portal-and-ui-tokens-2026-12-04.md` (+ `.docx`, `.pdf`)
@@ -58,7 +58,7 @@ Triển khai trọn vẹn gói mã nguồn đầu tiên **`PLAN-01` (`Wave 0 / S
 - [x] `docs/tech/REVIEW-wave0-stride-audit-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [x] `docs/ux-review/UXR-wave0-gate-g0-2026-12-04.md` (+ screenshots thật + `.docx`, `.pdf`)
 - [x] `docs/qa/QA-REPORT-wave0-gate-g0-2026-12-04.md` & `docs/qa/QA-SIGNOFF-wave0-gate-g0-2026-12-04.md` (+ `.docx`, `.pdf`)
-- [ ] `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci-gate-g0.yml`, `docs/SDLC-INDEX.md` & `docs/deploy/DEPLOY-wave0-gate-g0-2026-12-04.md` (+ `.docx`, `.pdf`)
+- [x] `Dockerfile`, `docker-compose.yml`, `.github/workflows/ci-gate-g0.yml`, `docs/SDLC-INDEX.md` & `docs/deploy/DEPLOY-wave0-gate-g0-2026-12-04.md` (+ `.docx`, `.pdf`)
 
 ## Blockers
 Không có
@@ -81,6 +81,7 @@ Không có
 | 2026-12-04 19:49 | Hoàn thành Bước 3.3 (`∥`): Thực thi `Playwright E2E` (`5/5 PASS` cổng `3011`) + `Vitest` (`36/36`) + `Avalonia Headless` (`5/5`) = **`46/46 PASS`**, dọn sạch `COUNT([TEST])=0` và xuất bản `QA-REPORT-wave0-gate-g0-2026-12-04` | qa-engineer |
 | 2026-12-04 20:06 | Hoàn thành Bước 3.4: Thẩm định độc lập bằng chứng 3 tầng (`46/46 PASS`) & mẫu ảnh thật Light/Dark (`Rule R14.1–R14.3 PASS`, `P0=0`, `P1=0`), ký `APPROVED` biên bản `QA-SIGNOFF-wave0-gate-g0-2026-12-04` (+ `.docx`, `.pdf`) và bàn giao điều kiện Nginx `/uploads/` sang Bước 3.5 | qa-lead |
 | 2026-12-04 20:25 | Hoàn thành Bước 3.5: Sửa `Dockerfile` & `docker-compose.yml` (`chown /app/data` & `portal-quarantine`, Node 20 `fetch` healthcheck `Exit 0`), dựng `infra/nginx/kztek-work-standalone.conf` (khép kín `RISK-G0-01`), tạo `.github/workflows/ci-gate-g0.yml` 3 tầng, xuất bản `docs/SDLC-INDEX.md` (`01_VS → 17_Admin_Guide`), `INFRA-wave0-docker-and-ci-2026-12-04` & `CODE-GRAPH` v2.5.2 | devops-engineer |
+| 2026-12-04 20:38 | Hoàn thành Bước 3.6 & Đóng `PLAN-01` (`status: done`): Thẩm định Two-Eyes toàn bộ IaC/Nginx/CI/Rollback (`< 3 phút`), đối soát `16/16` chỉ tiêu `GATE G0` (`ADR-002`) đạt `100% PASS`, xuất bản `DEPLOY-wave0-gate-g0-2026-12-04` (+ `.docx`, `.pdf`) và ký phê duyệt **`GATE G0 PASSED — UNLOCK WAVE 1 (PLAN-02..05)`** | devops-lead |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
