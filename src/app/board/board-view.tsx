@@ -1122,26 +1122,27 @@ export function BoardView({
         </div>
       </div>
 
-      {/* Filter & Sorting Control Toolbar — Mobile compact trigger (< sm) */}
+      {/* Filter & Sorting Control Toolbar — Mobile compact trigger (< sm), vùng chạm >= 44x44px */}
       <div className="flex sm:hidden items-center gap-2 border-b border-line bg-surface/50 px-2.5 py-1.5 shrink-0">
         <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted pointer-events-none z-10" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted pointer-events-none z-10" />
           <Input
             placeholder="Tìm task..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-8 w-full pl-8 text-[11px] bg-surface border-line focus:border-accent"
+            className="min-h-[44px] h-11 w-full pl-9 text-xs bg-surface border-line focus:border-accent rounded-xl"
           />
         </div>
         <button
           type="button"
           onClick={() => setMobileFilterOpen(true)}
-          className="relative h-8 w-8 shrink-0 flex items-center justify-center rounded-lg border border-line bg-surface hover:bg-surface-2 text-muted hover:text-foreground cursor-pointer transition-colors"
+          className="relative min-h-[44px] min-w-[44px] h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-xl border border-line bg-surface hover:bg-surface-2 text-muted hover:text-foreground cursor-pointer transition-colors"
           title="Bộ lọc & sắp xếp"
+          aria-label="Bộ lọc và sắp xếp"
         >
           <Filter className="h-4 w-4" />
           {activeFilterCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full bg-accent text-[9px] font-bold text-white flex items-center justify-center ring-2 ring-background">
+            <span className="absolute -top-1 -right-1 h-4.5 w-4.5 rounded-full bg-accent text-[9px] font-bold text-white inline-flex items-center justify-center ring-2 ring-background">
               {activeFilterCount}
             </span>
           )}
@@ -1163,7 +1164,9 @@ export function BoardView({
               </h3>
               <button
                 onClick={() => setMobileFilterOpen(false)}
-                className="h-8 w-8 rounded-lg flex items-center justify-center text-muted hover:bg-surface-2 hover:text-foreground cursor-pointer"
+                className="min-h-[44px] min-w-[44px] h-11 w-11 rounded-xl inline-flex items-center justify-center text-muted hover:bg-surface-2 hover:text-foreground cursor-pointer"
+                title="Đóng bộ lọc"
+                aria-label="Đóng bộ lọc"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1462,7 +1465,7 @@ export function BoardView({
         </div>
       ) : (
         <>
-      {/* Mobile Column Quick Switcher Tab Bar (< lg) */}
+      {/* Mobile Column Quick Switcher Tab Bar (< lg) — vùng chạm >= 44px */}
       <div className="lg:hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 border-b border-line bg-surface/70 backdrop-blur-md overflow-x-auto no-scrollbar shrink-0">
         {BOARD_COLUMN_STATUSES.map((status) => {
           const count = (tasksByStatus[status.id] ?? []).length;
@@ -1473,7 +1476,7 @@ export function BoardView({
               type="button"
               onClick={() => scrollToMobileColumn(status.id)}
               className={cn(
-                "flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all border shrink-0 cursor-pointer",
+                "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all border shrink-0 cursor-pointer",
                 isSelected
                   ? "bg-surface-3 border-accent text-accent shadow-sm ring-1 ring-accent/40"
                   : "bg-surface-2/60 border-line text-muted hover:text-foreground"

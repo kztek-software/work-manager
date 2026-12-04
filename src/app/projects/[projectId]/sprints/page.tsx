@@ -28,11 +28,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog } from "primereact/dialog";
 import { SprintDetailDialog } from "@/components/sprint/sprint-detail-dialog";
 import { TaskDialog } from "@/components/board/task-dialog";
+import { useNotify } from "@/components/ui/kz-confirm-dialog";
 import { useTabCache } from "@/lib/tab-cache";
 
 export default function SprintsPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = params.projectId;
+  const notifyToast = useNotify();
 
   const tasksApiUrl = projectId ? `/api/projects/${projectId}/tasks` : null;
 
@@ -146,7 +148,7 @@ export default function SprintsPage() {
         body: JSON.stringify({ status }),
       });
     } catch {
-      alert("Lỗi cập nhật sprint");
+      notifyToast("Lỗi cập nhật sprint");
       load();
     }
   }

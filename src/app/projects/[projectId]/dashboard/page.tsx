@@ -52,21 +52,23 @@ import type { ProjectDashboardData } from "@/lib/types";
 import { useTabCache } from "@/lib/tab-cache";
 import { boardHref } from "@/lib/board-link";
 import { ProjectAttachmentGallery } from "@/components/project/project-attachment-gallery";
+import { useNotify } from "@/components/ui/kz-confirm-dialog";
 import { useIsClient } from "@/lib/client-store";
 
 const tooltipStyle = {
-  backgroundColor: "#181E2E",
-  border: "1px solid rgba(255, 255, 255, 0.14)",
+  backgroundColor: "var(--surface-2)",
+  border: "1px solid var(--border-strong)",
   borderRadius: 10,
   fontSize: 11,
-  color: "#F1F4F9",
-  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)",
+  color: "var(--foreground)",
+  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.25)",
   padding: "6px 10px",
 };
 
 export default function ProjectDashboardPage() {
   const params = useParams<{ projectId: string }>();
   const router = useRouter();
+  const notifyToast = useNotify();
   
   // Trích xuất projectId an toàn kể cả khi useParams chậm/null trên trình duyệt cũ
   let projectId = params?.projectId;
@@ -179,10 +181,10 @@ export default function ProjectDashboardPage() {
         router.refresh();
       } else {
         const err = await res.json().catch(() => null);
-        alert(err?.error || "Không thể xóa dự án");
+        notifyToast(err?.error || "Không thể xóa dự án");
       }
     } catch {
-      alert("Lỗi khi kết nối xóa dự án");
+      notifyToast("Lỗi khi kết nối xóa dự án");
     } finally {
       setDeleting(false);
     }

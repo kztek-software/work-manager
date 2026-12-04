@@ -261,7 +261,7 @@ export function CalculatorEncodingTools() {
               readOnly
               value={error ? "" : output}
               placeholder={error || "Kết quả sẽ hiển thị tại đây"}
-              className={`${textareaClass} ${error ? "border-[#F05922]/60 placeholder:text-[#FFAA80]" : ""}`}
+              className={`${textareaClass} ${error ? "border-[var(--danger)]/60 placeholder:text-red-400" : ""}`}
             />
             {output && !error && (
               <button
@@ -300,7 +300,7 @@ export function CalculatorEncodingTools() {
           </div>
 
           {parsedNumber === null && baseInput.trim() !== "" && (
-            <div className="text-[11px] text-[#FFAA80]">Giá trị không hợp lệ với hệ cơ số đã chọn</div>
+            <div className="text-[11px] text-red-400">Giá trị không hợp lệ với hệ cơ số đã chọn</div>
           )}
 
           <div className="space-y-1">

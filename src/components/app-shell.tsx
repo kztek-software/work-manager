@@ -43,6 +43,7 @@ import {
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
+import { useNotify } from "@/components/ui/kz-confirm-dialog";
 import { CommandPalette } from "@/components/desktop/command-palette";
 import { ZaloLinkModal } from "@/components/account/zalo-link-modal";
 import { DiscordLinkModal } from "@/components/account/discord-link-modal";
@@ -312,6 +313,7 @@ export function AppShell({
   // localStorage, nhờ đó ghim vẫn hoạt động khi localStorage bị chặn.
   const [pinnedOverride, setPinnedOverride] = useState<string[] | null>(null);
   const pinnedHrefs = [...new Set((pinnedOverride ?? persistedPinned).map(pinKeyOf))];
+  const notifyToast = useNotify();
 
   // Chuyển mục ghim Board cũ (/projects/<id>/board) sang /board và ghi lại localStorage một lần
   useEffect(() => {
@@ -383,12 +385,12 @@ export function AppShell({
     if (!discordOauthStatus) return;
 
     if (discordOauthStatus === "error") {
-      alert(searchParams.get("discord_oauth_message") || "Kết nối Discord thất bại");
+      notifyToast(searchParams.get("discord_oauth_message") || "Kết nối Discord thất bại");
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mở modal một lần theo kết quả redirect OAuth trên URL; URL bị xoá ngay sau đó nên không thể derive trong render
     setIsDiscordLinkOpen(true);
     window.history.replaceState({}, "", window.location.pathname);
-  }, []);
+  }, [notifyToast]);
 
   // Close dropdowns on outside click or ESC
   useEffect(() => {
@@ -445,7 +447,7 @@ export function AppShell({
       router.refresh();
     } catch (err: any) {
       setCurrentProjectStatus(prev);
-      alert(err.message || "Lỗi cập nhật trạng thái dự án");
+      notifyToast(err.message || "Lỗi cập nhật trạng thái dự án");
     } finally {
       setUpdatingStatus(false);
     }
@@ -1290,15 +1292,16 @@ export function AppShell({
         <header className="h-14 shrink-0 border-b border-line bg-surface/70 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between z-20 gap-2" suppressHydrationWarning>
           {/* Left Context & Project Info + Mobile Hamburger Trigger */}
           <div className="flex items-center gap-2 text-xs font-semibold min-w-0 flex-1" suppressHydrationWarning>
-            {/* Hamburger Button for Mobile (< lg) */}
+            {/* Hamburger Button for Mobile (< lg) — vùng chạm >= 44x44px (A2-UI-01) */}
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
-              className="lg:hidden h-8 w-8 rounded-lg flex items-center justify-center border border-line bg-surface hover:bg-surface-2 text-muted hover:text-foreground shrink-0 cursor-pointer"
+              className="lg:hidden min-h-[44px] min-w-[44px] h-11 w-11 rounded-xl inline-flex items-center justify-center border border-line bg-surface hover:bg-surface-2 text-muted hover:text-foreground shrink-0 cursor-pointer"
               title="Mở menu điều hướng"
+              aria-label="Mở menu điều hướng"
               suppressHydrationWarning
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-5 w-5" />
             </button>
 
             {isBoardPage ? (
@@ -1359,16 +1362,19 @@ export function AppShell({
               type="button"
               onClick={() => setIsCalculatorOpen((v) => !v)}
               className={cn(
-                "hidden sm:flex p-1.5 sm:px-2 sm:py-1.5 rounded-xl border text-xs font-semibold items-center gap-1.5 transition-all shadow-xs",
+                "hidden sm:inline-flex p-1.5 sm:px-2 sm:py-1.5 rounded-xl border text-xs font-semibold items-center gap-1.5 transition-all shadow-xs cursor-pointer",
                 isCalculatorOpen
-                  ? "bg-orange-500/20 border-orange-500/50 text-orange-400"
+                  ? "bg-orange-500/20 border-orange-500/50 text-accent"
                   : "border-line bg-surface-2/60 hover:bg-surface-3 text-muted hover:text-foreground"
               )}
               title="Mở Máy Tính Năng Suất (Alt+C)"
               suppressHydrationWarning
             >
-              <Calculator className="h-4 w-4 text-orange-400" />
+              <Calculator className="h-4 w-4 text-accent" />
               <span className="hidden md:inline text-[11px]" suppressHydrationWarning>Máy tính</span>
+              <kbd className="hidden xl:inline-flex px-1 py-0.2 text-[9px] font-mono bg-surface rounded border border-line text-muted">
+                Alt+C
+              </kbd>
             </button>
 
             {/* Notification Bell */}
@@ -1378,7 +1384,7 @@ export function AppShell({
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex p-1.5 sm:px-2 sm:py-1.5 rounded-xl border border-line bg-surface-2/60 hover:bg-surface-3 text-muted hover:text-foreground items-center transition-all shadow-xs"
+              className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 p-1.5 sm:px-2 sm:py-1.5 rounded-xl border border-line bg-surface-2/60 hover:bg-surface-3 text-muted hover:text-foreground items-center justify-center transition-all shadow-xs cursor-pointer"
               title={theme === "dark" ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối"}
               suppressHydrationWarning
             >

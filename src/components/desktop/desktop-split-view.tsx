@@ -55,7 +55,9 @@ export function DesktopSplitView({
   const [boardSearch, setBoardSearch] = useState("");
   const [boardPriority, setBoardPriority] = useState("ALL");
 
-  const filteredTasks = tasks.filter((t) => {
+  const activeTasks = tasks.filter((t) => t.status !== "CANCELLED");
+
+  const filteredTasks = activeTasks.filter((t) => {
     const matchSearch =
       !boardSearch ||
       t.title?.toLowerCase().includes(boardSearch.toLowerCase()) ||
@@ -64,22 +66,22 @@ export function DesktopSplitView({
     return matchSearch && matchPriority;
   });
 
-  const todoTasks = filteredTasks.filter((t) => t.status === "TODO");
+  const todoTasks = filteredTasks.filter((t) => t.status === "TODO" || t.status === "BACKLOG");
   const inProgressTasks = filteredTasks.filter((t) => t.status === "IN_PROGRESS");
-  const reviewTasks = filteredTasks.filter((t) => t.status === "REVIEW" || t.status === "TESTING");
+  const reviewTasks = filteredTasks.filter((t) => t.status === "IN_REVIEW");
   const doneTasks = filteredTasks.filter((t) => t.status === "DONE");
 
   // Priority color badge
   const getPriorityBadge = (p: string) => {
     switch (p) {
       case "URGENT":
-        return <span className="px-1.5 py-0.5 text-[10px] font-bold bg-accent/20 text-accent rounded">GẤP</span>;
+        return <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold bg-accent/15 text-accent rounded">GẤP</span>;
       case "HIGH":
-        return <span className="px-1.5 py-0.5 text-[10px] font-bold bg-amber-500/20 text-amber-400 rounded">CAO</span>;
+        return <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 rounded">CAO</span>;
       case "MEDIUM":
-        return <span className="px-1.5 py-0.5 text-[10px] font-medium bg-blue-500/20 text-blue-400 rounded">TB</span>;
+        return <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium bg-blue-500/15 text-blue-700 dark:text-blue-400 rounded">TB</span>;
       default:
-        return <span className="px-1.5 py-0.5 text-[10px] font-medium bg-zinc-500/20 text-zinc-400 rounded">THẤP</span>;
+        return <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium bg-zinc-500/15 text-zinc-700 dark:text-zinc-300 rounded">THẤP</span>;
     }
   };
 
@@ -319,7 +321,7 @@ export function DesktopSplitView({
                   {/* IN PROGRESS Column */}
                   <div className="bg-surface border border-line rounded-xl p-2.5 flex flex-col">
                     <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-line/60">
-                      <span className="text-xs font-bold text-blue-400 flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
                         ĐANG LÀM ({inProgressTasks.length})
                       </span>
@@ -345,12 +347,12 @@ export function DesktopSplitView({
                     </div>
                   </div>
 
-                  {/* REVIEW Column */}
+                  {/* IN_REVIEW Column */}
                   <div className="bg-surface border border-line rounded-xl p-2.5 flex flex-col">
                     <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-line/60">
-                      <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-amber-500" />
-                        KIỂM TRA ({reviewTasks.length})
+                        ĐANG REVIEW ({reviewTasks.length})
                       </span>
                     </div>
                     <div className="flex-1 overflow-y-auto space-y-2">
@@ -377,7 +379,7 @@ export function DesktopSplitView({
                   {/* DONE Column */}
                   <div className="bg-surface border border-line rounded-xl p-2.5 flex flex-col">
                     <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-line/60">
-                      <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-emerald-500" />
                         HOÀN THÀNH ({doneTasks.length})
                       </span>
@@ -411,16 +413,16 @@ export function DesktopSplitView({
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <div className="p-4 rounded-xl bg-surface-2/60 border border-line">
-                      <div className="text-xs text-muted">Tổng số công việc</div>
-                      <div className="text-2xl font-bold text-foreground mt-1">{tasks.length}</div>
+                      <div className="text-xs text-muted">Công việc hiệu lực</div>
+                      <div className="text-2xl font-bold text-foreground mt-1">{activeTasks.length}</div>
                     </div>
                     <div className="p-4 rounded-xl bg-surface-2/60 border border-line">
-                      <div className="text-xs text-blue-400 font-semibold">Đang triển khai</div>
-                      <div className="text-2xl font-bold text-blue-400 mt-1">{inProgressTasks.length}</div>
+                      <div className="text-xs text-blue-700 dark:text-blue-400 font-semibold">Đang triển khai</div>
+                      <div className="text-2xl font-bold text-blue-700 dark:text-blue-400 mt-1">{inProgressTasks.length}</div>
                     </div>
                     <div className="p-4 rounded-xl bg-surface-2/60 border border-line">
-                      <div className="text-xs text-emerald-400 font-semibold">Đã hoàn thành</div>
-                      <div className="text-2xl font-bold text-emerald-400 mt-1">{doneTasks.length}</div>
+                      <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">Đã hoàn thành</div>
+                      <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">{doneTasks.length}</div>
                     </div>
                     <div className="p-4 rounded-xl bg-surface-2/60 border border-line">
                       <div className="text-xs text-accent font-bold">Tickets cần xử lý</div>
@@ -431,13 +433,13 @@ export function DesktopSplitView({
                     <h4 className="text-xs font-semibold text-foreground mb-3">Tiến độ Sprint Hiện Tại</h4>
                     <div className="w-full bg-surface-3 h-3 rounded-full overflow-hidden flex">
                       <div
-                        style={{ width: `${tasks.length ? (doneTasks.length / tasks.length) * 100 : 0}%` }}
+                        style={{ width: `${activeTasks.length ? (doneTasks.length / activeTasks.length) * 100 : 0}%` }}
                         className="bg-emerald-500 h-full transition-all"
                       />
                     </div>
                     <div className="flex justify-between text-[11px] text-muted mt-2">
-                      <span>{doneTasks.length} / {tasks.length} tasks</span>
-                      <span>{tasks.length ? Math.round((doneTasks.length / tasks.length) * 100) : 0}% hoàn thành</span>
+                      <span>{doneTasks.length} / {activeTasks.length} tasks</span>
+                      <span>{activeTasks.length ? Math.round((doneTasks.length / activeTasks.length) * 100) : 0}% hoàn thành</span>
                     </div>
                   </div>
                 </div>
@@ -486,10 +488,12 @@ export function DesktopSplitView({
                     <Dropdown
                       value={selectedTask.status}
                       options={[
+                        { label: "Tồn đọng", value: "BACKLOG" },
                         { label: "Cần làm", value: "TODO" },
                         { label: "Đang làm", value: "IN_PROGRESS" },
-                        { label: "Kiểm tra", value: "REVIEW" },
+                        { label: "Đang review", value: "IN_REVIEW" },
                         { label: "Hoàn thành", value: "DONE" },
+                        { label: "Đã hủy", value: "CANCELLED" },
                       ]}
                       onChange={(e) => onUpdateTaskStatus(selectedTask.id, e.value)}
                       className="p-inputtext-sm h-7 text-xs bg-surface border border-line rounded-lg font-medium"
@@ -510,6 +514,17 @@ export function DesktopSplitView({
                         <h3 className="text-base font-bold text-foreground">{selectedTask.title}</h3>
                       </div>
 
+                      {selectedTask.status === "CANCELLED" && selectedTask.cancelReason && (
+                        <div className="p-3 rounded-xl bg-slate-500/10 border border-slate-500/30 space-y-1">
+                          <div className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                            Đã hủy công việc
+                          </div>
+                          <div className="text-xs text-foreground leading-relaxed">
+                            Lý do: {selectedTask.cancelReason}
+                          </div>
+                        </div>
+                      )}
+
                       <div className="p-3 rounded-xl bg-surface-2/80 border border-line space-y-2">
                         <div className="text-xs font-semibold text-muted">Mô tả</div>
                         <div className="text-xs text-foreground leading-relaxed whitespace-pre-wrap">
@@ -522,27 +537,30 @@ export function DesktopSplitView({
                         <div className="text-xs font-semibold text-foreground flex items-center justify-between">
                           <span>Danh sách việc phụ (Subtasks)</span>
                           <span className="text-muted text-[11px]">
-                            {selectedTask.subtasks?.filter((st: any) => st.isCompleted).length || 0} /{" "}
+                            {selectedTask.subtasks?.filter((st: any) => Boolean(st.done ?? st.isCompleted)).length || 0} /{" "}
                             {selectedTask.subtasks?.length || 0}
                           </span>
                         </div>
                         <div className="space-y-1.5">
                           {selectedTask.subtasks && selectedTask.subtasks.length > 0 ? (
-                            selectedTask.subtasks.map((st: any) => (
-                              <div
-                                key={st.id}
-                                className="flex items-center gap-2 p-2 rounded-lg bg-surface border border-line text-xs"
-                              >
-                                <CheckCircle2
-                                  className={`w-3.5 h-3.5 ${
-                                    st.isCompleted ? "text-emerald-500" : "text-muted/40"
-                                  }`}
-                                />
-                                <span className={st.isCompleted ? "line-through text-muted" : "text-foreground"}>
-                                  {st.title}
-                                </span>
-                              </div>
-                            ))
+                            selectedTask.subtasks.map((st: any) => {
+                              const isSubtaskDone = Boolean(st.done ?? st.isCompleted);
+                              return (
+                                <div
+                                  key={st.id}
+                                  className="flex items-center gap-2 p-2 rounded-lg bg-surface border border-line text-xs"
+                                >
+                                  <CheckCircle2
+                                    className={`w-3.5 h-3.5 ${
+                                      isSubtaskDone ? "text-emerald-500" : "text-muted/40"
+                                    }`}
+                                  />
+                                  <span className={isSubtaskDone ? "line-through text-muted" : "text-foreground"}>
+                                    {st.title}
+                                  </span>
+                                </div>
+                              );
+                            })
                           ) : (
                             <div className="text-xs text-muted italic p-2 bg-surface-2 rounded-lg">
                               Chưa có việc phụ nào.

@@ -58,6 +58,7 @@ import { NewTaskDialog } from "@/components/board/new-task-dialog";
 import { RichMarkdown } from "@/components/ui/rich-markdown";
 import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-text-toolbar";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { useConfirm, useNotify } from "@/components/ui/kz-confirm-dialog";
 
 interface SprintDetailDialogProps {
   projectId: string;
@@ -89,6 +90,8 @@ export function SprintDetailDialog({
   onSelectTask,
 }: SprintDetailDialogProps) {
   const router = useRouter();
+  const confirmAction = useConfirm();
+  const notifyToast = useNotify();
 
   // Sub-dialogs state
   const [editOpen, setEditOpen] = useState(false);
@@ -283,7 +286,7 @@ export function SprintDetailDialog({
       });
       onChanged();
     } catch {
-      alert("Lỗi cập nhật trạng thái Sprint");
+      notifyToast("Lỗi cập nhật trạng thái Sprint");
     } finally {
       setActionLoading(false);
     }
@@ -320,11 +323,13 @@ export function SprintDetailDialog({
   }
 
   async function handleDeleteSprint() {
-    if (
-      !confirm(
-        `Bạn có chắc chắn muốn xóa "${sprint.name}"?\nToàn bộ ${sprintTasks.length} công việc trong sprint sẽ được hoàn trả an toàn về Backlog.`
-      )
-    ) {
+    const ok = await confirmAction({
+      title: "Xóa Sprint",
+      message: `Bạn có chắc chắn muốn xóa "${sprint.name}"?\nToàn bộ ${sprintTasks.length} công việc trong sprint sẽ được hoàn trả an toàn về Backlog.`,
+      confirmLabel: "Xóa Sprint",
+      tone: "danger",
+    });
+    if (!ok) {
       return;
     }
 
@@ -337,10 +342,10 @@ export function SprintDetailDialog({
         onOpenChange(false);
         onChanged();
       } else {
-        alert("Không thể xóa Sprint này");
+        notifyToast("Không thể xóa Sprint này");
       }
     } catch {
-      alert("Lỗi kết nối máy chủ");
+      notifyToast("Lỗi kết nối máy chủ");
     } finally {
       setActionLoading(false);
     }
@@ -356,7 +361,7 @@ export function SprintDetailDialog({
       });
       onChanged();
     } catch {
-      alert("Lỗi khi chuyển task về Backlog");
+      notifyToast("Lỗi khi chuyển task về Backlog");
     }
   }
 
@@ -370,7 +375,7 @@ export function SprintDetailDialog({
       });
       onChanged();
     } catch {
-      alert("Lỗi cập nhật trạng thái");
+      notifyToast("Lỗi cập nhật trạng thái");
     }
   }
 
@@ -391,7 +396,7 @@ export function SprintDetailDialog({
       setAddBacklogOpen(false);
       onChanged();
     } catch {
-      alert("Lỗi khi thêm công việc vào sprint");
+      notifyToast("Lỗi khi thêm công việc vào sprint");
     } finally {
       setAddingBacklog(false);
     }

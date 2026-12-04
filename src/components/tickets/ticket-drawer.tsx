@@ -44,6 +44,7 @@ import { FileUploadZone, type UploadedFileItem } from "@/components/ui/file-uplo
 import { RichMarkdown } from "@/components/ui/rich-markdown";
 import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-text-toolbar";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { useConfirm } from "@/components/ui/kz-confirm-dialog";
 import type { CustomerTicketDto, SprintDto, MemberDto, AttachmentDto } from "@/lib/types";
 
 interface TicketDrawerProps {
@@ -69,6 +70,7 @@ export function TicketDrawer({
   onClose,
   onTicketUpdated,
 }: TicketDrawerProps) {
+  const confirmAction = useConfirm();
   const [status, setStatus] = useState(ticket?.status || "OPEN");
   const [priority, setPriority] = useState(ticket?.priority || "MEDIUM");
   const [type, setType] = useState(ticket?.type || "ISSUE");
@@ -249,7 +251,13 @@ export function TicketDrawer({
   }
 
   async function handleDeleteAttachment(attachmentId: string) {
-    if (!confirm("Bạn có chắc chắn muốn xóa tệp đính kèm này?")) return;
+    const ok = await confirmAction({
+      title: "Xóa tệp đính kèm",
+      message: "Bạn có chắc chắn muốn xóa tệp đính kèm này?",
+      confirmLabel: "Xóa tệp",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/attachments/${attachmentId}`, { method: "DELETE" });
       if (res.ok) onTicketUpdated();
@@ -380,13 +388,13 @@ export function TicketDrawer({
                 <button
                   type="button"
                   onClick={copyTracking}
-                  className="hover:text-white cursor-pointer"
-                  title="Chép mã"
+                  className="inline-flex items-center justify-center hover:text-foreground cursor-pointer"
+                  title="Chép mã (Alt+L)"
                 >
-                  {copiedCode ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  {copiedCode ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3 h-3" />}
                 </button>
               </span>
-              <span className="text-xs font-bold text-white truncate max-w-md">{ticket.title}</span>
+              <span className="text-xs font-bold text-foreground truncate max-w-md">{ticket.title}</span>
             </div>
 
             <Link
@@ -455,7 +463,7 @@ export function TicketDrawer({
                       variant="outline"
                       size="sm"
                       onClick={() => setDispatchModalOpen(true)}
-                      className="h-8 px-2.5 text-xs border-line hover:border-accent text-muted hover:text-white cursor-pointer flex items-center gap-1.5"
+                      className="h-8 px-2.5 text-xs border-line hover:border-accent text-muted hover:text-foreground cursor-pointer inline-flex items-center gap-1.5"
                       title="Điều phối ticket tới dự án cụ thể (Alt+D)"
                     >
                       <ArrowRightLeft className="w-3.5 h-3.5 text-accent" />
@@ -472,8 +480,8 @@ export function TicketDrawer({
             {/* 1-Click Convert to Task Button */}
             <div className="flex items-center gap-2">
               {ticket.convertedTaskId && ticket.convertedTask ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-950/40 border border-purple-500/30 text-purple-300 text-xs">
-                  <KanbanSquare className="w-4 h-4 text-purple-400" />
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-500/10 dark:bg-purple-950/40 border border-purple-500/30 text-purple-800 dark:text-purple-300 text-xs">
+                  <KanbanSquare className="w-4 h-4 text-purple-700 dark:text-purple-400" />
                   <span>
                     Đã chuyển đổi: <strong>Task #{ticket.convertedTask.number}</strong> ({ticket.convertedTask.status})
                   </span>
@@ -489,7 +497,7 @@ export function TicketDrawer({
                   type="button"
                   title="Chuyển thành Task/Bug trên Board (Alt+C)"
                   onClick={() => setConvertModalOpen(true)}
-                  className="h-9 px-4 bg-gradient-to-r from-[#F05922] to-[#FF8C00] hover:from-[#FF6B35] hover:to-[#FFA500] text-white font-bold text-xs rounded-xl shadow-md shadow-accent/25 cursor-pointer flex items-center gap-1.5"
+                  className="h-9 px-4 bg-accent hover:bg-accent-hover text-white font-bold text-xs rounded-xl shadow-md shadow-accent/25 cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <KanbanSquare className="w-4 h-4" />
                   <span>Chuyển thành Task/Bug trên Board</span>
@@ -512,7 +520,7 @@ export function TicketDrawer({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="flex items-center gap-2 text-foreground">
                     <User className="w-3.5 h-3.5 text-muted shrink-0" />
-                    <span>Họ tên: <strong className="text-white">{ticket.customerName}</strong></span>
+                    <span>Họ tên: <strong className="text-foreground">{ticket.customerName}</strong></span>
                   </div>
                   <div className="flex items-center gap-2 text-foreground">
                     <Mail className="w-3.5 h-3.5 text-muted shrink-0" />
@@ -535,7 +543,7 @@ export function TicketDrawer({
 
               {/* Issue Description */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-white block">Chi tiết sự cố:</span>
+                <span className="text-xs font-bold text-foreground block">Chi tiết sự cố:</span>
                 <div className="p-4 rounded-xl bg-surface-2 border border-line text-xs sm:text-sm text-foreground leading-relaxed">
                   <RichMarkdown content={ticket.description} />
                 </div>
@@ -590,7 +598,7 @@ export function TicketDrawer({
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                    <Label className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Ghi chú kết quả xử lý (Hiển thị cho khách hàng trên Portal)</span>
                     </Label>
@@ -609,7 +617,7 @@ export function TicketDrawer({
                     type="button"
                     onClick={handleSaveNotes}
                     disabled={savingNotes}
-                    className="h-8 px-4 bg-surface-3 hover:bg-accent text-white text-xs font-bold rounded-lg cursor-pointer"
+                    className="h-8 px-4 bg-surface-3 hover:bg-accent text-foreground hover:text-white border border-line text-xs font-bold rounded-lg cursor-pointer inline-flex items-center"
                   >
                     {savingNotes ? <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" /> : null}
                     <span>Lưu ghi chú</span>
@@ -621,7 +629,7 @@ export function TicketDrawer({
             {/* Right: Message & Comment Log */}
             <div className="space-y-4 p-4 rounded-xl border border-line bg-surface-2/40 flex flex-col h-[520px]">
               <div className="flex items-center justify-between border-b border-line/60 pb-2">
-                <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                   <MessageSquare className="w-4 h-4 text-accent" />
                   <span>Trao đổi ({ticket.comments?.length || 0})</span>
                 </span>
@@ -638,7 +646,7 @@ export function TicketDrawer({
                       key={c.id}
                       className={`p-2.5 rounded-lg border text-xs leading-relaxed space-y-1 ${
                         c.isInternalOnly
-                          ? "bg-amber-950/20 border-amber-500/30 text-amber-200"
+                          ? "bg-amber-500/10 dark:bg-amber-950/20 border-amber-500/30 text-amber-900 dark:text-amber-200"
                           : c.isStaff
                           ? "bg-accent/15 border-accent/30 text-foreground"
                           : "bg-surface-3 border-line text-foreground"
@@ -646,7 +654,7 @@ export function TicketDrawer({
                     >
                       <div className="flex items-center justify-between gap-1">
                         <div className="flex items-center gap-1 flex-wrap">
-                          <span className="font-bold text-white text-[11px]">{c.authorName}</span>
+                          <span className="font-bold text-foreground text-[11px]">{c.authorName}</span>
                           {c.isStaff && (
                             <span className="px-1 py-0.1 rounded text-[8px] font-bold bg-accent text-white">
                               Staff
@@ -704,7 +712,7 @@ export function TicketDrawer({
                 />
 
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 text-[11px] text-muted cursor-pointer hover:text-white">
+                  <label className="flex items-center gap-1.5 text-[11px] text-muted cursor-pointer hover:text-foreground">
                     <input
                       type="checkbox"
                       checked={isInternalOnly}
@@ -833,7 +841,7 @@ export function TicketDrawer({
         visible={dispatchModalOpen}
         onHide={() => setDispatchModalOpen(false)}
         header={
-          <div className="flex items-center gap-2 text-white font-bold text-sm">
+          <div className="flex items-center gap-2 text-foreground font-bold text-sm">
             <ArrowRightLeft className="w-4 h-4 text-accent" />
             <span>Điều Phối Ticket Tới Dự Án Cụ Thể (Admin)</span>
           </div>
@@ -879,7 +887,7 @@ export function TicketDrawer({
               type="button"
               variant="ghost"
               onClick={() => setDispatchModalOpen(false)}
-              className="text-xs text-muted hover:text-white"
+              className="text-xs text-muted hover:text-foreground"
             >
               Hủy bỏ
             </Button>

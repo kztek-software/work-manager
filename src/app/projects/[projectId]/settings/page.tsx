@@ -36,6 +36,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useNotify } from "@/components/ui/kz-confirm-dialog";
 import { boardHref } from "@/lib/board-link";
 
 type SystemConfigState = {
@@ -96,6 +97,7 @@ type SystemConfigState = {
 export default function AdminSettingsPage() {
   const params = useParams();
   const router = useRouter();
+  const notifyToast = useNotify();
   const projectId = params?.projectId as string;
 
   const [activeTab, setActiveTab] = useState<"smtp" | "branding" | "notifications" | "zalo" | "discord" | "diagnostics">("smtp");
@@ -257,7 +259,7 @@ export default function AdminSettingsPage() {
 
   async function handleSendTestEmail() {
     if (!testEmail) {
-      alert("Vui lòng nhập địa chỉ email nhận kiểm tra");
+      notifyToast({ message: "Vui lòng nhập địa chỉ email nhận kiểm tra", variant: "warning" });
       return;
     }
 
@@ -298,11 +300,11 @@ export default function AdminSettingsPage() {
 
   async function handleSendZaloTest(channel: "OA" | "ZNS") {
     if (channel === "OA" && !testZaloUserId) {
-      alert("Vui lòng nhập Zalo User ID để gửi thử qua OA");
+      notifyToast({ message: "Vui lòng nhập Zalo User ID để gửi thử qua OA", variant: "warning" });
       return;
     }
     if (channel === "ZNS" && !testZaloPhone) {
-      alert("Vui lòng nhập số điện thoại để gửi thử qua ZNS");
+      notifyToast({ message: "Vui lòng nhập số điện thoại để gửi thử qua ZNS", variant: "warning" });
       return;
     }
 
@@ -343,7 +345,7 @@ export default function AdminSettingsPage() {
 
   async function handleSendDiscordTest(channel: "DM" | "WEBHOOK") {
     if (channel === "DM" && !testDiscordUserId) {
-      alert("Vui lòng nhập Discord User ID để gửi thử qua DM");
+      notifyToast({ message: "Vui lòng nhập Discord User ID để gửi thử qua DM", variant: "warning" });
       return;
     }
 

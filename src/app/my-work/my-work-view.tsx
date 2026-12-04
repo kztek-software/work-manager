@@ -570,7 +570,7 @@ export function MyWorkView({ userId }: { userId: string }) {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-surface p-3.5 rounded-2xl border border-line shadow-xs">
         <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
           {/* Search Box - Using standard SearchInput */}
-          <div className="min-w-[280px] flex-1 max-w-xl">
+          <div className="min-w-0 w-full sm:min-w-[280px] sm:w-auto flex-1 max-w-xl">
             <SearchInput
               value={search}
               onChange={setSearch}
@@ -580,12 +580,12 @@ export function MyWorkView({ userId }: { userId: string }) {
           </div>
 
           {/* Project Filter */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <span className="text-xs font-bold text-muted shrink-0">Dự án:</span>
             <select
               value={selectedProjectId}
               onChange={(e) => setSelectedProjectId(e.target.value)}
-              className="h-10 rounded-xl border border-line bg-surface-2 px-3 text-xs sm:text-sm text-foreground focus:outline-none focus:border-accent font-semibold transition-colors shadow-2xs"
+              className="min-h-[44px] sm:min-h-0 h-11 sm:h-10 max-w-full rounded-xl border border-line bg-surface-2 px-3 text-xs sm:text-sm text-foreground focus:outline-none focus:border-accent font-semibold transition-colors shadow-2xs"
             >
               <option value="ALL">Tất cả dự án ({data?.projects.length || 0})</option>
               {data?.projects.map((p) => (
@@ -597,12 +597,12 @@ export function MyWorkView({ userId }: { userId: string }) {
           </div>
 
           {/* Priority Filter */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <span className="text-xs font-bold text-muted shrink-0">Ưu tiên:</span>
             <select
               value={selectedPriorityFilter}
               onChange={(e) => setSelectedPriorityFilter(e.target.value)}
-              className="h-10 rounded-xl border border-line bg-surface-2 px-3 text-xs sm:text-sm text-foreground focus:outline-none focus:border-accent font-semibold transition-colors shadow-2xs"
+              className="min-h-[44px] sm:min-h-0 h-11 sm:h-10 max-w-full rounded-xl border border-line bg-surface-2 px-3 text-xs sm:text-sm text-foreground focus:outline-none focus:border-accent font-semibold transition-colors shadow-2xs"
             >
               <option value="ALL">Tất cả mức ưu tiên</option>
               {PRIORITIES.map((pr) => (
@@ -619,7 +619,7 @@ export function MyWorkView({ userId }: { userId: string }) {
               setSelectedStatusFilter((prev) => (prev === "CANCELLED" ? "ALL" : "CANCELLED"))
             }
             className={cn(
-              "h-10 px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer",
+              "min-h-[44px] sm:min-h-0 h-11 sm:h-10 px-3 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer",
               selectedStatusFilter === "CANCELLED"
                 ? "bg-slate-600 text-white border-slate-600 shadow-xs"
                 : "bg-surface-2 border-line text-muted hover:text-foreground"
@@ -816,8 +816,8 @@ export function MyWorkView({ userId }: { userId: string }) {
                     </div>
                   </div>
 
-                  {/* Right Meta Group: Status, Task Count & Progress — Cố định kích thước các cột */}
-                  <div className="flex items-center gap-3 sm:gap-4 shrink-0 ml-auto">
+                  {/* Right Meta Group: Status, Task Count & Progress — Không tràn ngang trên mobile 360px */}
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 sm:shrink-0 sm:ml-auto">
                     {/* Project Status Badge — Cố định độ rộng 110px */}
                     <div className="w-[110px] shrink-0 flex items-center justify-center">
                       <span
@@ -977,7 +977,7 @@ function TaskItemRow({
           <button
             type="button"
             onClick={onToggleDone}
-            className="h-5 w-5 rounded-lg flex items-center justify-center shrink-0 border border-line-strong hover:border-accent hover:bg-accent/15 transition-all text-muted cursor-pointer"
+            className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 h-11 w-11 sm:h-5 sm:w-5 rounded-lg inline-flex items-center justify-center shrink-0 border border-line-strong hover:border-accent hover:bg-accent/15 transition-all text-muted cursor-pointer"
             title={isDone ? "Đánh dấu chưa xong" : "Đánh dấu hoàn thành"}
           >
             {isDone ? (
@@ -1026,7 +1026,7 @@ function TaskItemRow({
       </div>
 
       {/* Right Column: Metadata Badges (Checklist, Due Date, Contact, Status, Quick Assign) */}
-      <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-auto text-xs">
+      <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5 sm:shrink-0 self-end sm:self-auto text-xs">
         {/* Quick Assign Dropdown for Unassigned tasks */}
         {isUnassignedMode && onQuickAssign && assignableMembers.length > 0 && (
           <div onClick={(e) => e.stopPropagation()} className="w-[140px] shrink-0 flex justify-end">
@@ -1078,8 +1078,13 @@ function TaskItemRow({
           </span>
         )}
 
-        {/* Contact Person Column - Cố định kích thước chuẩn */}
-        <div className="w-[125px] sm:w-[145px] shrink-0 flex items-center justify-end">
+        {/* Contact Person Column - Cố định kích thước chuẩn trên desktop, gọn trên mobile 360px */}
+        <div
+          className={cn(
+            "sm:w-[145px] shrink-0 items-center justify-end",
+            task.contactName || task.contactPhone ? "flex max-w-[145px]" : "hidden sm:flex"
+          )}
+        >
           {task.contactName || task.contactPhone ? (
             <span
               className="w-full flex items-center gap-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2 py-0.5 text-[10.5px] font-semibold shadow-2xs"

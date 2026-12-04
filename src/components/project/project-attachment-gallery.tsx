@@ -26,6 +26,7 @@ import type { AttachmentDto } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "primereact/dialog";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
+import { useConfirm, useNotify } from "@/components/ui/kz-confirm-dialog";
 
 function formatFileSize(bytes?: number | null): string {
   if (!bytes || bytes <= 0) return "";
@@ -67,6 +68,8 @@ export function ProjectAttachmentGallery({
   canDelete = true,
   compact = false,
 }: ProjectAttachmentGalleryProps) {
+  const confirmAction = useConfirm();
+  const notifyToast = useNotify();
   const [internalAttachments, setInternalAttachments] = useState<AttachmentDto[]>([]);
   const [loadingInternal, setLoadingInternal] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -158,7 +161,13 @@ export function ProjectAttachmentGallery({
   }
 
   async function deleteAttachment(attachmentId: string) {
-    if (!confirm("Bạn có chắc muốn xóa tài liệu này khỏi dự án?")) return;
+    const ok = await confirmAction({
+      title: "Xóa tài liệu dự án",
+      message: "Bạn có chắc muốn xóa tài liệu này khỏi dự án?",
+      confirmLabel: "Xóa tài liệu",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(
         `/api/projects/${projectId}/attachments?attachmentId=${attachmentId}`,
@@ -170,7 +179,7 @@ export function ProjectAttachmentGallery({
         }
       } else {
         const err = await res.json().catch(() => null);
-        alert(err?.error || "Không thể xóa tài liệu");
+        notifyToast(err?.error || "Không thể xóa tài liệu");
       }
     } catch (err) {
       console.error("Lỗi khi xóa attachment dự án:", err);

@@ -150,9 +150,9 @@ export default function TicketTrackingPage({
   const isRejected = ticket?.status === "REJECTED";
 
   const priorityMeta: Record<string, { label: string; color: string }> = {
-    LOW: { label: "Thấp", color: "bg-slate-500/15 text-slate-600 border-slate-500/30" },
-    MEDIUM: { label: "Trung bình", color: "bg-yellow-500/15 text-yellow-600 border-yellow-500/30" },
-    HIGH: { label: "Cao", color: "bg-orange-500/15 text-orange-600 border-orange-500/30" },
+    LOW: { label: "Thấp", color: "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30" },
+    MEDIUM: { label: "Trung bình", color: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border-yellow-500/30" },
+    HIGH: { label: "Cao", color: "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30" },
     URGENT: { label: "Khẩn cấp", color: "bg-accent-subtle text-accent border-accent/30" },
   };
 
@@ -233,7 +233,7 @@ export default function TicketTrackingPage({
                         Dự án: {ticket.project.name}
                       </span>
                     ) : (
-                      <span className="text-xs font-semibold text-cyan-600 bg-cyan-500/15 px-2 py-0.5 rounded border border-cyan-500/30">
+                      <span className="text-xs font-semibold text-cyan-700 dark:text-cyan-300 bg-cyan-500/15 px-2 py-0.5 rounded border border-cyan-500/30">
                         Đang tiếp nhận & điều phối
                       </span>
                     )}
@@ -311,8 +311,8 @@ export default function TicketTrackingPage({
 
             {/* Resolution Banner if resolved */}
             {ticket.resolutionNotes && (
-              <div className="p-5 rounded-2xl border border-emerald-500/40 bg-gradient-to-r from-emerald-950/40 to-surface/90 shadow-xl space-y-2 animate-fade-in-up">
-                <div className="flex items-center gap-2 text-emerald-400">
+              <div className="p-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-950/40 shadow-xl space-y-2 animate-fade-in-up">
+                <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 className="w-5 h-5" />
                   <span className="text-xs font-bold uppercase tracking-wider">Kết quả xử lý từ Đội ngũ Kỹ thuật KZTEK</span>
                 </div>
@@ -438,7 +438,8 @@ export default function TicketTrackingPage({
                       <Button
                         type="submit"
                         disabled={sendingComment || !replyMessage.trim()}
-                        className="h-9 px-4 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-xl cursor-pointer flex items-center gap-1.5 shadow-md shadow-accent/20"
+                        className="h-9 px-4 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-xl cursor-pointer inline-flex items-center gap-1.5 shadow-md shadow-accent/20"
+                        title="Gửi phản hồi bổ sung"
                       >
                         {sendingComment ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                         <span>Gửi phản hồi</span>

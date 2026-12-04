@@ -118,7 +118,7 @@ export function CalculatorJsonFormatter() {
       {status && (
         <div
           className={`flex items-center gap-1.5 text-[11px] font-medium ${
-            status.ok ? "text-emerald-400" : "text-[#FFAA80]"
+            status.ok ? "text-emerald-400" : "text-red-400"
           }`}
         >
           {status.ok ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertTriangle className="w-3.5 h-3.5" />}

@@ -72,6 +72,7 @@ import { AssigneeQuickSelect } from "./assignee-quick-select";
 import { PriorityIcon } from "./priority-icon";
 import { LabelManagerDialog } from "./label-manager-dialog";
 import { TypeIcon } from "./type-icon";
+import { useConfirm, useNotify } from "@/components/ui/kz-confirm-dialog";
 import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
 import {
@@ -198,6 +199,8 @@ export function TaskDialog({
   onChanged: () => void;
 }) {
   const task = tasks.find((t) => t.id === taskId);
+  const confirmAction = useConfirm();
+  const notifyToast = useNotify();
   const [comments, setComments] = useState<CommentDto[]>([]);
   const [activity, setActivity] = useState<ActivityDto[]>([]);
   const [activityTotal, setActivityTotal] = useState<number>(0);
@@ -594,7 +597,13 @@ export function TaskDialog({
   }
 
   async function deleteTask() {
-    if (!confirm("Bạn có chắc chắn muốn xóa vĩnh viễn task này?")) return;
+    const ok = await confirmAction({
+      title: "Xóa vĩnh viễn công việc",
+      message: "Bạn có chắc chắn muốn xóa vĩnh viễn task này?",
+      confirmLabel: "Xóa vĩnh viễn",
+      tone: "danger",
+    });
+    if (!ok) return;
     onClose();
     onChanged();
     try {
@@ -671,7 +680,13 @@ export function TaskDialog({
   }
 
   async function deleteSubtask(subtaskId: string, subtaskTitle: string) {
-    if (!confirm(`Bạn có chắc chắn muốn xóa việc con "${subtaskTitle}"?`)) return;
+    const ok = await confirmAction({
+      title: "Xóa việc con",
+      message: `Bạn có chắc chắn muốn xóa việc con "${subtaskTitle}"?`,
+      confirmLabel: "Xóa việc con",
+      tone: "danger",
+    });
+    if (!ok) return;
     setDeletingSubtaskId(subtaskId);
     try {
       const res = await fetch(`/api/projects/${projectId}/tasks/${taskId}/subtasks/${subtaskId}`, {
@@ -684,11 +699,11 @@ export function TaskDialog({
         onChanged();
       } else {
         const data = await res.json().catch(() => null);
-        alert(data?.error || "Không thể xóa việc con");
+        notifyToast(data?.error || "Không thể xóa việc con");
       }
     } catch (err) {
       console.error("Lỗi xóa subtask:", err);
-      alert("Lỗi kết nối máy chủ");
+      notifyToast("Lỗi kết nối máy chủ");
     } finally {
       setDeletingSubtaskId((prev) => (prev === subtaskId ? null : prev));
     }

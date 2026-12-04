@@ -31,9 +31,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const persisted: Theme | null = stored === "light" || stored === "dark" ? stored : null;
   const theme: Theme = override ?? persisted ?? "dark";
 
-  // `data-theme` là DOM ngoài tầm kiểm soát của React -> đồng bộ qua effect.
+  // `data-theme` + lớp `.dark` là DOM ngoài tầm kiểm soát của React -> đồng bộ kép qua effect.
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    const root = document.documentElement;
+    root.setAttribute("data-theme", theme);
+    root.classList.toggle("dark", theme === "dark");
+    root.style.colorScheme = theme;
   }, [theme]);
 
   const setTheme = useCallback((newTheme: Theme) => {

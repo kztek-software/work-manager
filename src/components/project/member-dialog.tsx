@@ -17,6 +17,7 @@ import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
+import { useConfirm } from "@/components/ui/kz-confirm-dialog";
 import { PROJECT_ROLES, type ProjectRole, canManageMembers } from "@/lib/permissions";
 
 type MemberInfo = {
@@ -70,6 +71,7 @@ export function MemberDialog({
   onOpenChange: (open: boolean) => void;
   onMembersChanged?: () => void;
 }) {
+  const confirmAction = useConfirm();
   const [members, setMembers] = useState<MemberInfo[]>([]);
   const [nonMembers, setNonMembers] = useState<NonMember[]>([]);
   const [teams, setTeams] = useState<TeamItem[]>([]);
@@ -264,7 +266,13 @@ export function MemberDialog({
   }
 
   async function handleRemoveMember(userId: string, name: string) {
-    if (!confirm(`Bạn có chắc chắn muốn xóa "${name}" khỏi dự án?`)) return;
+    const ok = await confirmAction({
+      title: "Xóa thành viên khỏi dự án",
+      message: `Bạn có chắc chắn muốn xóa "${name}" khỏi dự án?`,
+      confirmLabel: "Xóa thành viên",
+      tone: "danger",
+    });
+    if (!ok) return;
     setError(null);
     setSuccess(null);
     // Optimistic remove tức thì trên UI (< 1ms)

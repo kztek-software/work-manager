@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { AttachmentDto } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/kz-confirm-dialog";
 import { Dialog } from "primereact/dialog";
 
 function formatFileSize(bytes?: number | null): string {
@@ -48,6 +49,7 @@ export function TaskAttachmentGallery({
   attachments: AttachmentDto[];
   onAttachmentChanged: () => void;
 }) {
+  const confirmAction = useConfirm();
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [previewMedia, setPreviewMedia] = useState<AttachmentDto | null>(null);
@@ -84,7 +86,13 @@ export function TaskAttachmentGallery({
   }
 
   async function deleteAttachment(attachmentId: string) {
-    if (!confirm("Bạn có chắc muốn xóa tệp này?")) return;
+    const ok = await confirmAction({
+      title: "Xóa tệp đính kèm",
+      message: "Bạn có chắc muốn xóa tệp này?",
+      confirmLabel: "Xóa tệp",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(
         `/api/projects/${projectId}/tasks/${taskId}/attachments?attachmentId=${attachmentId}`,

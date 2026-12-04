@@ -4,21 +4,14 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   Monitor,
-  Command,
   Plus,
   Search,
   Calculator,
   FileText,
-  Keyboard,
-  Layers,
-  Sparkles,
-  ArrowLeft,
-  RefreshCw,
-  SlidersHorizontal,
-  FolderKanban,
-  CheckCircle2,
-  AlertCircle,
   HelpCircle,
+  Sun,
+  Moon,
+  Ban,
 } from "lucide-react";
 import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
@@ -26,6 +19,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useTheme } from "@/lib/theme-context";
+import { useNotify } from "@/components/ui/kz-confirm-dialog";
+import { CANCEL_REASON_MIN_LENGTH, CANCEL_REASON_MAX_LENGTH } from "@/lib/task-lifecycle";
 import { CommandPalette } from "@/components/desktop/command-palette";
 import { ShortcutsModal } from "@/components/desktop/shortcuts-modal";
 import { DesktopSplitView } from "@/components/desktop/desktop-split-view";
@@ -33,8 +29,17 @@ import { DesktopStatusBar } from "@/components/desktop/desktop-status-bar";
 import { SmartWorkCalculator } from "@/components/desktop/smart-work-calculator";
 import { DesktopScratchpad } from "@/components/desktop/desktop-scratchpad";
 
+const DESKTOP_CANCEL_REASON_PRESETS = [
+  "Trùng lặp đầu việc khác",
+  "Khách hàng thay đổi yêu cầu",
+  "Tạm hoãn sang giai đoạn sau",
+  "Không còn thuộc phạm vi Sprint hiện tại",
+];
+
 export default function DesktopWorkstationPage() {
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
+  const notifyToast = useNotify();
 
   // Data states
   const [projects, setProjects] = useState<any[]>([]);
@@ -43,7 +48,7 @@ export default function DesktopWorkstationPage() {
   const [tickets, setTickets] = useState<any[]>([]);
   const [sprints, setSprints] = useState<any[]>([]);
   const [selectedTask, setSelectedTask] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [, setIsLoading] = useState(true);
 
   // Modals & Panels states
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
@@ -56,6 +61,37 @@ export default function DesktopWorkstationPage() {
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskDesc, setNewTaskDesc] = useState("");
   const [newTaskPriority, setNewTaskPriority] = useState("MEDIUM");
+
+  // Cancel task reason modal state (bắt buộc 3-1000 ký tự)
+  const [cancelModalTaskId, setCancelModalTaskId] = useState<string | null>(null);
+  const [cancelReasonInput, setCancelReasonInput] = useState("");
+  const [cancelReasonError, setCancelReasonError] = useState("");
+  const [submittingCancel, setSubmittingCancel] = useState(false);
+
+  const loadProjectDetails = async (projectId: string) => {
+    try {
+      const [resTasks, resSprints] = await Promise.all([
+        fetch(`/api/projects/${projectId}/tasks`),
+        fetch(`/api/projects/${projectId}/sprints`),
+      ]);
+
+      if (resTasks.ok) {
+        const tasksData = await resTasks.json();
+        const tList = Array.isArray(tasksData) ? tasksData : tasksData.tasks || [];
+        setTasks(tList);
+        if (tList.length > 0 && !selectedTask) {
+          setSelectedTask(tList[0]);
+        }
+      }
+
+      if (resSprints.ok) {
+        const sprintsData = await resSprints.json();
+        setSprints(Array.isArray(sprintsData) ? sprintsData : sprintsData.sprints || []);
+      }
+    } catch (err) {
+      console.error("Error loading project details:", err);
+    }
+  };
 
   // Fetch initial data
   const fetchData = async () => {
@@ -84,57 +120,126 @@ export default function DesktopWorkstationPage() {
     }
   };
 
-  const loadProjectDetails = async (projectId: string) => {
-    try {
-      const [resTasks, resSprints] = await Promise.all([
-        fetch(`/api/projects/${projectId}/tasks`),
-        fetch(`/api/projects/${projectId}/sprints`),
-      ]);
-
-      if (resTasks.ok) {
-        const tasksData = await resTasks.json();
-        const tList = Array.isArray(tasksData) ? tasksData : tasksData.tasks || [];
-        setTasks(tList);
-        if (tList.length > 0 && !selectedTask) {
-          setSelectedTask(tList[0]);
-        }
-      }
-
-      if (resSprints.ok) {
-        const sprintsData = await resSprints.json();
-        setSprints(Array.isArray(sprintsData) ? sprintsData : sprintsData.sprints || []);
-      }
-    } catch (err) {
-      console.error("Error loading project details:", err);
-    }
-  };
-
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount: setState chỉ chạy sau await, rule không phân tích được biên async
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount: setState chỉ chạy sau await
     fetchData();
   }, []);
 
   // Update task status handler
   const handleUpdateTaskStatus = async (taskId: string, newStatus: string) => {
+    const targetTask =
+      tasks.find((t) => t.id === taskId) || (selectedTask?.id === taskId ? selectedTask : null);
+
+    if (newStatus === "CANCELLED") {
+      setCancelModalTaskId(taskId);
+      setCancelReasonInput(targetTask?.cancelReason || "");
+      setCancelReasonError("");
+      return;
+    }
+
+    const prevStatus = targetTask?.status;
     try {
       setTasks((prev) =>
-        prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t))
+        prev.map((t) =>
+          t.id === taskId ? { ...t, status: newStatus, cancelReason: null, cancelledAt: null } : t
+        )
       );
       if (selectedTask?.id === taskId) {
-        setSelectedTask((prev: any) => ({ ...prev, status: newStatus }));
+        setSelectedTask((prev: any) => ({
+          ...prev,
+          status: newStatus,
+          cancelReason: null,
+          cancelledAt: null,
+        }));
       }
 
-      const targetTask = tasks.find((t) => t.id === taskId);
       const projectId = targetTask?.projectId || currentProject?.id;
       const patchUrl = projectId ? `/api/projects/${projectId}/tasks/${taskId}` : `/api/tasks/${taskId}`;
 
-      await fetch(patchUrl, {
+      const res = await fetch(patchUrl, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        if (prevStatus) {
+          setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: prevStatus } : t)));
+          if (selectedTask?.id === taskId) {
+            setSelectedTask((prev: any) => ({ ...prev, status: prevStatus }));
+          }
+        }
+        notifyToast(errData?.error || "Không thể cập nhật trạng thái công việc");
+        return;
+      }
+
+      const resData = await res.json().catch(() => null);
+      if (resData?.task) {
+        setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...resData.task } : t)));
+        if (selectedTask?.id === taskId) {
+          setSelectedTask((prev: any) => ({ ...prev, ...resData.task }));
+        }
+      }
     } catch (err) {
       console.error("Error updating status:", err);
+      notifyToast("Lỗi kết nối khi cập nhật trạng thái công việc");
+    }
+  };
+
+  const handleConfirmCancelTask = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!cancelModalTaskId) return;
+
+    const trimmed = cancelReasonInput.trim();
+    if (trimmed.length < CANCEL_REASON_MIN_LENGTH) {
+      setCancelReasonError(
+        `Vui lòng nhập lý do hủy tối thiểu ${CANCEL_REASON_MIN_LENGTH} ký tự (không tính khoảng trắng).`
+      );
+      return;
+    }
+    if (trimmed.length > CANCEL_REASON_MAX_LENGTH) {
+      setCancelReasonError(`Lý do hủy không được vượt quá ${CANCEL_REASON_MAX_LENGTH} ký tự.`);
+      return;
+    }
+
+    setSubmittingCancel(true);
+    setCancelReasonError("");
+    const taskId = cancelModalTaskId;
+    const targetTask =
+      tasks.find((t) => t.id === taskId) || (selectedTask?.id === taskId ? selectedTask : null);
+    const projectId = targetTask?.projectId || currentProject?.id;
+    const patchUrl = projectId ? `/api/projects/${projectId}/tasks/${taskId}` : `/api/tasks/${taskId}`;
+
+    try {
+      const res = await fetch(patchUrl, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "CANCELLED", cancelReason: trimmed }),
+      });
+
+      const resData = await res.json().catch(() => null);
+      if (!res.ok) {
+        setCancelReasonError(resData?.error || "Không thể hủy công việc này");
+        return;
+      }
+
+      const updatedFields = resData?.task || {
+        status: "CANCELLED",
+        cancelReason: trimmed,
+        cancelledAt: new Date().toISOString(),
+      };
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...updatedFields } : t)));
+      if (selectedTask?.id === taskId) {
+        setSelectedTask((prev: any) => ({ ...prev, ...updatedFields }));
+      }
+      setCancelModalTaskId(null);
+      setCancelReasonInput("");
+      notifyToast({ message: "Đã chuyển công việc sang trạng thái Đã hủy", variant: "success" });
+    } catch {
+      setCancelReasonError("Lỗi kết nối máy chủ khi hủy công việc");
+    } finally {
+      setSubmittingCancel(false);
     }
   };
 
@@ -163,82 +268,89 @@ export default function DesktopWorkstationPage() {
         setNewTaskTitle("");
         setNewTaskDesc("");
         setIsCreateTaskModalOpen(false);
+      } else {
+        const errData = await res.json().catch(() => null);
+        notifyToast(errData?.error || "Không thể tạo công việc mới");
       }
     } catch (err) {
       console.error("Error creating task:", err);
+      notifyToast("Lỗi kết nối máy chủ khi tạo công việc");
     }
   };
 
   // Global Keyboard Shortcuts Event Listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger if user is typing in an input/textarea
       const targetTag = (e.target as HTMLElement)?.tagName?.toLowerCase();
-      const isInput = targetTag === "input" || targetTag === "textarea" || (e.target as HTMLElement)?.isContentEditable;
+      const isInput =
+        targetTag === "input" ||
+        targetTag === "textarea" ||
+        (e.target as HTMLElement)?.isContentEditable;
 
-      // Ctrl + K / Cmd + K -> Command Palette
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setIsCommandPaletteOpen((prev) => !prev);
         return;
       }
 
-      // Alt + C -> Smart Calculator
       if (e.altKey && e.key.toLowerCase() === "c") {
         e.preventDefault();
         setIsCalculatorOpen((prev) => !prev);
         return;
       }
 
-      // Alt + S -> Scratchpad
       if (e.altKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
         setIsScratchpadOpen((prev) => !prev);
         return;
       }
 
-      // Shortcuts help (? or Ctrl+/)
       if ((e.key === "?" && !isInput) || ((e.ctrlKey || e.metaKey) && e.key === "/")) {
         e.preventDefault();
         setIsShortcutsOpen((prev) => !prev);
         return;
       }
 
-      // 'c' or 'C' for Create Task when not inside input
-      if (e.key.toLowerCase() === "c" && !isInput && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      if (
+        e.key.toLowerCase() === "c" &&
+        !isInput &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey &&
+        !cancelModalTaskId
+      ) {
         e.preventDefault();
         setIsCreateTaskModalOpen(true);
-        return;
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [cancelModalTaskId]);
 
   return (
     <div className="h-screen w-screen flex flex-col bg-background text-foreground overflow-hidden select-none font-sans">
       {/* Top Workstation Header */}
-      <header className="h-12 bg-[#1A1438] border-b border-[#312564] px-4 flex items-center justify-between z-20 flex-shrink-0">
+      <header className="h-12 bg-surface border-b border-line px-4 flex items-center justify-between z-20 flex-shrink-0">
         {/* Brand & Project Selector */}
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => router.push("/")}
-            className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-muted hover:text-foreground transition-colors cursor-pointer"
             title="Quay lại giao diện thông thường"
           >
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#251C53] to-[#F05922] flex items-center justify-center text-white font-bold text-xs shadow-md border border-white/20">
+            <div className="w-7 h-7 rounded-lg bg-[#251C53] flex items-center justify-center text-white font-bold text-xs shadow-sm border border-line">
               KZ
             </div>
-            <span className="font-bold text-sm text-white hidden sm:inline">KZTEK Work</span>
+            <span className="font-bold text-sm text-foreground hidden sm:inline">KZTEK Work</span>
           </button>
 
-          <span className="text-zinc-600">/</span>
+          <span className="text-muted/50">/</span>
 
           {/* Desktop Workstation Badge */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#251C53] border border-[#48378A] text-white text-xs font-semibold shadow-inner">
-            <Monitor className="w-3.5 h-3.5 text-orange-400" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-2 border border-line text-foreground text-xs font-semibold shadow-2xs">
+            <Monitor className="w-3.5 h-3.5 text-accent" />
             <span>Desktop Workstation</span>
           </div>
 
@@ -247,7 +359,7 @@ export default function DesktopWorkstationPage() {
             <Dropdown
               value={currentProject?.id || ""}
               options={projects.map((p) => ({
-                label: `📁 ${p.name} (${p.key || "KZ"})`,
+                label: `${p.name} (${p.key || "KZ"})`,
                 value: p.id,
               }))}
               onChange={(e) => {
@@ -268,13 +380,14 @@ export default function DesktopWorkstationPage() {
           <button
             type="button"
             onClick={() => setIsCommandPaletteOpen(true)}
-            className="w-full flex items-center justify-between px-3 py-1.5 bg-zinc-900/70 hover:bg-zinc-800/80 border border-zinc-700/60 rounded-xl text-xs text-zinc-400 hover:text-zinc-200 transition-all shadow-inner"
+            className="w-full inline-flex items-center justify-between px-3 py-1.5 bg-surface-2 hover:bg-surface-3 border border-line rounded-xl text-xs text-muted hover:text-foreground transition-all cursor-pointer"
+            title="Mở bảng lệnh nhanh (Ctrl+K)"
           >
-            <div className="flex items-center gap-2">
+            <div className="inline-flex items-center gap-2">
               <Search className="w-3.5 h-3.5 text-accent" />
               <span>Tìm kiếm tác vụ, dự án, tickets hoặc gõ lệnh...</span>
             </div>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-zinc-800 border border-zinc-700 rounded text-zinc-300">
+            <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-surface border border-line rounded text-foreground">
               Ctrl+K
             </kbd>
           </button>
@@ -285,46 +398,71 @@ export default function DesktopWorkstationPage() {
           <button
             type="button"
             onClick={() => setIsCreateTaskModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#F05922] hover:bg-[#d94e1d] text-white rounded-lg text-xs font-bold shadow-md transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--kz-accent-aa,var(--accent))] hover:bg-accent-hover text-white rounded-lg text-xs font-bold shadow-sm transition-colors cursor-pointer"
+            title="Tạo công việc mới (Phím C)"
           >
             <Plus className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Việc mới</span>
-            <kbd className="hidden lg:inline-block px-1 bg-white/20 rounded text-[9px] font-mono">C</kbd>
+            <kbd className="hidden lg:inline-block px-1 bg-white/20 border border-white/30 rounded text-[9px] font-mono text-white">
+              C
+            </kbd>
           </button>
 
           <button
             type="button"
             onClick={() => setIsCalculatorOpen((prev) => !prev)}
-            className={`p-2 rounded-lg border transition-all ${
+            className={`inline-flex items-center gap-1 p-2 rounded-lg border transition-all cursor-pointer ${
               isCalculatorOpen
-                ? "bg-orange-500/20 border-orange-500/50 text-orange-400"
-                : "bg-zinc-900/60 border-zinc-750 text-zinc-300 hover:bg-zinc-800 hover:text-white"
+                ? "bg-accent-subtle border-accent/40 text-accent"
+                : "bg-surface-2 border-line text-muted hover:bg-surface-3 hover:text-foreground"
             }`}
             title="Mở Máy Tính Nổi (Alt+C)"
           >
             <Calculator className="w-4 h-4" />
+            <kbd className="hidden xl:inline-block px-1 py-0.2 text-[9px] font-mono bg-surface border border-line rounded text-muted">
+              Alt+C
+            </kbd>
           </button>
 
           <button
             type="button"
             onClick={() => setIsScratchpadOpen((prev) => !prev)}
-            className={`p-2 rounded-lg border transition-all ${
+            className={`inline-flex items-center gap-1 p-2 rounded-lg border transition-all cursor-pointer ${
               isScratchpadOpen
-                ? "bg-blue-500/20 border-blue-500/50 text-blue-400"
-                : "bg-zinc-900/60 border-zinc-750 text-zinc-300 hover:bg-zinc-800 hover:text-white"
+                ? "bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-400"
+                : "bg-surface-2 border-line text-muted hover:bg-surface-3 hover:text-foreground"
             }`}
             title="Mở Ghi Chú Nhanh (Alt+S)"
           >
             <FileText className="w-4 h-4" />
+            <kbd className="hidden xl:inline-block px-1 py-0.2 text-[9px] font-mono bg-surface border border-line rounded text-muted">
+              Alt+S
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="inline-flex items-center justify-center p-2 rounded-lg bg-surface-2 border border-line text-muted hover:bg-surface-3 hover:text-foreground transition-colors cursor-pointer"
+            title={theme === "dark" ? "Chuyển sang Chế độ Sáng" : "Chuyển sang Chế độ Tối"}
+          >
+            {theme === "dark" ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4 text-[#251C53]" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setIsShortcutsOpen(true)}
-            className="p-2 rounded-lg bg-zinc-900/60 border border-zinc-700/60 text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1 p-2 rounded-lg bg-surface-2 border border-line text-muted hover:bg-surface-3 hover:text-foreground transition-colors cursor-pointer"
             title="Trợ giúp phím tắt (? / Ctrl+/)"
           >
             <HelpCircle className="w-4 h-4" />
+            <kbd className="hidden xl:inline-block px-1 py-0.2 text-[9px] font-mono bg-surface border border-line rounded text-muted">
+              ?
+            </kbd>
           </button>
         </div>
       </header>
@@ -342,12 +480,10 @@ export default function DesktopWorkstationPage() {
           onUpdateTaskStatus={handleUpdateTaskStatus}
         />
 
-        {/* Floating Smart Work Calculator Widget */}
         {isCalculatorOpen && (
           <SmartWorkCalculator onClose={() => setIsCalculatorOpen(false)} />
         )}
 
-        {/* Floating Desktop Scratchpad Widget */}
         {isScratchpadOpen && (
           <DesktopScratchpad onClose={() => setIsScratchpadOpen(false)} />
         )}
@@ -355,7 +491,9 @@ export default function DesktopWorkstationPage() {
 
       {/* System Status Bar & Dock at Bottom */}
       <DesktopStatusBar
-        currentProjectName={currentProject ? `${currentProject.name} (${currentProject.key || "KZ"})` : "KZTEK Work"}
+        currentProjectName={
+          currentProject ? `${currentProject.name} (${currentProject.key || "KZ"})` : "KZTEK Work"
+        }
         onToggleCalculator={() => setIsCalculatorOpen((prev) => !prev)}
         onToggleScratchpad={() => setIsScratchpadOpen((prev) => !prev)}
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
@@ -374,10 +512,7 @@ export default function DesktopWorkstationPage() {
       />
 
       {/* Shortcuts Cheat Sheet Modal */}
-      <ShortcutsModal
-        isOpen={isShortcutsOpen}
-        onClose={() => setIsShortcutsOpen(false)}
-      />
+      <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
 
       {/* Quick New Task Modal */}
       <Dialog
@@ -450,14 +585,122 @@ export default function DesktopWorkstationPage() {
               onClick={() => setIsCreateTaskModalOpen(false)}
               className="text-xs cursor-pointer"
             >
-              Hủy (Esc)
+              <span>Hủy</span>
+              <kbd className="px-1.5 py-0.5 text-[9px] font-mono bg-surface-2 border border-line rounded text-muted">
+                Esc
+              </kbd>
+            </Button>
+            <Button type="submit" size="sm" className="text-xs font-bold shadow-sm cursor-pointer">
+              <span>Tạo công việc</span>
+              <kbd className="px-1.5 py-0.5 text-[9px] font-mono bg-white/20 border border-white/30 rounded text-white">
+                Enter
+              </kbd>
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+
+      {/* Cancel Task Reason Modal (Bắt buộc nhập cancelReason 3-1000 ký tự) */}
+      <Dialog
+        dismissableMask={true}
+        closeOnEscape={true}
+        visible={Boolean(cancelModalTaskId)}
+        onHide={() => {
+          if (!submittingCancel) {
+            setCancelModalTaskId(null);
+            setCancelReasonError("");
+          }
+        }}
+        header={
+          <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+            <Ban className="w-4 h-4 text-[var(--danger)]" />
+            <span>Xác Nhận Hủy Công Việc</span>
+          </div>
+        }
+        className="w-full max-w-md border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden"
+        contentClassName="p-5"
+      >
+        <form onSubmit={handleConfirmCancelTask} className="space-y-3.5">
+          <p className="text-xs text-muted leading-relaxed">
+            Vui lòng nhập lý do hủy công việc ({CANCEL_REASON_MIN_LENGTH}–{CANCEL_REASON_MAX_LENGTH}{" "}
+            ký tự). Công việc đã hủy sẽ được loại trừ khỏi chỉ số quá hạn &amp; KPI.
+          </p>
+
+          <div className="flex flex-wrap gap-1.5">
+            {DESKTOP_CANCEL_REASON_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => {
+                  setCancelReasonInput(preset);
+                  setCancelReasonError("");
+                }}
+                className="inline-flex items-center rounded-lg border border-line bg-surface-2 hover:bg-surface-3 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors cursor-pointer"
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="desktopCancelReason" className="text-xs font-semibold text-foreground">
+              Lý do hủy *
+            </Label>
+            <Textarea
+              id="desktopCancelReason"
+              rows={3}
+              value={cancelReasonInput}
+              onChange={(e) => {
+                setCancelReasonInput(e.target.value);
+                if (cancelReasonError) setCancelReasonError("");
+              }}
+              onKeyDown={(e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                  e.preventDefault();
+                  handleConfirmCancelTask();
+                }
+              }}
+              maxLength={CANCEL_REASON_MAX_LENGTH}
+              placeholder="Nhập lý do hủy cụ thể..."
+              className="text-xs"
+              autoFocus
+            />
+            <div className="flex items-center justify-between text-[10px] text-muted">
+              <span className="text-[var(--danger)] font-medium">{cancelReasonError}</span>
+              <span className="font-mono">
+                {cancelReasonInput.trim().length}/{CANCEL_REASON_MAX_LENGTH}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-line">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={submittingCancel}
+              onClick={() => {
+                setCancelModalTaskId(null);
+                setCancelReasonError("");
+              }}
+              className="text-xs cursor-pointer"
+            >
+              <span>Quay lại</span>
+              <kbd className="px-1.5 py-0.5 text-[9px] font-mono bg-surface-2 border border-line rounded text-muted">
+                Esc
+              </kbd>
             </Button>
             <Button
               type="submit"
+              variant="danger"
               size="sm"
-              className="text-xs font-bold bg-accent hover:bg-accent/90 text-white shadow-sm cursor-pointer"
+              disabled={submittingCancel}
+              className="text-xs font-bold cursor-pointer"
             >
-              Tạo công việc
+              <span>{submittingCancel ? "Đang hủy..." : "Xác nhận hủy"}</span>
+              <kbd className="px-1.5 py-0.5 text-[9px] font-mono bg-white/20 border border-white/30 rounded text-white">
+                Ctrl+Enter
+              </kbd>
             </Button>
           </div>
         </form>

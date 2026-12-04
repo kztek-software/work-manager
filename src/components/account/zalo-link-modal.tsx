@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
 import { MessageCircle, Copy, Check, RefreshCw, Unlink, ShieldOff } from "lucide-react";
+import { useConfirm } from "@/components/ui/kz-confirm-dialog";
 
 interface ZaloLinkModalProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ type ZaloStatus = {
  * vào khung chat OA để hệ thống tự động gắn zaloUserId vào tài khoản đang đăng nhập.
  */
 export function ZaloLinkModal({ isOpen, onClose }: ZaloLinkModalProps) {
+  const confirmAction = useConfirm();
   const [status, setStatus] = useState<ZaloStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [code, setCode] = useState<string | null>(null);
@@ -69,7 +71,13 @@ export function ZaloLinkModal({ isOpen, onClose }: ZaloLinkModalProps) {
   }
 
   async function handleUnlink() {
-    if (!confirm("Hủy liên kết Zalo hiện tại? Bạn sẽ không nhận thông báo qua Zalo cho đến khi liên kết lại.")) return;
+    const ok = await confirmAction({
+      title: "Hủy liên kết Zalo",
+      message: "Hủy liên kết Zalo hiện tại? Bạn sẽ không nhận thông báo qua Zalo cho đến khi liên kết lại.",
+      confirmLabel: "Hủy liên kết",
+      tone: "danger",
+    });
+    if (!ok) return;
     await fetch("/api/account/zalo", { method: "DELETE" });
     fetchStatus();
   }

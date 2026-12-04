@@ -133,12 +133,12 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 const tooltipStyle = {
-  backgroundColor: "#181E2E",
-  border: "1px solid rgba(255, 255, 255, 0.14)",
+  backgroundColor: "var(--surface-2)",
+  border: "1px solid var(--border-strong)",
   borderRadius: 10,
   fontSize: 12,
-  color: "#F1F4F9",
-  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)",
+  color: "var(--foreground)",
+  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.25)",
 };
 
 export default function ReportsPage() {

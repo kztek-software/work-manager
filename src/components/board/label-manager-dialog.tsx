@@ -5,6 +5,7 @@ import { Dialog } from "primereact/dialog";
 import { Tag, Plus, Edit2, Trash2, Check, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useConfirm, useNotify } from "@/components/ui/kz-confirm-dialog";
 import type { LabelDto } from "@/lib/types";
 
 const PRESET_COLORS = [
@@ -34,6 +35,8 @@ export function LabelManagerDialog({
   onOpenChange,
   onLabelsChanged,
 }: LabelManagerDialogProps) {
+  const confirmAction = useConfirm();
+  const notifyToast = useNotify();
   const [newName, setNewName] = useState("");
   const [newColor, setNewColor] = useState("#3b82f6");
   const [creating, setCreating] = useState(false);
@@ -88,14 +91,20 @@ export function LabelManagerDialog({
         onLabelsChanged();
       }
     } catch {
-      alert("Lỗi cập nhật nhãn");
+      notifyToast("Lỗi cập nhật nhãn");
     } finally {
       setUpdating(false);
     }
   }
 
   async function handleDelete(labelId: string) {
-    if (!confirm("Bạn có chắc chắn muốn xóa nhãn này khỏi dự án? Các công việc đang gắn nhãn sẽ bị gỡ nhãn này.")) return;
+    const ok = await confirmAction({
+      title: "Xóa nhãn phân loại",
+      message: "Bạn có chắc chắn muốn xóa nhãn này khỏi dự án? Các công việc đang gắn nhãn sẽ bị gỡ nhãn này.",
+      confirmLabel: "Xóa nhãn",
+      tone: "danger",
+    });
+    if (!ok) return;
     setDeletingId(labelId);
     try {
       const res = await fetch(`/api/projects/${projectId}/labels/${labelId}`, {
@@ -105,7 +114,7 @@ export function LabelManagerDialog({
         onLabelsChanged();
       }
     } catch {
-      alert("Lỗi xóa nhãn");
+      notifyToast("Lỗi xóa nhãn");
     } finally {
       setDeletingId(null);
     }

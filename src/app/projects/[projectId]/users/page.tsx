@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { getTabCache, setTabCache } from "@/lib/tab-cache";
+import { useConfirm } from "@/components/ui/kz-confirm-dialog";
 import {
   Users,
   UserPlus,
@@ -163,6 +164,7 @@ const AVATAR_COLORS = [
 
 export default function UsersManagementPage() {
   const toast = useRef<Toast>(null);
+  const confirmAction = useConfirm();
   const cached = getTabCache<UsersCacheData>(USERS_CACHE_KEY);
 
   const [users, setUsers] = useState<UserItem[]>(cached?.users || []);
@@ -429,7 +431,13 @@ export default function UsersManagementPage() {
   }
 
   async function handleDeleteTeam(t: TeamItem) {
-    if (!confirm(`Bạn có chắc muốn xóa nhóm "${t.name}"? Các thành viên sẽ tự động được gỡ khỏi nhóm.`)) return;
+    const ok = await confirmAction({
+      title: "Xóa nhóm / phòng ban",
+      message: `Bạn có chắc muốn xóa nhóm "${t.name}"? Các thành viên sẽ tự động được gỡ khỏi nhóm.`,
+      confirmLabel: "Xóa nhóm",
+      tone: "danger",
+    });
+    if (!ok) return;
 
     // Optimistic delete tức thì trên UI
     setTeams((prev) => prev.filter((item) => item.id !== t.id));
@@ -562,12 +570,13 @@ export default function UsersManagementPage() {
   }
 
   async function handleSendCredentials(u: UserItem) {
-    if (
-      !confirm(
-        `Gửi email tài khoản + mật khẩu mới đến ${u.email}?\nMật khẩu hiện tại của "${u.name}" sẽ bị thay thế và người dùng phải đổi mật khẩu ở lần đăng nhập đầu tiên.`
-      )
-    )
-      return;
+    const ok = await confirmAction({
+      title: "Cấp lại mật khẩu & gửi Email",
+      message: `Gửi email tài khoản + mật khẩu mới đến ${u.email}?\nMật khẩu hiện tại của "${u.name}" sẽ bị thay thế và người dùng phải đổi mật khẩu ở lần đăng nhập đầu tiên.`,
+      confirmLabel: "Gửi thông tin",
+      tone: "warning",
+    });
+    if (!ok) return;
 
     setSendingCredentialsId(u.id);
     try {
@@ -600,7 +609,13 @@ export default function UsersManagementPage() {
       toast.current?.show({ severity: "warn", summary: "Cảnh báo", detail: "Không thể tự xóa tài khoản của chính bạn!" });
       return;
     }
-    if (!confirm(`Bạn có chắc muốn xóa tài khoản "${u.name}"?`)) return;
+    const ok = await confirmAction({
+      title: "Xóa tài khoản người dùng",
+      message: `Bạn có chắc muốn xóa tài khoản "${u.name}"?`,
+      confirmLabel: "Xóa tài khoản",
+      tone: "danger",
+    });
+    if (!ok) return;
 
     // Optimistic delete tức thì trên UI
     setUsers((prev) => prev.filter((item) => item.id !== u.id));
@@ -967,7 +982,7 @@ export default function UsersManagementPage() {
     <div className="flex items-center justify-end gap-1.5">
       <button
         onClick={() => openEditUser(rowData)}
-        className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-2 transition-colors cursor-pointer"
+        className="inline-flex items-center justify-center p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-2 transition-colors cursor-pointer"
         title="Chỉnh sửa tài khoản / Gán nhóm"
       >
         <Edit2 className="h-4 w-4" />
@@ -977,7 +992,7 @@ export default function UsersManagementPage() {
         <button
           onClick={() => handleSendCredentials(rowData)}
           disabled={sendingCredentialsId === rowData.id}
-          className="p-1.5 rounded-lg text-muted hover:text-accent hover:bg-accent-subtle transition-colors cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center justify-center p-1.5 rounded-lg text-muted hover:text-accent hover:bg-accent-subtle transition-colors cursor-pointer disabled:opacity-50"
           title="Gửi email tài khoản + mật khẩu khởi tạo"
         >
           {sendingCredentialsId === rowData.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
@@ -987,7 +1002,7 @@ export default function UsersManagementPage() {
       {rowData.id !== currentUserId && (
         <button
           onClick={() => handleDeleteUser(rowData)}
-          className="p-1.5 rounded-lg text-muted hover:text-accent hover:bg-accent-subtle transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center p-1.5 rounded-lg text-muted hover:text-[var(--danger)] hover:bg-red-500/10 transition-colors cursor-pointer"
           title="Xóa tài khoản"
         >
           <Trash2 className="h-4 w-4" />
@@ -1193,8 +1208,8 @@ export default function UsersManagementPage() {
             </div>
           </div>
 
-          {/* PrimeReact DataTable (Polished Obsidian Dark Theme) */}
-          <div className="rounded-2xl border border-line bg-surface overflow-hidden shadow-lg">
+          {/* PrimeReact DataTable — Chuẩn 100% Auto-Size * (Rule R14.3), không tràn ngang */}
+          <div className="rounded-2xl border border-line bg-surface overflow-hidden shadow-lg w-full">
             <DataTable
               value={filteredUsers}
               paginator
@@ -1203,15 +1218,15 @@ export default function UsersManagementPage() {
               globalFilter={globalFilter}
               emptyMessage="Không tìm thấy nhân sự nào phù hợp"
               className="w-full text-xs"
-              tableStyle={{ minWidth: "50rem" }}
+              tableStyle={{ width: "100%", tableLayout: "fixed" }}
             >
-              <Column field="name" header="Nhân sự" body={userBodyTemplate} sortable style={{ width: "26%" }} />
-              <Column field="title" header="Chức danh" body={titleBodyTemplate} sortable style={{ width: "18%" }} />
-              <Column field="team.name" header="Phòng ban / Nhóm" body={teamBodyTemplate} sortable style={{ width: "22%" }} />
-              <Column field="role" header="Vai trò hệ thống" body={roleBodyTemplate} sortable style={{ width: "18%" }} />
+              <Column field="name" header="Nhân sự" body={userBodyTemplate} sortable />
+              <Column field="title" header="Chức danh" body={titleBodyTemplate} sortable style={{ width: "16%" }} />
+              <Column field="team.name" header="Phòng ban / Nhóm" body={teamBodyTemplate} sortable style={{ width: "18%" }} />
+              <Column field="role" header="Vai trò hệ thống" body={roleBodyTemplate} sortable style={{ width: "16%" }} />
               <Column field="_count.memberships" header="Dự án" body={projectCountTemplate} sortable style={{ width: "8%" }} />
               <Column field="_count.assignedTasks" header="Tasks" body={taskCountTemplate} sortable style={{ width: "8%" }} />
-              <Column header="Thao tác" body={actionBodyTemplate} style={{ width: "8%" }} />
+              <Column header="Thao tác" body={actionBodyTemplate} style={{ width: "110px" }} />
             </DataTable>
           </div>
         </div>
