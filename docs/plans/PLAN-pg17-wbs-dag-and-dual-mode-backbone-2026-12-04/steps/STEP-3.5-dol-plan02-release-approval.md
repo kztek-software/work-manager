@@ -59,7 +59,7 @@ Thực hiện thẩm định Two-Eyes của DevOps Lead trên Migration SQL Post
 - next_inputs: Khởi động song song hoặc tuần tự các gói giao diện `Wave 1` đã được mở khóa gồm **`PLAN-03` (`PLAN-web-60fps-views-drawer-and-pwa` — `106 MD`)**, **`PLAN-04` (`PLAN-desktop-3pane-ide-sync-and-parity` — `42 MD`)** và **`PLAN-05` (`PLAN-avalonia-r9-foundation-and-ticket-sync` — `88 MD`)**, sử dụng `public/openapi.json`, `src/contracts/*`, `code-graph/CODE-GRAPH.md` (`v2.7`) và `docs/deploy/DEPLOY-plan02-backbone-2026-12-04.md`.
 
 ## Commit
-- Hash: pending (cập nhật ngay sau `git commit`)
+- Hash: `95ccd38`
 - Đã push: không
 
 ---
