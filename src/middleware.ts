@@ -99,6 +99,23 @@ export async function handleSecurityMiddleware(req: NextRequest): Promise<NextRe
           pathname
         );
       }
+
+      if (
+        (pathname === "/api/admin" || pathname.startsWith("/api/admin/")) &&
+        String(payload.role || "").toUpperCase() !== "ADMIN"
+      ) {
+        return attachSecurityHeaders(
+          NextResponse.json(
+            {
+              error: "Chỉ Quản trị viên (ADMIN) mới có quyền truy cập tài nguyên này",
+              code: "FORBIDDEN_ROLE",
+            },
+            { status: 403 }
+          ),
+          pathname
+        );
+      }
+
       return attachSecurityHeaders(NextResponse.next(), pathname);
     } catch {
       return attachSecurityHeaders(
@@ -135,6 +152,16 @@ export async function handleSecurityMiddleware(req: NextRequest): Promise<NextRe
     if (payload.mustChangePassword === true && pathname !== "/change-password") {
       return attachSecurityHeaders(
         NextResponse.redirect(new URL("/change-password", req.url)),
+        pathname
+      );
+    }
+
+    if (
+      (pathname === "/admin" || pathname.startsWith("/admin/")) &&
+      String(payload.role || "").toUpperCase() !== "ADMIN"
+    ) {
+      return attachSecurityHeaders(
+        NextResponse.redirect(new URL("/?error=forbidden", req.url)),
         pathname
       );
     }

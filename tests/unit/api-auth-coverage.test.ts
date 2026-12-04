@@ -116,6 +116,11 @@ describe("KS-02 Zero-Trust API Auth Coverage (65/65 routes)", () => {
     expect(protectedCount).toBe(56);
     expect(unguardedRoutes).toEqual([]);
     expect(legacyGuardLeaks).toEqual([]);
+
+    // Next.js 16 build guard: cấm tồn tại đồng thời src/middleware.ts và src/proxy.ts gây gãy next build
+    const hasMiddleware = fs.existsSync(path.resolve(process.cwd(), "src/middleware.ts"));
+    const hasProxy = fs.existsSync(path.resolve(process.cwd(), "src/proxy.ts"));
+    expect(hasMiddleware && hasProxy).toBe(false);
   });
 });
 
@@ -153,6 +158,20 @@ describe("Security Middleware & Critical RBAC / Mobile API Contracts", () => {
     const redirectRes = await handleSecurityMiddleware(pageReq);
     expect(redirectRes.status).toBe(307);
     expect(redirectRes.headers.get("location")).toContain("/change-password");
+
+    const nonAdminJwt = await createJwtToken("u-member", {
+      role: "MEMBER",
+      tokenVersion: 1,
+      mustChangePassword: false,
+    });
+    const adminApiRes = await handleSecurityMiddleware(
+      new NextRequest("http://localhost:3000/api/admin/projects", {
+        headers: { authorization: `Bearer ${nonAdminJwt}` },
+      })
+    );
+    expect(adminApiRes.status).toBe(403);
+    const adminApiBody = await adminApiRes.json();
+    expect(adminApiBody.code).toBe("FORBIDDEN_ROLE");
   });
 
   it("blocks unauthenticated requests on POST /api/attachments with 401", async () => {

@@ -185,13 +185,31 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
 
       const buffer = Buffer.from(await file.arrayBuffer());
 
-      // 4. Kiểm tra magic bytes đối với các tệp ảnh
+      // 4. Kiểm tra magic bytes đối với các tệp ảnh & chặn PDF nhúng /JavaScript
       if (fileType === "image") {
         const isValidImage = validateImageMagicBytes(buffer, file.type || "", ext);
         if (!isValidImage) {
           return NextResponse.json(
             {
               error: `Nội dung tệp "${originalName}" không đúng định dạng ảnh hoặc có thể bị hỏng/giả mạo.`,
+            },
+            { status: 400 }
+          );
+        }
+      } else if (ext === ".pdf" || (file.type || "").toLowerCase() === "application/pdf") {
+        const hasPdfHeader =
+          buffer.length >= 5 &&
+          buffer[0] === 0x25 &&
+          buffer[1] === 0x50 &&
+          buffer[2] === 0x44 &&
+          buffer[3] === 0x46 &&
+          buffer[4] === 0x2d;
+        const hasEmbeddedPdfJs =
+          hasPdfHeader && /\/(?:JavaScript|JS)(?=[\s/<(\[\r\n]|$)/i.test(buffer.toString("latin1"));
+        if (!hasPdfHeader || hasEmbeddedPdfJs) {
+          return NextResponse.json(
+            {
+              error: `Tệp PDF "${originalName}" không đúng chữ ký nhị phân hoặc chứa mã thực thi nhúng (/JavaScript) bị cấm.`,
             },
             { status: 400 }
           );
