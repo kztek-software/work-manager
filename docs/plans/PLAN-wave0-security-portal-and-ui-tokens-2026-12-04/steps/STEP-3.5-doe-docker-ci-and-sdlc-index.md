@@ -52,7 +52,7 @@ Sửa `Dockerfile` (`mkdir -p /app/data /app/public/uploads` + `chown -R nextjs:
 - next_inputs: Đọc `docs/deploy/INFRA-wave0-docker-and-ci-2026-12-04.md`, `docs/SDLC-INDEX.md`, `Dockerfile`, `docker-compose.yml`, `infra/nginx/kztek-work-standalone.conf`, `.github/workflows/ci-gate-g0.yml`, `docs/qa/QA-SIGNOFF-wave0-gate-g0-2026-12-04.md`, `docs/tech/REVIEW-wave0-stride-audit-2026-12-04.md`, `docs/ux-review/UXR-wave0-gate-g0-2026-12-04.md` và `docs/architecture/ADR-002-market-leader-product-roadmap.md`.
 
 ## Commit
-- Hash: pending
+- Hash: 7e7c2f2
 - Đã push: không
 
 ---
