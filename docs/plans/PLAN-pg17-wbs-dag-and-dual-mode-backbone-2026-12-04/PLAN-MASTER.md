@@ -1,8 +1,8 @@
 ---
 task: pg17-wbs-dag-and-dual-mode-backbone
 created: 2026-12-04
-updated: 2026-12-04
-status: in_progress
+updated: 2026-12-05
+status: done
 workflow: WF-FEATURE
 priority: P0
 ---
@@ -51,16 +51,16 @@ Triển khai trọn vẹn gói nền móng của **Wave 1 (`PLAN-02` — `84 MD`
 | 3.2 | Chạy ứng dụng thật với PostgreSQL 17: kiểm thử E2E & đo benchmark chặn vòng lặp `DAG` (`HTTP 422 < 15ms`), cuộn tiến độ 4 tầng, `Field-Level Merge` đồng thời, FTS tiếng Việt bỏ dấu (`P95 ≤ 15ms`), bền vững `TransactionalOutbox`, tương thích ngược `0%` hồi quy UI & dọn sạch `[TEST]` | `qa-engineer` | ✅ | `steps/STEP-3.2-qae-real-db-dag-fts-outbox.md` | 2026-12-04 23:20 |
 | 3.3 | Thẩm định kết quả kiểm thử P0 (toàn vẹn dữ liệu, hiệu năng PG17, `0%` hồi quy) & ký **QA Release Sign-off** cho `PLAN-02` | `qa-lead` | ✅ | `steps/STEP-3.3-qal-plan02-signoff.md` | 2026-12-04 23:31 |
 | 3.4 | Nâng cấp `docker-compose.yml` hỗ trợ 2 profile (`onprem-pg` mặc định & `cloud-redis` tùy chọn), cập nhật `.github/workflows/ci-gate-g0.yml` kiểm tra migration/extensions PG17 + `openapi.json` & cập nhật `docs/SDLC-INDEX.md` | `devops-engineer` | ✅ | `steps/STEP-3.4-doe-dualmode-compose-and-ci.md` | 2026-12-04 23:49 |
-| 3.5 | Thẩm định an toàn Migration PostgreSQL 17, Rollback SQL & ký phê duyệt nghiệm thu `PLAN-02` mở khóa toàn diện cho `PLAN-03`, `PLAN-04`, `PLAN-05` | `devops-lead` | ⬜ | `steps/STEP-3.5-dol-plan02-release-approval.md` | - |
+| 3.5 | Thẩm định an toàn Migration PostgreSQL 17, Rollback SQL & ký phê duyệt nghiệm thu `PLAN-02` mở khóa toàn diện cho `PLAN-03`, `PLAN-04`, `PLAN-05` | `devops-lead` | ✅ | `steps/STEP-3.5-dol-plan02-release-approval.md` | 2026-12-05 00:10 |
 
 ## Artifacts dự kiến (tổng)
 - [x] `docs/tech/TDD-plan02-pg17-wbs-dag-and-dualmode-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [x] `prisma/schema.prisma`, `prisma/migrations/20261204_plan02_wbs_dag_outbox_fts/migration.sql`
 - [x] `src/lib/dag-cycle-checker.ts`, `src/lib/task-rollup.ts`, `src/lib/field-merge.ts`, API Dependencies & `GET /api/sync/delta`
 - [x] `src/contracts/*`, `public/openapi.json` (hoặc `/api/openapi`), `src/lib/realtime-bus.ts`, `src/lib/durable-queue.ts`, `src/lib/storage-adapter.ts`, `src/app/api/search/route.ts`
-- [x] `code-graph/CODE-GRAPH.md` v2.6 (+ `.docx`, `.pdf`) & `docs/tech/REVIEW-plan02-stride-audit-2026-12-04.md` (+ `.docx`, `.pdf`)
+- [x] `code-graph/CODE-GRAPH.md` v2.7 (+ `.docx`, `.pdf`) & `docs/tech/REVIEW-plan02-stride-audit-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [x] `docs/qa/QA-REPORT-plan02-backbone-2026-12-04.md` & `docs/qa/QA-SIGNOFF-plan02-backbone-2026-12-04.md` (+ `.docx`, `.pdf`)
-- [ ] `docker-compose.yml` (Dual-Mode profiles), `.github/workflows/ci-gate-g0.yml`, `docs/SDLC-INDEX.md` & `docs/deploy/DEPLOY-plan02-backbone-2026-12-04.md` (+ `.docx`, `.pdf`)
+- [x] `docker-compose.yml` (Dual-Mode profiles), `.github/workflows/ci-gate-g0.yml`, `docs/SDLC-INDEX.md` & `docs/deploy/DEPLOY-plan02-backbone-2026-12-04.md` (+ `.docx`, `.pdf`)
 
 ## Blockers
 Không có
@@ -81,6 +81,7 @@ Không có
 | 2026-12-04 | Hoàn thành Bước 3.2: Viết & chạy `tests/e2e/plan02-backbone.spec.ts` trên Next.js 16 Production + `PostgreSQL 17.11 (WorkingManager)` đạt `82/82` tests PASS (`Playwright 11/11` + `Vitest 66/66` + `.NET Headless 5/5`), đo thực tế `DAG PG17+DFS P95 = 1.22ms (< 15ms)` & `Vietnamese FTS SQL P95 = 3.03ms / HTTP P95 = 11.97ms (≤ 15ms)`, `0%` hồi quy Wave 0, hậu kiểm `COUNT([TEST]) = 0` & xuất bản `QA-REPORT-plan02-backbone-2026-12-04` (`.md`, `.docx`, `.pdf`) | qa-engineer |
 | 2026-12-04 | Hoàn thành Bước 3.3: Thẩm định độc lập (`Vitest 66/66 PASS`, `.NET Headless 5/5 PASS`, SQL Audit trực tiếp trên `PostgreSQL 17.11 WorkingManager`: `108/108` tasks toàn vẹn `ltree`, đủ 3 extensions + 10 indexes + 5 `CHECK` constraints, `COUNT([TEST]) = 0`, `P0 = P1 = P2 = 0`) & ký xuất bản `QA-SIGNOFF-plan02-backbone-2026-12-04` (`GO / RELEASE SIGN-OFF APPROVED`, `.md`, `.docx`, `.pdf`) | qa-lead |
 | 2026-12-04 | Hoàn thành Bước 3.4: Nâng cấp `Dockerfile` (`pg17-bootstrap.ts` stage `migrate`), `docker-compose.yml` & `.env.example` hỗ trợ Dual-Mode (`On-Premise` mặc định `0` Redis & `--profile cloud-ha` / `cloud-redis` `redis:7-alpine`, `docker compose config` Exit `0` cả 2 chế độ), nâng cấp `.github/workflows/ci-gate-g0.yml` (`OpenAPI 3.1.0` 0-drift + `PG17` catalog audit + `82` tests gồm `plan02-backbone.spec.ts`), xuất bản `INFRA-plan02-dualmode-and-migration-2026-12-04` (kèm sơ đồ 300 DPI & `Safe Transactional DOWN Migration`), cập nhật `SDLC-INDEX` v1.1 & `CODE-GRAPH` v2.7 (+ `.docx`, `.pdf`) | devops-engineer |
+| 2026-12-05 | Hoàn thành Bước 3.5 & Đóng sổ `PLAN-02` (`DONE`): Thẩm định `Two-Eyes` đối xứng `1-1` `UP ↔ DOWN` trên `PostgreSQL 17.11 WorkingManager` (`BEGIN ... ROLLBACK` dry-run `0` mất dữ liệu, `0` tồn dư, đồng bộ `DOL-FIX-01/02` vào `INFRA-plan02` v1.1), kiểm chứng `Dual-Mode Compose` (`Exit 0`) & `OpenAPI 3.1.0` (`0-drift`), đối soát đạt `100%` (`12/12`) DoD của `A1-FEAT-02` & `A1-FEAT-03`, cập nhật `SDLC-INDEX` v1.2 và ký xuất bản `DEPLOY-plan02-backbone-2026-12-04` (`APPROVED FOR PRODUCTION RELEASE` — mở khóa `PLAN-03`, `PLAN-04`, `PLAN-05`, đủ `.md`, `.docx`, `.pdf`) | devops-lead |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped

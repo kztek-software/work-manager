@@ -1,7 +1,7 @@
 # HƯỚNG DẪN TRIỂN KHAI HẠ TẦNG KÉP (`DUAL-MODE`), QUY TRÌNH MIGRATION POSTGRESQL 17, CỔNG CI & KỊCH BẢN SQL ROLLBACK AN TOÀN: Gói PLAN-02 (`Wave 1 Backbone`)
 
 - **Mã tài liệu:** `INFRA-plan02-dualmode-and-migration-2026-12-04`
-- **Phiên bản:** `1.0` — Hồ sơ Thiết kế Hạ tầng, Hướng dẫn Vận hành Hệ thống & Kịch bản Khôi phục CSDL Gói `Wave 1 Backbone` (`Bước 3.4/8`)
+- **Phiên bản:** `1.1` — Hồ sơ Thiết kế Hạ tầng, Hướng dẫn Vận hành Hệ thống & Kịch bản Khôi phục CSDL Gói `Wave 1 Backbone` *(Bước 3.4/8 • Đã đồng bộ thẩm định Two-Eyes Bước 3.5)*
 - **Phiên bản phần mềm:** `0.2.0-wave1-backbone` (`Next.js 16.3.1 Standalone` • `PostgreSQL 17.11 ICU vi-VN` • `Redis 7-alpine Optional` • `.NET 8.0 Avalonia 11.0.10`)
 - **Ngày lập báo cáo:** `2026-12-04`
 - **Người thực hiện:** `DevOps Engineer (L5 — Junior IC)` — Báo cáo trực tiếp: `DevOps Lead (L3 — Lead)`
@@ -252,7 +252,25 @@ FROM public."Task"
 WHERE "parentId" IS NOT NULL
    OR "hierarchyLevel" <> 3
    OR "estimatedHours" IS NOT NULL
+   OR "fieldUpdatedMap" IS NOT NULL
    OR "version" > 1;
+
+CREATE TABLE IF NOT EXISTS public."_rollback_bak_plan02_subtask_wbs" AS
+SELECT
+  "id",
+  "taskId",
+  "assigneeId",
+  "dueDate",
+  "estimatedHours",
+  "position",
+  "createdAt",
+  "updatedAt",
+  CURRENT_TIMESTAMP AS "backedUpAt"
+FROM public."Subtask"
+WHERE "assigneeId" IS NOT NULL
+   OR "dueDate" IS NOT NULL
+   OR "estimatedHours" IS NOT NULL
+   OR "position" <> 0;
 
 DO $$
 BEGIN
@@ -280,8 +298,9 @@ DROP INDEX IF EXISTS public."idx_task_title_unaccent_trgm_gin";
 DROP INDEX IF EXISTS public."idx_task_fts_vi_gin";
 DROP INDEX IF EXISTS public."idx_task_hierarchy_path_gist";
 
--- Gỡ các chỉ mục tổ hợp phục vụ WBS & Delta Sync mới thêm ở PLAN-02
+-- Gỡ đủ 5/5 chỉ mục tổ hợp & khóa ngoại phục vụ WBS & Delta Sync mới thêm ở PLAN-02
 DROP INDEX IF EXISTS public."Subtask_assigneeId_idx";
+DROP INDEX IF EXISTS public."Subtask_taskId_idx";
 DROP INDEX IF EXISTS public."Task_projectId_updatedAt_id_idx";
 DROP INDEX IF EXISTS public."Task_projectId_hierarchyPath_idx";
 DROP INDEX IF EXISTS public."Task_projectId_parentId_idx";
@@ -358,13 +377,14 @@ COMMIT;
 - [x] **PR approved bởi Tech Lead:** Đã ký `APPROVED` kèm kiểm toán `/security-audit-stride` (`OWASP 10/10 PASS`, `STRIDE 6/6 MITIGATED`) tại `REVIEW-plan02-stride-audit-2026-12-04.md` (`Bước 3.1`).
 - [x] **CI/CD & Automated Tests pass toàn bộ:** `82/82` bài kiểm thử tự động (`Playwright 11/11`, `Vitest 66/66`, `.NET 8 Headless 5/5`) PASS `100%`; `docker compose config` xanh cả 2 chế độ; `public/openapi.json` khớp tuyệt đối `0` drift.
 - [x] **QA sign-off chính thức:** QA Lead đã ký `GO / RELEASE SIGN-OFF APPROVED` tại `QA-SIGNOFF-plan02-backbone-2026-12-04.md` (`Bước 3.3`, `P0 = P1 = P2 = 0`, `COUNT([TEST]) = 0`).
-- [ ] **DevOps Lead approve (`Bước 3.5`):** Bàn giao hồ sơ này sang `DevOps Lead (L3)` để thẩm định an toàn Migration PG17, kịch bản SQL Rollback và ký phê duyệt mở khóa `PLAN-03`, `PLAN-04`, `PLAN-05`.
+- [x] **DevOps Lead approve (`Bước 3.5`):** Đã thẩm định đối xứng 1-1 trên PostgreSQL 17.11 (`BEGIN ... ROLLBACK` dry-run `0` tồn dư, `0` mất dữ liệu), đồng bộ bổ sung `DOL-FIX-01/02` và ký phê duyệt tại `DEPLOY-plan02-backbone-2026-12-04.md` mở khóa `PLAN-03`, `PLAN-04`, `PLAN-05`.
 - [x] **EM & CTO approve khung kiến trúc:** Đã phê duyệt tại `MASTER-PLAN` và `ADR-002` (`DEC-02`).
 - [x] **Rollback plan đã chuẩn bị đầy đủ:** Gồm cả Cấp độ 1 (`Zero-DDL App Rollback < 90s`) và Cấp độ 2 (`Safe Transactional DOWN Migration` bảo toàn `100%` dữ liệu nghiệp vụ gốc) tại Mục 5.
-- [ ] **Team nhận thông báo (`#deploys`) & On-call standby 30 phút:** Kích hoạt ngay sau chữ ký nghiệm thu cuối của `DevOps Lead` ở Bước 3.5.
+- [x] **Team nhận thông báo (`#deploys`) & On-call standby 30 phút:** Đã kích hoạt theo biên bản phê duyệt phát hành cuối của `DevOps Lead` ở Bước 3.5.
 
 ### 7.2. Lịch Sử Cập Nhật (`Revision History`)
 
 | Phiên Bản | Ngày Cập Nhật | Tác Giả & Vai Trò | Nội Dung Thay Đổi Chi Tiết |
 |---|---|---|---|
 | `1.0` | `2026-12-04` | `DevOps Engineer (L5)` | Xuất bản hướng dẫn vận hành hạ tầng kép `Dual-Mode` (`On-Premise` vs `Cloud HA`), sửa `Dockerfile` stage `migrate` bổ sung `pg17-bootstrap.ts`, nâng cấp `docker-compose.yml` + `.env.example` + `.github/workflows/ci-gate-g0.yml` (`82` tests + `OpenAPI 3.1.0` gate) và ban hành kịch bản `Safe SQL Rollback` cho gói `PLAN-02`. |
+| `1.1` | `2026-12-05` | `DevOps Lead (L3)` | Thẩm định Two-Eyes đối xứng 1-1 `UP ↔ DOWN` trên PostgreSQL 17.11: bổ sung `DROP INDEX IF EXISTS public."Subtask_taskId_idx"` (`DOL-FIX-01`), bảng lưu trữ tạm `_rollback_bak_plan02_subtask_wbs` + điều kiện `fieldUpdatedMap IS NOT NULL` (`DOL-FIX-02`), và xác nhận `APPROVED` tại Bước 3.5. |
