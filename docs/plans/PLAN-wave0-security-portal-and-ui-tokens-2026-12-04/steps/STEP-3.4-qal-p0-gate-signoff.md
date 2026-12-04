@@ -40,7 +40,7 @@ Kiểm tra độc lập toàn bộ bằng chứng thực thi (screenshots thật
 - next_inputs: Đọc `docs/qa/QA-SIGNOFF-wave0-gate-g0-2026-12-04.md` (Mục 6.1 Điều kiện bàn giao hạ tầng), `Dockerfile`, `docker-compose.yml`, `docs/tech/TDD-wave0-security-portal-and-ui-tokens-2026-12-04.md` và `code-graph/CODE-GRAPH.md`.
 
 ## Commit
-- Hash: pending
+- Hash: d25ea8e
 - Đã push: không
 
 ---
