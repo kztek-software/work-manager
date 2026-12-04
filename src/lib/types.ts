@@ -16,8 +16,24 @@ export type LabelDto = {
 
 export type SubtaskDto = {
   id: string;
+  taskId?: string;
   title: string;
   done: boolean;
+  assigneeId?: string | null;
+  dueDate?: string | null;
+  estimatedHours?: number | null;
+  position?: number;
+};
+
+export type TaskDependencyDto = {
+  id: string;
+  projectId: string;
+  blockerTaskId: string;
+  blockedTaskId: string;
+  type: "FINISH_TO_START" | "START_TO_START" | "FINISH_TO_FINISH" | "RELATES_TO" | string;
+  lagDays: number;
+  createdById: string;
+  createdAt: string;
 };
 
 export type AttachmentDto = {
@@ -39,6 +55,9 @@ export type TaskDto = {
   id: string;
   projectId: string;
   sprintId: string | null;
+  parentId?: string | null;
+  hierarchyLevel?: number;
+  hierarchyPath?: string;
   number: number;
   title: string;
   description: string | null;
@@ -46,6 +65,10 @@ export type TaskDto = {
   status: string;
   priority: string;
   storyPoints: number | null;
+  estimatedHours?: number | null;
+  progressPercent?: number;
+  version?: number;
+  fieldUpdatedMap?: Record<string, number> | null;
   position: number;
   assigneeId: string | null;
   creatorId: string;
@@ -287,6 +310,12 @@ export type CustomerTicketDto = {
   _count?: { comments: number };
 };
 
+export type PageInfoDto = {
+  nextCursor: string | null;
+  hasMore: boolean;
+  limit: number;
+};
+
 export type BoardData = {
   project: ProjectDto;
   tasks: TaskDto[];
@@ -294,6 +323,8 @@ export type BoardData = {
   labels: LabelDto[];
   members: MemberDto[];
   currentRole?: string;
+  nextCursor?: string | null;
+  pageInfo?: PageInfoDto;
 };
 
 // Board Công Việc đa dự án (GET /api/board): dữ liệu phẳng, mỗi bản ghi mang projectId
@@ -305,6 +336,8 @@ export type MultiBoardData = {
   sprints: (SprintDto & { projectId: string })[];
   labels: (LabelDto & { projectId: string })[];
   members: (MemberDto & { projectId: string })[];
+  nextCursor?: string | null;
+  pageInfo?: PageInfoDto;
 };
 
 // Nhãn dự án hiển thị trên thẻ task khi Board xem nhiều dự án

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
 import { resolveTaskLifecycleTransition } from "@/lib/task-lifecycle";
+import { buildChildHierarchyPath } from "@/lib/task-rollup";
 import {
   mapNotionStatusToKztek,
   mapNotionPriorityToKztek,
@@ -101,6 +102,8 @@ export const POST = withApiAuth<{ projectId: string }>(
           title: item.title,
           description: `Được đồng bộ từ Notion: [Xem trang gốc Notion](${item.url})`,
           type: "TASK",
+          hierarchyLevel: 3,
+          progressPercent: resolvedStatus === "DONE" ? 100 : 0,
           status: resolvedStatus,
           priority,
           startedAt: lifecycle.ok ? lifecycle.startedAt : null,
@@ -127,6 +130,11 @@ export const POST = withApiAuth<{ projectId: string }>(
           subtasks: true,
           _count: { select: { comments: true } },
         },
+      });
+
+      await prisma.task.update({
+        where: { id: task.id },
+        data: { hierarchyPath: buildChildHierarchyPath(null, task.id) },
       });
 
       createdTasks.push(task);

@@ -213,6 +213,8 @@ export type ProjectWhereInput = {
   labels?: Prisma.LabelListRelationFilter
   customerTickets?: Prisma.CustomerTicketListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
+  taskDependencies?: Prisma.TaskDependencyListRelationFilter
+  syncTombstones?: Prisma.SyncTombstoneListRelationFilter
 }
 
 export type ProjectOrderByWithRelationInput = {
@@ -231,6 +233,8 @@ export type ProjectOrderByWithRelationInput = {
   labels?: Prisma.LabelOrderByRelationAggregateInput
   customerTickets?: Prisma.CustomerTicketOrderByRelationAggregateInput
   attachments?: Prisma.AttachmentOrderByRelationAggregateInput
+  taskDependencies?: Prisma.TaskDependencyOrderByRelationAggregateInput
+  syncTombstones?: Prisma.SyncTombstoneOrderByRelationAggregateInput
 }
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -252,6 +256,8 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   labels?: Prisma.LabelListRelationFilter
   customerTickets?: Prisma.CustomerTicketListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
+  taskDependencies?: Prisma.TaskDependencyListRelationFilter
+  syncTombstones?: Prisma.SyncTombstoneListRelationFilter
 }, "id" | "key">
 
 export type ProjectOrderByWithAggregationInput = {
@@ -297,6 +303,8 @@ export type ProjectCreateInput = {
   labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateInput = {
@@ -314,6 +322,8 @@ export type ProjectUncheckedCreateInput = {
   labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUpdateInput = {
@@ -331,6 +341,8 @@ export type ProjectUpdateInput = {
   labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateInput = {
@@ -348,6 +360,8 @@ export type ProjectUncheckedUpdateInput = {
   labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyInput = {
@@ -533,6 +547,34 @@ export type ProjectUpdateOneRequiredWithoutLabelsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutLabelsInput, Prisma.ProjectUpdateWithoutLabelsInput>, Prisma.ProjectUncheckedUpdateWithoutLabelsInput>
 }
 
+export type ProjectCreateNestedOneWithoutTaskDependenciesInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutTaskDependenciesInput, Prisma.ProjectUncheckedCreateWithoutTaskDependenciesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutTaskDependenciesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutTaskDependenciesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutTaskDependenciesInput, Prisma.ProjectUncheckedCreateWithoutTaskDependenciesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutTaskDependenciesInput
+  upsert?: Prisma.ProjectUpsertWithoutTaskDependenciesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutTaskDependenciesInput, Prisma.ProjectUpdateWithoutTaskDependenciesInput>, Prisma.ProjectUncheckedUpdateWithoutTaskDependenciesInput>
+}
+
+export type ProjectCreateNestedOneWithoutSyncTombstonesInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutSyncTombstonesInput, Prisma.ProjectUncheckedCreateWithoutSyncTombstonesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutSyncTombstonesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutSyncTombstonesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutSyncTombstonesInput, Prisma.ProjectUncheckedCreateWithoutSyncTombstonesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutSyncTombstonesInput
+  upsert?: Prisma.ProjectUpsertWithoutSyncTombstonesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutSyncTombstonesInput, Prisma.ProjectUpdateWithoutSyncTombstonesInput>, Prisma.ProjectUncheckedUpdateWithoutSyncTombstonesInput>
+}
+
 export type ProjectCreateNestedOneWithoutCustomerTicketsInput = {
   create?: Prisma.XOR<Prisma.ProjectCreateWithoutCustomerTicketsInput, Prisma.ProjectUncheckedCreateWithoutCustomerTicketsInput>
   connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutCustomerTicketsInput
@@ -579,6 +621,8 @@ export type ProjectCreateWithoutOwnerInput = {
   labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutOwnerInput = {
@@ -595,6 +639,8 @@ export type ProjectUncheckedCreateWithoutOwnerInput = {
   labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutOwnerInput = {
@@ -651,6 +697,8 @@ export type ProjectCreateWithoutMembersInput = {
   labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutMembersInput = {
@@ -667,6 +715,8 @@ export type ProjectUncheckedCreateWithoutMembersInput = {
   labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutMembersInput = {
@@ -699,6 +749,8 @@ export type ProjectUpdateWithoutMembersInput = {
   labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMembersInput = {
@@ -715,6 +767,8 @@ export type ProjectUncheckedUpdateWithoutMembersInput = {
   labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutSprintsInput = {
@@ -731,6 +785,8 @@ export type ProjectCreateWithoutSprintsInput = {
   labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutSprintsInput = {
@@ -747,6 +803,8 @@ export type ProjectUncheckedCreateWithoutSprintsInput = {
   labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutSprintsInput = {
@@ -779,6 +837,8 @@ export type ProjectUpdateWithoutSprintsInput = {
   labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutSprintsInput = {
@@ -795,6 +855,8 @@ export type ProjectUncheckedUpdateWithoutSprintsInput = {
   labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTasksInput = {
@@ -811,6 +873,8 @@ export type ProjectCreateWithoutTasksInput = {
   labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTasksInput = {
@@ -827,6 +891,8 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
   labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTasksInput = {
@@ -859,6 +925,8 @@ export type ProjectUpdateWithoutTasksInput = {
   labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTasksInput = {
@@ -875,6 +943,8 @@ export type ProjectUncheckedUpdateWithoutTasksInput = {
   labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutLabelsInput = {
@@ -891,6 +961,8 @@ export type ProjectCreateWithoutLabelsInput = {
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutLabelsInput = {
@@ -907,6 +979,8 @@ export type ProjectUncheckedCreateWithoutLabelsInput = {
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutLabelsInput = {
@@ -939,6 +1013,8 @@ export type ProjectUpdateWithoutLabelsInput = {
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutLabelsInput = {
@@ -955,6 +1031,184 @@ export type ProjectUncheckedUpdateWithoutLabelsInput = {
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutTaskDependenciesInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutTaskDependenciesInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutTaskDependenciesInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutTaskDependenciesInput, Prisma.ProjectUncheckedCreateWithoutTaskDependenciesInput>
+}
+
+export type ProjectUpsertWithoutTaskDependenciesInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutTaskDependenciesInput, Prisma.ProjectUncheckedUpdateWithoutTaskDependenciesInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutTaskDependenciesInput, Prisma.ProjectUncheckedCreateWithoutTaskDependenciesInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutTaskDependenciesInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutTaskDependenciesInput, Prisma.ProjectUncheckedUpdateWithoutTaskDependenciesInput>
+}
+
+export type ProjectUpdateWithoutTaskDependenciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutTaskDependenciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutSyncTombstonesInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutSyncTombstonesInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutSyncTombstonesInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutSyncTombstonesInput, Prisma.ProjectUncheckedCreateWithoutSyncTombstonesInput>
+}
+
+export type ProjectUpsertWithoutSyncTombstonesInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutSyncTombstonesInput, Prisma.ProjectUncheckedUpdateWithoutSyncTombstonesInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutSyncTombstonesInput, Prisma.ProjectUncheckedCreateWithoutSyncTombstonesInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutSyncTombstonesInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutSyncTombstonesInput, Prisma.ProjectUncheckedUpdateWithoutSyncTombstonesInput>
+}
+
+export type ProjectUpdateWithoutSyncTombstonesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutSyncTombstonesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutCustomerTicketsInput = {
@@ -971,6 +1225,8 @@ export type ProjectCreateWithoutCustomerTicketsInput = {
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutCustomerTicketsInput = {
@@ -987,6 +1243,8 @@ export type ProjectUncheckedCreateWithoutCustomerTicketsInput = {
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutCustomerTicketsInput = {
@@ -1019,6 +1277,8 @@ export type ProjectUpdateWithoutCustomerTicketsInput = {
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutCustomerTicketsInput = {
@@ -1035,6 +1295,8 @@ export type ProjectUncheckedUpdateWithoutCustomerTicketsInput = {
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutAttachmentsInput = {
@@ -1051,6 +1313,8 @@ export type ProjectCreateWithoutAttachmentsInput = {
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutAttachmentsInput = {
@@ -1067,6 +1331,8 @@ export type ProjectUncheckedCreateWithoutAttachmentsInput = {
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
   labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
   customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutAttachmentsInput = {
@@ -1099,6 +1365,8 @@ export type ProjectUpdateWithoutAttachmentsInput = {
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAttachmentsInput = {
@@ -1115,6 +1383,8 @@ export type ProjectUncheckedUpdateWithoutAttachmentsInput = {
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyOwnerInput = {
@@ -1141,6 +1411,8 @@ export type ProjectUpdateWithoutOwnerInput = {
   labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutOwnerInput = {
@@ -1157,6 +1429,8 @@ export type ProjectUncheckedUpdateWithoutOwnerInput = {
   labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
@@ -1181,6 +1455,8 @@ export type ProjectCountOutputType = {
   labels: number
   customerTickets: number
   attachments: number
+  taskDependencies: number
+  syncTombstones: number
 }
 
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1190,6 +1466,8 @@ export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   labels?: boolean | ProjectCountOutputTypeCountLabelsArgs
   customerTickets?: boolean | ProjectCountOutputTypeCountCustomerTicketsArgs
   attachments?: boolean | ProjectCountOutputTypeCountAttachmentsArgs
+  taskDependencies?: boolean | ProjectCountOutputTypeCountTaskDependenciesArgs
+  syncTombstones?: boolean | ProjectCountOutputTypeCountSyncTombstonesArgs
 }
 
 /**
@@ -1244,6 +1522,20 @@ export type ProjectCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.T
   where?: Prisma.AttachmentWhereInput
 }
 
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountTaskDependenciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskDependencyWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountSyncTombstonesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SyncTombstoneWhereInput
+}
+
 
 export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1261,6 +1553,8 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   labels?: boolean | Prisma.Project$labelsArgs<ExtArgs>
   customerTickets?: boolean | Prisma.Project$customerTicketsArgs<ExtArgs>
   attachments?: boolean | Prisma.Project$attachmentsArgs<ExtArgs>
+  taskDependencies?: boolean | Prisma.Project$taskDependenciesArgs<ExtArgs>
+  syncTombstones?: boolean | Prisma.Project$syncTombstonesArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -1308,6 +1602,8 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   labels?: boolean | Prisma.Project$labelsArgs<ExtArgs>
   customerTickets?: boolean | Prisma.Project$customerTicketsArgs<ExtArgs>
   attachments?: boolean | Prisma.Project$attachmentsArgs<ExtArgs>
+  taskDependencies?: boolean | Prisma.Project$taskDependenciesArgs<ExtArgs>
+  syncTombstones?: boolean | Prisma.Project$syncTombstonesArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1327,6 +1623,8 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     labels: Prisma.$LabelPayload<ExtArgs>[]
     customerTickets: Prisma.$CustomerTicketPayload<ExtArgs>[]
     attachments: Prisma.$AttachmentPayload<ExtArgs>[]
+    taskDependencies: Prisma.$TaskDependencyPayload<ExtArgs>[]
+    syncTombstones: Prisma.$SyncTombstonePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1738,6 +2036,8 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   labels<T extends Prisma.Project$labelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$labelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LabelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customerTickets<T extends Prisma.Project$customerTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$customerTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attachments<T extends Prisma.Project$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  taskDependencies<T extends Prisma.Project$taskDependenciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$taskDependenciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  syncTombstones<T extends Prisma.Project$syncTombstonesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$syncTombstonesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SyncTombstonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2317,6 +2617,54 @@ export type Project$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.AttachmentScalarFieldEnum | Prisma.AttachmentScalarFieldEnum[]
+}
+
+/**
+ * Project.taskDependencies
+ */
+export type Project$taskDependenciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TaskDependency
+   */
+  select?: Prisma.TaskDependencySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TaskDependency
+   */
+  omit?: Prisma.TaskDependencyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskDependencyInclude<ExtArgs> | null
+  where?: Prisma.TaskDependencyWhereInput
+  orderBy?: Prisma.TaskDependencyOrderByWithRelationInput | Prisma.TaskDependencyOrderByWithRelationInput[]
+  cursor?: Prisma.TaskDependencyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskDependencyScalarFieldEnum | Prisma.TaskDependencyScalarFieldEnum[]
+}
+
+/**
+ * Project.syncTombstones
+ */
+export type Project$syncTombstonesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SyncTombstone
+   */
+  select?: Prisma.SyncTombstoneSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SyncTombstone
+   */
+  omit?: Prisma.SyncTombstoneOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SyncTombstoneInclude<ExtArgs> | null
+  where?: Prisma.SyncTombstoneWhereInput
+  orderBy?: Prisma.SyncTombstoneOrderByWithRelationInput | Prisma.SyncTombstoneOrderByWithRelationInput[]
+  cursor?: Prisma.SyncTombstoneWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SyncTombstoneScalarFieldEnum | Prisma.SyncTombstoneScalarFieldEnum[]
 }
 
 /**

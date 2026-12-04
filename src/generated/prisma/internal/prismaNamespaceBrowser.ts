@@ -63,6 +63,9 @@ export const ModelName = {
   Label: 'Label',
   TaskLabel: 'TaskLabel',
   Subtask: 'Subtask',
+  TaskDependency: 'TaskDependency',
+  TransactionalOutbox: 'TransactionalOutbox',
+  SyncTombstone: 'SyncTombstone',
   Comment: 'Comment',
   Activity: 'Activity',
   CustomerTicket: 'CustomerTicket',
@@ -225,6 +228,9 @@ export const TaskScalarFieldEnum = {
   id: 'id',
   projectId: 'projectId',
   sprintId: 'sprintId',
+  parentId: 'parentId',
+  hierarchyLevel: 'hierarchyLevel',
+  hierarchyPath: 'hierarchyPath',
   number: 'number',
   title: 'title',
   description: 'description',
@@ -232,6 +238,10 @@ export const TaskScalarFieldEnum = {
   status: 'status',
   priority: 'priority',
   storyPoints: 'storyPoints',
+  estimatedHours: 'estimatedHours',
+  progressPercent: 'progressPercent',
+  version: 'version',
+  fieldUpdatedMap: 'fieldUpdatedMap',
   position: 'position',
   assigneeId: 'assigneeId',
   creatorId: 'creatorId',
@@ -271,10 +281,63 @@ export const SubtaskScalarFieldEnum = {
   id: 'id',
   taskId: 'taskId',
   title: 'title',
-  done: 'done'
+  done: 'done',
+  assigneeId: 'assigneeId',
+  dueDate: 'dueDate',
+  estimatedHours: 'estimatedHours',
+  position: 'position',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type SubtaskScalarFieldEnum = (typeof SubtaskScalarFieldEnum)[keyof typeof SubtaskScalarFieldEnum]
+
+
+export const TaskDependencyScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  blockerTaskId: 'blockerTaskId',
+  blockedTaskId: 'blockedTaskId',
+  type: 'type',
+  lagDays: 'lagDays',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type TaskDependencyScalarFieldEnum = (typeof TaskDependencyScalarFieldEnum)[keyof typeof TaskDependencyScalarFieldEnum]
+
+
+export const TransactionalOutboxScalarFieldEnum = {
+  id: 'id',
+  topic: 'topic',
+  aggregateType: 'aggregateType',
+  aggregateId: 'aggregateId',
+  payload: 'payload',
+  status: 'status',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  nextRunAt: 'nextRunAt',
+  lockedAt: 'lockedAt',
+  lockedBy: 'lockedBy',
+  coalesceKey: 'coalesceKey',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  processedAt: 'processedAt'
+} as const
+
+export type TransactionalOutboxScalarFieldEnum = (typeof TransactionalOutboxScalarFieldEnum)[keyof typeof TransactionalOutboxScalarFieldEnum]
+
+
+export const SyncTombstoneScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  deletedById: 'deletedById',
+  deletedAt: 'deletedAt'
+} as const
+
+export type SyncTombstoneScalarFieldEnum = (typeof SyncTombstoneScalarFieldEnum)[keyof typeof SyncTombstoneScalarFieldEnum]
 
 
 export const CommentScalarFieldEnum = {
@@ -461,6 +524,21 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -475,4 +553,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

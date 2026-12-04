@@ -335,6 +335,8 @@ export type UserWhereInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeListRelationFilter
   discordMessageLogs?: Prisma.DiscordMessageLogListRelationFilter
   notificationPreference?: Prisma.XOR<Prisma.UserNotificationPreferenceNullableScalarRelationFilter, Prisma.UserNotificationPreferenceWhereInput> | null
+  assignedSubtasks?: Prisma.SubtaskListRelationFilter
+  createdDependencies?: Prisma.TaskDependencyListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -371,6 +373,8 @@ export type UserOrderByWithRelationInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeOrderByRelationAggregateInput
   discordMessageLogs?: Prisma.DiscordMessageLogOrderByRelationAggregateInput
   notificationPreference?: Prisma.UserNotificationPreferenceOrderByWithRelationInput
+  assignedSubtasks?: Prisma.SubtaskOrderByRelationAggregateInput
+  createdDependencies?: Prisma.TaskDependencyOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -410,6 +414,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   zaloLinkCodes?: Prisma.ZaloLinkCodeListRelationFilter
   discordMessageLogs?: Prisma.DiscordMessageLogListRelationFilter
   notificationPreference?: Prisma.XOR<Prisma.UserNotificationPreferenceNullableScalarRelationFilter, Prisma.UserNotificationPreferenceWhereInput> | null
+  assignedSubtasks?: Prisma.SubtaskListRelationFilter
+  createdDependencies?: Prisma.TaskDependencyListRelationFilter
 }, "id" | "email" | "zaloUserId" | "discordUserId">
 
 export type UserOrderByWithAggregationInput = {
@@ -495,6 +501,8 @@ export type UserCreateInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -530,6 +538,8 @@ export type UserUncheckedCreateInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUpdateInput = {
@@ -565,6 +575,8 @@ export type UserUpdateInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -600,6 +612,8 @@ export type UserUncheckedUpdateInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -943,6 +957,36 @@ export type UserUpdateOneRequiredWithoutCreatedTasksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedTasksInput, Prisma.UserUpdateWithoutCreatedTasksInput>, Prisma.UserUncheckedUpdateWithoutCreatedTasksInput>
 }
 
+export type UserCreateNestedOneWithoutAssignedSubtasksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedSubtasksInput, Prisma.UserUncheckedCreateWithoutAssignedSubtasksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedSubtasksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAssignedSubtasksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedSubtasksInput, Prisma.UserUncheckedCreateWithoutAssignedSubtasksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedSubtasksInput
+  upsert?: Prisma.UserUpsertWithoutAssignedSubtasksInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedSubtasksInput, Prisma.UserUpdateWithoutAssignedSubtasksInput>, Prisma.UserUncheckedUpdateWithoutAssignedSubtasksInput>
+}
+
+export type UserCreateNestedOneWithoutCreatedDependenciesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedDependenciesInput, Prisma.UserUncheckedCreateWithoutCreatedDependenciesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedDependenciesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedDependenciesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedDependenciesInput, Prisma.UserUncheckedCreateWithoutCreatedDependenciesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedDependenciesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedDependenciesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedDependenciesInput, Prisma.UserUpdateWithoutCreatedDependenciesInput>, Prisma.UserUncheckedUpdateWithoutCreatedDependenciesInput>
+}
+
 export type UserCreateNestedOneWithoutCommentsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCommentsInput, Prisma.UserUncheckedCreateWithoutCommentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCommentsInput
@@ -1065,6 +1109,8 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
@@ -1099,6 +1145,8 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutNotificationPreferenceInput = {
@@ -1149,6 +1197,8 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
@@ -1183,6 +1233,8 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutLedTeamsInput = {
@@ -1217,6 +1269,8 @@ export type UserCreateWithoutLedTeamsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutLedTeamsInput = {
@@ -1251,6 +1305,8 @@ export type UserUncheckedCreateWithoutLedTeamsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutLedTeamsInput = {
@@ -1290,6 +1346,8 @@ export type UserCreateWithoutTeamInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTeamInput = {
@@ -1324,6 +1382,8 @@ export type UserUncheckedCreateWithoutTeamInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTeamInput = {
@@ -1379,6 +1439,8 @@ export type UserUpdateWithoutLedTeamsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLedTeamsInput = {
@@ -1413,6 +1475,8 @@ export type UserUncheckedUpdateWithoutLedTeamsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutTeamInput = {
@@ -1487,6 +1551,8 @@ export type UserCreateWithoutReceivedNotificationsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutReceivedNotificationsInput = {
@@ -1521,6 +1587,8 @@ export type UserUncheckedCreateWithoutReceivedNotificationsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutReceivedNotificationsInput = {
@@ -1560,6 +1628,8 @@ export type UserCreateWithoutTriggeredNotificationsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTriggeredNotificationsInput = {
@@ -1594,6 +1664,8 @@ export type UserUncheckedCreateWithoutTriggeredNotificationsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTriggeredNotificationsInput = {
@@ -1644,6 +1716,8 @@ export type UserUpdateWithoutReceivedNotificationsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceivedNotificationsInput = {
@@ -1678,6 +1752,8 @@ export type UserUncheckedUpdateWithoutReceivedNotificationsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutTriggeredNotificationsInput = {
@@ -1723,6 +1799,8 @@ export type UserUpdateWithoutTriggeredNotificationsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTriggeredNotificationsInput = {
@@ -1757,6 +1835,8 @@ export type UserUncheckedUpdateWithoutTriggeredNotificationsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutOwnedProjectsInput = {
@@ -1791,6 +1871,8 @@ export type UserCreateWithoutOwnedProjectsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutOwnedProjectsInput = {
@@ -1825,6 +1907,8 @@ export type UserUncheckedCreateWithoutOwnedProjectsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutOwnedProjectsInput = {
@@ -1875,6 +1959,8 @@ export type UserUpdateWithoutOwnedProjectsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
@@ -1909,6 +1995,8 @@ export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -1943,6 +2031,8 @@ export type UserCreateWithoutMembershipsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -1977,6 +2067,8 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -2027,6 +2119,8 @@ export type UserUpdateWithoutMembershipsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -2061,6 +2155,8 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAssignedTasksInput = {
@@ -2095,6 +2191,8 @@ export type UserCreateWithoutAssignedTasksInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTasksInput = {
@@ -2129,6 +2227,8 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTasksInput = {
@@ -2168,6 +2268,8 @@ export type UserCreateWithoutCreatedTasksInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTasksInput = {
@@ -2202,6 +2304,8 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTasksInput = {
@@ -2252,6 +2356,8 @@ export type UserUpdateWithoutAssignedTasksInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTasksInput = {
@@ -2286,6 +2392,8 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutCreatedTasksInput = {
@@ -2331,6 +2439,8 @@ export type UserUpdateWithoutCreatedTasksInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTasksInput = {
@@ -2365,6 +2475,328 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutAssignedSubtasksInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  phone?: string | null
+  zaloUserId?: string | null
+  zaloLinkedAt?: Date | string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  createdAt?: Date | string
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
+  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutAssignedSubtasksInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  teamId?: string | null
+  phone?: string | null
+  zaloUserId?: string | null
+  zaloLinkedAt?: Date | string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  createdAt?: Date | string
+  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
+  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutAssignedSubtasksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedSubtasksInput, Prisma.UserUncheckedCreateWithoutAssignedSubtasksInput>
+}
+
+export type UserUpsertWithoutAssignedSubtasksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedSubtasksInput, Prisma.UserUncheckedUpdateWithoutAssignedSubtasksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedSubtasksInput, Prisma.UserUncheckedCreateWithoutAssignedSubtasksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedSubtasksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedSubtasksInput, Prisma.UserUncheckedUpdateWithoutAssignedSubtasksInput>
+}
+
+export type UserUpdateWithoutAssignedSubtasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
+  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedSubtasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutCreatedDependenciesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  phone?: string | null
+  zaloUserId?: string | null
+  zaloLinkedAt?: Date | string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  createdAt?: Date | string
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
+  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+}
+
+export type UserUncheckedCreateWithoutCreatedDependenciesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  teamId?: string | null
+  phone?: string | null
+  zaloUserId?: string | null
+  zaloLinkedAt?: Date | string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  createdAt?: Date | string
+  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
+  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+}
+
+export type UserCreateOrConnectWithoutCreatedDependenciesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedDependenciesInput, Prisma.UserUncheckedCreateWithoutCreatedDependenciesInput>
+}
+
+export type UserUpsertWithoutCreatedDependenciesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedDependenciesInput, Prisma.UserUncheckedUpdateWithoutCreatedDependenciesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedDependenciesInput, Prisma.UserUncheckedCreateWithoutCreatedDependenciesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedDependenciesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedDependenciesInput, Prisma.UserUncheckedUpdateWithoutCreatedDependenciesInput>
+}
+
+export type UserUpdateWithoutCreatedDependenciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
+  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCreatedDependenciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -2399,6 +2831,8 @@ export type UserCreateWithoutCommentsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -2433,6 +2867,8 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -2483,6 +2919,8 @@ export type UserUpdateWithoutCommentsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -2517,6 +2955,8 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutActivitiesInput = {
@@ -2551,6 +2991,8 @@ export type UserCreateWithoutActivitiesInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutActivitiesInput = {
@@ -2585,6 +3027,8 @@ export type UserUncheckedCreateWithoutActivitiesInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutActivitiesInput = {
@@ -2635,6 +3079,8 @@ export type UserUpdateWithoutActivitiesInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivitiesInput = {
@@ -2669,6 +3115,8 @@ export type UserUncheckedUpdateWithoutActivitiesInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAttachmentsInput = {
@@ -2703,6 +3151,8 @@ export type UserCreateWithoutAttachmentsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAttachmentsInput = {
@@ -2737,6 +3187,8 @@ export type UserUncheckedCreateWithoutAttachmentsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAttachmentsInput = {
@@ -2787,6 +3239,8 @@ export type UserUpdateWithoutAttachmentsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttachmentsInput = {
@@ -2821,6 +3275,8 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutDiscordMessageLogsInput = {
@@ -2855,6 +3311,8 @@ export type UserCreateWithoutDiscordMessageLogsInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutDiscordMessageLogsInput = {
@@ -2889,6 +3347,8 @@ export type UserUncheckedCreateWithoutDiscordMessageLogsInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutDiscordMessageLogsInput = {
@@ -2939,6 +3399,8 @@ export type UserUpdateWithoutDiscordMessageLogsInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDiscordMessageLogsInput = {
@@ -2973,6 +3435,8 @@ export type UserUncheckedUpdateWithoutDiscordMessageLogsInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutZaloMessageLogsInput = {
@@ -3007,6 +3471,8 @@ export type UserCreateWithoutZaloMessageLogsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutZaloMessageLogsInput = {
@@ -3041,6 +3507,8 @@ export type UserUncheckedCreateWithoutZaloMessageLogsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutZaloMessageLogsInput = {
@@ -3091,6 +3559,8 @@ export type UserUpdateWithoutZaloMessageLogsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutZaloMessageLogsInput = {
@@ -3125,6 +3595,8 @@ export type UserUncheckedUpdateWithoutZaloMessageLogsInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutZaloLinkCodesInput = {
@@ -3159,6 +3631,8 @@ export type UserCreateWithoutZaloLinkCodesInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutZaloLinkCodesInput = {
@@ -3193,6 +3667,8 @@ export type UserUncheckedCreateWithoutZaloLinkCodesInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutZaloLinkCodesInput = {
@@ -3243,6 +3719,8 @@ export type UserUpdateWithoutZaloLinkCodesInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutZaloLinkCodesInput = {
@@ -3277,6 +3755,8 @@ export type UserUncheckedUpdateWithoutZaloLinkCodesInput = {
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyTeamInput = {
@@ -3331,6 +3811,8 @@ export type UserUpdateWithoutTeamInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeamInput = {
@@ -3365,6 +3847,8 @@ export type UserUncheckedUpdateWithoutTeamInput = {
   zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutTeamInput = {
@@ -3406,6 +3890,8 @@ export type UserCountOutputType = {
   zaloMessageLogs: number
   zaloLinkCodes: number
   discordMessageLogs: number
+  assignedSubtasks: number
+  createdDependencies: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3422,6 +3908,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   zaloMessageLogs?: boolean | UserCountOutputTypeCountZaloMessageLogsArgs
   zaloLinkCodes?: boolean | UserCountOutputTypeCountZaloLinkCodesArgs
   discordMessageLogs?: boolean | UserCountOutputTypeCountDiscordMessageLogsArgs
+  assignedSubtasks?: boolean | UserCountOutputTypeCountAssignedSubtasksArgs
+  createdDependencies?: boolean | UserCountOutputTypeCountCreatedDependenciesArgs
 }
 
 /**
@@ -3525,6 +4013,20 @@ export type UserCountOutputTypeCountDiscordMessageLogsArgs<ExtArgs extends runti
   where?: Prisma.DiscordMessageLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAssignedSubtasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SubtaskWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedDependenciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskDependencyWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3560,6 +4062,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   zaloLinkCodes?: boolean | Prisma.User$zaloLinkCodesArgs<ExtArgs>
   discordMessageLogs?: boolean | Prisma.User$discordMessageLogsArgs<ExtArgs>
   notificationPreference?: boolean | Prisma.User$notificationPreferenceArgs<ExtArgs>
+  assignedSubtasks?: boolean | Prisma.User$assignedSubtasksArgs<ExtArgs>
+  createdDependencies?: boolean | Prisma.User$createdDependenciesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3645,6 +4149,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   zaloLinkCodes?: boolean | Prisma.User$zaloLinkCodesArgs<ExtArgs>
   discordMessageLogs?: boolean | Prisma.User$discordMessageLogsArgs<ExtArgs>
   notificationPreference?: boolean | Prisma.User$notificationPreferenceArgs<ExtArgs>
+  assignedSubtasks?: boolean | Prisma.User$assignedSubtasksArgs<ExtArgs>
+  createdDependencies?: boolean | Prisma.User$createdDependenciesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3672,6 +4178,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     zaloLinkCodes: Prisma.$ZaloLinkCodePayload<ExtArgs>[]
     discordMessageLogs: Prisma.$DiscordMessageLogPayload<ExtArgs>[]
     notificationPreference: Prisma.$UserNotificationPreferencePayload<ExtArgs> | null
+    assignedSubtasks: Prisma.$SubtaskPayload<ExtArgs>[]
+    createdDependencies: Prisma.$TaskDependencyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4101,6 +4609,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   zaloLinkCodes<T extends Prisma.User$zaloLinkCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$zaloLinkCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ZaloLinkCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   discordMessageLogs<T extends Prisma.User$discordMessageLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$discordMessageLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DiscordMessageLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notificationPreference<T extends Prisma.User$notificationPreferenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationPreferenceArgs<ExtArgs>>): Prisma.Prisma__UserNotificationPreferenceClient<runtime.Types.Result.GetResult<Prisma.$UserNotificationPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  assignedSubtasks<T extends Prisma.User$assignedSubtasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedSubtasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubtaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdDependencies<T extends Prisma.User$createdDependenciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdDependenciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4896,6 +5406,54 @@ export type User$notificationPreferenceArgs<ExtArgs extends runtime.Types.Extens
    */
   include?: Prisma.UserNotificationPreferenceInclude<ExtArgs> | null
   where?: Prisma.UserNotificationPreferenceWhereInput
+}
+
+/**
+ * User.assignedSubtasks
+ */
+export type User$assignedSubtasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Subtask
+   */
+  select?: Prisma.SubtaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Subtask
+   */
+  omit?: Prisma.SubtaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SubtaskInclude<ExtArgs> | null
+  where?: Prisma.SubtaskWhereInput
+  orderBy?: Prisma.SubtaskOrderByWithRelationInput | Prisma.SubtaskOrderByWithRelationInput[]
+  cursor?: Prisma.SubtaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SubtaskScalarFieldEnum | Prisma.SubtaskScalarFieldEnum[]
+}
+
+/**
+ * User.createdDependencies
+ */
+export type User$createdDependenciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TaskDependency
+   */
+  select?: Prisma.TaskDependencySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TaskDependency
+   */
+  omit?: Prisma.TaskDependencyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskDependencyInclude<ExtArgs> | null
+  where?: Prisma.TaskDependencyWhereInput
+  orderBy?: Prisma.TaskDependencyOrderByWithRelationInput | Prisma.TaskDependencyOrderByWithRelationInput[]
+  cursor?: Prisma.TaskDependencyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskDependencyScalarFieldEnum | Prisma.TaskDependencyScalarFieldEnum[]
 }
 
 /**

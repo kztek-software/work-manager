@@ -27,14 +27,22 @@ export type AggregateTask = {
 }
 
 export type TaskAvgAggregateOutputType = {
+  hierarchyLevel: number | null
   number: number | null
   storyPoints: number | null
+  estimatedHours: number | null
+  progressPercent: number | null
+  version: number | null
   position: number | null
 }
 
 export type TaskSumAggregateOutputType = {
+  hierarchyLevel: number | null
   number: number | null
   storyPoints: number | null
+  estimatedHours: number | null
+  progressPercent: number | null
+  version: number | null
   position: number | null
 }
 
@@ -42,6 +50,9 @@ export type TaskMinAggregateOutputType = {
   id: string | null
   projectId: string | null
   sprintId: string | null
+  parentId: string | null
+  hierarchyLevel: number | null
+  hierarchyPath: string | null
   number: number | null
   title: string | null
   description: string | null
@@ -49,6 +60,9 @@ export type TaskMinAggregateOutputType = {
   status: string | null
   priority: string | null
   storyPoints: number | null
+  estimatedHours: number | null
+  progressPercent: number | null
+  version: number | null
   position: number | null
   assigneeId: string | null
   creatorId: string | null
@@ -67,6 +81,9 @@ export type TaskMaxAggregateOutputType = {
   id: string | null
   projectId: string | null
   sprintId: string | null
+  parentId: string | null
+  hierarchyLevel: number | null
+  hierarchyPath: string | null
   number: number | null
   title: string | null
   description: string | null
@@ -74,6 +91,9 @@ export type TaskMaxAggregateOutputType = {
   status: string | null
   priority: string | null
   storyPoints: number | null
+  estimatedHours: number | null
+  progressPercent: number | null
+  version: number | null
   position: number | null
   assigneeId: string | null
   creatorId: string | null
@@ -92,6 +112,9 @@ export type TaskCountAggregateOutputType = {
   id: number
   projectId: number
   sprintId: number
+  parentId: number
+  hierarchyLevel: number
+  hierarchyPath: number
   number: number
   title: number
   description: number
@@ -99,6 +122,10 @@ export type TaskCountAggregateOutputType = {
   status: number
   priority: number
   storyPoints: number
+  estimatedHours: number
+  progressPercent: number
+  version: number
+  fieldUpdatedMap: number
   position: number
   assigneeId: number
   creatorId: number
@@ -116,14 +143,22 @@ export type TaskCountAggregateOutputType = {
 
 
 export type TaskAvgAggregateInputType = {
+  hierarchyLevel?: true
   number?: true
   storyPoints?: true
+  estimatedHours?: true
+  progressPercent?: true
+  version?: true
   position?: true
 }
 
 export type TaskSumAggregateInputType = {
+  hierarchyLevel?: true
   number?: true
   storyPoints?: true
+  estimatedHours?: true
+  progressPercent?: true
+  version?: true
   position?: true
 }
 
@@ -131,6 +166,9 @@ export type TaskMinAggregateInputType = {
   id?: true
   projectId?: true
   sprintId?: true
+  parentId?: true
+  hierarchyLevel?: true
+  hierarchyPath?: true
   number?: true
   title?: true
   description?: true
@@ -138,6 +176,9 @@ export type TaskMinAggregateInputType = {
   status?: true
   priority?: true
   storyPoints?: true
+  estimatedHours?: true
+  progressPercent?: true
+  version?: true
   position?: true
   assigneeId?: true
   creatorId?: true
@@ -156,6 +197,9 @@ export type TaskMaxAggregateInputType = {
   id?: true
   projectId?: true
   sprintId?: true
+  parentId?: true
+  hierarchyLevel?: true
+  hierarchyPath?: true
   number?: true
   title?: true
   description?: true
@@ -163,6 +207,9 @@ export type TaskMaxAggregateInputType = {
   status?: true
   priority?: true
   storyPoints?: true
+  estimatedHours?: true
+  progressPercent?: true
+  version?: true
   position?: true
   assigneeId?: true
   creatorId?: true
@@ -181,6 +228,9 @@ export type TaskCountAggregateInputType = {
   id?: true
   projectId?: true
   sprintId?: true
+  parentId?: true
+  hierarchyLevel?: true
+  hierarchyPath?: true
   number?: true
   title?: true
   description?: true
@@ -188,6 +238,10 @@ export type TaskCountAggregateInputType = {
   status?: true
   priority?: true
   storyPoints?: true
+  estimatedHours?: true
+  progressPercent?: true
+  version?: true
+  fieldUpdatedMap?: true
   position?: true
   assigneeId?: true
   creatorId?: true
@@ -293,6 +347,9 @@ export type TaskGroupByOutputType = {
   id: string
   projectId: string
   sprintId: string | null
+  parentId: string | null
+  hierarchyLevel: number
+  hierarchyPath: string
   number: number
   title: string
   description: string | null
@@ -300,6 +357,10 @@ export type TaskGroupByOutputType = {
   status: string
   priority: string
   storyPoints: number | null
+  estimatedHours: number | null
+  progressPercent: number
+  version: number
+  fieldUpdatedMap: runtime.JsonValue | null
   position: number
   assigneeId: string | null
   creatorId: string
@@ -341,6 +402,9 @@ export type TaskWhereInput = {
   id?: Prisma.StringFilter<"Task"> | string
   projectId?: Prisma.StringFilter<"Task"> | string
   sprintId?: Prisma.StringNullableFilter<"Task"> | string | null
+  parentId?: Prisma.StringNullableFilter<"Task"> | string | null
+  hierarchyLevel?: Prisma.IntFilter<"Task"> | number
+  hierarchyPath?: Prisma.StringFilter<"Task"> | string
   number?: Prisma.IntFilter<"Task"> | number
   title?: Prisma.StringFilter<"Task"> | string
   description?: Prisma.StringNullableFilter<"Task"> | string | null
@@ -348,6 +412,10 @@ export type TaskWhereInput = {
   status?: Prisma.StringFilter<"Task"> | string
   priority?: Prisma.StringFilter<"Task"> | string
   storyPoints?: Prisma.IntNullableFilter<"Task"> | number | null
+  estimatedHours?: Prisma.FloatNullableFilter<"Task"> | number | null
+  progressPercent?: Prisma.FloatFilter<"Task"> | number
+  version?: Prisma.IntFilter<"Task"> | number
+  fieldUpdatedMap?: Prisma.JsonNullableFilter<"Task">
   position?: Prisma.FloatFilter<"Task"> | number
   assigneeId?: Prisma.StringNullableFilter<"Task"> | string | null
   creatorId?: Prisma.StringFilter<"Task"> | string
@@ -362,6 +430,8 @@ export type TaskWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   sprint?: Prisma.XOR<Prisma.SprintNullableScalarRelationFilter, Prisma.SprintWhereInput> | null
+  parent?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
+  children?: Prisma.TaskListRelationFilter
   assignee?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   labels?: Prisma.TaskLabelListRelationFilter
@@ -370,12 +440,17 @@ export type TaskWhereInput = {
   subtasks?: Prisma.SubtaskListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
   customerTicket?: Prisma.XOR<Prisma.CustomerTicketNullableScalarRelationFilter, Prisma.CustomerTicketWhereInput> | null
+  blockingEdges?: Prisma.TaskDependencyListRelationFilter
+  blockedByEdges?: Prisma.TaskDependencyListRelationFilter
 }
 
 export type TaskOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   sprintId?: Prisma.SortOrderInput | Prisma.SortOrder
+  parentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  hierarchyLevel?: Prisma.SortOrder
+  hierarchyPath?: Prisma.SortOrder
   number?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -383,6 +458,10 @@ export type TaskOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   storyPoints?: Prisma.SortOrderInput | Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+  fieldUpdatedMap?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   assigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
   creatorId?: Prisma.SortOrder
@@ -397,6 +476,8 @@ export type TaskOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
   sprint?: Prisma.SprintOrderByWithRelationInput
+  parent?: Prisma.TaskOrderByWithRelationInput
+  children?: Prisma.TaskOrderByRelationAggregateInput
   assignee?: Prisma.UserOrderByWithRelationInput
   creator?: Prisma.UserOrderByWithRelationInput
   labels?: Prisma.TaskLabelOrderByRelationAggregateInput
@@ -405,6 +486,8 @@ export type TaskOrderByWithRelationInput = {
   subtasks?: Prisma.SubtaskOrderByRelationAggregateInput
   attachments?: Prisma.AttachmentOrderByRelationAggregateInput
   customerTicket?: Prisma.CustomerTicketOrderByWithRelationInput
+  blockingEdges?: Prisma.TaskDependencyOrderByRelationAggregateInput
+  blockedByEdges?: Prisma.TaskDependencyOrderByRelationAggregateInput
 }
 
 export type TaskWhereUniqueInput = Prisma.AtLeast<{
@@ -415,6 +498,9 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.TaskWhereInput | Prisma.TaskWhereInput[]
   projectId?: Prisma.StringFilter<"Task"> | string
   sprintId?: Prisma.StringNullableFilter<"Task"> | string | null
+  parentId?: Prisma.StringNullableFilter<"Task"> | string | null
+  hierarchyLevel?: Prisma.IntFilter<"Task"> | number
+  hierarchyPath?: Prisma.StringFilter<"Task"> | string
   number?: Prisma.IntFilter<"Task"> | number
   title?: Prisma.StringFilter<"Task"> | string
   description?: Prisma.StringNullableFilter<"Task"> | string | null
@@ -422,6 +508,10 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"Task"> | string
   priority?: Prisma.StringFilter<"Task"> | string
   storyPoints?: Prisma.IntNullableFilter<"Task"> | number | null
+  estimatedHours?: Prisma.FloatNullableFilter<"Task"> | number | null
+  progressPercent?: Prisma.FloatFilter<"Task"> | number
+  version?: Prisma.IntFilter<"Task"> | number
+  fieldUpdatedMap?: Prisma.JsonNullableFilter<"Task">
   position?: Prisma.FloatFilter<"Task"> | number
   assigneeId?: Prisma.StringNullableFilter<"Task"> | string | null
   creatorId?: Prisma.StringFilter<"Task"> | string
@@ -436,6 +526,8 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   sprint?: Prisma.XOR<Prisma.SprintNullableScalarRelationFilter, Prisma.SprintWhereInput> | null
+  parent?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
+  children?: Prisma.TaskListRelationFilter
   assignee?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   labels?: Prisma.TaskLabelListRelationFilter
@@ -444,12 +536,17 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   subtasks?: Prisma.SubtaskListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
   customerTicket?: Prisma.XOR<Prisma.CustomerTicketNullableScalarRelationFilter, Prisma.CustomerTicketWhereInput> | null
+  blockingEdges?: Prisma.TaskDependencyListRelationFilter
+  blockedByEdges?: Prisma.TaskDependencyListRelationFilter
 }, "id" | "projectId_number">
 
 export type TaskOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   sprintId?: Prisma.SortOrderInput | Prisma.SortOrder
+  parentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  hierarchyLevel?: Prisma.SortOrder
+  hierarchyPath?: Prisma.SortOrder
   number?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -457,6 +554,10 @@ export type TaskOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   storyPoints?: Prisma.SortOrderInput | Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+  fieldUpdatedMap?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
   assigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
   creatorId?: Prisma.SortOrder
@@ -483,6 +584,9 @@ export type TaskScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Task"> | string
   projectId?: Prisma.StringWithAggregatesFilter<"Task"> | string
   sprintId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  parentId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  hierarchyLevel?: Prisma.IntWithAggregatesFilter<"Task"> | number
+  hierarchyPath?: Prisma.StringWithAggregatesFilter<"Task"> | string
   number?: Prisma.IntWithAggregatesFilter<"Task"> | number
   title?: Prisma.StringWithAggregatesFilter<"Task"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
@@ -490,6 +594,10 @@ export type TaskScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"Task"> | string
   priority?: Prisma.StringWithAggregatesFilter<"Task"> | string
   storyPoints?: Prisma.IntNullableWithAggregatesFilter<"Task"> | number | null
+  estimatedHours?: Prisma.FloatNullableWithAggregatesFilter<"Task"> | number | null
+  progressPercent?: Prisma.FloatWithAggregatesFilter<"Task"> | number
+  version?: Prisma.IntWithAggregatesFilter<"Task"> | number
+  fieldUpdatedMap?: Prisma.JsonNullableWithAggregatesFilter<"Task">
   position?: Prisma.FloatWithAggregatesFilter<"Task"> | number
   assigneeId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   creatorId?: Prisma.StringWithAggregatesFilter<"Task"> | string
@@ -506,6 +614,8 @@ export type TaskScalarWhereWithAggregatesInput = {
 
 export type TaskCreateInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -513,6 +623,10 @@ export type TaskCreateInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -525,6 +639,8 @@ export type TaskCreateInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
@@ -533,12 +649,17 @@ export type TaskCreateInput = {
   subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskUncheckedCreateInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -546,6 +667,10 @@ export type TaskUncheckedCreateInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -558,16 +683,21 @@ export type TaskUncheckedCreateInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -575,6 +705,10 @@ export type TaskUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -587,6 +721,8 @@ export type TaskUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
@@ -595,12 +731,17 @@ export type TaskUpdateInput = {
   subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -608,6 +749,10 @@ export type TaskUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -620,18 +765,24 @@ export type TaskUncheckedUpdateInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskCreateManyInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -639,6 +790,10 @@ export type TaskCreateManyInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -655,6 +810,8 @@ export type TaskCreateManyInput = {
 
 export type TaskUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -662,6 +819,10 @@ export type TaskUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -678,6 +839,9 @@ export type TaskUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -685,6 +849,10 @@ export type TaskUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -709,6 +877,11 @@ export type TaskOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type TaskNullableScalarRelationFilter = {
+  is?: Prisma.TaskWhereInput | null
+  isNot?: Prisma.TaskWhereInput | null
+}
+
 export type TaskProjectIdNumberCompoundUniqueInput = {
   projectId: string
   number: number
@@ -718,6 +891,9 @@ export type TaskCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   sprintId?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
+  hierarchyLevel?: Prisma.SortOrder
+  hierarchyPath?: Prisma.SortOrder
   number?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -725,6 +901,10 @@ export type TaskCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   storyPoints?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  version?: Prisma.SortOrder
+  fieldUpdatedMap?: Prisma.SortOrder
   position?: Prisma.SortOrder
   assigneeId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
@@ -740,8 +920,12 @@ export type TaskCountOrderByAggregateInput = {
 }
 
 export type TaskAvgOrderByAggregateInput = {
+  hierarchyLevel?: Prisma.SortOrder
   number?: Prisma.SortOrder
   storyPoints?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   position?: Prisma.SortOrder
 }
 
@@ -749,6 +933,9 @@ export type TaskMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   sprintId?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
+  hierarchyLevel?: Prisma.SortOrder
+  hierarchyPath?: Prisma.SortOrder
   number?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -756,6 +943,9 @@ export type TaskMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   storyPoints?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   position?: Prisma.SortOrder
   assigneeId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
@@ -774,6 +964,9 @@ export type TaskMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   sprintId?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
+  hierarchyLevel?: Prisma.SortOrder
+  hierarchyPath?: Prisma.SortOrder
   number?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -781,6 +974,9 @@ export type TaskMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   priority?: Prisma.SortOrder
   storyPoints?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   position?: Prisma.SortOrder
   assigneeId?: Prisma.SortOrder
   creatorId?: Prisma.SortOrder
@@ -796,19 +992,18 @@ export type TaskMinOrderByAggregateInput = {
 }
 
 export type TaskSumOrderByAggregateInput = {
+  hierarchyLevel?: Prisma.SortOrder
   number?: Prisma.SortOrder
   storyPoints?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  version?: Prisma.SortOrder
   position?: Prisma.SortOrder
 }
 
 export type TaskScalarRelationFilter = {
   is?: Prisma.TaskWhereInput
   isNot?: Prisma.TaskWhereInput
-}
-
-export type TaskNullableScalarRelationFilter = {
-  is?: Prisma.TaskWhereInput | null
-  isNot?: Prisma.TaskWhereInput | null
 }
 
 export type TaskCreateNestedManyWithoutAssigneeInput = {
@@ -979,7 +1174,35 @@ export type TaskUncheckedUpdateManyWithoutSprintNestedInput = {
   deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
 }
 
+export type TaskCreateNestedOneWithoutChildrenInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutChildrenInput, Prisma.TaskUncheckedCreateWithoutChildrenInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutChildrenInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskCreateNestedManyWithoutParentInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput> | Prisma.TaskCreateWithoutParentInput[] | Prisma.TaskUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutParentInput | Prisma.TaskCreateOrConnectWithoutParentInput[]
+  createMany?: Prisma.TaskCreateManyParentInputEnvelope
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+}
+
+export type TaskUncheckedCreateNestedManyWithoutParentInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput> | Prisma.TaskCreateWithoutParentInput[] | Prisma.TaskUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutParentInput | Prisma.TaskCreateOrConnectWithoutParentInput[]
+  createMany?: Prisma.TaskCreateManyParentInputEnvelope
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+}
+
 export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableFloatFieldUpdateOperationsInput = {
   set?: number | null
   increment?: number
   decrement?: number
@@ -993,6 +1216,44 @@ export type FloatFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type TaskUpdateOneWithoutChildrenNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutChildrenInput, Prisma.TaskUncheckedCreateWithoutChildrenInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutChildrenInput
+  upsert?: Prisma.TaskUpsertWithoutChildrenInput
+  disconnect?: Prisma.TaskWhereInput | boolean
+  delete?: Prisma.TaskWhereInput | boolean
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutChildrenInput, Prisma.TaskUpdateWithoutChildrenInput>, Prisma.TaskUncheckedUpdateWithoutChildrenInput>
+}
+
+export type TaskUpdateManyWithoutParentNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput> | Prisma.TaskCreateWithoutParentInput[] | Prisma.TaskUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutParentInput | Prisma.TaskCreateOrConnectWithoutParentInput[]
+  upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutParentInput | Prisma.TaskUpsertWithWhereUniqueWithoutParentInput[]
+  createMany?: Prisma.TaskCreateManyParentInputEnvelope
+  set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  update?: Prisma.TaskUpdateWithWhereUniqueWithoutParentInput | Prisma.TaskUpdateWithWhereUniqueWithoutParentInput[]
+  updateMany?: Prisma.TaskUpdateManyWithWhereWithoutParentInput | Prisma.TaskUpdateManyWithWhereWithoutParentInput[]
+  deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
+}
+
+export type TaskUncheckedUpdateManyWithoutParentNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput> | Prisma.TaskCreateWithoutParentInput[] | Prisma.TaskUncheckedCreateWithoutParentInput[]
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutParentInput | Prisma.TaskCreateOrConnectWithoutParentInput[]
+  upsert?: Prisma.TaskUpsertWithWhereUniqueWithoutParentInput | Prisma.TaskUpsertWithWhereUniqueWithoutParentInput[]
+  createMany?: Prisma.TaskCreateManyParentInputEnvelope
+  set?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  disconnect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  delete?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  connect?: Prisma.TaskWhereUniqueInput | Prisma.TaskWhereUniqueInput[]
+  update?: Prisma.TaskUpdateWithWhereUniqueWithoutParentInput | Prisma.TaskUpdateWithWhereUniqueWithoutParentInput[]
+  updateMany?: Prisma.TaskUpdateManyWithWhereWithoutParentInput | Prisma.TaskUpdateManyWithWhereWithoutParentInput[]
+  deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
 }
 
 export type TaskCreateNestedOneWithoutLabelsInput = {
@@ -1021,6 +1282,34 @@ export type TaskUpdateOneRequiredWithoutSubtasksNestedInput = {
   upsert?: Prisma.TaskUpsertWithoutSubtasksInput
   connect?: Prisma.TaskWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutSubtasksInput, Prisma.TaskUpdateWithoutSubtasksInput>, Prisma.TaskUncheckedUpdateWithoutSubtasksInput>
+}
+
+export type TaskCreateNestedOneWithoutBlockingEdgesInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutBlockingEdgesInput, Prisma.TaskUncheckedCreateWithoutBlockingEdgesInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutBlockingEdgesInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskCreateNestedOneWithoutBlockedByEdgesInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutBlockedByEdgesInput, Prisma.TaskUncheckedCreateWithoutBlockedByEdgesInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutBlockedByEdgesInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskUpdateOneRequiredWithoutBlockingEdgesNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutBlockingEdgesInput, Prisma.TaskUncheckedCreateWithoutBlockingEdgesInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutBlockingEdgesInput
+  upsert?: Prisma.TaskUpsertWithoutBlockingEdgesInput
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutBlockingEdgesInput, Prisma.TaskUpdateWithoutBlockingEdgesInput>, Prisma.TaskUncheckedUpdateWithoutBlockingEdgesInput>
+}
+
+export type TaskUpdateOneRequiredWithoutBlockedByEdgesNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutBlockedByEdgesInput, Prisma.TaskUncheckedCreateWithoutBlockedByEdgesInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutBlockedByEdgesInput
+  upsert?: Prisma.TaskUpsertWithoutBlockedByEdgesInput
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutBlockedByEdgesInput, Prisma.TaskUpdateWithoutBlockedByEdgesInput>, Prisma.TaskUncheckedUpdateWithoutBlockedByEdgesInput>
 }
 
 export type TaskCreateNestedOneWithoutCommentsInput = {
@@ -1085,6 +1374,8 @@ export type TaskUpdateOneWithoutAttachmentsNestedInput = {
 
 export type TaskCreateWithoutAssigneeInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1092,6 +1383,10 @@ export type TaskCreateWithoutAssigneeInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -1104,6 +1399,8 @@ export type TaskCreateWithoutAssigneeInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
@@ -1111,12 +1408,17 @@ export type TaskCreateWithoutAssigneeInput = {
   subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskUncheckedCreateWithoutAssigneeInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1124,6 +1426,10 @@ export type TaskUncheckedCreateWithoutAssigneeInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   creatorId: string
   contactName?: string | null
@@ -1135,12 +1441,15 @@ export type TaskUncheckedCreateWithoutAssigneeInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskCreateOrConnectWithoutAssigneeInput = {
@@ -1155,6 +1464,8 @@ export type TaskCreateManyAssigneeInputEnvelope = {
 
 export type TaskCreateWithoutCreatorInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1162,6 +1473,10 @@ export type TaskCreateWithoutCreatorInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -1174,6 +1489,8 @@ export type TaskCreateWithoutCreatorInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
@@ -1181,12 +1498,17 @@ export type TaskCreateWithoutCreatorInput = {
   subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskUncheckedCreateWithoutCreatorInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1194,6 +1516,10 @@ export type TaskUncheckedCreateWithoutCreatorInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   contactName?: string | null
@@ -1205,12 +1531,15 @@ export type TaskUncheckedCreateWithoutCreatorInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskCreateOrConnectWithoutCreatorInput = {
@@ -1246,6 +1575,9 @@ export type TaskScalarWhereInput = {
   id?: Prisma.StringFilter<"Task"> | string
   projectId?: Prisma.StringFilter<"Task"> | string
   sprintId?: Prisma.StringNullableFilter<"Task"> | string | null
+  parentId?: Prisma.StringNullableFilter<"Task"> | string | null
+  hierarchyLevel?: Prisma.IntFilter<"Task"> | number
+  hierarchyPath?: Prisma.StringFilter<"Task"> | string
   number?: Prisma.IntFilter<"Task"> | number
   title?: Prisma.StringFilter<"Task"> | string
   description?: Prisma.StringNullableFilter<"Task"> | string | null
@@ -1253,6 +1585,10 @@ export type TaskScalarWhereInput = {
   status?: Prisma.StringFilter<"Task"> | string
   priority?: Prisma.StringFilter<"Task"> | string
   storyPoints?: Prisma.IntNullableFilter<"Task"> | number | null
+  estimatedHours?: Prisma.FloatNullableFilter<"Task"> | number | null
+  progressPercent?: Prisma.FloatFilter<"Task"> | number
+  version?: Prisma.IntFilter<"Task"> | number
+  fieldUpdatedMap?: Prisma.JsonNullableFilter<"Task">
   position?: Prisma.FloatFilter<"Task"> | number
   assigneeId?: Prisma.StringNullableFilter<"Task"> | string | null
   creatorId?: Prisma.StringFilter<"Task"> | string
@@ -1285,6 +1621,8 @@ export type TaskUpdateManyWithWhereWithoutCreatorInput = {
 
 export type TaskCreateWithoutProjectInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1292,6 +1630,10 @@ export type TaskCreateWithoutProjectInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -1303,6 +1645,8 @@ export type TaskCreateWithoutProjectInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
@@ -1311,11 +1655,16 @@ export type TaskCreateWithoutProjectInput = {
   subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskUncheckedCreateWithoutProjectInput = {
   id?: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1323,6 +1672,10 @@ export type TaskUncheckedCreateWithoutProjectInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -1335,12 +1688,15 @@ export type TaskUncheckedCreateWithoutProjectInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskCreateOrConnectWithoutProjectInput = {
@@ -1371,6 +1727,8 @@ export type TaskUpdateManyWithWhereWithoutProjectInput = {
 
 export type TaskCreateWithoutSprintInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1378,6 +1736,10 @@ export type TaskCreateWithoutSprintInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -1389,6 +1751,8 @@ export type TaskCreateWithoutSprintInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
@@ -1397,11 +1761,16 @@ export type TaskCreateWithoutSprintInput = {
   subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskUncheckedCreateWithoutSprintInput = {
   id?: string
   projectId: string
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1409,6 +1778,10 @@ export type TaskUncheckedCreateWithoutSprintInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -1421,12 +1794,15 @@ export type TaskUncheckedCreateWithoutSprintInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskCreateOrConnectWithoutSprintInput = {
@@ -1455,8 +1831,10 @@ export type TaskUpdateManyWithWhereWithoutSprintInput = {
   data: Prisma.XOR<Prisma.TaskUpdateManyMutationInput, Prisma.TaskUncheckedUpdateManyWithoutSprintInput>
 }
 
-export type TaskCreateWithoutLabelsInput = {
+export type TaskCreateWithoutChildrenInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1464,6 +1842,10 @@ export type TaskCreateWithoutLabelsInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -1476,19 +1858,26 @@ export type TaskCreateWithoutLabelsInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
+  labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
-export type TaskUncheckedCreateWithoutLabelsInput = {
+export type TaskUncheckedCreateWithoutChildrenInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1496,6 +1885,10 @@ export type TaskUncheckedCreateWithoutLabelsInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -1508,11 +1901,296 @@ export type TaskUncheckedCreateWithoutLabelsInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
+}
+
+export type TaskCreateOrConnectWithoutChildrenInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutChildrenInput, Prisma.TaskUncheckedCreateWithoutChildrenInput>
+}
+
+export type TaskCreateWithoutParentInput = {
+  id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
+  number: number
+  title: string
+  description?: string | null
+  type?: string
+  status?: string
+  priority?: string
+  storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: number
+  contactName?: string | null
+  contactPhone?: string | null
+  dueDate?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
+  sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
+  assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
+  creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
+  labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
+  comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
+  activity?: Prisma.ActivityCreateNestedManyWithoutTaskInput
+  subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
+  customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
+}
+
+export type TaskUncheckedCreateWithoutParentInput = {
+  id?: string
+  projectId: string
+  sprintId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
+  number: number
+  title: string
+  description?: string | null
+  type?: string
+  status?: string
+  priority?: string
+  storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: number
+  assigneeId?: string | null
+  creatorId: string
+  contactName?: string | null
+  contactPhone?: string | null
+  dueDate?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
+  labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
+  activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
+  subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
+  customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
+}
+
+export type TaskCreateOrConnectWithoutParentInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput>
+}
+
+export type TaskCreateManyParentInputEnvelope = {
+  data: Prisma.TaskCreateManyParentInput | Prisma.TaskCreateManyParentInput[]
+  skipDuplicates?: boolean
+}
+
+export type TaskUpsertWithoutChildrenInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutChildrenInput, Prisma.TaskUncheckedUpdateWithoutChildrenInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutChildrenInput, Prisma.TaskUncheckedCreateWithoutChildrenInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutChildrenInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutChildrenInput, Prisma.TaskUncheckedUpdateWithoutChildrenInput>
+}
+
+export type TaskUpdateWithoutChildrenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
+  sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
+  creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
+  labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
+  activity?: Prisma.ActivityUpdateManyWithoutTaskNestedInput
+  subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
+  customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutChildrenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
+  activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
+  subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
+  customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
+}
+
+export type TaskUpsertWithWhereUniqueWithoutParentInput = {
+  where: Prisma.TaskWhereUniqueInput
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutParentInput, Prisma.TaskUncheckedUpdateWithoutParentInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutParentInput, Prisma.TaskUncheckedCreateWithoutParentInput>
+}
+
+export type TaskUpdateWithWhereUniqueWithoutParentInput = {
+  where: Prisma.TaskWhereUniqueInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutParentInput, Prisma.TaskUncheckedUpdateWithoutParentInput>
+}
+
+export type TaskUpdateManyWithWhereWithoutParentInput = {
+  where: Prisma.TaskScalarWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateManyMutationInput, Prisma.TaskUncheckedUpdateManyWithoutParentInput>
+}
+
+export type TaskCreateWithoutLabelsInput = {
+  id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
+  number: number
+  title: string
+  description?: string | null
+  type?: string
+  status?: string
+  priority?: string
+  storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: number
+  contactName?: string | null
+  contactPhone?: string | null
+  dueDate?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
+  sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
+  assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
+  creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
+  comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
+  activity?: Prisma.ActivityCreateNestedManyWithoutTaskInput
+  subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
+  customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
+}
+
+export type TaskUncheckedCreateWithoutLabelsInput = {
+  id?: string
+  projectId: string
+  sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
+  number: number
+  title: string
+  description?: string | null
+  type?: string
+  status?: string
+  priority?: string
+  storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: number
+  assigneeId?: string | null
+  creatorId: string
+  contactName?: string | null
+  contactPhone?: string | null
+  dueDate?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
+  activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
+  subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
+  customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskCreateOrConnectWithoutLabelsInput = {
@@ -1533,6 +2211,8 @@ export type TaskUpdateToOneWithWhereWithoutLabelsInput = {
 
 export type TaskUpdateWithoutLabelsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1540,6 +2220,10 @@ export type TaskUpdateWithoutLabelsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1552,6 +2236,8 @@ export type TaskUpdateWithoutLabelsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
@@ -1559,12 +2245,17 @@ export type TaskUpdateWithoutLabelsInput = {
   subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutLabelsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1572,6 +2263,10 @@ export type TaskUncheckedUpdateWithoutLabelsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1584,15 +2279,20 @@ export type TaskUncheckedUpdateWithoutLabelsInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskCreateWithoutSubtasksInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1600,6 +2300,10 @@ export type TaskCreateWithoutSubtasksInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -1612,6 +2316,8 @@ export type TaskCreateWithoutSubtasksInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
@@ -1619,12 +2325,17 @@ export type TaskCreateWithoutSubtasksInput = {
   activity?: Prisma.ActivityCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskUncheckedCreateWithoutSubtasksInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1632,6 +2343,10 @@ export type TaskUncheckedCreateWithoutSubtasksInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -1644,11 +2359,14 @@ export type TaskUncheckedCreateWithoutSubtasksInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskCreateOrConnectWithoutSubtasksInput = {
@@ -1669,6 +2387,8 @@ export type TaskUpdateToOneWithWhereWithoutSubtasksInput = {
 
 export type TaskUpdateWithoutSubtasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1676,6 +2396,10 @@ export type TaskUpdateWithoutSubtasksInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1688,6 +2412,8 @@ export type TaskUpdateWithoutSubtasksInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
@@ -1695,12 +2421,17 @@ export type TaskUpdateWithoutSubtasksInput = {
   activity?: Prisma.ActivityUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutSubtasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1708,6 +2439,10 @@ export type TaskUncheckedUpdateWithoutSubtasksInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1720,15 +2455,20 @@ export type TaskUncheckedUpdateWithoutSubtasksInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
-export type TaskCreateWithoutCommentsInput = {
+export type TaskCreateWithoutBlockingEdgesInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1736,6 +2476,10 @@ export type TaskCreateWithoutCommentsInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -1748,19 +2492,26 @@ export type TaskCreateWithoutCommentsInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
+  comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
-export type TaskUncheckedCreateWithoutCommentsInput = {
+export type TaskUncheckedCreateWithoutBlockingEdgesInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1768,6 +2519,10 @@ export type TaskUncheckedCreateWithoutCommentsInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -1780,11 +2535,366 @@ export type TaskUncheckedCreateWithoutCommentsInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
+  labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
+  activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
+  subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
+  customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
+}
+
+export type TaskCreateOrConnectWithoutBlockingEdgesInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutBlockingEdgesInput, Prisma.TaskUncheckedCreateWithoutBlockingEdgesInput>
+}
+
+export type TaskCreateWithoutBlockedByEdgesInput = {
+  id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
+  number: number
+  title: string
+  description?: string | null
+  type?: string
+  status?: string
+  priority?: string
+  storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: number
+  contactName?: string | null
+  contactPhone?: string | null
+  dueDate?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
+  sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
+  assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
+  creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
+  labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
+  comments?: Prisma.CommentCreateNestedManyWithoutTaskInput
+  activity?: Prisma.ActivityCreateNestedManyWithoutTaskInput
+  subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
+  customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+}
+
+export type TaskUncheckedCreateWithoutBlockedByEdgesInput = {
+  id?: string
+  projectId: string
+  sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
+  number: number
+  title: string
+  description?: string | null
+  type?: string
+  status?: string
+  priority?: string
+  storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: number
+  assigneeId?: string | null
+  creatorId: string
+  contactName?: string | null
+  contactPhone?: string | null
+  dueDate?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
+  labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
+  activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
+  subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
+  customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+}
+
+export type TaskCreateOrConnectWithoutBlockedByEdgesInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutBlockedByEdgesInput, Prisma.TaskUncheckedCreateWithoutBlockedByEdgesInput>
+}
+
+export type TaskUpsertWithoutBlockingEdgesInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutBlockingEdgesInput, Prisma.TaskUncheckedUpdateWithoutBlockingEdgesInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutBlockingEdgesInput, Prisma.TaskUncheckedCreateWithoutBlockingEdgesInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutBlockingEdgesInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutBlockingEdgesInput, Prisma.TaskUncheckedUpdateWithoutBlockingEdgesInput>
+}
+
+export type TaskUpdateWithoutBlockingEdgesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
+  sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
+  assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
+  creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
+  labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
+  activity?: Prisma.ActivityUpdateManyWithoutTaskNestedInput
+  subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
+  customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutBlockingEdgesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
+  labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
+  activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
+  subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
+  customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
+}
+
+export type TaskUpsertWithoutBlockedByEdgesInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutBlockedByEdgesInput, Prisma.TaskUncheckedUpdateWithoutBlockedByEdgesInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutBlockedByEdgesInput, Prisma.TaskUncheckedCreateWithoutBlockedByEdgesInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutBlockedByEdgesInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutBlockedByEdgesInput, Prisma.TaskUncheckedUpdateWithoutBlockedByEdgesInput>
+}
+
+export type TaskUpdateWithoutBlockedByEdgesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
+  sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
+  assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
+  creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
+  labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
+  activity?: Prisma.ActivityUpdateManyWithoutTaskNestedInput
+  subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
+  customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutBlockedByEdgesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
+  labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
+  activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
+  subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
+  customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+}
+
+export type TaskCreateWithoutCommentsInput = {
+  id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
+  number: number
+  title: string
+  description?: string | null
+  type?: string
+  status?: string
+  priority?: string
+  storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: number
+  contactName?: string | null
+  contactPhone?: string | null
+  dueDate?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutTasksInput
+  sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
+  assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
+  creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
+  labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
+  activity?: Prisma.ActivityCreateNestedManyWithoutTaskInput
+  subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
+  customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
+}
+
+export type TaskUncheckedCreateWithoutCommentsInput = {
+  id?: string
+  projectId: string
+  sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
+  number: number
+  title: string
+  description?: string | null
+  type?: string
+  status?: string
+  priority?: string
+  storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: number
+  assigneeId?: string | null
+  creatorId: string
+  contactName?: string | null
+  contactPhone?: string | null
+  dueDate?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskCreateOrConnectWithoutCommentsInput = {
@@ -1805,6 +2915,8 @@ export type TaskUpdateToOneWithWhereWithoutCommentsInput = {
 
 export type TaskUpdateWithoutCommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1812,6 +2924,10 @@ export type TaskUpdateWithoutCommentsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1824,6 +2940,8 @@ export type TaskUpdateWithoutCommentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
@@ -1831,12 +2949,17 @@ export type TaskUpdateWithoutCommentsInput = {
   subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutCommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1844,6 +2967,10 @@ export type TaskUncheckedUpdateWithoutCommentsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1856,15 +2983,20 @@ export type TaskUncheckedUpdateWithoutCommentsInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
   activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskCreateWithoutActivityInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1872,6 +3004,10 @@ export type TaskCreateWithoutActivityInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -1884,6 +3020,8 @@ export type TaskCreateWithoutActivityInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
@@ -1891,12 +3029,17 @@ export type TaskCreateWithoutActivityInput = {
   subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskUncheckedCreateWithoutActivityInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -1904,6 +3047,10 @@ export type TaskUncheckedCreateWithoutActivityInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -1916,11 +3063,14 @@ export type TaskUncheckedCreateWithoutActivityInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskCreateOrConnectWithoutActivityInput = {
@@ -1941,6 +3091,8 @@ export type TaskUpdateToOneWithWhereWithoutActivityInput = {
 
 export type TaskUpdateWithoutActivityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1948,6 +3100,10 @@ export type TaskUpdateWithoutActivityInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1960,6 +3116,8 @@ export type TaskUpdateWithoutActivityInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
@@ -1967,12 +3125,17 @@ export type TaskUpdateWithoutActivityInput = {
   subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutActivityInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1980,6 +3143,10 @@ export type TaskUncheckedUpdateWithoutActivityInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1992,15 +3159,20 @@ export type TaskUncheckedUpdateWithoutActivityInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskCreateWithoutCustomerTicketInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -2008,6 +3180,10 @@ export type TaskCreateWithoutCustomerTicketInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -2020,6 +3196,8 @@ export type TaskCreateWithoutCustomerTicketInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
@@ -2027,12 +3205,17 @@ export type TaskCreateWithoutCustomerTicketInput = {
   activity?: Prisma.ActivityCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskUncheckedCreateWithoutCustomerTicketInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -2040,6 +3223,10 @@ export type TaskUncheckedCreateWithoutCustomerTicketInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -2052,11 +3239,14 @@ export type TaskUncheckedCreateWithoutCustomerTicketInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskCreateOrConnectWithoutCustomerTicketInput = {
@@ -2077,6 +3267,8 @@ export type TaskUpdateToOneWithWhereWithoutCustomerTicketInput = {
 
 export type TaskUpdateWithoutCustomerTicketInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2084,6 +3276,10 @@ export type TaskUpdateWithoutCustomerTicketInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2096,6 +3292,8 @@ export type TaskUpdateWithoutCustomerTicketInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
@@ -2103,12 +3301,17 @@ export type TaskUpdateWithoutCustomerTicketInput = {
   activity?: Prisma.ActivityUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutCustomerTicketInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2116,6 +3319,10 @@ export type TaskUncheckedUpdateWithoutCustomerTicketInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2128,15 +3335,20 @@ export type TaskUncheckedUpdateWithoutCustomerTicketInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskCreateWithoutAttachmentsInput = {
   id?: string
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -2144,6 +3356,10 @@ export type TaskCreateWithoutAttachmentsInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   contactName?: string | null
   contactPhone?: string | null
@@ -2156,6 +3372,8 @@ export type TaskCreateWithoutAttachmentsInput = {
   updatedAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutTasksInput
   sprint?: Prisma.SprintCreateNestedOneWithoutTasksInput
+  parent?: Prisma.TaskCreateNestedOneWithoutChildrenInput
+  children?: Prisma.TaskCreateNestedManyWithoutParentInput
   assignee?: Prisma.UserCreateNestedOneWithoutAssignedTasksInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTasksInput
   labels?: Prisma.TaskLabelCreateNestedManyWithoutTaskInput
@@ -2163,12 +3381,17 @@ export type TaskCreateWithoutAttachmentsInput = {
   activity?: Prisma.ActivityCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskUncheckedCreateWithoutAttachmentsInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -2176,6 +3399,10 @@ export type TaskUncheckedCreateWithoutAttachmentsInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -2188,11 +3415,14 @@ export type TaskUncheckedCreateWithoutAttachmentsInput = {
   cancelReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  children?: Prisma.TaskUncheckedCreateNestedManyWithoutParentInput
   labels?: Prisma.TaskLabelUncheckedCreateNestedManyWithoutTaskInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutTaskInput
   activity?: Prisma.ActivityUncheckedCreateNestedManyWithoutTaskInput
   subtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutTaskInput
   customerTicket?: Prisma.CustomerTicketUncheckedCreateNestedOneWithoutConvertedTaskInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockerTaskInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutBlockedTaskInput
 }
 
 export type TaskCreateOrConnectWithoutAttachmentsInput = {
@@ -2213,6 +3443,8 @@ export type TaskUpdateToOneWithWhereWithoutAttachmentsInput = {
 
 export type TaskUpdateWithoutAttachmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2220,6 +3452,10 @@ export type TaskUpdateWithoutAttachmentsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2232,6 +3468,8 @@ export type TaskUpdateWithoutAttachmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
@@ -2239,12 +3477,17 @@ export type TaskUpdateWithoutAttachmentsInput = {
   activity?: Prisma.ActivityUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutAttachmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2252,6 +3495,10 @@ export type TaskUncheckedUpdateWithoutAttachmentsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2264,17 +3511,23 @@ export type TaskUncheckedUpdateWithoutAttachmentsInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskCreateManyAssigneeInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -2282,6 +3535,10 @@ export type TaskCreateManyAssigneeInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   creatorId: string
   contactName?: string | null
@@ -2299,6 +3556,9 @@ export type TaskCreateManyCreatorInput = {
   id?: string
   projectId: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -2306,6 +3566,10 @@ export type TaskCreateManyCreatorInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   contactName?: string | null
@@ -2321,6 +3585,8 @@ export type TaskCreateManyCreatorInput = {
 
 export type TaskUpdateWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2328,6 +3594,10 @@ export type TaskUpdateWithoutAssigneeInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2340,6 +3610,8 @@ export type TaskUpdateWithoutAssigneeInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
@@ -2347,12 +3619,17 @@ export type TaskUpdateWithoutAssigneeInput = {
   subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2360,6 +3637,10 @@ export type TaskUncheckedUpdateWithoutAssigneeInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2371,18 +3652,24 @@ export type TaskUncheckedUpdateWithoutAssigneeInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutAssigneeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2390,6 +3677,10 @@ export type TaskUncheckedUpdateManyWithoutAssigneeInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2405,6 +3696,8 @@ export type TaskUncheckedUpdateManyWithoutAssigneeInput = {
 
 export type TaskUpdateWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2412,6 +3705,10 @@ export type TaskUpdateWithoutCreatorInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2424,6 +3721,8 @@ export type TaskUpdateWithoutCreatorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
   sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
@@ -2431,12 +3730,17 @@ export type TaskUpdateWithoutCreatorInput = {
   subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2444,6 +3748,10 @@ export type TaskUncheckedUpdateWithoutCreatorInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2455,18 +3763,24 @@ export type TaskUncheckedUpdateWithoutCreatorInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutCreatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2474,6 +3788,10 @@ export type TaskUncheckedUpdateManyWithoutCreatorInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2490,6 +3808,9 @@ export type TaskUncheckedUpdateManyWithoutCreatorInput = {
 export type TaskCreateManyProjectInput = {
   id?: string
   sprintId?: string | null
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -2497,6 +3818,10 @@ export type TaskCreateManyProjectInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -2513,6 +3838,8 @@ export type TaskCreateManyProjectInput = {
 
 export type TaskUpdateWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2520,6 +3847,10 @@ export type TaskUpdateWithoutProjectInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2531,6 +3862,8 @@ export type TaskUpdateWithoutProjectInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
@@ -2539,11 +3872,16 @@ export type TaskUpdateWithoutProjectInput = {
   subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2551,6 +3889,10 @@ export type TaskUncheckedUpdateWithoutProjectInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2563,17 +3905,23 @@ export type TaskUncheckedUpdateWithoutProjectInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2581,6 +3929,10 @@ export type TaskUncheckedUpdateManyWithoutProjectInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2598,6 +3950,9 @@ export type TaskUncheckedUpdateManyWithoutProjectInput = {
 export type TaskCreateManySprintInput = {
   id?: string
   projectId: string
+  parentId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
   number: number
   title: string
   description?: string | null
@@ -2605,6 +3960,10 @@ export type TaskCreateManySprintInput = {
   status?: string
   priority?: string
   storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: number
   assigneeId?: string | null
   creatorId: string
@@ -2621,6 +3980,8 @@ export type TaskCreateManySprintInput = {
 
 export type TaskUpdateWithoutSprintInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2628,6 +3989,10 @@ export type TaskUpdateWithoutSprintInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2639,6 +4004,8 @@ export type TaskUpdateWithoutSprintInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
+  parent?: Prisma.TaskUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
   assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
   labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
@@ -2647,11 +4014,16 @@ export type TaskUpdateWithoutSprintInput = {
   subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutSprintInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2659,6 +4031,10 @@ export type TaskUncheckedUpdateWithoutSprintInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2671,17 +4047,23 @@ export type TaskUncheckedUpdateWithoutSprintInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
   labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
   activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
   subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
   customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutSprintInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
   number?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2689,6 +4071,152 @@ export type TaskUncheckedUpdateManyWithoutSprintInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   priority?: Prisma.StringFieldUpdateOperationsInput | string
   storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TaskCreateManyParentInput = {
+  id?: string
+  projectId: string
+  sprintId?: string | null
+  hierarchyLevel?: number
+  hierarchyPath?: string
+  number: number
+  title: string
+  description?: string | null
+  type?: string
+  status?: string
+  priority?: string
+  storyPoints?: number | null
+  estimatedHours?: number | null
+  progressPercent?: number
+  version?: number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: number
+  assigneeId?: string | null
+  creatorId: string
+  contactName?: string | null
+  contactPhone?: string | null
+  dueDate?: Date | string | null
+  startedAt?: Date | string | null
+  completedAt?: Date | string | null
+  cancelledAt?: Date | string | null
+  cancelReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TaskUpdateWithoutParentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutTasksNestedInput
+  sprint?: Prisma.SprintUpdateOneWithoutTasksNestedInput
+  children?: Prisma.TaskUpdateManyWithoutParentNestedInput
+  assignee?: Prisma.UserUpdateOneWithoutAssignedTasksNestedInput
+  creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTasksNestedInput
+  labels?: Prisma.TaskLabelUpdateManyWithoutTaskNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutTaskNestedInput
+  activity?: Prisma.ActivityUpdateManyWithoutTaskNestedInput
+  subtasks?: Prisma.SubtaskUpdateManyWithoutTaskNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutTaskNestedInput
+  customerTicket?: Prisma.CustomerTicketUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUpdateManyWithoutBlockedTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutParentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.TaskUncheckedUpdateManyWithoutParentNestedInput
+  labels?: Prisma.TaskLabelUncheckedUpdateManyWithoutTaskNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutTaskNestedInput
+  activity?: Prisma.ActivityUncheckedUpdateManyWithoutTaskNestedInput
+  subtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutTaskNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTaskNestedInput
+  customerTicket?: Prisma.CustomerTicketUncheckedUpdateOneWithoutConvertedTaskNestedInput
+  blockingEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockerTaskNestedInput
+  blockedByEdges?: Prisma.TaskDependencyUncheckedUpdateManyWithoutBlockedTaskNestedInput
+}
+
+export type TaskUncheckedUpdateManyWithoutParentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  sprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hierarchyLevel?: Prisma.IntFieldUpdateOperationsInput | number
+  hierarchyPath?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  storyPoints?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  progressPercent?: Prisma.FloatFieldUpdateOperationsInput | number
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  fieldUpdatedMap?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   position?: Prisma.FloatFieldUpdateOperationsInput | number
   assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creatorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2709,19 +4237,25 @@ export type TaskUncheckedUpdateManyWithoutSprintInput = {
  */
 
 export type TaskCountOutputType = {
+  children: number
   labels: number
   comments: number
   activity: number
   subtasks: number
   attachments: number
+  blockingEdges: number
+  blockedByEdges: number
 }
 
 export type TaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  children?: boolean | TaskCountOutputTypeCountChildrenArgs
   labels?: boolean | TaskCountOutputTypeCountLabelsArgs
   comments?: boolean | TaskCountOutputTypeCountCommentsArgs
   activity?: boolean | TaskCountOutputTypeCountActivityArgs
   subtasks?: boolean | TaskCountOutputTypeCountSubtasksArgs
   attachments?: boolean | TaskCountOutputTypeCountAttachmentsArgs
+  blockingEdges?: boolean | TaskCountOutputTypeCountBlockingEdgesArgs
+  blockedByEdges?: boolean | TaskCountOutputTypeCountBlockedByEdgesArgs
 }
 
 /**
@@ -2732,6 +4266,13 @@ export type TaskCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the TaskCountOutputType
    */
   select?: Prisma.TaskCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeCountChildrenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskWhereInput
 }
 
 /**
@@ -2769,11 +4310,28 @@ export type TaskCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Type
   where?: Prisma.AttachmentWhereInput
 }
 
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeCountBlockingEdgesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskDependencyWhereInput
+}
+
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeCountBlockedByEdgesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskDependencyWhereInput
+}
+
 
 export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   projectId?: boolean
   sprintId?: boolean
+  parentId?: boolean
+  hierarchyLevel?: boolean
+  hierarchyPath?: boolean
   number?: boolean
   title?: boolean
   description?: boolean
@@ -2781,6 +4339,10 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   status?: boolean
   priority?: boolean
   storyPoints?: boolean
+  estimatedHours?: boolean
+  progressPercent?: boolean
+  version?: boolean
+  fieldUpdatedMap?: boolean
   position?: boolean
   assigneeId?: boolean
   creatorId?: boolean
@@ -2795,6 +4357,8 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   sprint?: boolean | Prisma.Task$sprintArgs<ExtArgs>
+  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
+  children?: boolean | Prisma.Task$childrenArgs<ExtArgs>
   assignee?: boolean | Prisma.Task$assigneeArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   labels?: boolean | Prisma.Task$labelsArgs<ExtArgs>
@@ -2803,6 +4367,8 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   subtasks?: boolean | Prisma.Task$subtasksArgs<ExtArgs>
   attachments?: boolean | Prisma.Task$attachmentsArgs<ExtArgs>
   customerTicket?: boolean | Prisma.Task$customerTicketArgs<ExtArgs>
+  blockingEdges?: boolean | Prisma.Task$blockingEdgesArgs<ExtArgs>
+  blockedByEdges?: boolean | Prisma.Task$blockedByEdgesArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
@@ -2810,6 +4376,9 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   projectId?: boolean
   sprintId?: boolean
+  parentId?: boolean
+  hierarchyLevel?: boolean
+  hierarchyPath?: boolean
   number?: boolean
   title?: boolean
   description?: boolean
@@ -2817,6 +4386,10 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   status?: boolean
   priority?: boolean
   storyPoints?: boolean
+  estimatedHours?: boolean
+  progressPercent?: boolean
+  version?: boolean
+  fieldUpdatedMap?: boolean
   position?: boolean
   assigneeId?: boolean
   creatorId?: boolean
@@ -2831,6 +4404,7 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   sprint?: boolean | Prisma.Task$sprintArgs<ExtArgs>
+  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
   assignee?: boolean | Prisma.Task$assigneeArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
@@ -2839,6 +4413,9 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   projectId?: boolean
   sprintId?: boolean
+  parentId?: boolean
+  hierarchyLevel?: boolean
+  hierarchyPath?: boolean
   number?: boolean
   title?: boolean
   description?: boolean
@@ -2846,6 +4423,10 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   status?: boolean
   priority?: boolean
   storyPoints?: boolean
+  estimatedHours?: boolean
+  progressPercent?: boolean
+  version?: boolean
+  fieldUpdatedMap?: boolean
   position?: boolean
   assigneeId?: boolean
   creatorId?: boolean
@@ -2860,6 +4441,7 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   updatedAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   sprint?: boolean | Prisma.Task$sprintArgs<ExtArgs>
+  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
   assignee?: boolean | Prisma.Task$assigneeArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
@@ -2868,6 +4450,9 @@ export type TaskSelectScalar = {
   id?: boolean
   projectId?: boolean
   sprintId?: boolean
+  parentId?: boolean
+  hierarchyLevel?: boolean
+  hierarchyPath?: boolean
   number?: boolean
   title?: boolean
   description?: boolean
@@ -2875,6 +4460,10 @@ export type TaskSelectScalar = {
   status?: boolean
   priority?: boolean
   storyPoints?: boolean
+  estimatedHours?: boolean
+  progressPercent?: boolean
+  version?: boolean
+  fieldUpdatedMap?: boolean
   position?: boolean
   assigneeId?: boolean
   creatorId?: boolean
@@ -2889,10 +4478,12 @@ export type TaskSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "sprintId" | "number" | "title" | "description" | "type" | "status" | "priority" | "storyPoints" | "position" | "assigneeId" | "creatorId" | "contactName" | "contactPhone" | "dueDate" | "startedAt" | "completedAt" | "cancelledAt" | "cancelReason" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "sprintId" | "parentId" | "hierarchyLevel" | "hierarchyPath" | "number" | "title" | "description" | "type" | "status" | "priority" | "storyPoints" | "estimatedHours" | "progressPercent" | "version" | "fieldUpdatedMap" | "position" | "assigneeId" | "creatorId" | "contactName" | "contactPhone" | "dueDate" | "startedAt" | "completedAt" | "cancelledAt" | "cancelReason" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   sprint?: boolean | Prisma.Task$sprintArgs<ExtArgs>
+  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
+  children?: boolean | Prisma.Task$childrenArgs<ExtArgs>
   assignee?: boolean | Prisma.Task$assigneeArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   labels?: boolean | Prisma.Task$labelsArgs<ExtArgs>
@@ -2901,17 +4492,21 @@ export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   subtasks?: boolean | Prisma.Task$subtasksArgs<ExtArgs>
   attachments?: boolean | Prisma.Task$attachmentsArgs<ExtArgs>
   customerTicket?: boolean | Prisma.Task$customerTicketArgs<ExtArgs>
+  blockingEdges?: boolean | Prisma.Task$blockingEdgesArgs<ExtArgs>
+  blockedByEdges?: boolean | Prisma.Task$blockedByEdgesArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   sprint?: boolean | Prisma.Task$sprintArgs<ExtArgs>
+  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
   assignee?: boolean | Prisma.Task$assigneeArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type TaskIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   sprint?: boolean | Prisma.Task$sprintArgs<ExtArgs>
+  parent?: boolean | Prisma.Task$parentArgs<ExtArgs>
   assignee?: boolean | Prisma.Task$assigneeArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -2921,6 +4516,8 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     project: Prisma.$ProjectPayload<ExtArgs>
     sprint: Prisma.$SprintPayload<ExtArgs> | null
+    parent: Prisma.$TaskPayload<ExtArgs> | null
+    children: Prisma.$TaskPayload<ExtArgs>[]
     assignee: Prisma.$UserPayload<ExtArgs> | null
     creator: Prisma.$UserPayload<ExtArgs>
     labels: Prisma.$TaskLabelPayload<ExtArgs>[]
@@ -2929,11 +4526,16 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     subtasks: Prisma.$SubtaskPayload<ExtArgs>[]
     attachments: Prisma.$AttachmentPayload<ExtArgs>[]
     customerTicket: Prisma.$CustomerTicketPayload<ExtArgs> | null
+    blockingEdges: Prisma.$TaskDependencyPayload<ExtArgs>[]
+    blockedByEdges: Prisma.$TaskDependencyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     projectId: string
     sprintId: string | null
+    parentId: string | null
+    hierarchyLevel: number
+    hierarchyPath: string
     number: number
     title: string
     description: string | null
@@ -2941,6 +4543,10 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     status: string
     priority: string
     storyPoints: number | null
+    estimatedHours: number | null
+    progressPercent: number
+    version: number
+    fieldUpdatedMap: runtime.JsonValue | null
     position: number
     assigneeId: string | null
     creatorId: string
@@ -3349,6 +4955,8 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sprint<T extends Prisma.Task$sprintArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$sprintArgs<ExtArgs>>): Prisma.Prisma__SprintClient<runtime.Types.Result.GetResult<Prisma.$SprintPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  parent<T extends Prisma.Task$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$parentArgs<ExtArgs>>): Prisma.Prisma__TaskClient<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  children<T extends Prisma.Task$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignee<T extends Prisma.Task$assigneeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$assigneeArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   creator<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   labels<T extends Prisma.Task$labelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$labelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskLabelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3357,6 +4965,8 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
   subtasks<T extends Prisma.Task$subtasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$subtasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubtaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attachments<T extends Prisma.Task$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customerTicket<T extends Prisma.Task$customerTicketArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$customerTicketArgs<ExtArgs>>): Prisma.Prisma__CustomerTicketClient<runtime.Types.Result.GetResult<Prisma.$CustomerTicketPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  blockingEdges<T extends Prisma.Task$blockingEdgesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$blockingEdgesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  blockedByEdges<T extends Prisma.Task$blockedByEdgesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$blockedByEdgesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3389,6 +4999,9 @@ export interface TaskFieldRefs {
   readonly id: Prisma.FieldRef<"Task", 'String'>
   readonly projectId: Prisma.FieldRef<"Task", 'String'>
   readonly sprintId: Prisma.FieldRef<"Task", 'String'>
+  readonly parentId: Prisma.FieldRef<"Task", 'String'>
+  readonly hierarchyLevel: Prisma.FieldRef<"Task", 'Int'>
+  readonly hierarchyPath: Prisma.FieldRef<"Task", 'String'>
   readonly number: Prisma.FieldRef<"Task", 'Int'>
   readonly title: Prisma.FieldRef<"Task", 'String'>
   readonly description: Prisma.FieldRef<"Task", 'String'>
@@ -3396,6 +5009,10 @@ export interface TaskFieldRefs {
   readonly status: Prisma.FieldRef<"Task", 'String'>
   readonly priority: Prisma.FieldRef<"Task", 'String'>
   readonly storyPoints: Prisma.FieldRef<"Task", 'Int'>
+  readonly estimatedHours: Prisma.FieldRef<"Task", 'Float'>
+  readonly progressPercent: Prisma.FieldRef<"Task", 'Float'>
+  readonly version: Prisma.FieldRef<"Task", 'Int'>
+  readonly fieldUpdatedMap: Prisma.FieldRef<"Task", 'Json'>
   readonly position: Prisma.FieldRef<"Task", 'Float'>
   readonly assigneeId: Prisma.FieldRef<"Task", 'String'>
   readonly creatorId: Prisma.FieldRef<"Task", 'String'>
@@ -3828,6 +5445,49 @@ export type Task$sprintArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 }
 
 /**
+ * Task.parent
+ */
+export type Task$parentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Task
+   */
+  select?: Prisma.TaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Task
+   */
+  omit?: Prisma.TaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+}
+
+/**
+ * Task.children
+ */
+export type Task$childrenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Task
+   */
+  select?: Prisma.TaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Task
+   */
+  omit?: Prisma.TaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
+  cursor?: Prisma.TaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
+}
+
+/**
  * Task.assignee
  */
 export type Task$assigneeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3983,6 +5643,54 @@ export type Task$customerTicketArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.CustomerTicketInclude<ExtArgs> | null
   where?: Prisma.CustomerTicketWhereInput
+}
+
+/**
+ * Task.blockingEdges
+ */
+export type Task$blockingEdgesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TaskDependency
+   */
+  select?: Prisma.TaskDependencySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TaskDependency
+   */
+  omit?: Prisma.TaskDependencyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskDependencyInclude<ExtArgs> | null
+  where?: Prisma.TaskDependencyWhereInput
+  orderBy?: Prisma.TaskDependencyOrderByWithRelationInput | Prisma.TaskDependencyOrderByWithRelationInput[]
+  cursor?: Prisma.TaskDependencyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskDependencyScalarFieldEnum | Prisma.TaskDependencyScalarFieldEnum[]
+}
+
+/**
+ * Task.blockedByEdges
+ */
+export type Task$blockedByEdgesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TaskDependency
+   */
+  select?: Prisma.TaskDependencySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TaskDependency
+   */
+  omit?: Prisma.TaskDependencyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskDependencyInclude<ExtArgs> | null
+  where?: Prisma.TaskDependencyWhereInput
+  orderBy?: Prisma.TaskDependencyOrderByWithRelationInput | Prisma.TaskDependencyOrderByWithRelationInput[]
+  cursor?: Prisma.TaskDependencyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskDependencyScalarFieldEnum | Prisma.TaskDependencyScalarFieldEnum[]
 }
 
 /**

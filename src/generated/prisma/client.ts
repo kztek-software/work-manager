@@ -102,6 +102,21 @@ export type TaskLabel = Prisma.TaskLabelModel
  */
 export type Subtask = Prisma.SubtaskModel
 /**
+ * Model TaskDependency
+ * 
+ */
+export type TaskDependency = Prisma.TaskDependencyModel
+/**
+ * Model TransactionalOutbox
+ * 
+ */
+export type TransactionalOutbox = Prisma.TransactionalOutboxModel
+/**
+ * Model SyncTombstone
+ * 
+ */
+export type SyncTombstone = Prisma.SyncTombstoneModel
+/**
  * Model Comment
  * 
  */

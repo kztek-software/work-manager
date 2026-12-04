@@ -6,6 +6,7 @@ import { publish } from "@/lib/bus";
 import { notifyTaskAssigned } from "@/lib/notifications";
 import { getTicketById, updateTicket } from "@/lib/tickets";
 import { TASK_STATUS_VALUES, resolveTaskLifecycleTransition } from "@/lib/task-lifecycle";
+import { buildChildHierarchyPath } from "@/lib/task-rollup";
 
 const convertSchema = z.object({
   sprintId: z.string().nullable().optional(),
@@ -119,6 +120,8 @@ export const POST = withApiAuth<{ projectId: string; ticketId: string }>(
         title: taskTitle,
         description: detailedDescription,
         type: "BUG",
+        hierarchyLevel: 3,
+        progressPercent: lifecycle.status === "DONE" ? 100 : 0,
         status: lifecycle.status,
         priority: d.priority || ticket.priority || "MEDIUM",
         assigneeId: d.assigneeId || null,
@@ -146,6 +149,11 @@ export const POST = withApiAuth<{ projectId: string; ticketId: string }>(
         assignee: { select: { id: true, name: true, avatarColor: true } },
         labels: { include: { label: true } },
       },
+    });
+
+    await prisma.task.update({
+      where: { id: task.id },
+      data: { hierarchyPath: buildChildHierarchyPath(null, task.id) },
     });
 
     // Sao chép toàn bộ attachments của ticket sang task mới

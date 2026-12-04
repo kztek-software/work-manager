@@ -41,7 +41,7 @@ Triển khai trọn vẹn gói nền móng của **Wave 1 (`PLAN-02` — `84 MD`
 ### Phase 2: Triển khai Lõi Dữ liệu PostgreSQL 17 & Hạ tầng Kép Đa Chế độ
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
 |---|------|-------|--------|-----------|-----------------|
-| 2.1 | Thực thi Migration PG17 hợp nhất + `A1-FEAT-03`: Mở rộng `prisma/schema.prisma`, viết `dag-cycle-checker.ts` (`DFS < 15ms`, `Critical Path`, `recomputeAncestorsRollup` loại trừ `CANCELLED`), API Dependencies, `Field-Level Merge` (`EC-02`), `GET /api/sync/delta` & Cursor Pagination + `Vitest` suite | `senior-developer` | ⬜ | `steps/STEP-2.1-sd-pg17-ltree-dag-and-sync.md` | - |
+| 2.1 | Thực thi Migration PG17 hợp nhất + `A1-FEAT-03`: Mở rộng `prisma/schema.prisma`, viết `dag-cycle-checker.ts` (`DFS < 15ms`, `Critical Path`, `recomputeAncestorsRollup` loại trừ `CANCELLED`), API Dependencies, `Field-Level Merge` (`EC-02`), `GET /api/sync/delta` & Cursor Pagination + `Vitest` suite | `senior-developer` | ✅ | `steps/STEP-2.1-sd-pg17-ltree-dag-and-sync.md` | 2026-12-04 22:05 |
 | 2.2 | Thực thi `A1-FEAT-02` + Cập nhật `CODE-GRAPH`: Xây `src/contracts/*` + xuất `openapi.json` (`OpenAPI 3.1`), `IRealtimeBus` (`PG LISTEN/NOTIFY` ↔ `Redis`), `TransactionalOutbox` + `IDurableJobQueue` (`SKIP LOCKED` + `DigestCoalescer 180s`), `GET /api/search` FTS tiếng Việt không dấu (`< 15ms`), `IStorageAdapter` (`Local` ↔ `S3/MinIO`) + `Vitest` & `CODE-GRAPH` | `senior-developer` | ⬜ | `steps/STEP-2.2-sd-dualmode-bus-outbox-fts.md` | - |
 
 ### Phase 3: Kiểm toán Bảo mật Schema, Kiểm thử Hiệu năng Thực tế & Phê duyệt Lõi Wave 1
@@ -55,8 +55,8 @@ Triển khai trọn vẹn gói nền móng của **Wave 1 (`PLAN-02` — `84 MD`
 
 ## Artifacts dự kiến (tổng)
 - [x] `docs/tech/TDD-plan02-pg17-wbs-dag-and-dualmode-2026-12-04.md` (+ `.docx`, `.pdf`)
-- [ ] `prisma/schema.prisma`, `prisma/migrations/20261204_plan02_wbs_dag_outbox_fts/migration.sql`
-- [ ] `src/lib/dag-cycle-checker.ts`, `src/lib/task-rollup.ts`, `src/lib/field-merge.ts`, API Dependencies & `GET /api/sync/delta`
+- [x] `prisma/schema.prisma`, `prisma/migrations/20261204_plan02_wbs_dag_outbox_fts/migration.sql`
+- [x] `src/lib/dag-cycle-checker.ts`, `src/lib/task-rollup.ts`, `src/lib/field-merge.ts`, API Dependencies & `GET /api/sync/delta`
 - [ ] `src/contracts/*`, `public/openapi.json` (hoặc `/api/openapi`), `src/lib/realtime-bus.ts`, `src/lib/durable-queue.ts`, `src/lib/storage-adapter.ts`, `src/app/api/search/route.ts`
 - [ ] `code-graph/CODE-GRAPH.md` v2.6 (+ `.docx`, `.pdf`) & `docs/tech/REVIEW-plan02-stride-audit-2026-12-04.md` (+ `.docx`, `.pdf`)
 - [ ] `docs/qa/QA-REPORT-plan02-backbone-2026-12-04.md` & `docs/qa/QA-SIGNOFF-plan02-backbone-2026-12-04.md` (+ `.docx`, `.pdf`)
@@ -75,6 +75,7 @@ Không có
 |------|----------|-------|
 | 2026-12-04 | User xác nhận `ok`, khởi tạo `PLAN-MASTER.md` và 8 step files cho gói `PLAN-02` (`Wave 1 Backbone`) | task-planner |
 | 2026-12-04 | Hoàn thành Bước 1.1: Kiểm chứng thực địa PostgreSQL 17.11 (`ltree`, `unaccent`, `pg_trgm`) & xuất bản `TDD-plan02-pg17-wbs-dag-and-dualmode-2026-12-04` (`.md`, `.docx`, `.pdf` + 2 sơ đồ 300 DPI) | tech-lead-exec |
+| 2026-12-04 | Hoàn thành Bước 2.1: Áp dụng Migration PG17 hợp nhất lên `WorkingManager` + `prisma generate`, triển khai `dag-cycle-checker.ts`, `task-rollup.ts`, `field-merge.ts`, `cursor-pagination.ts`, 4 API routes mới (`dependencies`, `critical-path`, `sync/delta`) & `51/51` Vitest PASS (`tsc = 0`) | senior-developer |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped

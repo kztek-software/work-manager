@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
-import { publish } from "@/lib/bus";
 import { canDeleteTask } from "@/lib/permissions";
 import {
   TASK_INCLUDE,
   TASK_UPDATE_SCHEMA,
+  executeTaskDelete,
   executeTaskPatch,
   requireProjectTaskAccess,
 } from "@/lib/task-activity";
@@ -66,17 +66,28 @@ export const PATCH = withApiAuth<{ taskId: string }>(
       user,
       projectId: existing.projectId,
       taskId,
+      memberRole: access.member?.role ?? null,
       data: parsed.data,
     });
     if (!result.ok) return result.response;
 
-    return NextResponse.json({ task: result.task });
+    return NextResponse.json({
+      task: result.task,
+      autoMerged: result.autoMerged,
+    });
   }
 );
 
 export const DELETE = withApiAuth<{ taskId: string }>(
   async (_req: NextRequest, { params }, user) => {
     const { taskId } = await params;
+
+    if ((user.role || "").toUpperCase() === "VIEWER") {
+      return NextResponse.json(
+        { error: "Người xem (Viewer) không có quyền xóa task", code: "FORBIDDEN_VIEWER" },
+        { status: 403 }
+      );
+    }
 
     const existing = await prisma.task.findUnique({
       where: { id: taskId },
@@ -103,8 +114,7 @@ export const DELETE = withApiAuth<{ taskId: string }>(
       );
     }
 
-    await prisma.task.delete({ where: { id: taskId } });
-    publish(existing.projectId, { type: "TASK_DELETED", taskId, actorId: user.id });
+    await executeTaskDelete({ user, projectId: existing.projectId, task });
     return NextResponse.json({ ok: true });
   }
 );

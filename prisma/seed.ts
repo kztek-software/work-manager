@@ -1,5 +1,6 @@
 import "./load-env";
 import { prisma } from "../src/lib/prisma";
+import { ensurePg17BackboneInitialized } from "../src/lib/pg17-bootstrap";
 import { scryptSync, randomBytes } from "crypto";
 import { createInterface } from "node:readline/promises";
 
@@ -59,6 +60,7 @@ async function seedAdmin(): Promise<boolean> {
 }
 
 async function main() {
+  await ensurePg17BackboneInitialized({ force: true });
   const created = await seedAdmin();
   console.log(
     created
@@ -219,13 +221,17 @@ async function seedDemoData() {
   let number = 0;
   for (const t of tasks) {
     number += 1;
+    const taskType = t.type ?? "TASK";
+    const hierarchyLevel = taskType === "EPIC" ? 1 : taskType === "STORY" ? 2 : 3;
     const task = await prisma.task.create({
       data: {
         projectId: project.id,
         number,
         title: t.title,
         description: t.description,
-        type: t.type ?? "TASK",
+        type: taskType,
+        hierarchyLevel,
+        progressPercent: t.status === "DONE" ? 100 : 0,
         status: t.status,
         priority: t.priority ?? "MEDIUM",
         storyPoints: t.points,
@@ -246,6 +252,13 @@ async function seedDemoData() {
             detail: "đã tạo task này",
           },
         },
+      },
+    });
+
+    await prisma.task.update({
+      where: { id: task.id },
+      data: {
+        hierarchyPath: task.id.replace(/[^A-Za-z0-9_-]/g, "_"),
       },
     });
 

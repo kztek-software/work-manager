@@ -409,6 +409,9 @@ export const ModelName = {
   Label: 'Label',
   TaskLabel: 'TaskLabel',
   Subtask: 'Subtask',
+  TaskDependency: 'TaskDependency',
+  TransactionalOutbox: 'TransactionalOutbox',
+  SyncTombstone: 'SyncTombstone',
   Comment: 'Comment',
   Activity: 'Activity',
   CustomerTicket: 'CustomerTicket',
@@ -433,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userNotificationPreference" | "team" | "roleDefinition" | "notification" | "project" | "projectMember" | "sprint" | "task" | "label" | "taskLabel" | "subtask" | "comment" | "activity" | "customerTicket" | "ticketComment" | "attachment" | "systemSetting" | "discordMessageLog" | "zaloMessageLog" | "zaloLinkCode"
+    modelProps: "user" | "userNotificationPreference" | "team" | "roleDefinition" | "notification" | "project" | "projectMember" | "sprint" | "task" | "label" | "taskLabel" | "subtask" | "taskDependency" | "transactionalOutbox" | "syncTombstone" | "comment" | "activity" | "customerTicket" | "ticketComment" | "attachment" | "systemSetting" | "discordMessageLog" | "zaloMessageLog" | "zaloLinkCode"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1325,6 +1328,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TaskDependency: {
+      payload: Prisma.$TaskDependencyPayload<ExtArgs>
+      fields: Prisma.TaskDependencyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TaskDependencyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TaskDependencyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload>
+        }
+        findFirst: {
+          args: Prisma.TaskDependencyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TaskDependencyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload>
+        }
+        findMany: {
+          args: Prisma.TaskDependencyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload>[]
+        }
+        create: {
+          args: Prisma.TaskDependencyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload>
+        }
+        createMany: {
+          args: Prisma.TaskDependencyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TaskDependencyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload>[]
+        }
+        delete: {
+          args: Prisma.TaskDependencyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload>
+        }
+        update: {
+          args: Prisma.TaskDependencyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload>
+        }
+        deleteMany: {
+          args: Prisma.TaskDependencyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TaskDependencyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TaskDependencyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload>[]
+        }
+        upsert: {
+          args: Prisma.TaskDependencyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDependencyPayload>
+        }
+        aggregate: {
+          args: Prisma.TaskDependencyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTaskDependency>
+        }
+        groupBy: {
+          args: Prisma.TaskDependencyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskDependencyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TaskDependencyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskDependencyCountAggregateOutputType> | number
+        }
+      }
+    }
+    TransactionalOutbox: {
+      payload: Prisma.$TransactionalOutboxPayload<ExtArgs>
+      fields: Prisma.TransactionalOutboxFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TransactionalOutboxFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TransactionalOutboxFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload>
+        }
+        findFirst: {
+          args: Prisma.TransactionalOutboxFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TransactionalOutboxFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload>
+        }
+        findMany: {
+          args: Prisma.TransactionalOutboxFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload>[]
+        }
+        create: {
+          args: Prisma.TransactionalOutboxCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload>
+        }
+        createMany: {
+          args: Prisma.TransactionalOutboxCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TransactionalOutboxCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload>[]
+        }
+        delete: {
+          args: Prisma.TransactionalOutboxDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload>
+        }
+        update: {
+          args: Prisma.TransactionalOutboxUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload>
+        }
+        deleteMany: {
+          args: Prisma.TransactionalOutboxDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TransactionalOutboxUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TransactionalOutboxUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload>[]
+        }
+        upsert: {
+          args: Prisma.TransactionalOutboxUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TransactionalOutboxPayload>
+        }
+        aggregate: {
+          args: Prisma.TransactionalOutboxAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTransactionalOutbox>
+        }
+        groupBy: {
+          args: Prisma.TransactionalOutboxGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TransactionalOutboxGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TransactionalOutboxCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TransactionalOutboxCountAggregateOutputType> | number
+        }
+      }
+    }
+    SyncTombstone: {
+      payload: Prisma.$SyncTombstonePayload<ExtArgs>
+      fields: Prisma.SyncTombstoneFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SyncTombstoneFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SyncTombstoneFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload>
+        }
+        findFirst: {
+          args: Prisma.SyncTombstoneFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SyncTombstoneFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload>
+        }
+        findMany: {
+          args: Prisma.SyncTombstoneFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload>[]
+        }
+        create: {
+          args: Prisma.SyncTombstoneCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload>
+        }
+        createMany: {
+          args: Prisma.SyncTombstoneCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SyncTombstoneCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload>[]
+        }
+        delete: {
+          args: Prisma.SyncTombstoneDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload>
+        }
+        update: {
+          args: Prisma.SyncTombstoneUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload>
+        }
+        deleteMany: {
+          args: Prisma.SyncTombstoneDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SyncTombstoneUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SyncTombstoneUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload>[]
+        }
+        upsert: {
+          args: Prisma.SyncTombstoneUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SyncTombstonePayload>
+        }
+        aggregate: {
+          args: Prisma.SyncTombstoneAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSyncTombstone>
+        }
+        groupBy: {
+          args: Prisma.SyncTombstoneGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SyncTombstoneGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SyncTombstoneCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SyncTombstoneCountAggregateOutputType> | number
+        }
+      }
+    }
     Comment: {
       payload: Prisma.$CommentPayload<ExtArgs>
       fields: Prisma.CommentFieldRefs
@@ -2165,6 +2390,9 @@ export const TaskScalarFieldEnum = {
   id: 'id',
   projectId: 'projectId',
   sprintId: 'sprintId',
+  parentId: 'parentId',
+  hierarchyLevel: 'hierarchyLevel',
+  hierarchyPath: 'hierarchyPath',
   number: 'number',
   title: 'title',
   description: 'description',
@@ -2172,6 +2400,10 @@ export const TaskScalarFieldEnum = {
   status: 'status',
   priority: 'priority',
   storyPoints: 'storyPoints',
+  estimatedHours: 'estimatedHours',
+  progressPercent: 'progressPercent',
+  version: 'version',
+  fieldUpdatedMap: 'fieldUpdatedMap',
   position: 'position',
   assigneeId: 'assigneeId',
   creatorId: 'creatorId',
@@ -2211,10 +2443,63 @@ export const SubtaskScalarFieldEnum = {
   id: 'id',
   taskId: 'taskId',
   title: 'title',
-  done: 'done'
+  done: 'done',
+  assigneeId: 'assigneeId',
+  dueDate: 'dueDate',
+  estimatedHours: 'estimatedHours',
+  position: 'position',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type SubtaskScalarFieldEnum = (typeof SubtaskScalarFieldEnum)[keyof typeof SubtaskScalarFieldEnum]
+
+
+export const TaskDependencyScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  blockerTaskId: 'blockerTaskId',
+  blockedTaskId: 'blockedTaskId',
+  type: 'type',
+  lagDays: 'lagDays',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type TaskDependencyScalarFieldEnum = (typeof TaskDependencyScalarFieldEnum)[keyof typeof TaskDependencyScalarFieldEnum]
+
+
+export const TransactionalOutboxScalarFieldEnum = {
+  id: 'id',
+  topic: 'topic',
+  aggregateType: 'aggregateType',
+  aggregateId: 'aggregateId',
+  payload: 'payload',
+  status: 'status',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  nextRunAt: 'nextRunAt',
+  lockedAt: 'lockedAt',
+  lockedBy: 'lockedBy',
+  coalesceKey: 'coalesceKey',
+  lastError: 'lastError',
+  createdAt: 'createdAt',
+  processedAt: 'processedAt'
+} as const
+
+export type TransactionalOutboxScalarFieldEnum = (typeof TransactionalOutboxScalarFieldEnum)[keyof typeof TransactionalOutboxScalarFieldEnum]
+
+
+export const SyncTombstoneScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  deletedById: 'deletedById',
+  deletedAt: 'deletedAt'
+} as const
+
+export type SyncTombstoneScalarFieldEnum = (typeof SyncTombstoneScalarFieldEnum)[keyof typeof SyncTombstoneScalarFieldEnum]
 
 
 export const CommentScalarFieldEnum = {
@@ -2401,6 +2686,21 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -2415,6 +2715,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -2483,6 +2792,20 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 /**
@@ -2648,6 +2971,9 @@ export type GlobalOmitConfig = {
   label?: Prisma.LabelOmit
   taskLabel?: Prisma.TaskLabelOmit
   subtask?: Prisma.SubtaskOmit
+  taskDependency?: Prisma.TaskDependencyOmit
+  transactionalOutbox?: Prisma.TransactionalOutboxOmit
+  syncTombstone?: Prisma.SyncTombstoneOmit
   comment?: Prisma.CommentOmit
   activity?: Prisma.ActivityOmit
   customerTicket?: Prisma.CustomerTicketOmit

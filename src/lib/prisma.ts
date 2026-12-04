@@ -68,7 +68,12 @@ function createClient() {
 const globalForPrisma = globalThis as unknown as { prisma?: ReturnType<typeof createClient> };
 
 function getPrismaClient() {
-  if (globalForPrisma.prisma && (globalForPrisma.prisma as unknown as { systemSetting?: unknown }).systemSetting) {
+  const cached = globalForPrisma.prisma as unknown as {
+    systemSetting?: unknown;
+    taskDependency?: unknown;
+    syncTombstone?: unknown;
+  } | undefined;
+  if (globalForPrisma.prisma && cached?.systemSetting && cached?.taskDependency && cached?.syncTombstone) {
     return globalForPrisma.prisma;
   }
   const client = createClient();
