@@ -600,7 +600,7 @@ export function ProjectAttachmentGallery({
             </video>
           ) : previewMedia && isPdfPreviewable(previewMedia.fileName, previewMedia.mimeType) ? (
             <iframe
-              src={previewMedia.fileUrl}
+              src={`${previewMedia.fileUrl}${previewMedia.fileUrl.includes("?") ? "&" : "?"}inline=1`}
               title={previewMedia.fileName}
               className="w-full h-[70vh] rounded-xl border border-line bg-white shadow-md"
             />

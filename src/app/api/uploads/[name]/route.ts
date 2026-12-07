@@ -55,12 +55,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ name
   const headers: Record<string, string> = {
     "Content-Type": contentType,
     "X-Content-Type-Options": "nosniff",
-    // PDF viewer tích hợp của trình duyệt không chạy được khi có directive `sandbox`, nên tách riêng CSP an toàn không script cho PDF
+    // PDF có X-Content-Type-Options: nosniff nên không thực thi HTML/JS; chỉ cần frame-ancestors 'self' để PDF viewer trình duyệt render được trong iframe
     "Content-Security-Policy": isPdf
-      ? "default-src 'none'; frame-ancestors 'self'; object-src 'self'; style-src 'unsafe-inline'"
+      ? "frame-ancestors 'self'"
       : "default-src 'none'; frame-ancestors 'self'; sandbox",
     "X-Frame-Options": "SAMEORIGIN",
-    "Cache-Control": "private, max-age=86400",
+    "Cache-Control": isPdf ? "private, no-cache" : "private, max-age=86400",
     "Accept-Ranges": "bytes",
     "Content-Disposition": INLINE_TYPES.test(contentType) ? "inline" : "attachment",
   };
