@@ -1335,7 +1335,7 @@ test.describe.serial("Wave 1 PLAN-02 Backbone — Real PostgreSQL 17 E2E & Bench
 
     const desktopRes = await page.goto("/desktop", { waitUntil: "networkidle" });
     expect(desktopRes?.status()).toBe(200);
-    await expect(page.getByText("Desktop Workstation")).toBeVisible();
+    await expect(page.locator('aside[aria-label="Điều hướng dự án Desktop"]')).toBeVisible();
 
     const portalRes = await page.goto("/portal", { waitUntil: "domcontentloaded" });
     expect(portalRes?.status()).toBe(200);

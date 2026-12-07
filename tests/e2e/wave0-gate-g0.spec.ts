@@ -615,22 +615,20 @@ test.describe.serial("Wave 0 Gate G0 — Real Application E2E Verification Suite
     expect(stateAfterSecondToggle.dataTheme).toBe(stateBefore.dataTheme);
     expect(stateAfterSecondToggle.dataTheme === "dark").toBe(stateAfterSecondToggle.hasDarkClass);
 
-    // 2. /desktop Workstation Light/Dark & Mandatory cancelReason (3-1000 chars)
+    // 2. /desktop 3-Pane Workstation Light/Dark & Mandatory cancelReason (3-1000 chars)
     await page.goto("/desktop", { waitUntil: "networkidle" });
-    await expect(page.getByText("Desktop Workstation")).toBeVisible();
+    await expect(page.locator('aside[aria-label="Điều hướng dự án Desktop"]')).toBeVisible();
 
-    // Switch project dropdown if needed or locate [TEST] Wave0 Gate G0 Task
+    // Select [TEST] Wave0 Gate G0 Project in left sidebar if needed, then open [TEST] Wave0 Gate G0 Task
     const taskCard = page.getByText("[TEST] Wave0 Gate G0 Task").first();
     if (!(await taskCard.isVisible().catch(() => false))) {
-      const headerProjectDropdown = page.locator("header .p-dropdown").first();
-      await headerProjectDropdown.click();
-      await page.locator(".p-dropdown-item").filter({ hasText: "TSTG0" }).first().click();
+      await page.getByRole("button", { name: /Wave0 Gate G0 Project|TSTG0/i }).first().click();
     }
     await expect(taskCard).toBeVisible();
-    await taskCard.click();
+    await taskCard.dblclick();
 
     // Toggle theme on /desktop to verify both Light & Dark work cleanly
-    const desktopThemeBtn = page.locator('button[title*="Chuyển sang Chế độ"]').first();
+    const desktopThemeBtn = page.locator('button[title*="Mode"]').first();
     await desktopThemeBtn.click();
     const desktopTheme1 = await readRootThemeState();
     expect(desktopTheme1.dataTheme === "dark").toBe(desktopTheme1.hasDarkClass);
@@ -639,23 +637,20 @@ test.describe.serial("Wave 0 Gate G0 — Real Application E2E Verification Suite
     const desktopTheme2 = await readRootThemeState();
     expect(desktopTheme2.dataTheme === "dark").toBe(desktopTheme2.hasDarkClass);
 
-    // Trigger status -> CANCELLED ("Đã hủy") on Inspector Dropdown
-    const inspectorStatusDropdown = page
-      .locator("main")
-      .locator(".p-dropdown")
-      .last();
-    await inspectorStatusDropdown.click();
-    await page.locator(".p-dropdown-item").filter({ hasText: "Đã hủy" }).first().click();
+    // Trigger status -> CANCELLED ("Đã hủy") on 3-Pane Inspector Metadata Grid
+    const statusSelect = page.getByLabel("Trạng thái").first();
+    await expect(statusSelect).toBeVisible();
+    await statusSelect.selectOption("CANCELLED");
 
     // Mandatory Cancel Reason Dialog opens
-    await expect(page.getByText("Xác Nhận Hủy Công Việc")).toBeVisible();
-    const reasonTextarea = page.locator("#desktopCancelReason");
+    await expect(page.getByText(/Xác nhận hủy công việc/i)).toBeVisible();
+    const reasonTextarea = page.getByPlaceholder("Nhập lý do hủy công việc...");
     await expect(reasonTextarea).toBeVisible();
 
     // Invalid (< 3 chars) blocked client-side
     await reasonTextarea.fill("ab");
     await page.getByRole("button", { name: /Xác nhận hủy/i }).click();
-    await expect(page.getByText(/tối thiểu 3 ký tự/i)).toBeVisible();
+    await expect(page.getByText(/3 ký tự/i).last()).toBeVisible();
 
     // Valid (3-1000 chars) persists CANCELLED + cancelReason
     const patchCancelPromise = page.waitForResponse(

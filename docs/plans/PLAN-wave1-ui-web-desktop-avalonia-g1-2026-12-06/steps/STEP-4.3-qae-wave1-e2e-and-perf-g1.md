@@ -2,8 +2,8 @@
 step: 4.3
 plan: ../PLAN-MASTER.md
 agent: qa-engineer
-status: todo
-completed_at: null
+status: done
+completed_at: 2026-12-07
 deps: ["4.1"]
 ---
 
@@ -32,25 +32,34 @@ Viết mới bộ kiểm thử E2E `tests/e2e/wave1-gate-g1.spec.ts` và thực 
 4. Xuất bản `docs/qa/QA-REPORT-wave1-gate-g1-2026-12-06.md` (+ `.docx`, `.pdf` chuẩn Rule R1).
 
 ## Definition of Done
-- [ ] `tests/e2e/wave1-gate-g1.spec.ts` cùng toàn bộ regression (`wave0-gate-g0`, `plan02-backbone`, `Vitest`, `dotnet test`) đạt **`100% PASS`**.
-- [ ] Tất cả chỉ số định lượng `GATE G1` (chuyển view `< 50ms`, cuộn `60 FPS`, đồng bộ `A1 ↔ A3` `0%` lệch, đồng bộ `Ticket ↔ Task < 1s`) đều có số liệu đo thực tế đạt chuẩn.
-- [ ] Hậu kiểm SQL xác nhận `COUNT([TEST]) = 0` trên toàn bộ bảng CSDL.
-- [ ] Xuất bản `docs/qa/QA-REPORT-wave1-gate-g1-2026-12-06.{md,docx,pdf}` + cập nhật `STEP-4.3` (kèm Handoff Payload) + `PLAN-MASTER.md` + `git commit`.
+- [x] `tests/e2e/wave1-gate-g1.spec.ts` cùng toàn bộ regression (`wave0-gate-g0`, `plan02-backbone`, `Vitest`, `dotnet test`) đạt **`100% PASS`** (`125/125` tests).
+- [x] Tất cả chỉ số định lượng `GATE G1` (chuyển view `< 50ms`, cuộn `60 FPS`, đồng bộ `A1 ↔ A3` `0%` lệch, đồng bộ `Ticket ↔ Task < 1s`) đều có số liệu đo thực tế đạt chuẩn.
+- [x] Hậu kiểm SQL xác nhận `COUNT([TEST]) = 0` trên toàn bộ bảng CSDL (`11/11` bảng) & `ACTIVE_TEST_PORTS = 0`.
+- [x] Xuất bản `docs/qa/QA-REPORT-wave1-gate-g1-2026-12-06.{md,docx,pdf}` + cập nhật `STEP-4.3` (kèm Handoff Payload) + `PLAN-MASTER.md` + `git commit`.
 
 ## Đã làm
-*(Chưa thực hiện)*
+- Viết mới bộ kiểm thử E2E & Benchmark thực địa `tests/e2e/wave1-gate-g1.spec.ts` (`TC-G1-01..05`) chạy trên `Next.js 16.3.1` Production (`http://127.0.0.1:3014`) + `PostgreSQL 17.11 (WorkingManager)` với dữ liệu cô lập `[TEST]` (80 tasks, 2 dự án, 2 tài khoản `ADMIN`/`VIEWER`).
+- Cập nhật selector `/desktop` 3-Pane mới trên `tests/e2e/wave0-gate-g0.spec.ts` (`TC-G0-04`) và `tests/e2e/plan02-backbone.spec.ts` (`TC-P02-06`) để kiểm chứng hồi quy tương thích 100%.
+- Thực thi trọn bộ 3 tầng kiểm thử đạt **`125/125 PASS (100%)`**:
+  - Playwright E2E (`:3014`): **`16/16 PASS`** (`37.2s`) — `5/5` Wave 1 Gate G1, `6/6` PLAN-02 Backbone, `5/5` Wave 0 Gate G0.
+  - Vitest Unit & Security: **`17/17 files, 98/98 tests PASS`** (`5.67s`).
+  - Native Mobile `.NET 8` Avalonia Headless (`dotnet test --no-build`): **`11/11 PASS`** (`2s`).
+- Số liệu benchmark thực đo: chuyển góc nhìn `Kanban+ → List Grid` `P50 = 14.7ms / P95 = 19.8ms` (`≤ 35ms`), tổng hợp 2 chiều `P95 = 43.7ms` (`< 50ms`); `KzVirtualTaskGrid` `maxDomRows = 38` (`≤ 45`), `60 FPS` (`avgFrameMs = 11.11ms`), `0px` tràn ngang, cột `Auto-Size *` `456px`; Mobile PWA `390×844` `0px` tràn ngang, `5/5` nút Bottom Bar `76×51px` & `48×48px ≥ 44px`; đồng bộ `A1 ↔ A3` `0%` lệch; đồng bộ `CustomerTicket ↔ Task` `51.03ms` (`IN_PROGRESS`) & `41.41ms` (`DONE → RESOLVED`), `BR-16` `0%` rò rỉ, Zalo Anti-Replay `± 300s` & `TL-FIX-G1-03` PASS.
+- Đóng sạch máy chủ kiểm thử (`ACTIVE_TEST_PORTS = 0`), chạy SQL hậu kiểm trực tiếp xác nhận **`COUNT([TEST]) = 0`** trên toàn bộ `11/11` bảng `WorkingManager`, và xuất bản `docs/qa/QA-REPORT-wave1-gate-g1-2026-12-06.{md,docx,pdf}`.
 
 ## Artifact
-- `tests/e2e/wave1-gate-g1.spec.ts` (dự kiến)
-- `docs/qa/QA-REPORT-wave1-gate-g1-2026-12-06.md` (+ `.docx`, `.pdf`) (dự kiến)
+- `tests/e2e/wave1-gate-g1.spec.ts` (mới — `5/5` PASS)
+- `tests/e2e/wave0-gate-g0.spec.ts` & `tests/e2e/plan02-backbone.spec.ts` (cập nhật selector `/desktop` 3-Pane — `11/11` PASS)
+- `docs/qa/QA-REPORT-wave1-gate-g1-2026-12-06.md` (+ `.docx`, `.pdf`)
 
 ## Quyết định quan trọng
-*(Sẽ ghi nhận khi thực thi)*
+- Tái sử dụng cookie phiên `adminSessionCookie` từ lần đăng nhập duy nhất trong `beforeAll` thay vì gọi `/api/auth/login` lặp lại ở mỗi test case, tránh kích hoạt giới hạn tốc độ `429` của hệ thống bảo vệ đăng nhập.
+- Truyền `ENCRYPTION_KEY` (64 hex) và `ZALO_WEBHOOK_SECRET` tạm trong tiến trình shell chạy Playwright (không sửa `.env`) để kiểm chứng thực địa cơ chế mã hóa Fail-Closed AES-256-GCM của Web Push và kiểm chứng chữ ký + chống phát lại `± 300s` của Zalo Webhook.
 
 ## Handoff Payload — bước sau đọc phần này (chỉ phần này, không cần đọc "Đã làm")
-- do_not_redo: *(Điền sau khi hoàn thành)*
-- watch_out: *(Điền sau khi hoàn thành)*
-- next_inputs: *(Điền sau khi hoàn thành)*
+- do_not_redo: Đã hoàn tất viết & chạy `tests/e2e/wave1-gate-g1.spec.ts` (`5/5 PASS`), cập nhật tương thích `/desktop` 3-Pane cho `wave0-gate-g0.spec.ts` (`5/5 PASS`) & `plan02-backbone.spec.ts` (`6/6 PASS`), chạy trọn bộ 3 tầng kiểm thử đạt `125/125 PASS` (`16/16` Playwright + `98/98` Vitest + `11/11` Avalonia Headless), đo đầy đủ benchmark `GATE G1`, xác nhận `ACTIVE_TEST_PORTS = 0` & SQL `COUNT([TEST]) = 0`, và xuất bản `docs/qa/QA-REPORT-wave1-gate-g1-2026-12-06.{md,docx,pdf}`.
+- watch_out: Khi triển khai Production thật cần cấu hình `ENCRYPTION_KEY` (64 hex) cho Web Push AES-256-GCM Fail-Closed và `ZALO_WEBHOOK_SECRET` / `oaSecretKey` cho Zalo Webhook; không còn bất kỳ lỗi P0/P1/P2 nào tồn đọng từ các bước `4.1`, `4.2`, `4.3`.
+- next_inputs: Đọc `steps/STEP-4.4-qal-wave1-g1-signoff.md`, `docs/tech/REVIEW-wave1-g1-stride-audit-2026-12-06.md`, `docs/qa/UX-REFLECTION-wave1-gate-g1-2026-12-06.md`, và `docs/qa/QA-REPORT-wave1-gate-g1-2026-12-06.md` để ban hành phán quyết ký duyệt `GATE G1 SIGN-OFF`.
 
 ## Commit
 - Hash: —
