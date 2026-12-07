@@ -54,4 +54,41 @@ contextBridge.exposeInMainWorld("kztekDesktop", Object.freeze({
     if (typeof url !== "string" || !url.trim()) return;
     ipcRenderer.send("open-external-safe", url.trim());
   },
+
+  // Floating Mini-Timer Pill (190x36px, No Focus Steal, 2-way IPC sync)
+  syncTimerPill: (state) => {
+    if (!state || typeof state !== "object") return;
+    ipcRenderer.send("timer-pill-sync", {
+      running: Boolean(state.running),
+      taskId: typeof state.taskId === "string" ? state.taskId.slice(0, 80) : null,
+      taskCode: typeof state.taskCode === "string" ? state.taskCode.slice(0, 32) : "KZTEK",
+      elapsedSec: Number.isFinite(Number(state.elapsedSec)) ? Math.max(0, Math.floor(Number(state.elapsedSec))) : 0,
+      visible: state.visible !== false,
+    });
+  },
+  hideTimerPill: () => ipcRenderer.send("timer-pill-hide"),
+  sendTimerPillAction: (action) => {
+    if (action !== "start" && action !== "stop") return;
+    ipcRenderer.send("timer-pill-action", action);
+  },
+  onTimerPillState: (callback) => {
+    if (typeof callback !== "function" || typeof ipcRenderer.on !== "function") return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on("timer-pill-state", handler);
+    return () => {
+      if (typeof ipcRenderer.removeListener === "function") {
+        ipcRenderer.removeListener("timer-pill-state", handler);
+      }
+    };
+  },
+  onTimerPillAction: (callback) => {
+    if (typeof callback !== "function" || typeof ipcRenderer.on !== "function") return () => {};
+    const handler = (_event, action) => callback(action);
+    ipcRenderer.on("timer-pill-action-from-pill", handler);
+    return () => {
+      if (typeof ipcRenderer.removeListener === "function") {
+        ipcRenderer.removeListener("timer-pill-action-from-pill", handler);
+      }
+    };
+  },
 }));

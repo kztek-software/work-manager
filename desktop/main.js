@@ -4,7 +4,7 @@
  * Kiến trúc Standalone Window, Process Sandbox & System Tray Single-Instance
  */
 
-const { app, BrowserWindow, ipcMain, Notification, globalShortcut, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, Notification, globalShortcut, shell, nativeImage, screen } = require("electron");
 const path = require("path");
 const TrayManager = require("./tray-manager");
 const {
@@ -14,9 +14,15 @@ const {
   sanitizeInternalRoute,
   buildHardenedWebPreferences,
 } = require("./security-policy");
+const {
+  computeSnapToEdgePosition,
+  buildTimerPillWindowOptions,
+  generateOverlayBadgePngBuffer,
+} = require("./timer-pill");
 
 const SERVER_URL = (process.env.KZTEK_SERVER_URL || "http://localhost:3000").replace(/\/+$/, "");
 let mainWindow = null;
+let timerPillWindow = null;
 let trayManager = null;
 
 /**
@@ -193,8 +199,97 @@ ipcMain.on("native-notification", (_event, payload = {}) => {
 
 ipcMain.on("set-badge-count", (_event, count) => {
   const numericCount = Number(count);
-  if (app.setBadgeCount && Number.isFinite(numericCount) && numericCount >= 0) {
-    app.setBadgeCount(Math.min(999, Math.floor(numericCount)));
+  if (!Number.isFinite(numericCount) || numericCount < 0) return;
+  const clamped = Math.min(999, Math.floor(numericCount));
+  if (app.setBadgeCount) {
+    app.setBadgeCount(clamped);
+  }
+  applyWindowsTaskbarOverlayBadge(clamped);
+});
+
+function applyWindowsTaskbarOverlayBadge(count) {
+  if (!mainWindow || mainWindow.isDestroyed() || typeof mainWindow.setOverlayIcon !== "function") {
+    return false;
+  }
+  if (count <= 0) {
+    mainWindow.setOverlayIcon(null, "");
+    return true;
+  }
+  const badge = generateOverlayBadgePngBuffer(count);
+  if (!badge || !nativeImage || typeof nativeImage.createFromBuffer !== "function") {
+    return false;
+  }
+  const icon = nativeImage.createFromBuffer(badge.buffer);
+  mainWindow.setOverlayIcon(icon, badge.description);
+  return true;
+}
+
+function ensureTimerPillWindow() {
+  if (timerPillWindow && !timerPillWindow.isDestroyed()) {
+    return timerPillWindow;
+  }
+  const preloadPath = path.join(__dirname, "preload.js");
+  const primaryWorkArea =
+    screen && typeof screen.getPrimaryDisplay === "function"
+      ? screen.getPrimaryDisplay().workArea
+      : { x: 0, y: 0, width: 1920, height: 1040 };
+  const initialPos = computeSnapToEdgePosition(
+    { x: primaryWorkArea.x + primaryWorkArea.width - 210, y: primaryWorkArea.y + 16 },
+    primaryWorkArea
+  );
+  timerPillWindow = new BrowserWindow(buildTimerPillWindowOptions(preloadPath, initialPos));
+  if (typeof timerPillWindow.loadFile === "function") {
+    timerPillWindow.loadFile(path.join(__dirname, "floating-timer.html"));
+  }
+  if (typeof timerPillWindow.on === "function") {
+    timerPillWindow.on("moved", () => {
+      if (!timerPillWindow || timerPillWindow.isDestroyed() || typeof timerPillWindow.getBounds !== "function") return;
+      const bounds = timerPillWindow.getBounds();
+      const display =
+        screen && typeof screen.getDisplayNearestPoint === "function"
+          ? screen.getDisplayNearestPoint({ x: bounds.x, y: bounds.y })
+          : { workArea: primaryWorkArea };
+      const snapped = computeSnapToEdgePosition(bounds, display.workArea);
+      if (snapped.x !== bounds.x || snapped.y !== bounds.y) {
+        if (typeof timerPillWindow.setPosition === "function") {
+          timerPillWindow.setPosition(snapped.x, snapped.y);
+        }
+      }
+    });
+    timerPillWindow.on("closed", () => {
+      timerPillWindow = null;
+    });
+  }
+  return timerPillWindow;
+}
+
+ipcMain.on("timer-pill-sync", (_event, state = {}) => {
+  const pill = ensureTimerPillWindow();
+  if (!pill || pill.isDestroyed()) return;
+  if (state.visible === false) {
+    if (typeof pill.hide === "function") pill.hide();
+    return;
+  }
+  if (typeof pill.showInactive === "function") {
+    pill.showInactive();
+  } else if (typeof pill.show === "function") {
+    pill.show();
+  }
+  if (pill.webContents && typeof pill.webContents.send === "function") {
+    pill.webContents.send("timer-pill-state", state);
+  }
+});
+
+ipcMain.on("timer-pill-hide", () => {
+  if (timerPillWindow && !timerPillWindow.isDestroyed() && typeof timerPillWindow.hide === "function") {
+    timerPillWindow.hide();
+  }
+});
+
+ipcMain.on("timer-pill-action", (_event, action) => {
+  if (action !== "start" && action !== "stop") return;
+  if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents && typeof mainWindow.webContents.send === "function") {
+    mainWindow.webContents.send("timer-pill-action-from-pill", action);
   }
 });
 
@@ -214,4 +309,6 @@ module.exports = {
   safeOpenExternal,
   wakeUpMainWindow,
   createMainWindow,
+  ensureTimerPillWindow,
+  applyWindowsTaskbarOverlayBadge,
 };

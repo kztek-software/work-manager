@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  BookOpen,
   Calculator,
   FileText,
   HelpCircle,
@@ -23,6 +24,8 @@ import { Desktop3PaneLayout } from "@/components/desktop/desktop-3pane-layout";
 import { DesktopStatusBar } from "@/components/desktop/desktop-status-bar";
 import { SmartWorkCalculator } from "@/components/desktop/smart-work-calculator";
 import { DesktopScratchpad } from "@/components/desktop/desktop-scratchpad";
+import { DesktopSopOfflinePanel } from "@/components/desktop/desktop-sop-offline-panel";
+import { DesktopTimerBridge } from "@/components/desktop/desktop-timer-bridge";
 import { useDesktopStoreSync } from "@/components/desktop/desktop-store-sync";
 import {
   DesktopCancelTaskModal,
@@ -42,6 +45,7 @@ export default function DesktopWorkstationPage() {
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const [isScratchpadOpen, setIsScratchpadOpen] = useState(false);
+  const [isSopOfflineOpen, setIsSopOfflineOpen] = useState(false);
   const [createTaskOpen, setCreateTaskOpen] = useState(false);
   const [createTaskStatus, setCreateTaskStatus] = useState("TODO");
   const [cancelTargetTask, setCancelTargetTask] = useState<TaskDto | null>(null);
@@ -139,6 +143,19 @@ export default function DesktopWorkstationPage() {
             <kbd className="rounded border border-line bg-surface px-1 font-mono text-[10px]">Ctrl+K</kbd>
           </button>
 
+          <DesktopTimerBridge
+            projectId={store.currentProject?.id ?? null}
+            projectKey={store.currentProject?.key ?? "KZ"}
+            defaultTaskId={store.tasks[0]?.id ?? null}
+          />
+          <button
+            type="button"
+            onClick={() => setIsSopOfflineOpen(true)}
+            title="Tài liệu SOP Ngoại tuyến (IndexedDB < 30ms)"
+            className={ICON_BTN}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+          </button>
           <button type="button" onClick={() => void store.refreshProject()} title="Đồng bộ Delta Sync ngay" className={ICON_BTN}>
             <RefreshCw className="h-3.5 w-3.5" />
           </button>
@@ -237,6 +254,14 @@ export default function DesktopWorkstationPage() {
         task={cancelTargetTask}
         onClose={() => setCancelTargetTask(null)}
         onConfirm={handleConfirmCancel}
+      />
+
+      <DesktopSopOfflinePanel
+        open={isSopOfflineOpen}
+        projectId={store.currentProject?.id ?? null}
+        projectName={store.currentProject?.name}
+        tasks={store.tasks}
+        onClose={() => setIsSopOfflineOpen(false)}
       />
     </div>
   );

@@ -81,7 +81,8 @@ namespace KztekComponentAvalonia.Controls
     }
 
     /// <summary>
-    /// Thẻ chứa nội dung chuẩn KZTEK dùng DynamicResource Light/Dark (Rule R9).
+    /// Thẻ chứa nội dung chuẩn KZTEK dùng DynamicResource Light/Dark/FieldSolar (Rule R9 + GOTCHA G008).
+    /// Bắt buộc ClipToBounds=true để cắt gọn ảnh/nền bên trong khung bo góc.
     /// </summary>
     public class KzCard : Border
     {
@@ -90,6 +91,7 @@ namespace KztekComponentAvalonia.Controls
         public KzCard()
         {
             Classes.Add("kz-card");
+            ClipToBounds = true;
         }
     }
 

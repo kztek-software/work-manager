@@ -2,8 +2,8 @@
 step: 3.2
 plan: ../PLAN-MASTER.md
 agent: senior-developer
-status: todo
-completed_at: null
+status: done
+completed_at: 2026-12-07
 deps: ["2.1", "2.2"]
 ---
 
@@ -33,28 +33,43 @@ Triển khai trọn bộ **`PLAN-07`** (`A4-FEAT/UI/UX-03` + `A3-FEAT/UI/UX-03` 
    - Khắc phục `app.setBadgeCount` trên Windows bằng **`mainWindow.setOverlayIcon(badgeBitmap, description)`** vẽ sắc nét số lượng thông báo chưa đọc (`1..99+`).
 
 ## Definition of Done
-- [ ] `mobile/` biên dịch sạch `dotnet build -warnaserror` (4 projects `.NET 8`), `100% KztekComponentAvalonia` (Rule R9), `G008` (`ClipToBounds="True"`), `G009` (`0` LOH rác `SKBitmap`), `G012` (Header ngoài `ScrollViewer`), `Mobile.HeadlessTests` PASS 100%.
-- [ ] `A3 Desktop` hoàn thiện `Offline SOP Cache` (`< 30ms`), `Floating Mini-Timer Pill (190×36px)` (`Snap-to-Edge` + `No Focus Steal` IPC) và `Windows Taskbar Overlay Badge` (`setOverlayIcon`), giữ nguyên `sandbox: true` và mọi file UI `< 280 dòng/file`.
-- [ ] `tsc --noEmit = 0`, `npm run build = 0`, `Vitest` & `dotnet test` PASS 100%.
-- [ ] Cập nhật `STEP-3.2` (kèm Handoff Payload 3 khóa) + `PLAN-MASTER.md` + `git commit` (KHÔNG `git add -A`, KHÔNG `git push`).
+- [x] `mobile/` biên dịch sạch `dotnet build -warnaserror` (4 projects `.NET 8`), `100% KztekComponentAvalonia` (Rule R9), `G008` (`ClipToBounds="True"`), `G009` (`0` LOH rác `SKBitmap`), `G012` (Header ngoài `ScrollViewer`), `Mobile.HeadlessTests` PASS 100%.
+- [x] `A3 Desktop` hoàn thiện `Offline SOP Cache` (`< 30ms`), `Floating Mini-Timer Pill (190×36px)` (`Snap-to-Edge` + `No Focus Steal` IPC) và `Windows Taskbar Overlay Badge` (`setOverlayIcon`), giữ nguyên `sandbox: true` và mọi file UI `< 280 dòng/file`.
+- [x] `tsc --noEmit = 0`, `npm run build = 0`, `Vitest` & `dotnet test` PASS 100%.
+- [x] Cập nhật `STEP-3.2` (kèm Handoff Payload 3 khóa) + `PLAN-MASTER.md` + `git commit` (KHÔNG `git add -A`, KHÔNG `git push`).
 
 ## Đã làm
-*(Chưa thực hiện)*
+1. **Native Mobile Avalonia `.NET 8` (`mobile/` — `A4-FEAT/UI/UX-03`):**
+   - Khóa cứng NuGet `Microsoft.Data.Sqlite 8.0.10` & `SkiaSharp 2.88.9` trong `KztekWorkManagement.Mobile.Core.csproj` (khớp nhị phân Avalonia `11.0.10`, không dùng `SkiaSharp 3.x`).
+   - Xây dựng `Storage/LocalSqliteStore.cs` (`PRAGMA journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`, 5 bảng `CachedProjects`, `CachedTasks`, `CachedSopDocs`, `OfflineMutationQueue`, `PendingChunkUploads`) và `Storage/OfflineMutationQueueService.cs` (lưu cục bộ `< 30ms`, đồng bộ nền kèm `Idempotency-Key`, không chặn UI khi mất sóng).
+   - Xây dựng `Services/ChunkedUploadClient.cs` (chia mảnh `1 MB` dùng `ArrayPool<byte>.Shared.Rent`, gọi đúng 4 endpoints thực tế Bước 2.2: `POST /api/uploads/sessions`, `HEAD /api/uploads/sessions/{id}`, `PUT /api/uploads/sessions/{id}/chunk?chunkIndex=N` kèm `X-Chunk-Sha256`, `POST /api/uploads/sessions/{id}`, nối tiếp từ `60%` không tải lại từ `0%` và không nhân bản), `Services/QrScannerService.cs`, `Services/ClockTamperGuard.cs` (`Environment.TickCount64` bắt chỉnh lùi giờ `> 5 phút` `BR-14`/`EC-10`) và `Services/SkiaWatermarkProcessor.cs` (tái dùng duy nhất 1 `SKBitmap` chống rác LOH `G009`).
+   - Bổ sung `FieldSolarTheme.axaml`, `FieldThemeVariants.cs` & `ThemeDictionary` `FieldSolar` trong `BrandTokens.axaml` (dùng `{x:Static styles:FieldThemeVariants.FieldSolar}`, `#0F172A` trên `#FFFFFF` đạt tương phản `≥ 16.2:1`, viền `1.5px #94A3B8`, nút `≥ 52px`, `ClipToBounds="True"` trên mọi `KzCard` `G008`).
+   - Xây dựng 5 `UserControl` chuẩn `KztekComponentAvalonia` (`Rule R9`, `0` Emoji): `OfflineSyncBannerView` (gắn tại `Grid.Row="1"` trên `MainView.axaml`), `FieldContactCardView` (nút `≥ 48px` `tel:` / `Zalo`), `FieldToolkitBarView` (`≥ 52px`), `KzWatermarkCameraView`, và `DigitalSignaturePadView` (ký vector cảm ứng + xuất PNG + băm `SHA-256`).
+   - Bổ sung `MobileWave2HeadlessTests.cs` kiểm chứng toàn bộ: `SQLite WAL` 5 bảng + bài diễn tập mất mạng hầm B3 4 giờ (`20` updates + `10` ảnh GPS + `2` chữ ký đồng bộ `100%` không nhân bản), `ChunkedUploadClient` nối tiếp từ `60%`, `SkiaWatermarkProcessor` (`BitmapAllocationCount == 1` qua 10 ảnh `G009` + bắt chỉnh giờ `> 5 phút`), `QrScannerService`, `Field Solar 16.2:1` (`G008`) & 5 `UserControl` — đạt **`dotnet build -warnaserror` (`0 warning / 0 error`)** & **`dotnet test --no-build` (`16/16 PASS`)**.
+2. **`A3 Desktop` (`desktop/` & `/desktop` — `A3-FEAT/UI/UX-03`):**
+   - Tạo `src/lib/desktop-sop-cache.ts` (`240` dòng — `IndexedDB` + lớp nhớ đệm đọc SOP ngoại tuyến `< 30ms`, lọc `isSop = true` & lưu subtasks), `src/components/desktop/desktop-sop-offline-panel.tsx` (`203` dòng) và `src/components/desktop/desktop-timer-bridge.tsx` (`194` dòng) kết nối `/desktop` (`src/app/desktop/page.tsx`: `268` dòng) với `Single Active Timer` (`/api/time-logs/{start,stop}`).
+   - Tạo `desktop/timer-pill.js` (`Snap-to-Edge` 4 cạnh + cửa sổ `190×36px` `focusable: false` **No Focus Steal** + bộ sinh PNG 16×16 thuần `node:zlib` cho Taskbar Overlay Badge `1..99+`), `desktop/floating-timer.html`, nâng cấp `desktop/main.js` & `desktop/preload.js` (giữ nguyên `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, `webSecurity: true`, đồng bộ IPC 2 chiều `timer-pill-sync`/`timer-pill-action` và `mainWindow.setOverlayIcon`).
+   - Viết `tests/unit/desktop-offline-sop-and-timer.test.ts` (`4/4` PASS) — tổng **`Vitest 21/21 files • 125/125 tests PASS`**, **`tsc --noEmit = 0`**, **`npm run build = 0`**.
 
 ## Artifact
-- `mobile/KztekWorkManagement.Mobile.Core/Storage/*` (`LocalSqliteStore.cs`, `OfflineMutationQueueService.cs`)
-- `mobile/KztekWorkManagement.Mobile.Core/Services/*` (`ChunkedUploadClient.cs`, `QrScannerService.cs`, `SkiaWatermarkProcessor.cs`, `ClockTamperGuard.cs`)
-- `mobile/KztekWorkManagement.Mobile.Core/Controls/*` & `Views/*` (`OfflineSyncBannerView.axaml`, `FieldContactCardView.axaml`, `FieldToolkitBarView.axaml`, `KzWatermarkCameraView.axaml`, `DigitalSignaturePadView.axaml`, `FieldSolarTheme.axaml`)
-- `mobile/KztekWorkManagement.Mobile.HeadlessTests/*` (bổ sung test Wave 2: SQLite WAL, Chunked Resume, Skia G009, Solar G008, SignaturePad)
-- `desktop/main.js`, `desktop/preload.js`, `desktop/floating-timer.html`, `src/lib/desktop-sop-cache.ts`, `src/components/desktop/desktop-timer-bridge.tsx`, `src/components/desktop/desktop-sop-offline-panel.tsx`
+- `mobile/KztekWorkManagement.Mobile.Core/KztekWorkManagement.Mobile.Core.csproj`
+- `mobile/KztekWorkManagement.Mobile.Core/Storage/{LocalSqliteStore,OfflineMutationQueueService}.cs`
+- `mobile/KztekWorkManagement.Mobile.Core/Services/{ChunkedUploadClient,QrScannerService,SkiaWatermarkProcessor,ClockTamperGuard}.cs`
+- `mobile/KztekWorkManagement.Mobile.Core/Styles/{BrandTokens.axaml,FieldSolarTheme.axaml,FieldThemeVariants.cs}` & `App.axaml` & `Controls/KzBaseControls.cs`
+- `mobile/KztekWorkManagement.Mobile.Core/Views/{MainView.axaml,OfflineSyncBannerView.axaml*,FieldContactCardView.axaml*,FieldToolkitBarView.axaml*,KzWatermarkCameraView.axaml*,DigitalSignaturePadView.axaml*}`
+- `mobile/KztekWorkManagement.Mobile.HeadlessTests/MobileWave2HeadlessTests.cs`
+- `desktop/{main.js,preload.js,timer-pill.js,floating-timer.html}`
+- `src/lib/desktop-sop-cache.ts`, `src/components/desktop/{desktop-sop-offline-panel,desktop-timer-bridge}.tsx`, `src/app/desktop/page.tsx`
+- `tests/unit/desktop-offline-sop-and-timer.test.ts`
 
 ## Quyết định quan trọng
-*(Sẽ ghi nhận sau khi hoàn thành)*
+- **Avalonia 11.0.10 Custom `ThemeVariant` (`x:Static`) & Grid Spacing:** Avalonia 11.0.10 bắt buộc khai báo custom `ThemeVariant` trong `ResourceDictionary.ThemeDictionaries` bằng `x:Key="{x:Static styles:FieldThemeVariants.FieldSolar}"` và chưa hỗ trợ thuộc tính `ColumnSpacing`/`RowSpacing` trên `Grid` (dùng `Margin` thay thế) để đạt `0 warning / 0 error` trên `-warnaserror`.
+- **Zero-Dependency Windows Taskbar Overlay Badge PNG:** `desktop/timer-pill.js` sinh trực tiếp ảnh PNG `16×16` RGBA qua `node:zlib` tích hợp sẵn của Node.js cho `mainWindow.setOverlayIcon`, không cần cài thêm thư viện native `canvas`/`sharp` trong Electron shell.
 
 ## Handoff Payload — bước sau đọc phần này (chỉ phần này, không cần đọc "Đã làm")
-- do_not_redo: *(Sẽ cập nhật)*
-- watch_out: *(Sẽ cập nhật)*
-- next_inputs: *(Sẽ cập nhật)*
+- do_not_redo: Trọn bộ `PLAN-07` (`mobile/` Avalonia `.NET 8` `16/16` Headless PASS với `SQLite WAL` 5 bảng + B3 4h drill + `ChunkedUploadClient 1MB` + `SkiaWatermarkProcessor G009` + `ClockTamperGuard` + `Field Solar 16.2:1 G008` + 5 `UserControl` R9; `desktop/` Electron `Floating Mini-Timer Pill 190×36px` + `Snap-to-Edge` + `setOverlayIcon` + `Offline SOP Cache` `< 30ms`; `Vitest 125/125 PASS`, `tsc = 0`, `npm run build = 0`) đã hoàn tất.
+- watch_out: Giữ nguyên khóa NuGet `Microsoft.Data.Sqlite 8.0.10` & `SkiaSharp 2.88.9` (CẤM nâng `SkiaSharp 3.x`), giữ `sandbox: true`/`contextIsolation: true` trên cả `mainWindow` lẫn `timerPillWindow`, và giữ `PART_TopBar` ở `Grid.Row="0"` / `PART_OfflineSyncBanner` ở `Grid.Row="1"` / `PART_BottomNav` ở `Grid.Row="3"` trên `MainView.axaml`.
+- next_inputs: Bước `4.1` (Tech Lead Review + `/security-audit-stride`) kiểm định chéo `PLAN-06` + `PLAN-07` + `PLAN-08` và Bước `4.2 ∥ 4.3` (UX-UI Reflection + QA E2E/B3 Drill) có thể chạy trực tiếp `dotnet test mobile/KztekWorkManagement.sln` và `npx vitest run tests/unit/desktop-offline-sop-and-timer.test.ts tests/unit/electron-security.test.ts`.
 
 ## Commit
 - Hash: *(Chưa commit)*

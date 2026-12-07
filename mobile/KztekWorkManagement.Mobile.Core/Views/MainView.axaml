@@ -5,13 +5,16 @@
              x:Class="KztekWorkManagement.Mobile.Views.MainView"
              x:DataType="vm:MainViewModel">
 
-  <Grid RowDefinitions="Auto,*,Auto,Auto" Background="{DynamicResource KzBackground}">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Background="{DynamicResource KzBackground}">
 
     <!-- Atomic Top Header Bar at Grid.Row="0" OUTSIDE ScrollViewer (GOTCHAS G012) -->
     <views:KzMobileTopBarView x:Name="PART_TopBar" Grid.Row="0" IsVisible="{Binding IsLoggedIn}" />
 
+    <!-- Offline Sync Banner at Grid.Row="1" (A4-UI-03) -->
+    <views:OfflineSyncBannerView x:Name="PART_OfflineSyncBanner" Grid.Row="1" IsVisible="False" />
+
     <!-- Main Content Host Area -->
-    <ContentControl Grid.Row="1" Content="{Binding CurrentView}">
+    <ContentControl Grid.Row="2" Content="{Binding CurrentView}">
       <ContentControl.DataTemplates>
         <DataTemplate DataType="{x:Type vm:LoginViewModel}">
           <views:LoginView />

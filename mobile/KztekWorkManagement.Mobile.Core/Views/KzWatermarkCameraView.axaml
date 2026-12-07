@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kz="using:KztekComponentAvalonia.Controls"
+             x:Class="KztekWorkManagement.Mobile.Views.KzWatermarkCameraView">
+
+  <kz:KzCard x:Name="PART_CameraCard"
+             ClipToBounds="True"
+             BorderThickness="1.5"
+             Padding="14">
+    <StackPanel Spacing="10">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0"
+                   Text="CHỤP ẢNH HIỆN TRƯỜNG GPS"
+                   FontSize="12"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource KzTextMuted}"
+                   VerticalAlignment="Center" />
+        <kz:KzBadge x:Name="PART_ClockBadge"
+                    Grid.Column="1"
+                    Background="{DynamicResource KzStatusDone}"
+                    Text="GIỜ TIN CẬY" />
+      </Grid>
+
+      <Border x:Name="PART_PreviewFrame"
+              Height="160"
+              CornerRadius="10"
+              ClipToBounds="True"
+              Background="{DynamicResource KzSubtleSurface}"
+              BorderBrush="{DynamicResource KzBorder}"
+              BorderThickness="1.5">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6" Margin="12">
+          <TextBlock x:Name="PART_GpsCoordsText"
+                     Text="GPS: Chưa khóa tọa độ"
+                     FontSize="13"
+                     FontWeight="SemiBold"
+                     HorizontalAlignment="Center"
+                     Foreground="{DynamicResource KzTextPrimary}" />
+          <TextBlock x:Name="PART_WatermarkPreviewText"
+                     Text="Sẵn sàng khắc chìm dấu GPS • TickCount64 • Skia G009"
+                     FontSize="11"
+                     TextWrapping="Wrap"
+                     HorizontalAlignment="Center"
+                     Foreground="{DynamicResource KzTextSecondary}" />
+        </StackPanel>
+      </Border>
+
+      <kz:KzButton x:Name="PART_CaptureButton"
+                   KzVariant="Accent"
+                   Classes="kz-solar-action"
+                   MinHeight="52"
+                   Content="Chụp &amp; Đóng Dấu GPS (Lưu Offline)"
+                   Click="OnCaptureClicked" />
+    </StackPanel>
+  </kz:KzCard>
+</UserControl>
