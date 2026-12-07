@@ -11,6 +11,7 @@ import {
 import { buildSimpleXlsxBuffer } from "@/lib/xlsx-mini";
 
 const BATCH_SIZE = 500;
+const MAX_XLSX_EXPORT_ROWS = 10_000; // TL-FIX-G1-04: Trần chống OOM DoS cho xuất XLSX trên RAM
 
 export const GET = withApiAuth<{ projectId: string }>(
   async (req: NextRequest, { params }, user) => {
@@ -79,6 +80,15 @@ export const GET = withApiAuth<{ projectId: string }>(
 
         for (const task of batch) {
           allRows.push(taskRecordToRowValues(task, project.key));
+          if (allRows.length - 1 > MAX_XLSX_EXPORT_ROWS) {
+            return NextResponse.json(
+              {
+                error: `Số lượng công việc vượt quá giới hạn ${MAX_XLSX_EXPORT_ROWS} dòng cho định dạng XLSX. Vui lòng xuất định dạng CSV (streaming).`,
+                code: "XLSX_ROW_LIMIT_EXCEEDED",
+              },
+              { status: 413 }
+            );
+          }
         }
         if (batch.length < BATCH_SIZE) break;
         cursorId = batch[batch.length - 1].id;

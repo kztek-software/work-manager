@@ -143,6 +143,14 @@ export async function syncTicketFromTaskChange(params: {
     return { synced: false };
   }
 
+  // TL-FIX-G1-02: Chống Cross-Project IDOR — từ chối đồng bộ nếu Ticket thuộc dự án khác Task
+  if (ticket.projectId && params.projectId && ticket.projectId !== params.projectId) {
+    console.warn(
+      `[Ticket-Task Sync] Chặn đồng bộ chéo dự án: task=${params.taskId} (${params.projectId}) vs ticket=${ticket.id} (${ticket.projectId})`
+    );
+    return { synced: false };
+  }
+
   const plan = mapTaskStatusToTicketStatus(
     params.nextStatus,
     ticket.status,
@@ -222,6 +230,14 @@ export async function syncTaskFromTicketChange(params: {
   });
 
   if (!task) {
+    return { synced: false };
+  }
+
+  // TL-FIX-G1-02: Chống Cross-Project IDOR — từ chối đồng bộ nếu Task thuộc dự án khác Ticket
+  if (params.projectId && task.projectId && task.projectId !== params.projectId) {
+    console.warn(
+      `[Ticket-Task Sync] Chặn đồng bộ chéo dự án: ticket=${params.ticketId} (${params.projectId}) vs task=${task.id} (${task.projectId})`
+    );
     return { synced: false };
   }
 

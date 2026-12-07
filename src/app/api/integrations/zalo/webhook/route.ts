@@ -35,21 +35,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Payload không hợp lệ" }, { status: 400 });
   }
 
-  // Chống Replay Attack (±300s + Replay Nonce Cache): bắt buộc khi có x-zevent-signature hoặc khi payload gửi timestamp
   const signatureHeader = req.headers.get("x-zevent-signature");
-  if (signatureHeader || body.timestamp !== undefined) {
-    const replayCheck = verifyZaloReplayWindow({
-      timestamp: body.timestamp,
-      rawBody,
-      msgId: body.message?.msg_id ?? null,
-    });
-    if (!replayCheck.ok) {
-      return NextResponse.json(
-        { error: replayCheck.error, code: replayCheck.code },
-        { status: 401 }
-      );
-    }
-  }
+
+  // TL-FIX-G1-03: Xác thực chữ ký HMAC / secret key TRƯỚC khi ghi nhận Replay Nonce Cache (chống Pre-Auth Nonce Pollution DoS)
+  const safeEqual = (a: string, b: string): boolean => {
+    const bufA = Buffer.from(a);
+    const bufB = Buffer.from(b);
+    return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+  };
 
   let isAuthorized = false;
 
@@ -59,21 +52,12 @@ export async function POST(req: NextRequest) {
     req.nextUrl.searchParams.get("token");
 
   if (customSecret) {
-    try {
-      const matchEnv =
-        process.env.ZALO_WEBHOOK_SECRET &&
-        crypto.timingSafeEqual(
-          Buffer.from(customSecret),
-          Buffer.from(process.env.ZALO_WEBHOOK_SECRET)
-        );
-      const matchOa =
-        cfg.oaSecretKey &&
-        crypto.timingSafeEqual(Buffer.from(customSecret), Buffer.from(cfg.oaSecretKey));
-      if (matchEnv || matchOa) {
-        isAuthorized = true;
-      }
-    } catch {
-      isAuthorized = false;
+    const matchEnv = Boolean(
+      process.env.ZALO_WEBHOOK_SECRET && safeEqual(customSecret, process.env.ZALO_WEBHOOK_SECRET)
+    );
+    const matchOa = Boolean(cfg.oaSecretKey && safeEqual(customSecret, cfg.oaSecretKey));
+    if (matchEnv || matchOa) {
+      isAuthorized = true;
     }
   }
 
@@ -90,6 +74,21 @@ export async function POST(req: NextRequest) {
   if (!isAuthorized) {
     console.warn("[Zalo Webhook] Chữ ký hoặc mã bí mật không hợp lệ — từ chối xử lý");
     return NextResponse.json({ error: "Invalid signature or secret key" }, { status: 401 });
+  }
+
+  // Chống Replay Attack (±300s + Replay Nonce Cache): bắt buộc sau khi xác thực thành công khi có signature hoặc timestamp
+  if (signatureHeader || body.timestamp !== undefined) {
+    const replayCheck = verifyZaloReplayWindow({
+      timestamp: body.timestamp,
+      rawBody,
+      msgId: body.message?.msg_id ?? null,
+    });
+    if (!replayCheck.ok) {
+      return NextResponse.json(
+        { error: replayCheck.error, code: replayCheck.code },
+        { status: 401 }
+      );
+    }
   }
 
   const senderId = body.sender?.id || body.follower?.id;

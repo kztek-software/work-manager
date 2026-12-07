@@ -52,6 +52,27 @@ export const POST = withApiAuth<{ projectId: string }>(
       const existingSet = new Set(existing.map((e) => e.id));
       const validSnapshots = body.snapshots.filter((s) => existingSet.has(s.id));
 
+      // TL-FIX-G1-01: Chống Cross-Project IDOR cho sprintId trong nhánh RESTORE
+      const restoreSprintIds = Array.from(
+        new Set(
+          validSnapshots
+            .map((s) => s.sprintId)
+            .filter((sid): sid is string => typeof sid === "string" && sid.length > 0)
+        )
+      );
+      if (restoreSprintIds.length > 0) {
+        const ownedSprints = await prisma.sprint.findMany({
+          where: { id: { in: restoreSprintIds }, projectId },
+          select: { id: true },
+        });
+        if (ownedSprints.length !== restoreSprintIds.length) {
+          return NextResponse.json(
+            { error: "Một hoặc nhiều Sprint trong bản khôi phục không thuộc dự án này", code: "INVALID_SPRINT" },
+            { status: 400 }
+          );
+        }
+      }
+
       await prisma.$transaction(
         validSnapshots.map((snap) =>
           prisma.task.update({

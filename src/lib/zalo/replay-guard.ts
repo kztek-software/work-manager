@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 
 export const ZALO_REPLAY_WINDOW_MS = 5 * 60 * 1000; // ±300s
+export const MAX_ZALO_NONCE_ENTRIES = 10_000; // TL-FIX-G1-03: Trần chống OOM DoS cho Replay Nonce Cache
 
 export type ZaloReplayCheckResult =
   | { ok: true; timestampMs: number; nonceKey: string }
@@ -84,6 +85,14 @@ export function verifyZaloReplayWindow(params: {
       code: "REPLAY_DUPLICATE",
       error: "Phát hiện gói tin Zalo Webhook bị phát lại (duplicate replay nonce)",
     };
+  }
+
+  // TL-FIX-G1-03: Giữ kích thước bộ đệm dưới trần MAX_ZALO_NONCE_ENTRIES (FIFO eviction)
+  if (seenNonces.size >= MAX_ZALO_NONCE_ENTRIES) {
+    const oldestKey = seenNonces.keys().next().value;
+    if (oldestKey !== undefined) {
+      seenNonces.delete(oldestKey);
+    }
   }
 
   seenNonces.set(nonceKey, nowMs + ZALO_REPLAY_WINDOW_MS);
