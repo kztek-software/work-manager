@@ -185,6 +185,14 @@
     color: var(--text-primary);
   }
 
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="time"],
+  input[type="month"],
+  input[type="week"] {
+    cursor: pointer;
+  }
+
   select option,
   select optgroup {
     background-color: var(--bg-subtle);

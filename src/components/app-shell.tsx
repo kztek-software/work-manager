@@ -180,6 +180,23 @@ export function AppShell({
     });
   };
 
+  // Cho phép bấm vào bất kỳ vùng nào trên ô nhập ngày/giờ để mở lịch ngay lập tức
+  useEffect(() => {
+    const PICKER_TYPES = new Set(["date", "datetime-local", "time", "month", "week"]);
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (!PICKER_TYPES.has(target.type) || target.disabled || target.readOnly) return;
+      try {
+        (target as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
+      } catch {
+        // Ignore if browser rejects showPicker
+      }
+    };
+    document.addEventListener("click", onDocClick);
+    return () => document.removeEventListener("click", onDocClick);
+  }, []);
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem("kztek_sidebar_width");
