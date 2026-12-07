@@ -146,6 +146,9 @@ export default function AllProjectsManagementPage() {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [subsystemFilter, setSubsystemFilter] = useState<string>("ALL");
   const [teamFilter, setTeamFilter] = useState<string>("ALL");
+  const [timeFilter, setTimeFilter] = useState<string>("ALL");
+  const [dateFrom, setDateFrom] = useState<string>("");
+  const [dateTo, setDateTo] = useState<string>("");
   const [sortBy, setSortBy] = useState<"createdAt_desc" | "createdAt_asc" | "name_asc" | "tasks_desc">("createdAt_desc");
 
   // Status changing state per project
@@ -432,6 +435,35 @@ export default function AllProjectsManagementPage() {
           if (!hasTeam) return false;
         }
 
+        // Lọc theo thời gian tạo dự án
+        if (timeFilter !== "ALL") {
+          const created = new Date(p.createdAt);
+          if (isNaN(created.getTime())) return false;
+          const now = new Date();
+          if (timeFilter === "7D") {
+            if (now.getTime() - created.getTime() > 7 * 86400000) return false;
+          } else if (timeFilter === "30D") {
+            if (now.getTime() - created.getTime() > 30 * 86400000) return false;
+          } else if (timeFilter === "THIS_MONTH") {
+            if (created.getFullYear() !== now.getFullYear() || created.getMonth() !== now.getMonth()) return false;
+          } else if (timeFilter === "THIS_QUARTER") {
+            const qNow = Math.floor(now.getMonth() / 3);
+            const qCreated = Math.floor(created.getMonth() / 3);
+            if (created.getFullYear() !== now.getFullYear() || qCreated !== qNow) return false;
+          } else if (timeFilter === "THIS_YEAR") {
+            if (created.getFullYear() !== now.getFullYear()) return false;
+          } else if (timeFilter === "CUSTOM") {
+            if (dateFrom) {
+              const from = new Date(`${dateFrom}T00:00:00`);
+              if (created < from) return false;
+            }
+            if (dateTo) {
+              const to = new Date(`${dateTo}T23:59:59.999`);
+              if (created > to) return false;
+            }
+          }
+        }
+
         return true;
       })
       .sort((a, b) => {
@@ -441,7 +473,7 @@ export default function AllProjectsManagementPage() {
         if (sortBy === "tasks_desc") return b.metrics.totalTasks - a.metrics.totalTasks;
         return 0;
       });
-  }, [projects, searchQuery, statusFilter, subsystemFilter, teamFilter, sortBy]);
+  }, [projects, searchQuery, statusFilter, subsystemFilter, teamFilter, timeFilter, dateFrom, dateTo, sortBy]);
 
   // Thống kê số liệu hệ thống
   const stats = useMemo(() => {
@@ -706,6 +738,43 @@ export default function AllProjectsManagementPage() {
                 placeholder="Phòng ban"
                 className="p-inputtext-sm h-8 text-xs font-semibold bg-surface-2 border border-line rounded-xl"
               />
+
+              {/* Time Filter */}
+              <Dropdown
+                value={timeFilter}
+                options={[
+                  { label: "Mọi thời gian", value: "ALL" },
+                  { label: "7 ngày qua", value: "7D" },
+                  { label: "30 ngày qua", value: "30D" },
+                  { label: "Tháng này", value: "THIS_MONTH" },
+                  { label: "Quý này", value: "THIS_QUARTER" },
+                  { label: "Năm nay", value: "THIS_YEAR" },
+                  { label: "Tùy chọn ngày...", value: "CUSTOM" },
+                ]}
+                onChange={(e) => setTimeFilter(e.value)}
+                placeholder="Thời gian"
+                className="p-inputtext-sm h-8 text-xs font-semibold bg-surface-2 border border-line rounded-xl"
+              />
+
+              {timeFilter === "CUSTOM" && (
+                <div className="flex items-center gap-1.5">
+                  <Input
+                    type="date"
+                    value={dateFrom}
+                    onChange={(e) => setDateFrom(e.target.value)}
+                    aria-label="Từ ngày"
+                    className="h-8 text-xs bg-surface-2 border border-line rounded-xl w-[132px] px-2"
+                  />
+                  <span className="text-xs text-muted">→</span>
+                  <Input
+                    type="date"
+                    value={dateTo}
+                    onChange={(e) => setDateTo(e.target.value)}
+                    aria-label="Đến ngày"
+                    className="h-8 text-xs bg-surface-2 border border-line rounded-xl w-[132px] px-2"
+                  />
+                </div>
+              )}
 
               {/* Sorting */}
               <Dropdown
