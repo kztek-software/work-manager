@@ -62,6 +62,7 @@ import { usePermissions } from "@/lib/permissions-context";
 import { useTheme } from "@/lib/theme-context";
 import { prefetchTab } from "@/lib/tab-cache";
 import { useLocalStorageRaw, writeLocalStorage } from "@/lib/client-store";
+import { MobilePortal } from "@/components/ui/mobile-portal";
 import { SETTINGS_PERMISSION_KEYS } from "@/lib/permissions";
 
 type ProjectInfo = {
@@ -138,6 +139,8 @@ export function AppShell({
 
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
+  // Menu nằm trong portal khi mobile -> click-outside phải xét cả panel
+  const userMenuPanelRef = useRef<HTMLDivElement>(null);
 
   // Mobile Drawer State
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -320,9 +323,8 @@ export function AppShell({
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as Node;
-      if (userMenuRef.current && !userMenuRef.current.contains(target)) {
-        setUserMenuOpen(false);
-      }
+      if (userMenuRef.current?.contains(target) || userMenuPanelRef.current?.contains(target)) return;
+      setUserMenuOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
@@ -843,7 +845,7 @@ export function AppShell({
       {/* Main App Content Viewport with Global Top-Right Header */}
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background pb-16 lg:pb-0" suppressHydrationWarning>
         {/* Global Top-Right Navigation Bar */}
-        <header className="h-14 shrink-0 border-b border-line bg-surface/70 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between z-20 gap-2" suppressHydrationWarning>
+        <header className="h-14 shrink-0 border-b border-line bg-surface/70 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between relative z-[45] gap-2" suppressHydrationWarning>
           {/* Left Context & Project Info + Mobile Hamburger Trigger */}
           <div className="flex items-center gap-2 text-xs font-semibold min-w-0 flex-1" suppressHydrationWarning>
             {/* Hamburger Button for Mobile (< lg) */}
@@ -995,8 +997,10 @@ export function AppShell({
               </button>
 
               {/* User Profile Flyout Dropdown Menu */}
+              {/* Mobile: portal ra body để `fixed` định vị theo viewport (header có backdrop-filter) */}
               {userMenuOpen && (
-                <div className="fixed inset-x-3 top-14 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+6px)] z-50 w-auto sm:w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-line bg-surface p-3 shadow-2xl backdrop-blur-2xl animate-fade-in-up ring-1 ring-line space-y-3">
+                <MobilePortal>
+                <div ref={userMenuPanelRef} className="fixed inset-x-3 top-14 sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+6px)] z-50 w-auto sm:w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-line bg-surface p-3 shadow-2xl backdrop-blur-2xl animate-fade-in-up ring-1 ring-line space-y-3">
                   {/* User Info Header Card */}
                   <div className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-2/80 border border-line">
                     <Avatar className="h-10 w-10 shrink-0 border border-line/50 shadow-md">
@@ -1070,6 +1074,7 @@ export function AppShell({
                     </button>
                   </div>
                 </div>
+                </MobilePortal>
               )}
             </div>
           </div>

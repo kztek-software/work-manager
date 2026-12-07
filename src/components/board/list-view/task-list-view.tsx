@@ -246,7 +246,8 @@ function TaskTable(props: TaskListViewProps) {
       onKeyDown={handleKeyDown}
       onMouseDown={(e) => e.shiftKey && e.preventDefault()} // Shift + bấm chọn đoạn: không bôi đen chữ
       // relative: giữ phần tử sr-only (absolute) nằm trong vùng cuộn, không làm cả trang có thanh cuộn
-      className="relative flex-1 min-h-0 overflow-auto rounded-2xl border border-line bg-surface"
+      // isolate: z-index của tiêu đề/cột sticky chỉ có hiệu lực trong bảng, không đè lên dropdown của header (thông báo...)
+      className="relative isolate flex-1 min-h-0 overflow-auto rounded-2xl border border-line bg-surface"
     >
       <table
         aria-label="Danh sách task"
@@ -558,7 +559,7 @@ function TaskCards(props: TaskListViewProps) {
   }
 
   return (
-    <div onScroll={onScroll} className="relative flex-1 min-h-0 overflow-y-auto" role="list" aria-label="Danh sách task">
+    <div onScroll={onScroll} className="relative isolate flex-1 min-h-0 overflow-y-auto" role="list" aria-label="Danh sách task">
       {segments.map((segment) => {
         if (segment.kind === "spacer") return <div key={`spacer-${segment.key}`} style={{ height: segment.height }} aria-hidden="true" />;
         const { item } = segment;

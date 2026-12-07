@@ -83,7 +83,7 @@ function TaskCardComponent({
           </div>
           {projectTag && (
             <span
-              className="shrink-0 rounded px-1 py-0.2 text-[9.5px] font-mono font-bold bg-surface-3 border border-line-strong text-muted-light"
+              className="min-w-0 truncate rounded px-1 py-0.2 text-[9.5px] font-mono font-bold bg-surface-3 border border-line-strong text-muted-light"
               title={`Dự án: ${projectTag.name}`}
             >
               {projectTag.key}
@@ -94,26 +94,30 @@ function TaskCardComponent({
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        {/* Cột hẹp (nhiều trường như task import): `contents` để badge ưu tiên là flex item của hàng và co trước
+            (cắt chữ, luôn giữ icon), hết chỗ mới cắt mã dự án bên trái — không tràn khỏi thẻ */}
+        <div className="contents">
           {task.storyPoints != null && (
-            <span className="rounded-md bg-surface-2 border border-line px-1.5 py-0.5 text-[10px] font-mono font-bold text-muted">
+            <span className="ml-auto shrink-0 whitespace-nowrap rounded-md bg-surface-2 border border-line px-1.5 py-0.5 text-[10px] font-mono font-bold text-muted">
               {task.storyPoints} pts
             </span>
           )}
           <span
-            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap shadow-2xs"
+            className={`inline-flex min-w-[28px] shrink-[999] items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap shadow-2xs ${
+              task.storyPoints == null ? "ml-auto" : ""
+            }`}
             style={{ backgroundColor: `${priority.color}18`, color: priority.color, border: `1px solid ${priority.color}40` }}
             title={`Độ ưu tiên: ${priority.label}`}
           >
-            <PriorityIcon priority={task.priority} className="h-2.5 w-2.5" />
-            {priority.label}
+            <PriorityIcon priority={task.priority} className="h-2.5 w-2.5 shrink-0" />
+            <span className="truncate">{priority.label}</span>
           </span>
         </div>
       </div>
 
       {/* Title with hover detail tooltip */}
       <h3
-        className="mb-1.5 text-[12.5px] sm:text-[13px] font-semibold text-foreground leading-snug group-hover:text-accent transition-colors line-clamp-2"
+        className="mb-1.5 text-[12.5px] sm:text-[13px] font-semibold text-foreground leading-snug group-hover:text-accent transition-colors line-clamp-2 [overflow-wrap:anywhere]"
         title={
           description
             ? `${task.title}\n\n📄 Mô tả: ${description.length > 250 ? description.slice(0, 250) + "..." : description}`
@@ -136,7 +140,8 @@ function TaskCardComponent({
             return (
               <span
                 key={label.id}
-                className={`rounded-md px-1.5 py-0.5 text-[10px] tracking-tight border font-medium ${
+                title={label.name}
+                className={`max-w-full truncate rounded-md px-1.5 py-0.5 text-[10px] tracking-tight border font-medium ${
                   isBug
                     ? "bg-accent-subtle text-accent border-kz-orange/40 font-semibold"
                     : "bg-surface-2 text-muted border-line/80 hover:bg-surface-3"

@@ -73,7 +73,7 @@ export function BoardColumn({
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
         <div
           ref={setNodeRef}
-          className={`flex-1 min-h-0 space-y-2 overflow-y-auto pr-1 rounded-xl transition-all duration-200 ${
+          className={`flex-1 min-h-0 space-y-2 overflow-y-auto overflow-x-hidden pr-1 rounded-xl transition-all duration-200 ${
             isOver
               ? "bg-accent/10 ring-2 ring-accent/60 border-2 border-dashed border-accent/60 scale-[1.01]"
               : ""

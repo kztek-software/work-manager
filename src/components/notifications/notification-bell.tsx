@@ -20,6 +20,7 @@ import {
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EmailLogModal } from "@/components/notifications/email-log-modal";
+import { MobilePortal } from "@/components/ui/mobile-portal";
 
 type NotificationItem = {
   id: string;
@@ -54,6 +55,8 @@ export function NotificationBell({
   const [activeTab, setActiveTab] = useState<FilterCategory>("ALL");
   const [onlyUnread, setOnlyUnread] = useState(false);
   const popoverRef = useRef<HTMLDivElement | null>(null);
+  // Panel nằm trong portal khi mobile -> click-outside phải xét cả panel
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   async function fetchNotifications() {
     try {
@@ -82,9 +85,9 @@ export function NotificationBell({
   // Close when click outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
+      const target = event.target as Node;
+      if (popoverRef.current?.contains(target) || panelRef.current?.contains(target)) return;
+      setOpen(false);
     }
     if (open) {
       document.addEventListener("mousedown", handleClickOutside);
@@ -227,8 +230,11 @@ export function NotificationBell({
           )}
         </Button>
 
+        {/* Mobile: portal ra body để `fixed` định vị theo viewport (header có backdrop-filter) */}
         {open && (
+          <MobilePortal>
           <div
+            ref={panelRef}
             className={`fixed inset-x-3 top-14 sm:absolute sm:inset-x-auto sm:right-0 ${
               placement === "bottom" ? "sm:top-[calc(100%+8px)]" : "sm:bottom-full sm:mb-2"
             } w-auto sm:w-[480px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-line bg-surface-2 p-0 shadow-2xl z-50 animate-fade-in-up overflow-hidden ring-1 ring-black/50`}
@@ -465,6 +471,7 @@ export function NotificationBell({
               </button>
             </div>
           </div>
+          </MobilePortal>
         )}
       </div>
 
