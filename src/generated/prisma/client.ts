@@ -161,3 +161,73 @@ export type ZaloMessageLog = Prisma.ZaloMessageLogModel
  * 
  */
 export type ZaloLinkCode = Prisma.ZaloLinkCodeModel
+/**
+ * Model TimesheetApproval
+ * 
+ */
+export type TimesheetApproval = Prisma.TimesheetApprovalModel
+/**
+ * Model TimeLog
+ * 
+ */
+export type TimeLog = Prisma.TimeLogModel
+/**
+ * Model ProjectDoc
+ * 
+ */
+export type ProjectDoc = Prisma.ProjectDocModel
+/**
+ * Model ProjectDocRevision
+ * 
+ */
+export type ProjectDocRevision = Prisma.ProjectDocRevisionModel
+/**
+ * Model DocTaskLink
+ * 
+ */
+export type DocTaskLink = Prisma.DocTaskLinkModel
+/**
+ * Model RecurringRule
+ * 
+ */
+export type RecurringRule = Prisma.RecurringRuleModel
+/**
+ * Model CustomFieldDefinition
+ * 
+ */
+export type CustomFieldDefinition = Prisma.CustomFieldDefinitionModel
+/**
+ * Model WorkflowTemplate
+ * 
+ */
+export type WorkflowTemplate = Prisma.WorkflowTemplateModel
+/**
+ * Model WorkflowStatus
+ * 
+ */
+export type WorkflowStatus = Prisma.WorkflowStatusModel
+/**
+ * Model WorkingCalendar
+ * 
+ */
+export type WorkingCalendar = Prisma.WorkingCalendarModel
+/**
+ * Model UploadSession
+ * 
+ */
+export type UploadSession = Prisma.UploadSessionModel
+/**
+ * Model TicketCsatReview
+ * 
+ */
+export type TicketCsatReview = Prisma.TicketCsatReviewModel
+/**
+ * Model B2bOrganization
+ * 
+ */
+export type B2bOrganization = Prisma.B2bOrganizationModel
+/**
+ * Model PublicKbArticle
+ * 
+ */
+export type PublicKbArticle = Prisma.PublicKbArticleModel

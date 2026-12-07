@@ -124,6 +124,54 @@ CREATE INDEX IF NOT EXISTS "idx_ticket_title_unaccent_trgm_gin"
 
 CREATE INDEX IF NOT EXISTS "idx_ticket_tracking_code_lower"
   ON "CustomerTicket" ((pg_catalog.lower("trackingCode")));
+
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_name = 'TimeLog'
+  ) THEN
+    CREATE UNIQUE INDEX IF NOT EXISTS "uq_timelog_single_active_per_user"
+      ON "TimeLog" ("userId")
+      WHERE "endedAt" IS NULL;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'Task' AND column_name = 'customFields'
+  ) THEN
+    CREATE INDEX IF NOT EXISTS "idx_task_custom_fields_gin"
+      ON "Task" USING GIN ("customFields" jsonb_path_ops);
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'CustomerTicket' AND column_name = 'slaResolutionDueAt'
+  ) THEN
+    CREATE INDEX IF NOT EXISTS "idx_ticket_sla_active_due"
+      ON "CustomerTicket" ("slaResolutionDueAt")
+      WHERE "status" NOT IN ('RESOLVED', 'CLOSED', 'REJECTED') AND "slaPausedAt" IS NULL;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'CustomerTicket' AND column_name = 'magicTokenHash'
+  ) THEN
+    CREATE UNIQUE INDEX IF NOT EXISTS "uq_ticket_magic_token_hash"
+      ON "CustomerTicket" ("magicTokenHash")
+      WHERE "magicTokenHash" IS NOT NULL;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_name = 'PublicKbArticle'
+  ) THEN
+    CREATE INDEX IF NOT EXISTS "idx_public_kb_title_unaccent_trgm_gin"
+      ON "PublicKbArticle" USING GIN (
+        (pg_catalog.lower(public.kz_immutable_unaccent(COALESCE("title", '')))) public.gin_trgm_ops
+      );
+  END IF;
+END $$;
 `;
 
 const globalBootstrapState = globalThis as unknown as {

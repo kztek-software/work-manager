@@ -8,9 +8,12 @@ export type BoardEvent = {
     | "SPRINT_CHANGED"
     | "MEMBER_CHANGED"
     | "TICKET_CREATED"
-    | "TICKET_UPDATED";
+    | "TICKET_UPDATED"
+    | "TIMER_SWITCHED"
+    | "DOC_UPDATED";
   taskId?: string;
   ticketId?: string;
+  docId?: string;
   actorId?: string;
   at: number;
 };

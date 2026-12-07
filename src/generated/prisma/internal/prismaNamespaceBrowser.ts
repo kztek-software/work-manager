@@ -74,7 +74,21 @@ export const ModelName = {
   SystemSetting: 'SystemSetting',
   DiscordMessageLog: 'DiscordMessageLog',
   ZaloMessageLog: 'ZaloMessageLog',
-  ZaloLinkCode: 'ZaloLinkCode'
+  ZaloLinkCode: 'ZaloLinkCode',
+  TimesheetApproval: 'TimesheetApproval',
+  TimeLog: 'TimeLog',
+  ProjectDoc: 'ProjectDoc',
+  ProjectDocRevision: 'ProjectDocRevision',
+  DocTaskLink: 'DocTaskLink',
+  RecurringRule: 'RecurringRule',
+  CustomFieldDefinition: 'CustomFieldDefinition',
+  WorkflowTemplate: 'WorkflowTemplate',
+  WorkflowStatus: 'WorkflowStatus',
+  WorkingCalendar: 'WorkingCalendar',
+  UploadSession: 'UploadSession',
+  TicketCsatReview: 'TicketCsatReview',
+  B2bOrganization: 'B2bOrganization',
+  PublicKbArticle: 'PublicKbArticle'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -193,6 +207,7 @@ export const ProjectScalarFieldEnum = {
   description: 'description',
   status: 'status',
   ownerId: 'ownerId',
+  workflowTemplateId: 'workflowTemplateId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -249,6 +264,10 @@ export const TaskScalarFieldEnum = {
   contactPhone: 'contactPhone',
   dueDate: 'dueDate',
   startedAt: 'startedAt',
+  baselineStartAt: 'baselineStartAt',
+  baselineDueAt: 'baselineDueAt',
+  customFields: 'customFields',
+  workflowStatusId: 'workflowStatusId',
   completedAt: 'completedAt',
   cancelledAt: 'cancelledAt',
   cancelReason: 'cancelReason',
@@ -381,6 +400,19 @@ export const CustomerTicketScalarFieldEnum = {
   internalNotes: 'internalNotes',
   resolutionNotes: 'resolutionNotes',
   resolvedAt: 'resolvedAt',
+  slaFirstResponseDueAt: 'slaFirstResponseDueAt',
+  slaResolutionDueAt: 'slaResolutionDueAt',
+  slaFirstRespondedAt: 'slaFirstRespondedAt',
+  slaPausedAt: 'slaPausedAt',
+  slaAccumulatedPauseSec: 'slaAccumulatedPauseSec',
+  slaWarningSentAt: 'slaWarningSentAt',
+  slaBreachSentAt: 'slaBreachSentAt',
+  acceptancePdfUrl: 'acceptancePdfUrl',
+  acceptanceSignedAt: 'acceptanceSignedAt',
+  csatRating: 'csatRating',
+  csatComment: 'csatComment',
+  b2bOrgId: 'b2bOrgId',
+  magicTokenHash: 'magicTokenHash',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -514,6 +546,250 @@ export const ZaloLinkCodeScalarFieldEnum = {
 } as const
 
 export type ZaloLinkCodeScalarFieldEnum = (typeof ZaloLinkCodeScalarFieldEnum)[keyof typeof ZaloLinkCodeScalarFieldEnum]
+
+
+export const TimesheetApprovalScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  projectId: 'projectId',
+  weekStartDate: 'weekStartDate',
+  totalMinutes: 'totalMinutes',
+  billableMinutes: 'billableMinutes',
+  costRateSnapshot: 'costRateSnapshot',
+  status: 'status',
+  isLocked: 'isLocked',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TimesheetApprovalScalarFieldEnum = (typeof TimesheetApprovalScalarFieldEnum)[keyof typeof TimesheetApprovalScalarFieldEnum]
+
+
+export const TimeLogScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  taskId: 'taskId',
+  userId: 'userId',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  durationSec: 'durationSec',
+  note: 'note',
+  source: 'source',
+  isBillable: 'isBillable',
+  costRateSnapshot: 'costRateSnapshot',
+  timesheetApprovalId: 'timesheetApprovalId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TimeLogScalarFieldEnum = (typeof TimeLogScalarFieldEnum)[keyof typeof TimeLogScalarFieldEnum]
+
+
+export const ProjectDocScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  parentDocId: 'parentDocId',
+  title: 'title',
+  slug: 'slug',
+  contentMarkdown: 'contentMarkdown',
+  isSop: 'isSop',
+  isPublicKb: 'isPublicKb',
+  isArchived: 'isArchived',
+  version: 'version',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProjectDocScalarFieldEnum = (typeof ProjectDocScalarFieldEnum)[keyof typeof ProjectDocScalarFieldEnum]
+
+
+export const ProjectDocRevisionScalarFieldEnum = {
+  id: 'id',
+  docId: 'docId',
+  version: 'version',
+  contentMarkdown: 'contentMarkdown',
+  changeSummary: 'changeSummary',
+  editedById: 'editedById',
+  createdAt: 'createdAt'
+} as const
+
+export type ProjectDocRevisionScalarFieldEnum = (typeof ProjectDocRevisionScalarFieldEnum)[keyof typeof ProjectDocRevisionScalarFieldEnum]
+
+
+export const DocTaskLinkScalarFieldEnum = {
+  id: 'id',
+  docId: 'docId',
+  taskId: 'taskId',
+  projectId: 'projectId',
+  anchorKey: 'anchorKey',
+  createdAt: 'createdAt'
+} as const
+
+export type DocTaskLinkScalarFieldEnum = (typeof DocTaskLinkScalarFieldEnum)[keyof typeof DocTaskLinkScalarFieldEnum]
+
+
+export const RecurringRuleScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  title: 'title',
+  description: 'description',
+  type: 'type',
+  priority: 'priority',
+  assigneeId: 'assigneeId',
+  cronExpr: 'cronExpr',
+  timezone: 'timezone',
+  skipVnHolidays: 'skipVnHolidays',
+  isActive: 'isActive',
+  lastRunAt: 'lastRunAt',
+  nextRunAt: 'nextRunAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RecurringRuleScalarFieldEnum = (typeof RecurringRuleScalarFieldEnum)[keyof typeof RecurringRuleScalarFieldEnum]
+
+
+export const CustomFieldDefinitionScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  key: 'key',
+  label: 'label',
+  fieldType: 'fieldType',
+  optionsJson: 'optionsJson',
+  isRequired: 'isRequired',
+  isArchived: 'isArchived',
+  position: 'position',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CustomFieldDefinitionScalarFieldEnum = (typeof CustomFieldDefinitionScalarFieldEnum)[keyof typeof CustomFieldDefinitionScalarFieldEnum]
+
+
+export const WorkflowTemplateScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  key: 'key',
+  name: 'name',
+  industry: 'industry',
+  description: 'description',
+  isSystem: 'isSystem',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkflowTemplateScalarFieldEnum = (typeof WorkflowTemplateScalarFieldEnum)[keyof typeof WorkflowTemplateScalarFieldEnum]
+
+
+export const WorkflowStatusScalarFieldEnum = {
+  id: 'id',
+  templateId: 'templateId',
+  key: 'key',
+  name: 'name',
+  color: 'color',
+  statusCategory: 'statusCategory',
+  position: 'position',
+  isDefault: 'isDefault',
+  isArchived: 'isArchived'
+} as const
+
+export type WorkflowStatusScalarFieldEnum = (typeof WorkflowStatusScalarFieldEnum)[keyof typeof WorkflowStatusScalarFieldEnum]
+
+
+export const WorkingCalendarScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  projectId: 'projectId',
+  timezone: 'timezone',
+  workDaysJson: 'workDaysJson',
+  shiftsJson: 'shiftsJson',
+  holidaysJson: 'holidaysJson',
+  slaTargetsJson: 'slaTargetsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkingCalendarScalarFieldEnum = (typeof WorkingCalendarScalarFieldEnum)[keyof typeof WorkingCalendarScalarFieldEnum]
+
+
+export const UploadSessionScalarFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  userId: 'userId',
+  projectId: 'projectId',
+  taskId: 'taskId',
+  ticketId: 'ticketId',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  totalSizeBytes: 'totalSizeBytes',
+  chunkSizeBytes: 'chunkSizeBytes',
+  totalChunks: 'totalChunks',
+  receivedChunksJson: 'receivedChunksJson',
+  status: 'status',
+  finalAttachmentId: 'finalAttachmentId',
+  metadataJson: 'metadataJson',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UploadSessionScalarFieldEnum = (typeof UploadSessionScalarFieldEnum)[keyof typeof UploadSessionScalarFieldEnum]
+
+
+export const TicketCsatReviewScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  rating: 'rating',
+  comment: 'comment',
+  customerName: 'customerName',
+  autoReopened: 'autoReopened',
+  createdAt: 'createdAt'
+} as const
+
+export type TicketCsatReviewScalarFieldEnum = (typeof TicketCsatReviewScalarFieldEnum)[keyof typeof TicketCsatReviewScalarFieldEnum]
+
+
+export const B2bOrganizationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  code: 'code',
+  domain: 'domain',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  portalApiKeyHash: 'portalApiKeyHash',
+  slaTier: 'slaTier',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type B2bOrganizationScalarFieldEnum = (typeof B2bOrganizationScalarFieldEnum)[keyof typeof B2bOrganizationScalarFieldEnum]
+
+
+export const PublicKbArticleScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  category: 'category',
+  title: 'title',
+  summary: 'summary',
+  contentMarkdown: 'contentMarkdown',
+  tagsJson: 'tagsJson',
+  viewCount: 'viewCount',
+  helpfulCount: 'helpfulCount',
+  isPublished: 'isPublished',
+  authorId: 'authorId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PublicKbArticleScalarFieldEnum = (typeof PublicKbArticleScalarFieldEnum)[keyof typeof PublicKbArticleScalarFieldEnum]
 
 
 export const SortOrder = {

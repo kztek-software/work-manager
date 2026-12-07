@@ -20,8 +20,20 @@ export type CustomerTicketModel = runtime.Types.Result.DefaultSelection<Prisma.$
 
 export type AggregateCustomerTicket = {
   _count: CustomerTicketCountAggregateOutputType | null
+  _avg: CustomerTicketAvgAggregateOutputType | null
+  _sum: CustomerTicketSumAggregateOutputType | null
   _min: CustomerTicketMinAggregateOutputType | null
   _max: CustomerTicketMaxAggregateOutputType | null
+}
+
+export type CustomerTicketAvgAggregateOutputType = {
+  slaAccumulatedPauseSec: number | null
+  csatRating: number | null
+}
+
+export type CustomerTicketSumAggregateOutputType = {
+  slaAccumulatedPauseSec: number | null
+  csatRating: number | null
 }
 
 export type CustomerTicketMinAggregateOutputType = {
@@ -42,6 +54,19 @@ export type CustomerTicketMinAggregateOutputType = {
   internalNotes: string | null
   resolutionNotes: string | null
   resolvedAt: Date | null
+  slaFirstResponseDueAt: Date | null
+  slaResolutionDueAt: Date | null
+  slaFirstRespondedAt: Date | null
+  slaPausedAt: Date | null
+  slaAccumulatedPauseSec: number | null
+  slaWarningSentAt: Date | null
+  slaBreachSentAt: Date | null
+  acceptancePdfUrl: string | null
+  acceptanceSignedAt: Date | null
+  csatRating: number | null
+  csatComment: string | null
+  b2bOrgId: string | null
+  magicTokenHash: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,6 +89,19 @@ export type CustomerTicketMaxAggregateOutputType = {
   internalNotes: string | null
   resolutionNotes: string | null
   resolvedAt: Date | null
+  slaFirstResponseDueAt: Date | null
+  slaResolutionDueAt: Date | null
+  slaFirstRespondedAt: Date | null
+  slaPausedAt: Date | null
+  slaAccumulatedPauseSec: number | null
+  slaWarningSentAt: Date | null
+  slaBreachSentAt: Date | null
+  acceptancePdfUrl: string | null
+  acceptanceSignedAt: Date | null
+  csatRating: number | null
+  csatComment: string | null
+  b2bOrgId: string | null
+  magicTokenHash: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -86,11 +124,34 @@ export type CustomerTicketCountAggregateOutputType = {
   internalNotes: number
   resolutionNotes: number
   resolvedAt: number
+  slaFirstResponseDueAt: number
+  slaResolutionDueAt: number
+  slaFirstRespondedAt: number
+  slaPausedAt: number
+  slaAccumulatedPauseSec: number
+  slaWarningSentAt: number
+  slaBreachSentAt: number
+  acceptancePdfUrl: number
+  acceptanceSignedAt: number
+  csatRating: number
+  csatComment: number
+  b2bOrgId: number
+  magicTokenHash: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type CustomerTicketAvgAggregateInputType = {
+  slaAccumulatedPauseSec?: true
+  csatRating?: true
+}
+
+export type CustomerTicketSumAggregateInputType = {
+  slaAccumulatedPauseSec?: true
+  csatRating?: true
+}
 
 export type CustomerTicketMinAggregateInputType = {
   id?: true
@@ -110,6 +171,19 @@ export type CustomerTicketMinAggregateInputType = {
   internalNotes?: true
   resolutionNotes?: true
   resolvedAt?: true
+  slaFirstResponseDueAt?: true
+  slaResolutionDueAt?: true
+  slaFirstRespondedAt?: true
+  slaPausedAt?: true
+  slaAccumulatedPauseSec?: true
+  slaWarningSentAt?: true
+  slaBreachSentAt?: true
+  acceptancePdfUrl?: true
+  acceptanceSignedAt?: true
+  csatRating?: true
+  csatComment?: true
+  b2bOrgId?: true
+  magicTokenHash?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -132,6 +206,19 @@ export type CustomerTicketMaxAggregateInputType = {
   internalNotes?: true
   resolutionNotes?: true
   resolvedAt?: true
+  slaFirstResponseDueAt?: true
+  slaResolutionDueAt?: true
+  slaFirstRespondedAt?: true
+  slaPausedAt?: true
+  slaAccumulatedPauseSec?: true
+  slaWarningSentAt?: true
+  slaBreachSentAt?: true
+  acceptancePdfUrl?: true
+  acceptanceSignedAt?: true
+  csatRating?: true
+  csatComment?: true
+  b2bOrgId?: true
+  magicTokenHash?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -154,6 +241,19 @@ export type CustomerTicketCountAggregateInputType = {
   internalNotes?: true
   resolutionNotes?: true
   resolvedAt?: true
+  slaFirstResponseDueAt?: true
+  slaResolutionDueAt?: true
+  slaFirstRespondedAt?: true
+  slaPausedAt?: true
+  slaAccumulatedPauseSec?: true
+  slaWarningSentAt?: true
+  slaBreachSentAt?: true
+  acceptancePdfUrl?: true
+  acceptanceSignedAt?: true
+  csatRating?: true
+  csatComment?: true
+  b2bOrgId?: true
+  magicTokenHash?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -197,6 +297,18 @@ export type CustomerTicketAggregateArgs<ExtArgs extends runtime.Types.Extensions
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: CustomerTicketAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: CustomerTicketSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: CustomerTicketMinAggregateInputType
@@ -227,6 +339,8 @@ export type CustomerTicketGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   _count?: CustomerTicketCountAggregateInputType | true
+  _avg?: CustomerTicketAvgAggregateInputType
+  _sum?: CustomerTicketSumAggregateInputType
   _min?: CustomerTicketMinAggregateInputType
   _max?: CustomerTicketMaxAggregateInputType
 }
@@ -249,9 +363,24 @@ export type CustomerTicketGroupByOutputType = {
   internalNotes: string | null
   resolutionNotes: string | null
   resolvedAt: Date | null
+  slaFirstResponseDueAt: Date | null
+  slaResolutionDueAt: Date | null
+  slaFirstRespondedAt: Date | null
+  slaPausedAt: Date | null
+  slaAccumulatedPauseSec: number
+  slaWarningSentAt: Date | null
+  slaBreachSentAt: Date | null
+  acceptancePdfUrl: string | null
+  acceptanceSignedAt: Date | null
+  csatRating: number | null
+  csatComment: string | null
+  b2bOrgId: string | null
+  magicTokenHash: string | null
   createdAt: Date
   updatedAt: Date
   _count: CustomerTicketCountAggregateOutputType | null
+  _avg: CustomerTicketAvgAggregateOutputType | null
+  _sum: CustomerTicketSumAggregateOutputType | null
   _min: CustomerTicketMinAggregateOutputType | null
   _max: CustomerTicketMaxAggregateOutputType | null
 }
@@ -292,12 +421,28 @@ export type CustomerTicketWhereInput = {
   internalNotes?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
   resolutionNotes?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
   resolvedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaFirstResponseDueAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaResolutionDueAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaFirstRespondedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaPausedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFilter<"CustomerTicket"> | number
+  slaWarningSentAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaBreachSentAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  acceptancePdfUrl?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
+  acceptanceSignedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  csatRating?: Prisma.IntNullableFilter<"CustomerTicket"> | number | null
+  csatComment?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
+  b2bOrgId?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
+  magicTokenHash?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CustomerTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CustomerTicket"> | Date | string
   project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   convertedTask?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
+  b2bOrg?: Prisma.XOR<Prisma.B2bOrganizationNullableScalarRelationFilter, Prisma.B2bOrganizationWhereInput> | null
+  csatReview?: Prisma.XOR<Prisma.TicketCsatReviewNullableScalarRelationFilter, Prisma.TicketCsatReviewWhereInput> | null
   comments?: Prisma.TicketCommentListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
+  uploadSessions?: Prisma.UploadSessionListRelationFilter
 }
 
 export type CustomerTicketOrderByWithRelationInput = {
@@ -318,12 +463,28 @@ export type CustomerTicketOrderByWithRelationInput = {
   internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   resolutionNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaFirstResponseDueAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaResolutionDueAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaFirstRespondedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaPausedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaAccumulatedPauseSec?: Prisma.SortOrder
+  slaWarningSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaBreachSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  acceptancePdfUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  acceptanceSignedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  csatRating?: Prisma.SortOrderInput | Prisma.SortOrder
+  csatComment?: Prisma.SortOrderInput | Prisma.SortOrder
+  b2bOrgId?: Prisma.SortOrderInput | Prisma.SortOrder
+  magicTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
   convertedTask?: Prisma.TaskOrderByWithRelationInput
+  b2bOrg?: Prisma.B2bOrganizationOrderByWithRelationInput
+  csatReview?: Prisma.TicketCsatReviewOrderByWithRelationInput
   comments?: Prisma.TicketCommentOrderByRelationAggregateInput
   attachments?: Prisma.AttachmentOrderByRelationAggregateInput
+  uploadSessions?: Prisma.UploadSessionOrderByRelationAggregateInput
 }
 
 export type CustomerTicketWhereUniqueInput = Prisma.AtLeast<{
@@ -347,12 +508,28 @@ export type CustomerTicketWhereUniqueInput = Prisma.AtLeast<{
   internalNotes?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
   resolutionNotes?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
   resolvedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaFirstResponseDueAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaResolutionDueAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaFirstRespondedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaPausedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFilter<"CustomerTicket"> | number
+  slaWarningSentAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaBreachSentAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  acceptancePdfUrl?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
+  acceptanceSignedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  csatRating?: Prisma.IntNullableFilter<"CustomerTicket"> | number | null
+  csatComment?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
+  b2bOrgId?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
+  magicTokenHash?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CustomerTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CustomerTicket"> | Date | string
   project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   convertedTask?: Prisma.XOR<Prisma.TaskNullableScalarRelationFilter, Prisma.TaskWhereInput> | null
+  b2bOrg?: Prisma.XOR<Prisma.B2bOrganizationNullableScalarRelationFilter, Prisma.B2bOrganizationWhereInput> | null
+  csatReview?: Prisma.XOR<Prisma.TicketCsatReviewNullableScalarRelationFilter, Prisma.TicketCsatReviewWhereInput> | null
   comments?: Prisma.TicketCommentListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
+  uploadSessions?: Prisma.UploadSessionListRelationFilter
 }, "id" | "trackingCode" | "convertedTaskId">
 
 export type CustomerTicketOrderByWithAggregationInput = {
@@ -373,11 +550,26 @@ export type CustomerTicketOrderByWithAggregationInput = {
   internalNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   resolutionNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaFirstResponseDueAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaResolutionDueAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaFirstRespondedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaPausedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaAccumulatedPauseSec?: Prisma.SortOrder
+  slaWarningSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  slaBreachSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  acceptancePdfUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  acceptanceSignedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  csatRating?: Prisma.SortOrderInput | Prisma.SortOrder
+  csatComment?: Prisma.SortOrderInput | Prisma.SortOrder
+  b2bOrgId?: Prisma.SortOrderInput | Prisma.SortOrder
+  magicTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CustomerTicketCountOrderByAggregateInput
+  _avg?: Prisma.CustomerTicketAvgOrderByAggregateInput
   _max?: Prisma.CustomerTicketMaxOrderByAggregateInput
   _min?: Prisma.CustomerTicketMinOrderByAggregateInput
+  _sum?: Prisma.CustomerTicketSumOrderByAggregateInput
 }
 
 export type CustomerTicketScalarWhereWithAggregatesInput = {
@@ -401,6 +593,19 @@ export type CustomerTicketScalarWhereWithAggregatesInput = {
   internalNotes?: Prisma.StringNullableWithAggregatesFilter<"CustomerTicket"> | string | null
   resolutionNotes?: Prisma.StringNullableWithAggregatesFilter<"CustomerTicket"> | string | null
   resolvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CustomerTicket"> | Date | string | null
+  slaFirstResponseDueAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CustomerTicket"> | Date | string | null
+  slaResolutionDueAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CustomerTicket"> | Date | string | null
+  slaFirstRespondedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CustomerTicket"> | Date | string | null
+  slaPausedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CustomerTicket"> | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntWithAggregatesFilter<"CustomerTicket"> | number
+  slaWarningSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CustomerTicket"> | Date | string | null
+  slaBreachSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CustomerTicket"> | Date | string | null
+  acceptancePdfUrl?: Prisma.StringNullableWithAggregatesFilter<"CustomerTicket"> | string | null
+  acceptanceSignedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CustomerTicket"> | Date | string | null
+  csatRating?: Prisma.IntNullableWithAggregatesFilter<"CustomerTicket"> | number | null
+  csatComment?: Prisma.StringNullableWithAggregatesFilter<"CustomerTicket"> | string | null
+  b2bOrgId?: Prisma.StringNullableWithAggregatesFilter<"CustomerTicket"> | string | null
+  magicTokenHash?: Prisma.StringNullableWithAggregatesFilter<"CustomerTicket"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CustomerTicket"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CustomerTicket"> | Date | string
 }
@@ -421,12 +626,27 @@ export type CustomerTicketCreateInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   project?: Prisma.ProjectCreateNestedOneWithoutCustomerTicketsInput
   convertedTask?: Prisma.TaskCreateNestedOneWithoutCustomerTicketInput
+  b2bOrg?: Prisma.B2bOrganizationCreateNestedOneWithoutTicketsInput
+  csatReview?: Prisma.TicketCsatReviewCreateNestedOneWithoutTicketInput
   comments?: Prisma.TicketCommentCreateNestedManyWithoutTicketInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutTicketInput
 }
 
 export type CustomerTicketUncheckedCreateInput = {
@@ -447,10 +667,25 @@ export type CustomerTicketUncheckedCreateInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  b2bOrgId?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedCreateNestedOneWithoutTicketInput
   comments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutTicketInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type CustomerTicketUpdateInput = {
@@ -469,12 +704,27 @@ export type CustomerTicketUpdateInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneWithoutCustomerTicketsNestedInput
   convertedTask?: Prisma.TaskUpdateOneWithoutCustomerTicketNestedInput
+  b2bOrg?: Prisma.B2bOrganizationUpdateOneWithoutTicketsNestedInput
+  csatReview?: Prisma.TicketCsatReviewUpdateOneWithoutTicketNestedInput
   comments?: Prisma.TicketCommentUpdateManyWithoutTicketNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutTicketNestedInput
 }
 
 export type CustomerTicketUncheckedUpdateInput = {
@@ -495,10 +745,25 @@ export type CustomerTicketUncheckedUpdateInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  b2bOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedUpdateOneWithoutTicketNestedInput
   comments?: Prisma.TicketCommentUncheckedUpdateManyWithoutTicketNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type CustomerTicketCreateManyInput = {
@@ -519,6 +784,19 @@ export type CustomerTicketCreateManyInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  b2bOrgId?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -539,6 +817,18 @@ export type CustomerTicketUpdateManyMutationInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -561,6 +851,19 @@ export type CustomerTicketUncheckedUpdateManyInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  b2bOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -598,8 +901,26 @@ export type CustomerTicketCountOrderByAggregateInput = {
   internalNotes?: Prisma.SortOrder
   resolutionNotes?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
+  slaFirstResponseDueAt?: Prisma.SortOrder
+  slaResolutionDueAt?: Prisma.SortOrder
+  slaFirstRespondedAt?: Prisma.SortOrder
+  slaPausedAt?: Prisma.SortOrder
+  slaAccumulatedPauseSec?: Prisma.SortOrder
+  slaWarningSentAt?: Prisma.SortOrder
+  slaBreachSentAt?: Prisma.SortOrder
+  acceptancePdfUrl?: Prisma.SortOrder
+  acceptanceSignedAt?: Prisma.SortOrder
+  csatRating?: Prisma.SortOrder
+  csatComment?: Prisma.SortOrder
+  b2bOrgId?: Prisma.SortOrder
+  magicTokenHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type CustomerTicketAvgOrderByAggregateInput = {
+  slaAccumulatedPauseSec?: Prisma.SortOrder
+  csatRating?: Prisma.SortOrder
 }
 
 export type CustomerTicketMaxOrderByAggregateInput = {
@@ -620,6 +941,19 @@ export type CustomerTicketMaxOrderByAggregateInput = {
   internalNotes?: Prisma.SortOrder
   resolutionNotes?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
+  slaFirstResponseDueAt?: Prisma.SortOrder
+  slaResolutionDueAt?: Prisma.SortOrder
+  slaFirstRespondedAt?: Prisma.SortOrder
+  slaPausedAt?: Prisma.SortOrder
+  slaAccumulatedPauseSec?: Prisma.SortOrder
+  slaWarningSentAt?: Prisma.SortOrder
+  slaBreachSentAt?: Prisma.SortOrder
+  acceptancePdfUrl?: Prisma.SortOrder
+  acceptanceSignedAt?: Prisma.SortOrder
+  csatRating?: Prisma.SortOrder
+  csatComment?: Prisma.SortOrder
+  b2bOrgId?: Prisma.SortOrder
+  magicTokenHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -642,8 +976,26 @@ export type CustomerTicketMinOrderByAggregateInput = {
   internalNotes?: Prisma.SortOrder
   resolutionNotes?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
+  slaFirstResponseDueAt?: Prisma.SortOrder
+  slaResolutionDueAt?: Prisma.SortOrder
+  slaFirstRespondedAt?: Prisma.SortOrder
+  slaPausedAt?: Prisma.SortOrder
+  slaAccumulatedPauseSec?: Prisma.SortOrder
+  slaWarningSentAt?: Prisma.SortOrder
+  slaBreachSentAt?: Prisma.SortOrder
+  acceptancePdfUrl?: Prisma.SortOrder
+  acceptanceSignedAt?: Prisma.SortOrder
+  csatRating?: Prisma.SortOrder
+  csatComment?: Prisma.SortOrder
+  b2bOrgId?: Prisma.SortOrder
+  magicTokenHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type CustomerTicketSumOrderByAggregateInput = {
+  slaAccumulatedPauseSec?: Prisma.SortOrder
+  csatRating?: Prisma.SortOrder
 }
 
 export type CustomerTicketScalarRelationFilter = {
@@ -755,6 +1107,78 @@ export type CustomerTicketUpdateOneWithoutAttachmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerTicketUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.CustomerTicketUpdateWithoutAttachmentsInput>, Prisma.CustomerTicketUncheckedUpdateWithoutAttachmentsInput>
 }
 
+export type CustomerTicketCreateNestedOneWithoutUploadSessionsInput = {
+  create?: Prisma.XOR<Prisma.CustomerTicketCreateWithoutUploadSessionsInput, Prisma.CustomerTicketUncheckedCreateWithoutUploadSessionsInput>
+  connectOrCreate?: Prisma.CustomerTicketCreateOrConnectWithoutUploadSessionsInput
+  connect?: Prisma.CustomerTicketWhereUniqueInput
+}
+
+export type CustomerTicketUpdateOneWithoutUploadSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerTicketCreateWithoutUploadSessionsInput, Prisma.CustomerTicketUncheckedCreateWithoutUploadSessionsInput>
+  connectOrCreate?: Prisma.CustomerTicketCreateOrConnectWithoutUploadSessionsInput
+  upsert?: Prisma.CustomerTicketUpsertWithoutUploadSessionsInput
+  disconnect?: Prisma.CustomerTicketWhereInput | boolean
+  delete?: Prisma.CustomerTicketWhereInput | boolean
+  connect?: Prisma.CustomerTicketWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerTicketUpdateToOneWithWhereWithoutUploadSessionsInput, Prisma.CustomerTicketUpdateWithoutUploadSessionsInput>, Prisma.CustomerTicketUncheckedUpdateWithoutUploadSessionsInput>
+}
+
+export type CustomerTicketCreateNestedOneWithoutCsatReviewInput = {
+  create?: Prisma.XOR<Prisma.CustomerTicketCreateWithoutCsatReviewInput, Prisma.CustomerTicketUncheckedCreateWithoutCsatReviewInput>
+  connectOrCreate?: Prisma.CustomerTicketCreateOrConnectWithoutCsatReviewInput
+  connect?: Prisma.CustomerTicketWhereUniqueInput
+}
+
+export type CustomerTicketUpdateOneRequiredWithoutCsatReviewNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerTicketCreateWithoutCsatReviewInput, Prisma.CustomerTicketUncheckedCreateWithoutCsatReviewInput>
+  connectOrCreate?: Prisma.CustomerTicketCreateOrConnectWithoutCsatReviewInput
+  upsert?: Prisma.CustomerTicketUpsertWithoutCsatReviewInput
+  connect?: Prisma.CustomerTicketWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerTicketUpdateToOneWithWhereWithoutCsatReviewInput, Prisma.CustomerTicketUpdateWithoutCsatReviewInput>, Prisma.CustomerTicketUncheckedUpdateWithoutCsatReviewInput>
+}
+
+export type CustomerTicketCreateNestedManyWithoutB2bOrgInput = {
+  create?: Prisma.XOR<Prisma.CustomerTicketCreateWithoutB2bOrgInput, Prisma.CustomerTicketUncheckedCreateWithoutB2bOrgInput> | Prisma.CustomerTicketCreateWithoutB2bOrgInput[] | Prisma.CustomerTicketUncheckedCreateWithoutB2bOrgInput[]
+  connectOrCreate?: Prisma.CustomerTicketCreateOrConnectWithoutB2bOrgInput | Prisma.CustomerTicketCreateOrConnectWithoutB2bOrgInput[]
+  createMany?: Prisma.CustomerTicketCreateManyB2bOrgInputEnvelope
+  connect?: Prisma.CustomerTicketWhereUniqueInput | Prisma.CustomerTicketWhereUniqueInput[]
+}
+
+export type CustomerTicketUncheckedCreateNestedManyWithoutB2bOrgInput = {
+  create?: Prisma.XOR<Prisma.CustomerTicketCreateWithoutB2bOrgInput, Prisma.CustomerTicketUncheckedCreateWithoutB2bOrgInput> | Prisma.CustomerTicketCreateWithoutB2bOrgInput[] | Prisma.CustomerTicketUncheckedCreateWithoutB2bOrgInput[]
+  connectOrCreate?: Prisma.CustomerTicketCreateOrConnectWithoutB2bOrgInput | Prisma.CustomerTicketCreateOrConnectWithoutB2bOrgInput[]
+  createMany?: Prisma.CustomerTicketCreateManyB2bOrgInputEnvelope
+  connect?: Prisma.CustomerTicketWhereUniqueInput | Prisma.CustomerTicketWhereUniqueInput[]
+}
+
+export type CustomerTicketUpdateManyWithoutB2bOrgNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerTicketCreateWithoutB2bOrgInput, Prisma.CustomerTicketUncheckedCreateWithoutB2bOrgInput> | Prisma.CustomerTicketCreateWithoutB2bOrgInput[] | Prisma.CustomerTicketUncheckedCreateWithoutB2bOrgInput[]
+  connectOrCreate?: Prisma.CustomerTicketCreateOrConnectWithoutB2bOrgInput | Prisma.CustomerTicketCreateOrConnectWithoutB2bOrgInput[]
+  upsert?: Prisma.CustomerTicketUpsertWithWhereUniqueWithoutB2bOrgInput | Prisma.CustomerTicketUpsertWithWhereUniqueWithoutB2bOrgInput[]
+  createMany?: Prisma.CustomerTicketCreateManyB2bOrgInputEnvelope
+  set?: Prisma.CustomerTicketWhereUniqueInput | Prisma.CustomerTicketWhereUniqueInput[]
+  disconnect?: Prisma.CustomerTicketWhereUniqueInput | Prisma.CustomerTicketWhereUniqueInput[]
+  delete?: Prisma.CustomerTicketWhereUniqueInput | Prisma.CustomerTicketWhereUniqueInput[]
+  connect?: Prisma.CustomerTicketWhereUniqueInput | Prisma.CustomerTicketWhereUniqueInput[]
+  update?: Prisma.CustomerTicketUpdateWithWhereUniqueWithoutB2bOrgInput | Prisma.CustomerTicketUpdateWithWhereUniqueWithoutB2bOrgInput[]
+  updateMany?: Prisma.CustomerTicketUpdateManyWithWhereWithoutB2bOrgInput | Prisma.CustomerTicketUpdateManyWithWhereWithoutB2bOrgInput[]
+  deleteMany?: Prisma.CustomerTicketScalarWhereInput | Prisma.CustomerTicketScalarWhereInput[]
+}
+
+export type CustomerTicketUncheckedUpdateManyWithoutB2bOrgNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerTicketCreateWithoutB2bOrgInput, Prisma.CustomerTicketUncheckedCreateWithoutB2bOrgInput> | Prisma.CustomerTicketCreateWithoutB2bOrgInput[] | Prisma.CustomerTicketUncheckedCreateWithoutB2bOrgInput[]
+  connectOrCreate?: Prisma.CustomerTicketCreateOrConnectWithoutB2bOrgInput | Prisma.CustomerTicketCreateOrConnectWithoutB2bOrgInput[]
+  upsert?: Prisma.CustomerTicketUpsertWithWhereUniqueWithoutB2bOrgInput | Prisma.CustomerTicketUpsertWithWhereUniqueWithoutB2bOrgInput[]
+  createMany?: Prisma.CustomerTicketCreateManyB2bOrgInputEnvelope
+  set?: Prisma.CustomerTicketWhereUniqueInput | Prisma.CustomerTicketWhereUniqueInput[]
+  disconnect?: Prisma.CustomerTicketWhereUniqueInput | Prisma.CustomerTicketWhereUniqueInput[]
+  delete?: Prisma.CustomerTicketWhereUniqueInput | Prisma.CustomerTicketWhereUniqueInput[]
+  connect?: Prisma.CustomerTicketWhereUniqueInput | Prisma.CustomerTicketWhereUniqueInput[]
+  update?: Prisma.CustomerTicketUpdateWithWhereUniqueWithoutB2bOrgInput | Prisma.CustomerTicketUpdateWithWhereUniqueWithoutB2bOrgInput[]
+  updateMany?: Prisma.CustomerTicketUpdateManyWithWhereWithoutB2bOrgInput | Prisma.CustomerTicketUpdateManyWithWhereWithoutB2bOrgInput[]
+  deleteMany?: Prisma.CustomerTicketScalarWhereInput | Prisma.CustomerTicketScalarWhereInput[]
+}
+
 export type CustomerTicketCreateWithoutProjectInput = {
   id?: string
   trackingCode: string
@@ -771,11 +1195,26 @@ export type CustomerTicketCreateWithoutProjectInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   convertedTask?: Prisma.TaskCreateNestedOneWithoutCustomerTicketInput
+  b2bOrg?: Prisma.B2bOrganizationCreateNestedOneWithoutTicketsInput
+  csatReview?: Prisma.TicketCsatReviewCreateNestedOneWithoutTicketInput
   comments?: Prisma.TicketCommentCreateNestedManyWithoutTicketInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutTicketInput
 }
 
 export type CustomerTicketUncheckedCreateWithoutProjectInput = {
@@ -795,10 +1234,25 @@ export type CustomerTicketUncheckedCreateWithoutProjectInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  b2bOrgId?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedCreateNestedOneWithoutTicketInput
   comments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutTicketInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type CustomerTicketCreateOrConnectWithoutProjectInput = {
@@ -848,6 +1302,19 @@ export type CustomerTicketScalarWhereInput = {
   internalNotes?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
   resolutionNotes?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
   resolvedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaFirstResponseDueAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaResolutionDueAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaFirstRespondedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaPausedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFilter<"CustomerTicket"> | number
+  slaWarningSentAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  slaBreachSentAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  acceptancePdfUrl?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
+  acceptanceSignedAt?: Prisma.DateTimeNullableFilter<"CustomerTicket"> | Date | string | null
+  csatRating?: Prisma.IntNullableFilter<"CustomerTicket"> | number | null
+  csatComment?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
+  b2bOrgId?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
+  magicTokenHash?: Prisma.StringNullableFilter<"CustomerTicket"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CustomerTicket"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CustomerTicket"> | Date | string
 }
@@ -868,11 +1335,26 @@ export type CustomerTicketCreateWithoutConvertedTaskInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   project?: Prisma.ProjectCreateNestedOneWithoutCustomerTicketsInput
+  b2bOrg?: Prisma.B2bOrganizationCreateNestedOneWithoutTicketsInput
+  csatReview?: Prisma.TicketCsatReviewCreateNestedOneWithoutTicketInput
   comments?: Prisma.TicketCommentCreateNestedManyWithoutTicketInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutTicketInput
 }
 
 export type CustomerTicketUncheckedCreateWithoutConvertedTaskInput = {
@@ -892,10 +1374,25 @@ export type CustomerTicketUncheckedCreateWithoutConvertedTaskInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  b2bOrgId?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedCreateNestedOneWithoutTicketInput
   comments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutTicketInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type CustomerTicketCreateOrConnectWithoutConvertedTaskInput = {
@@ -930,11 +1427,26 @@ export type CustomerTicketUpdateWithoutConvertedTaskInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneWithoutCustomerTicketsNestedInput
+  b2bOrg?: Prisma.B2bOrganizationUpdateOneWithoutTicketsNestedInput
+  csatReview?: Prisma.TicketCsatReviewUpdateOneWithoutTicketNestedInput
   comments?: Prisma.TicketCommentUpdateManyWithoutTicketNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutTicketNestedInput
 }
 
 export type CustomerTicketUncheckedUpdateWithoutConvertedTaskInput = {
@@ -954,10 +1466,25 @@ export type CustomerTicketUncheckedUpdateWithoutConvertedTaskInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  b2bOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedUpdateOneWithoutTicketNestedInput
   comments?: Prisma.TicketCommentUncheckedUpdateManyWithoutTicketNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type CustomerTicketCreateWithoutCommentsInput = {
@@ -976,11 +1503,26 @@ export type CustomerTicketCreateWithoutCommentsInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   project?: Prisma.ProjectCreateNestedOneWithoutCustomerTicketsInput
   convertedTask?: Prisma.TaskCreateNestedOneWithoutCustomerTicketInput
+  b2bOrg?: Prisma.B2bOrganizationCreateNestedOneWithoutTicketsInput
+  csatReview?: Prisma.TicketCsatReviewCreateNestedOneWithoutTicketInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutTicketInput
 }
 
 export type CustomerTicketUncheckedCreateWithoutCommentsInput = {
@@ -1001,9 +1543,24 @@ export type CustomerTicketUncheckedCreateWithoutCommentsInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  b2bOrgId?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedCreateNestedOneWithoutTicketInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type CustomerTicketCreateOrConnectWithoutCommentsInput = {
@@ -1038,11 +1595,26 @@ export type CustomerTicketUpdateWithoutCommentsInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneWithoutCustomerTicketsNestedInput
   convertedTask?: Prisma.TaskUpdateOneWithoutCustomerTicketNestedInput
+  b2bOrg?: Prisma.B2bOrganizationUpdateOneWithoutTicketsNestedInput
+  csatReview?: Prisma.TicketCsatReviewUpdateOneWithoutTicketNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutTicketNestedInput
 }
 
 export type CustomerTicketUncheckedUpdateWithoutCommentsInput = {
@@ -1063,9 +1635,24 @@ export type CustomerTicketUncheckedUpdateWithoutCommentsInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  b2bOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedUpdateOneWithoutTicketNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type CustomerTicketCreateWithoutAttachmentsInput = {
@@ -1084,11 +1671,26 @@ export type CustomerTicketCreateWithoutAttachmentsInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   project?: Prisma.ProjectCreateNestedOneWithoutCustomerTicketsInput
   convertedTask?: Prisma.TaskCreateNestedOneWithoutCustomerTicketInput
+  b2bOrg?: Prisma.B2bOrganizationCreateNestedOneWithoutTicketsInput
+  csatReview?: Prisma.TicketCsatReviewCreateNestedOneWithoutTicketInput
   comments?: Prisma.TicketCommentCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutTicketInput
 }
 
 export type CustomerTicketUncheckedCreateWithoutAttachmentsInput = {
@@ -1109,9 +1711,24 @@ export type CustomerTicketUncheckedCreateWithoutAttachmentsInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  b2bOrgId?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedCreateNestedOneWithoutTicketInput
   comments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutTicketInput
 }
 
 export type CustomerTicketCreateOrConnectWithoutAttachmentsInput = {
@@ -1146,11 +1763,26 @@ export type CustomerTicketUpdateWithoutAttachmentsInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneWithoutCustomerTicketsNestedInput
   convertedTask?: Prisma.TaskUpdateOneWithoutCustomerTicketNestedInput
+  b2bOrg?: Prisma.B2bOrganizationUpdateOneWithoutTicketsNestedInput
+  csatReview?: Prisma.TicketCsatReviewUpdateOneWithoutTicketNestedInput
   comments?: Prisma.TicketCommentUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutTicketNestedInput
 }
 
 export type CustomerTicketUncheckedUpdateWithoutAttachmentsInput = {
@@ -1171,9 +1803,462 @@ export type CustomerTicketUncheckedUpdateWithoutAttachmentsInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  b2bOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedUpdateOneWithoutTicketNestedInput
+  comments?: Prisma.TicketCommentUncheckedUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutTicketNestedInput
+}
+
+export type CustomerTicketCreateWithoutUploadSessionsInput = {
+  id?: string
+  trackingCode: string
+  title: string
+  description: string
+  type?: string
+  status?: string
+  priority?: string
+  customerName: string
+  customerEmail: string
+  customerPhone?: string | null
+  customerCompany?: string | null
+  environment?: string | null
+  internalNotes?: string | null
+  resolutionNotes?: string | null
+  resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  magicTokenHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project?: Prisma.ProjectCreateNestedOneWithoutCustomerTicketsInput
+  convertedTask?: Prisma.TaskCreateNestedOneWithoutCustomerTicketInput
+  b2bOrg?: Prisma.B2bOrganizationCreateNestedOneWithoutTicketsInput
+  csatReview?: Prisma.TicketCsatReviewCreateNestedOneWithoutTicketInput
+  comments?: Prisma.TicketCommentCreateNestedManyWithoutTicketInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTicketInput
+}
+
+export type CustomerTicketUncheckedCreateWithoutUploadSessionsInput = {
+  id?: string
+  trackingCode: string
+  projectId?: string | null
+  title: string
+  description: string
+  type?: string
+  status?: string
+  priority?: string
+  customerName: string
+  customerEmail: string
+  customerPhone?: string | null
+  customerCompany?: string | null
+  environment?: string | null
+  convertedTaskId?: string | null
+  internalNotes?: string | null
+  resolutionNotes?: string | null
+  resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  b2bOrgId?: string | null
+  magicTokenHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedCreateNestedOneWithoutTicketInput
+  comments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutTicketInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTicketInput
+}
+
+export type CustomerTicketCreateOrConnectWithoutUploadSessionsInput = {
+  where: Prisma.CustomerTicketWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerTicketCreateWithoutUploadSessionsInput, Prisma.CustomerTicketUncheckedCreateWithoutUploadSessionsInput>
+}
+
+export type CustomerTicketUpsertWithoutUploadSessionsInput = {
+  update: Prisma.XOR<Prisma.CustomerTicketUpdateWithoutUploadSessionsInput, Prisma.CustomerTicketUncheckedUpdateWithoutUploadSessionsInput>
+  create: Prisma.XOR<Prisma.CustomerTicketCreateWithoutUploadSessionsInput, Prisma.CustomerTicketUncheckedCreateWithoutUploadSessionsInput>
+  where?: Prisma.CustomerTicketWhereInput
+}
+
+export type CustomerTicketUpdateToOneWithWhereWithoutUploadSessionsInput = {
+  where?: Prisma.CustomerTicketWhereInput
+  data: Prisma.XOR<Prisma.CustomerTicketUpdateWithoutUploadSessionsInput, Prisma.CustomerTicketUncheckedUpdateWithoutUploadSessionsInput>
+}
+
+export type CustomerTicketUpdateWithoutUploadSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  trackingCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.StringFieldUpdateOperationsInput | string
+  customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  environment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneWithoutCustomerTicketsNestedInput
+  convertedTask?: Prisma.TaskUpdateOneWithoutCustomerTicketNestedInput
+  b2bOrg?: Prisma.B2bOrganizationUpdateOneWithoutTicketsNestedInput
+  csatReview?: Prisma.TicketCsatReviewUpdateOneWithoutTicketNestedInput
+  comments?: Prisma.TicketCommentUpdateManyWithoutTicketNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutTicketNestedInput
+}
+
+export type CustomerTicketUncheckedUpdateWithoutUploadSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  trackingCode?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.StringFieldUpdateOperationsInput | string
+  customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  environment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  convertedTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  b2bOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedUpdateOneWithoutTicketNestedInput
+  comments?: Prisma.TicketCommentUncheckedUpdateManyWithoutTicketNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTicketNestedInput
+}
+
+export type CustomerTicketCreateWithoutCsatReviewInput = {
+  id?: string
+  trackingCode: string
+  title: string
+  description: string
+  type?: string
+  status?: string
+  priority?: string
+  customerName: string
+  customerEmail: string
+  customerPhone?: string | null
+  customerCompany?: string | null
+  environment?: string | null
+  internalNotes?: string | null
+  resolutionNotes?: string | null
+  resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  magicTokenHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project?: Prisma.ProjectCreateNestedOneWithoutCustomerTicketsInput
+  convertedTask?: Prisma.TaskCreateNestedOneWithoutCustomerTicketInput
+  b2bOrg?: Prisma.B2bOrganizationCreateNestedOneWithoutTicketsInput
+  comments?: Prisma.TicketCommentCreateNestedManyWithoutTicketInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutTicketInput
+}
+
+export type CustomerTicketUncheckedCreateWithoutCsatReviewInput = {
+  id?: string
+  trackingCode: string
+  projectId?: string | null
+  title: string
+  description: string
+  type?: string
+  status?: string
+  priority?: string
+  customerName: string
+  customerEmail: string
+  customerPhone?: string | null
+  customerCompany?: string | null
+  environment?: string | null
+  convertedTaskId?: string | null
+  internalNotes?: string | null
+  resolutionNotes?: string | null
+  resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  b2bOrgId?: string | null
+  magicTokenHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  comments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutTicketInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutTicketInput
+}
+
+export type CustomerTicketCreateOrConnectWithoutCsatReviewInput = {
+  where: Prisma.CustomerTicketWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerTicketCreateWithoutCsatReviewInput, Prisma.CustomerTicketUncheckedCreateWithoutCsatReviewInput>
+}
+
+export type CustomerTicketUpsertWithoutCsatReviewInput = {
+  update: Prisma.XOR<Prisma.CustomerTicketUpdateWithoutCsatReviewInput, Prisma.CustomerTicketUncheckedUpdateWithoutCsatReviewInput>
+  create: Prisma.XOR<Prisma.CustomerTicketCreateWithoutCsatReviewInput, Prisma.CustomerTicketUncheckedCreateWithoutCsatReviewInput>
+  where?: Prisma.CustomerTicketWhereInput
+}
+
+export type CustomerTicketUpdateToOneWithWhereWithoutCsatReviewInput = {
+  where?: Prisma.CustomerTicketWhereInput
+  data: Prisma.XOR<Prisma.CustomerTicketUpdateWithoutCsatReviewInput, Prisma.CustomerTicketUncheckedUpdateWithoutCsatReviewInput>
+}
+
+export type CustomerTicketUpdateWithoutCsatReviewInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  trackingCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.StringFieldUpdateOperationsInput | string
+  customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  environment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneWithoutCustomerTicketsNestedInput
+  convertedTask?: Prisma.TaskUpdateOneWithoutCustomerTicketNestedInput
+  b2bOrg?: Prisma.B2bOrganizationUpdateOneWithoutTicketsNestedInput
+  comments?: Prisma.TicketCommentUpdateManyWithoutTicketNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutTicketNestedInput
+}
+
+export type CustomerTicketUncheckedUpdateWithoutCsatReviewInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  trackingCode?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.StringFieldUpdateOperationsInput | string
+  customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  environment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  convertedTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  b2bOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   comments?: Prisma.TicketCommentUncheckedUpdateManyWithoutTicketNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutTicketNestedInput
+}
+
+export type CustomerTicketCreateWithoutB2bOrgInput = {
+  id?: string
+  trackingCode: string
+  title: string
+  description: string
+  type?: string
+  status?: string
+  priority?: string
+  customerName: string
+  customerEmail: string
+  customerPhone?: string | null
+  customerCompany?: string | null
+  environment?: string | null
+  internalNotes?: string | null
+  resolutionNotes?: string | null
+  resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  magicTokenHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project?: Prisma.ProjectCreateNestedOneWithoutCustomerTicketsInput
+  convertedTask?: Prisma.TaskCreateNestedOneWithoutCustomerTicketInput
+  csatReview?: Prisma.TicketCsatReviewCreateNestedOneWithoutTicketInput
+  comments?: Prisma.TicketCommentCreateNestedManyWithoutTicketInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutTicketInput
+}
+
+export type CustomerTicketUncheckedCreateWithoutB2bOrgInput = {
+  id?: string
+  trackingCode: string
+  projectId?: string | null
+  title: string
+  description: string
+  type?: string
+  status?: string
+  priority?: string
+  customerName: string
+  customerEmail: string
+  customerPhone?: string | null
+  customerCompany?: string | null
+  environment?: string | null
+  convertedTaskId?: string | null
+  internalNotes?: string | null
+  resolutionNotes?: string | null
+  resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  magicTokenHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedCreateNestedOneWithoutTicketInput
+  comments?: Prisma.TicketCommentUncheckedCreateNestedManyWithoutTicketInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutTicketInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutTicketInput
+}
+
+export type CustomerTicketCreateOrConnectWithoutB2bOrgInput = {
+  where: Prisma.CustomerTicketWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerTicketCreateWithoutB2bOrgInput, Prisma.CustomerTicketUncheckedCreateWithoutB2bOrgInput>
+}
+
+export type CustomerTicketCreateManyB2bOrgInputEnvelope = {
+  data: Prisma.CustomerTicketCreateManyB2bOrgInput | Prisma.CustomerTicketCreateManyB2bOrgInput[]
+  skipDuplicates?: boolean
+}
+
+export type CustomerTicketUpsertWithWhereUniqueWithoutB2bOrgInput = {
+  where: Prisma.CustomerTicketWhereUniqueInput
+  update: Prisma.XOR<Prisma.CustomerTicketUpdateWithoutB2bOrgInput, Prisma.CustomerTicketUncheckedUpdateWithoutB2bOrgInput>
+  create: Prisma.XOR<Prisma.CustomerTicketCreateWithoutB2bOrgInput, Prisma.CustomerTicketUncheckedCreateWithoutB2bOrgInput>
+}
+
+export type CustomerTicketUpdateWithWhereUniqueWithoutB2bOrgInput = {
+  where: Prisma.CustomerTicketWhereUniqueInput
+  data: Prisma.XOR<Prisma.CustomerTicketUpdateWithoutB2bOrgInput, Prisma.CustomerTicketUncheckedUpdateWithoutB2bOrgInput>
+}
+
+export type CustomerTicketUpdateManyWithWhereWithoutB2bOrgInput = {
+  where: Prisma.CustomerTicketScalarWhereInput
+  data: Prisma.XOR<Prisma.CustomerTicketUpdateManyMutationInput, Prisma.CustomerTicketUncheckedUpdateManyWithoutB2bOrgInput>
 }
 
 export type CustomerTicketCreateManyProjectInput = {
@@ -1193,6 +2278,19 @@ export type CustomerTicketCreateManyProjectInput = {
   internalNotes?: string | null
   resolutionNotes?: string | null
   resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  b2bOrgId?: string | null
+  magicTokenHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1213,11 +2311,26 @@ export type CustomerTicketUpdateWithoutProjectInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   convertedTask?: Prisma.TaskUpdateOneWithoutCustomerTicketNestedInput
+  b2bOrg?: Prisma.B2bOrganizationUpdateOneWithoutTicketsNestedInput
+  csatReview?: Prisma.TicketCsatReviewUpdateOneWithoutTicketNestedInput
   comments?: Prisma.TicketCommentUpdateManyWithoutTicketNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutTicketNestedInput
 }
 
 export type CustomerTicketUncheckedUpdateWithoutProjectInput = {
@@ -1237,10 +2350,25 @@ export type CustomerTicketUncheckedUpdateWithoutProjectInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  b2bOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedUpdateOneWithoutTicketNestedInput
   comments?: Prisma.TicketCommentUncheckedUpdateManyWithoutTicketNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutTicketNestedInput
 }
 
 export type CustomerTicketUncheckedUpdateManyWithoutProjectInput = {
@@ -1260,6 +2388,163 @@ export type CustomerTicketUncheckedUpdateManyWithoutProjectInput = {
   internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  b2bOrgId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CustomerTicketCreateManyB2bOrgInput = {
+  id?: string
+  trackingCode: string
+  projectId?: string | null
+  title: string
+  description: string
+  type?: string
+  status?: string
+  priority?: string
+  customerName: string
+  customerEmail: string
+  customerPhone?: string | null
+  customerCompany?: string | null
+  environment?: string | null
+  convertedTaskId?: string | null
+  internalNotes?: string | null
+  resolutionNotes?: string | null
+  resolvedAt?: Date | string | null
+  slaFirstResponseDueAt?: Date | string | null
+  slaResolutionDueAt?: Date | string | null
+  slaFirstRespondedAt?: Date | string | null
+  slaPausedAt?: Date | string | null
+  slaAccumulatedPauseSec?: number
+  slaWarningSentAt?: Date | string | null
+  slaBreachSentAt?: Date | string | null
+  acceptancePdfUrl?: string | null
+  acceptanceSignedAt?: Date | string | null
+  csatRating?: number | null
+  csatComment?: string | null
+  magicTokenHash?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CustomerTicketUpdateWithoutB2bOrgInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  trackingCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.StringFieldUpdateOperationsInput | string
+  customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  environment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneWithoutCustomerTicketsNestedInput
+  convertedTask?: Prisma.TaskUpdateOneWithoutCustomerTicketNestedInput
+  csatReview?: Prisma.TicketCsatReviewUpdateOneWithoutTicketNestedInput
+  comments?: Prisma.TicketCommentUpdateManyWithoutTicketNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutTicketNestedInput
+}
+
+export type CustomerTicketUncheckedUpdateWithoutB2bOrgInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  trackingCode?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.StringFieldUpdateOperationsInput | string
+  customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  environment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  convertedTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  csatReview?: Prisma.TicketCsatReviewUncheckedUpdateOneWithoutTicketNestedInput
+  comments?: Prisma.TicketCommentUncheckedUpdateManyWithoutTicketNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutTicketNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutTicketNestedInput
+}
+
+export type CustomerTicketUncheckedUpdateManyWithoutB2bOrgInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  trackingCode?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.StringFieldUpdateOperationsInput | string
+  customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerCompany?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  environment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  convertedTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  internalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolutionNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstResponseDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaResolutionDueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaFirstRespondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaPausedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaAccumulatedPauseSec?: Prisma.IntFieldUpdateOperationsInput | number
+  slaWarningSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  slaBreachSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptancePdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  acceptanceSignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  csatRating?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  csatComment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  magicTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1272,11 +2557,13 @@ export type CustomerTicketUncheckedUpdateManyWithoutProjectInput = {
 export type CustomerTicketCountOutputType = {
   comments: number
   attachments: number
+  uploadSessions: number
 }
 
 export type CustomerTicketCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   comments?: boolean | CustomerTicketCountOutputTypeCountCommentsArgs
   attachments?: boolean | CustomerTicketCountOutputTypeCountAttachmentsArgs
+  uploadSessions?: boolean | CustomerTicketCountOutputTypeCountUploadSessionsArgs
 }
 
 /**
@@ -1303,6 +2590,13 @@ export type CustomerTicketCountOutputTypeCountAttachmentsArgs<ExtArgs extends ru
   where?: Prisma.AttachmentWhereInput
 }
 
+/**
+ * CustomerTicketCountOutputType without action
+ */
+export type CustomerTicketCountOutputTypeCountUploadSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UploadSessionWhereInput
+}
+
 
 export type CustomerTicketSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1322,12 +2616,28 @@ export type CustomerTicketSelect<ExtArgs extends runtime.Types.Extensions.Intern
   internalNotes?: boolean
   resolutionNotes?: boolean
   resolvedAt?: boolean
+  slaFirstResponseDueAt?: boolean
+  slaResolutionDueAt?: boolean
+  slaFirstRespondedAt?: boolean
+  slaPausedAt?: boolean
+  slaAccumulatedPauseSec?: boolean
+  slaWarningSentAt?: boolean
+  slaBreachSentAt?: boolean
+  acceptancePdfUrl?: boolean
+  acceptanceSignedAt?: boolean
+  csatRating?: boolean
+  csatComment?: boolean
+  b2bOrgId?: boolean
+  magicTokenHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   project?: boolean | Prisma.CustomerTicket$projectArgs<ExtArgs>
   convertedTask?: boolean | Prisma.CustomerTicket$convertedTaskArgs<ExtArgs>
+  b2bOrg?: boolean | Prisma.CustomerTicket$b2bOrgArgs<ExtArgs>
+  csatReview?: boolean | Prisma.CustomerTicket$csatReviewArgs<ExtArgs>
   comments?: boolean | Prisma.CustomerTicket$commentsArgs<ExtArgs>
   attachments?: boolean | Prisma.CustomerTicket$attachmentsArgs<ExtArgs>
+  uploadSessions?: boolean | Prisma.CustomerTicket$uploadSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerTicketCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["customerTicket"]>
 
@@ -1349,10 +2659,24 @@ export type CustomerTicketSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   internalNotes?: boolean
   resolutionNotes?: boolean
   resolvedAt?: boolean
+  slaFirstResponseDueAt?: boolean
+  slaResolutionDueAt?: boolean
+  slaFirstRespondedAt?: boolean
+  slaPausedAt?: boolean
+  slaAccumulatedPauseSec?: boolean
+  slaWarningSentAt?: boolean
+  slaBreachSentAt?: boolean
+  acceptancePdfUrl?: boolean
+  acceptanceSignedAt?: boolean
+  csatRating?: boolean
+  csatComment?: boolean
+  b2bOrgId?: boolean
+  magicTokenHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   project?: boolean | Prisma.CustomerTicket$projectArgs<ExtArgs>
   convertedTask?: boolean | Prisma.CustomerTicket$convertedTaskArgs<ExtArgs>
+  b2bOrg?: boolean | Prisma.CustomerTicket$b2bOrgArgs<ExtArgs>
 }, ExtArgs["result"]["customerTicket"]>
 
 export type CustomerTicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1373,10 +2697,24 @@ export type CustomerTicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   internalNotes?: boolean
   resolutionNotes?: boolean
   resolvedAt?: boolean
+  slaFirstResponseDueAt?: boolean
+  slaResolutionDueAt?: boolean
+  slaFirstRespondedAt?: boolean
+  slaPausedAt?: boolean
+  slaAccumulatedPauseSec?: boolean
+  slaWarningSentAt?: boolean
+  slaBreachSentAt?: boolean
+  acceptancePdfUrl?: boolean
+  acceptanceSignedAt?: boolean
+  csatRating?: boolean
+  csatComment?: boolean
+  b2bOrgId?: boolean
+  magicTokenHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   project?: boolean | Prisma.CustomerTicket$projectArgs<ExtArgs>
   convertedTask?: boolean | Prisma.CustomerTicket$convertedTaskArgs<ExtArgs>
+  b2bOrg?: boolean | Prisma.CustomerTicket$b2bOrgArgs<ExtArgs>
 }, ExtArgs["result"]["customerTicket"]>
 
 export type CustomerTicketSelectScalar = {
@@ -1397,25 +2735,43 @@ export type CustomerTicketSelectScalar = {
   internalNotes?: boolean
   resolutionNotes?: boolean
   resolvedAt?: boolean
+  slaFirstResponseDueAt?: boolean
+  slaResolutionDueAt?: boolean
+  slaFirstRespondedAt?: boolean
+  slaPausedAt?: boolean
+  slaAccumulatedPauseSec?: boolean
+  slaWarningSentAt?: boolean
+  slaBreachSentAt?: boolean
+  acceptancePdfUrl?: boolean
+  acceptanceSignedAt?: boolean
+  csatRating?: boolean
+  csatComment?: boolean
+  b2bOrgId?: boolean
+  magicTokenHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CustomerTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trackingCode" | "projectId" | "title" | "description" | "type" | "status" | "priority" | "customerName" | "customerEmail" | "customerPhone" | "customerCompany" | "environment" | "convertedTaskId" | "internalNotes" | "resolutionNotes" | "resolvedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["customerTicket"]>
+export type CustomerTicketOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trackingCode" | "projectId" | "title" | "description" | "type" | "status" | "priority" | "customerName" | "customerEmail" | "customerPhone" | "customerCompany" | "environment" | "convertedTaskId" | "internalNotes" | "resolutionNotes" | "resolvedAt" | "slaFirstResponseDueAt" | "slaResolutionDueAt" | "slaFirstRespondedAt" | "slaPausedAt" | "slaAccumulatedPauseSec" | "slaWarningSentAt" | "slaBreachSentAt" | "acceptancePdfUrl" | "acceptanceSignedAt" | "csatRating" | "csatComment" | "b2bOrgId" | "magicTokenHash" | "createdAt" | "updatedAt", ExtArgs["result"]["customerTicket"]>
 export type CustomerTicketInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.CustomerTicket$projectArgs<ExtArgs>
   convertedTask?: boolean | Prisma.CustomerTicket$convertedTaskArgs<ExtArgs>
+  b2bOrg?: boolean | Prisma.CustomerTicket$b2bOrgArgs<ExtArgs>
+  csatReview?: boolean | Prisma.CustomerTicket$csatReviewArgs<ExtArgs>
   comments?: boolean | Prisma.CustomerTicket$commentsArgs<ExtArgs>
   attachments?: boolean | Prisma.CustomerTicket$attachmentsArgs<ExtArgs>
+  uploadSessions?: boolean | Prisma.CustomerTicket$uploadSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerTicketCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CustomerTicketIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.CustomerTicket$projectArgs<ExtArgs>
   convertedTask?: boolean | Prisma.CustomerTicket$convertedTaskArgs<ExtArgs>
+  b2bOrg?: boolean | Prisma.CustomerTicket$b2bOrgArgs<ExtArgs>
 }
 export type CustomerTicketIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.CustomerTicket$projectArgs<ExtArgs>
   convertedTask?: boolean | Prisma.CustomerTicket$convertedTaskArgs<ExtArgs>
+  b2bOrg?: boolean | Prisma.CustomerTicket$b2bOrgArgs<ExtArgs>
 }
 
 export type $CustomerTicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1423,8 +2779,11 @@ export type $CustomerTicketPayload<ExtArgs extends runtime.Types.Extensions.Inte
   objects: {
     project: Prisma.$ProjectPayload<ExtArgs> | null
     convertedTask: Prisma.$TaskPayload<ExtArgs> | null
+    b2bOrg: Prisma.$B2bOrganizationPayload<ExtArgs> | null
+    csatReview: Prisma.$TicketCsatReviewPayload<ExtArgs> | null
     comments: Prisma.$TicketCommentPayload<ExtArgs>[]
     attachments: Prisma.$AttachmentPayload<ExtArgs>[]
+    uploadSessions: Prisma.$UploadSessionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1444,6 +2803,19 @@ export type $CustomerTicketPayload<ExtArgs extends runtime.Types.Extensions.Inte
     internalNotes: string | null
     resolutionNotes: string | null
     resolvedAt: Date | null
+    slaFirstResponseDueAt: Date | null
+    slaResolutionDueAt: Date | null
+    slaFirstRespondedAt: Date | null
+    slaPausedAt: Date | null
+    slaAccumulatedPauseSec: number
+    slaWarningSentAt: Date | null
+    slaBreachSentAt: Date | null
+    acceptancePdfUrl: string | null
+    acceptanceSignedAt: Date | null
+    csatRating: number | null
+    csatComment: string | null
+    b2bOrgId: string | null
+    magicTokenHash: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["customerTicket"]>
@@ -1842,8 +3214,11 @@ export interface Prisma__CustomerTicketClient<T, Null = never, ExtArgs extends r
   readonly [Symbol.toStringTag]: "PrismaPromise"
   project<T extends Prisma.CustomerTicket$projectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerTicket$projectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   convertedTask<T extends Prisma.CustomerTicket$convertedTaskArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerTicket$convertedTaskArgs<ExtArgs>>): Prisma.Prisma__TaskClient<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  b2bOrg<T extends Prisma.CustomerTicket$b2bOrgArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerTicket$b2bOrgArgs<ExtArgs>>): Prisma.Prisma__B2bOrganizationClient<runtime.Types.Result.GetResult<Prisma.$B2bOrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  csatReview<T extends Prisma.CustomerTicket$csatReviewArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerTicket$csatReviewArgs<ExtArgs>>): Prisma.Prisma__TicketCsatReviewClient<runtime.Types.Result.GetResult<Prisma.$TicketCsatReviewPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   comments<T extends Prisma.CustomerTicket$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerTicket$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attachments<T extends Prisma.CustomerTicket$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerTicket$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  uploadSessions<T extends Prisma.CustomerTicket$uploadSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerTicket$uploadSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UploadSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1890,6 +3265,19 @@ export interface CustomerTicketFieldRefs {
   readonly internalNotes: Prisma.FieldRef<"CustomerTicket", 'String'>
   readonly resolutionNotes: Prisma.FieldRef<"CustomerTicket", 'String'>
   readonly resolvedAt: Prisma.FieldRef<"CustomerTicket", 'DateTime'>
+  readonly slaFirstResponseDueAt: Prisma.FieldRef<"CustomerTicket", 'DateTime'>
+  readonly slaResolutionDueAt: Prisma.FieldRef<"CustomerTicket", 'DateTime'>
+  readonly slaFirstRespondedAt: Prisma.FieldRef<"CustomerTicket", 'DateTime'>
+  readonly slaPausedAt: Prisma.FieldRef<"CustomerTicket", 'DateTime'>
+  readonly slaAccumulatedPauseSec: Prisma.FieldRef<"CustomerTicket", 'Int'>
+  readonly slaWarningSentAt: Prisma.FieldRef<"CustomerTicket", 'DateTime'>
+  readonly slaBreachSentAt: Prisma.FieldRef<"CustomerTicket", 'DateTime'>
+  readonly acceptancePdfUrl: Prisma.FieldRef<"CustomerTicket", 'String'>
+  readonly acceptanceSignedAt: Prisma.FieldRef<"CustomerTicket", 'DateTime'>
+  readonly csatRating: Prisma.FieldRef<"CustomerTicket", 'Int'>
+  readonly csatComment: Prisma.FieldRef<"CustomerTicket", 'String'>
+  readonly b2bOrgId: Prisma.FieldRef<"CustomerTicket", 'String'>
+  readonly magicTokenHash: Prisma.FieldRef<"CustomerTicket", 'String'>
   readonly createdAt: Prisma.FieldRef<"CustomerTicket", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CustomerTicket", 'DateTime'>
 }
@@ -2331,6 +3719,44 @@ export type CustomerTicket$convertedTaskArgs<ExtArgs extends runtime.Types.Exten
 }
 
 /**
+ * CustomerTicket.b2bOrg
+ */
+export type CustomerTicket$b2bOrgArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the B2bOrganization
+   */
+  select?: Prisma.B2bOrganizationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the B2bOrganization
+   */
+  omit?: Prisma.B2bOrganizationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.B2bOrganizationInclude<ExtArgs> | null
+  where?: Prisma.B2bOrganizationWhereInput
+}
+
+/**
+ * CustomerTicket.csatReview
+ */
+export type CustomerTicket$csatReviewArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TicketCsatReview
+   */
+  select?: Prisma.TicketCsatReviewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TicketCsatReview
+   */
+  omit?: Prisma.TicketCsatReviewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TicketCsatReviewInclude<ExtArgs> | null
+  where?: Prisma.TicketCsatReviewWhereInput
+}
+
+/**
  * CustomerTicket.comments
  */
 export type CustomerTicket$commentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2376,6 +3802,30 @@ export type CustomerTicket$attachmentsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.AttachmentScalarFieldEnum | Prisma.AttachmentScalarFieldEnum[]
+}
+
+/**
+ * CustomerTicket.uploadSessions
+ */
+export type CustomerTicket$uploadSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UploadSession
+   */
+  select?: Prisma.UploadSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UploadSession
+   */
+  omit?: Prisma.UploadSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UploadSessionInclude<ExtArgs> | null
+  where?: Prisma.UploadSessionWhereInput
+  orderBy?: Prisma.UploadSessionOrderByWithRelationInput | Prisma.UploadSessionOrderByWithRelationInput[]
+  cursor?: Prisma.UploadSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UploadSessionScalarFieldEnum | Prisma.UploadSessionScalarFieldEnum[]
 }
 
 /**

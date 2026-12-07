@@ -5,4 +5,5 @@ export * from "./sync-merge";
 export * from "./search-outbox";
 export * from "./bulk-and-io";
 export * from "./web-push";
+export * from "./wave2-plan06";
 export * from "./openapi-generator";

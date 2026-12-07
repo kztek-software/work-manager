@@ -38,6 +38,16 @@ import {
   WebPushSubscribeResponseSchema,
   WebPushUnsubscribeRequestSchema,
 } from "./web-push";
+import {
+  CustomFieldDefinitionSchema,
+  ExternalMigrationRequestSchema,
+  ProjectDocSchema,
+  RecurringRuleSchema,
+  StartTimerRequestSchema,
+  TimeLogSchema,
+  TimesheetApprovalSchema,
+  WorkflowTemplateSchema,
+} from "./wave2-plan06";
 
 export interface OpenApi31Document {
   openapi: "3.1.0";
@@ -106,6 +116,14 @@ export function buildOpenApi31Document(): OpenApi31Document {
     WebPushSubscribeRequest: toCleanJsonSchema(WebPushSubscribeRequestSchema, "input"),
     WebPushUnsubscribeRequest: toCleanJsonSchema(WebPushUnsubscribeRequestSchema, "input"),
     WebPushSubscribeResponse: toCleanJsonSchema(WebPushSubscribeResponseSchema),
+    TimeLog: toCleanJsonSchema(TimeLogSchema),
+    StartTimerRequest: toCleanJsonSchema(StartTimerRequestSchema, "input"),
+    TimesheetApproval: toCleanJsonSchema(TimesheetApprovalSchema),
+    ProjectDoc: toCleanJsonSchema(ProjectDocSchema),
+    CustomFieldDefinition: toCleanJsonSchema(CustomFieldDefinitionSchema),
+    WorkflowTemplate: toCleanJsonSchema(WorkflowTemplateSchema),
+    RecurringRule: toCleanJsonSchema(RecurringRuleSchema),
+    ExternalMigrationRequest: toCleanJsonSchema(ExternalMigrationRequestSchema, "input"),
   };
 
   return {
@@ -113,7 +131,7 @@ export function buildOpenApi31Document(): OpenApi31Document {
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
     info: {
       title: "KZTEK Work Management — Multi-Surface Backbone API",
-      version: "2.6.0",
+      version: "2.7.0",
       description:
         "Hợp đồng dữ liệu chuẩn OpenAPI 3.1.0 cho Web 60fps Grid, Desktop Workstation (Electron) và C# .NET 8 Avalonia Mobile App: WBS 4 tầng (ltree), Đồ thị phụ thuộc DAG, Field-Level Merge (EC-02), Delta Sync, Tìm kiếm tiếng Việt không dấu và Transactional Outbox.",
     },
@@ -592,6 +610,195 @@ export function buildOpenApi31Document(): OpenApi31Document {
               content: {
                 "application/json": {
                   schema: { $ref: "#/components/schemas/WebPushSubscribeResponse" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/time-logs/start": {
+        post: {
+          operationId: "startSingleSessionTimer",
+          summary: "Bật đồng hồ TimeLog đơn phiên (BR-06, tự chốt phiên cũ & phát SSE TIMER_SWITCHED)",
+          tags: ["TimeLog & Timesheet"],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/StartTimerRequest" },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Phiên TimeLog mới đã được bật",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      timeLog: { $ref: "#/components/schemas/TimeLog" },
+                      stoppedIds: { type: "array", items: { type: "string" } },
+                    },
+                  },
+                },
+              },
+            },
+            "423": {
+              description: "Tuần đã bị khóa sổ Timesheet (BR-07)",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/ApiError" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/timesheets": {
+        get: {
+          operationId: "listWeeklyTimesheets",
+          summary: "Danh sách bảng chấm công tuần (Weekly Timesheet)",
+          tags: ["TimeLog & Timesheet"],
+          responses: {
+            "200": {
+              description: "Danh sách TimesheetApproval",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      timesheets: { type: "array", items: { $ref: "#/components/schemas/TimesheetApproval" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/docs": {
+        get: {
+          operationId: "listProjectDocs",
+          summary: "Danh sách tài liệu tri thức dự án (ProjectDoc + SOP)",
+          tags: ["Project Docs"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": {
+              description: "Danh sách tài liệu dự án",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      docs: { type: "array", items: { $ref: "#/components/schemas/ProjectDoc" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/custom-fields": {
+        get: {
+          operationId: "listProjectCustomFields",
+          summary: "Danh sách định nghĩa trường động JSONB của dự án (EC-12)",
+          tags: ["Custom Fields & Workflows"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": {
+              description: "Danh sách CustomFieldDefinition",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      fields: { type: "array", items: { $ref: "#/components/schemas/CustomFieldDefinition" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/workflows": {
+        get: {
+          operationId: "listProjectWorkflowTemplates",
+          summary: "Danh sách 4 mẫu quy trình ngành chuẩn & quy trình dự án (BR-18)",
+          tags: ["Custom Fields & Workflows"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": {
+              description: "Danh sách WorkflowTemplate",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      templates: { type: "array", items: { $ref: "#/components/schemas/WorkflowTemplate" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/recurring-rules": {
+        get: {
+          operationId: "listProjectRecurringRules",
+          summary: "Danh sách quy tắc công việc lặp lại định kỳ (UTC+7 trừ ngày lễ VN)",
+          tags: ["Recurring & Migration"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": {
+              description: "Danh sách RecurringRule",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      rules: { type: "array", items: { $ref: "#/components/schemas/RecurringRule" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/migrate-external": {
+        post: {
+          operationId: "migrateExternalTasks",
+          summary: "Nhập di trú dữ liệu từ Jira, Trello, Asana sang dự án KZTEK",
+          tags: ["Recurring & Migration"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ExternalMigrationRequest" },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Nhập di trú thành công",
+              content: {
+                "application/json": {
+                  schema: { type: "object" },
                 },
               },
             },

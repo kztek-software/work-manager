@@ -31,6 +31,7 @@ export type ProjectMinAggregateOutputType = {
   description: string | null
   status: string | null
   ownerId: string | null
+  workflowTemplateId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -42,6 +43,7 @@ export type ProjectMaxAggregateOutputType = {
   description: string | null
   status: string | null
   ownerId: string | null
+  workflowTemplateId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,6 +55,7 @@ export type ProjectCountAggregateOutputType = {
   description: number
   status: number
   ownerId: number
+  workflowTemplateId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -66,6 +69,7 @@ export type ProjectMinAggregateInputType = {
   description?: true
   status?: true
   ownerId?: true
+  workflowTemplateId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -77,6 +81,7 @@ export type ProjectMaxAggregateInputType = {
   description?: true
   status?: true
   ownerId?: true
+  workflowTemplateId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -88,6 +93,7 @@ export type ProjectCountAggregateInputType = {
   description?: true
   status?: true
   ownerId?: true
+  workflowTemplateId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -172,6 +178,7 @@ export type ProjectGroupByOutputType = {
   description: string | null
   status: string
   ownerId: string
+  workflowTemplateId: string | null
   createdAt: Date
   updatedAt: Date
   _count: ProjectCountAggregateOutputType | null
@@ -204,9 +211,11 @@ export type ProjectWhereInput = {
   description?: Prisma.StringNullableFilter<"Project"> | string | null
   status?: Prisma.StringFilter<"Project"> | string
   ownerId?: Prisma.StringFilter<"Project"> | string
+  workflowTemplateId?: Prisma.StringNullableFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  workflowTemplate?: Prisma.XOR<Prisma.WorkflowTemplateNullableScalarRelationFilter, Prisma.WorkflowTemplateWhereInput> | null
   members?: Prisma.ProjectMemberListRelationFilter
   sprints?: Prisma.SprintListRelationFilter
   tasks?: Prisma.TaskListRelationFilter
@@ -215,6 +224,15 @@ export type ProjectWhereInput = {
   attachments?: Prisma.AttachmentListRelationFilter
   taskDependencies?: Prisma.TaskDependencyListRelationFilter
   syncTombstones?: Prisma.SyncTombstoneListRelationFilter
+  timeLogs?: Prisma.TimeLogListRelationFilter
+  timesheetApprovals?: Prisma.TimesheetApprovalListRelationFilter
+  docs?: Prisma.ProjectDocListRelationFilter
+  docTaskLinks?: Prisma.DocTaskLinkListRelationFilter
+  recurringRules?: Prisma.RecurringRuleListRelationFilter
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionListRelationFilter
+  workflowTemplates?: Prisma.WorkflowTemplateListRelationFilter
+  workingCalendars?: Prisma.WorkingCalendarListRelationFilter
+  uploadSessions?: Prisma.UploadSessionListRelationFilter
 }
 
 export type ProjectOrderByWithRelationInput = {
@@ -224,9 +242,11 @@ export type ProjectOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  workflowTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
+  workflowTemplate?: Prisma.WorkflowTemplateOrderByWithRelationInput
   members?: Prisma.ProjectMemberOrderByRelationAggregateInput
   sprints?: Prisma.SprintOrderByRelationAggregateInput
   tasks?: Prisma.TaskOrderByRelationAggregateInput
@@ -235,6 +255,15 @@ export type ProjectOrderByWithRelationInput = {
   attachments?: Prisma.AttachmentOrderByRelationAggregateInput
   taskDependencies?: Prisma.TaskDependencyOrderByRelationAggregateInput
   syncTombstones?: Prisma.SyncTombstoneOrderByRelationAggregateInput
+  timeLogs?: Prisma.TimeLogOrderByRelationAggregateInput
+  timesheetApprovals?: Prisma.TimesheetApprovalOrderByRelationAggregateInput
+  docs?: Prisma.ProjectDocOrderByRelationAggregateInput
+  docTaskLinks?: Prisma.DocTaskLinkOrderByRelationAggregateInput
+  recurringRules?: Prisma.RecurringRuleOrderByRelationAggregateInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionOrderByRelationAggregateInput
+  workflowTemplates?: Prisma.WorkflowTemplateOrderByRelationAggregateInput
+  workingCalendars?: Prisma.WorkingCalendarOrderByRelationAggregateInput
+  uploadSessions?: Prisma.UploadSessionOrderByRelationAggregateInput
 }
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -247,9 +276,11 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Project"> | string | null
   status?: Prisma.StringFilter<"Project"> | string
   ownerId?: Prisma.StringFilter<"Project"> | string
+  workflowTemplateId?: Prisma.StringNullableFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  workflowTemplate?: Prisma.XOR<Prisma.WorkflowTemplateNullableScalarRelationFilter, Prisma.WorkflowTemplateWhereInput> | null
   members?: Prisma.ProjectMemberListRelationFilter
   sprints?: Prisma.SprintListRelationFilter
   tasks?: Prisma.TaskListRelationFilter
@@ -258,6 +289,15 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   attachments?: Prisma.AttachmentListRelationFilter
   taskDependencies?: Prisma.TaskDependencyListRelationFilter
   syncTombstones?: Prisma.SyncTombstoneListRelationFilter
+  timeLogs?: Prisma.TimeLogListRelationFilter
+  timesheetApprovals?: Prisma.TimesheetApprovalListRelationFilter
+  docs?: Prisma.ProjectDocListRelationFilter
+  docTaskLinks?: Prisma.DocTaskLinkListRelationFilter
+  recurringRules?: Prisma.RecurringRuleListRelationFilter
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionListRelationFilter
+  workflowTemplates?: Prisma.WorkflowTemplateListRelationFilter
+  workingCalendars?: Prisma.WorkingCalendarListRelationFilter
+  uploadSessions?: Prisma.UploadSessionListRelationFilter
 }, "id" | "key">
 
 export type ProjectOrderByWithAggregationInput = {
@@ -267,6 +307,7 @@ export type ProjectOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  workflowTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProjectCountOrderByAggregateInput
@@ -284,6 +325,7 @@ export type ProjectScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Project"> | string
   ownerId?: Prisma.StringWithAggregatesFilter<"Project"> | string
+  workflowTemplateId?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
 }
@@ -297,6 +339,7 @@ export type ProjectCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -305,6 +348,15 @@ export type ProjectCreateInput = {
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateInput = {
@@ -314,6 +366,7 @@ export type ProjectUncheckedCreateInput = {
   description?: string | null
   status?: string
   ownerId: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -324,6 +377,15 @@ export type ProjectUncheckedCreateInput = {
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUpdateInput = {
@@ -335,6 +397,7 @@ export type ProjectUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -343,6 +406,15 @@ export type ProjectUpdateInput = {
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateInput = {
@@ -352,6 +424,7 @@ export type ProjectUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -362,6 +435,15 @@ export type ProjectUncheckedUpdateInput = {
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyInput = {
@@ -371,6 +453,7 @@ export type ProjectCreateManyInput = {
   description?: string | null
   status?: string
   ownerId: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -392,6 +475,7 @@ export type ProjectUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -413,6 +497,7 @@ export type ProjectCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  workflowTemplateId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -424,6 +509,7 @@ export type ProjectMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  workflowTemplateId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -435,6 +521,7 @@ export type ProjectMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
+  workflowTemplateId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -607,6 +694,182 @@ export type ProjectUpdateOneWithoutAttachmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.ProjectUpdateWithoutAttachmentsInput>, Prisma.ProjectUncheckedUpdateWithoutAttachmentsInput>
 }
 
+export type ProjectCreateNestedOneWithoutTimesheetApprovalsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutTimesheetApprovalsInput, Prisma.ProjectUncheckedCreateWithoutTimesheetApprovalsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutTimesheetApprovalsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneWithoutTimesheetApprovalsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutTimesheetApprovalsInput, Prisma.ProjectUncheckedCreateWithoutTimesheetApprovalsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutTimesheetApprovalsInput
+  upsert?: Prisma.ProjectUpsertWithoutTimesheetApprovalsInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutTimesheetApprovalsInput, Prisma.ProjectUpdateWithoutTimesheetApprovalsInput>, Prisma.ProjectUncheckedUpdateWithoutTimesheetApprovalsInput>
+}
+
+export type ProjectCreateNestedOneWithoutTimeLogsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutTimeLogsInput, Prisma.ProjectUncheckedCreateWithoutTimeLogsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutTimeLogsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutTimeLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutTimeLogsInput, Prisma.ProjectUncheckedCreateWithoutTimeLogsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutTimeLogsInput
+  upsert?: Prisma.ProjectUpsertWithoutTimeLogsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutTimeLogsInput, Prisma.ProjectUpdateWithoutTimeLogsInput>, Prisma.ProjectUncheckedUpdateWithoutTimeLogsInput>
+}
+
+export type ProjectCreateNestedOneWithoutDocsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutDocsInput, Prisma.ProjectUncheckedCreateWithoutDocsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutDocsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutDocsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutDocsInput, Prisma.ProjectUncheckedCreateWithoutDocsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutDocsInput
+  upsert?: Prisma.ProjectUpsertWithoutDocsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutDocsInput, Prisma.ProjectUpdateWithoutDocsInput>, Prisma.ProjectUncheckedUpdateWithoutDocsInput>
+}
+
+export type ProjectCreateNestedOneWithoutDocTaskLinksInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutDocTaskLinksInput, Prisma.ProjectUncheckedCreateWithoutDocTaskLinksInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutDocTaskLinksInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutDocTaskLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutDocTaskLinksInput, Prisma.ProjectUncheckedCreateWithoutDocTaskLinksInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutDocTaskLinksInput
+  upsert?: Prisma.ProjectUpsertWithoutDocTaskLinksInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutDocTaskLinksInput, Prisma.ProjectUpdateWithoutDocTaskLinksInput>, Prisma.ProjectUncheckedUpdateWithoutDocTaskLinksInput>
+}
+
+export type ProjectCreateNestedOneWithoutRecurringRulesInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutRecurringRulesInput, Prisma.ProjectUncheckedCreateWithoutRecurringRulesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutRecurringRulesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutRecurringRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutRecurringRulesInput, Prisma.ProjectUncheckedCreateWithoutRecurringRulesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutRecurringRulesInput
+  upsert?: Prisma.ProjectUpsertWithoutRecurringRulesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutRecurringRulesInput, Prisma.ProjectUpdateWithoutRecurringRulesInput>, Prisma.ProjectUncheckedUpdateWithoutRecurringRulesInput>
+}
+
+export type ProjectCreateNestedOneWithoutCustomFieldDefinitionsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutCustomFieldDefinitionsInput, Prisma.ProjectUncheckedCreateWithoutCustomFieldDefinitionsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutCustomFieldDefinitionsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutCustomFieldDefinitionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutCustomFieldDefinitionsInput, Prisma.ProjectUncheckedCreateWithoutCustomFieldDefinitionsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutCustomFieldDefinitionsInput
+  upsert?: Prisma.ProjectUpsertWithoutCustomFieldDefinitionsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutCustomFieldDefinitionsInput, Prisma.ProjectUpdateWithoutCustomFieldDefinitionsInput>, Prisma.ProjectUncheckedUpdateWithoutCustomFieldDefinitionsInput>
+}
+
+export type ProjectCreateNestedOneWithoutWorkflowTemplatesInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutWorkflowTemplatesInput, Prisma.ProjectUncheckedCreateWithoutWorkflowTemplatesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutWorkflowTemplatesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectCreateNestedManyWithoutWorkflowTemplateInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutWorkflowTemplateInput, Prisma.ProjectUncheckedCreateWithoutWorkflowTemplateInput> | Prisma.ProjectCreateWithoutWorkflowTemplateInput[] | Prisma.ProjectUncheckedCreateWithoutWorkflowTemplateInput[]
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutWorkflowTemplateInput | Prisma.ProjectCreateOrConnectWithoutWorkflowTemplateInput[]
+  createMany?: Prisma.ProjectCreateManyWorkflowTemplateInputEnvelope
+  connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+}
+
+export type ProjectUncheckedCreateNestedManyWithoutWorkflowTemplateInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutWorkflowTemplateInput, Prisma.ProjectUncheckedCreateWithoutWorkflowTemplateInput> | Prisma.ProjectCreateWithoutWorkflowTemplateInput[] | Prisma.ProjectUncheckedCreateWithoutWorkflowTemplateInput[]
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutWorkflowTemplateInput | Prisma.ProjectCreateOrConnectWithoutWorkflowTemplateInput[]
+  createMany?: Prisma.ProjectCreateManyWorkflowTemplateInputEnvelope
+  connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+}
+
+export type ProjectUpdateOneWithoutWorkflowTemplatesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutWorkflowTemplatesInput, Prisma.ProjectUncheckedCreateWithoutWorkflowTemplatesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutWorkflowTemplatesInput
+  upsert?: Prisma.ProjectUpsertWithoutWorkflowTemplatesInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutWorkflowTemplatesInput, Prisma.ProjectUpdateWithoutWorkflowTemplatesInput>, Prisma.ProjectUncheckedUpdateWithoutWorkflowTemplatesInput>
+}
+
+export type ProjectUpdateManyWithoutWorkflowTemplateNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutWorkflowTemplateInput, Prisma.ProjectUncheckedCreateWithoutWorkflowTemplateInput> | Prisma.ProjectCreateWithoutWorkflowTemplateInput[] | Prisma.ProjectUncheckedCreateWithoutWorkflowTemplateInput[]
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutWorkflowTemplateInput | Prisma.ProjectCreateOrConnectWithoutWorkflowTemplateInput[]
+  upsert?: Prisma.ProjectUpsertWithWhereUniqueWithoutWorkflowTemplateInput | Prisma.ProjectUpsertWithWhereUniqueWithoutWorkflowTemplateInput[]
+  createMany?: Prisma.ProjectCreateManyWorkflowTemplateInputEnvelope
+  set?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  disconnect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  delete?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  update?: Prisma.ProjectUpdateWithWhereUniqueWithoutWorkflowTemplateInput | Prisma.ProjectUpdateWithWhereUniqueWithoutWorkflowTemplateInput[]
+  updateMany?: Prisma.ProjectUpdateManyWithWhereWithoutWorkflowTemplateInput | Prisma.ProjectUpdateManyWithWhereWithoutWorkflowTemplateInput[]
+  deleteMany?: Prisma.ProjectScalarWhereInput | Prisma.ProjectScalarWhereInput[]
+}
+
+export type ProjectUncheckedUpdateManyWithoutWorkflowTemplateNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutWorkflowTemplateInput, Prisma.ProjectUncheckedCreateWithoutWorkflowTemplateInput> | Prisma.ProjectCreateWithoutWorkflowTemplateInput[] | Prisma.ProjectUncheckedCreateWithoutWorkflowTemplateInput[]
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutWorkflowTemplateInput | Prisma.ProjectCreateOrConnectWithoutWorkflowTemplateInput[]
+  upsert?: Prisma.ProjectUpsertWithWhereUniqueWithoutWorkflowTemplateInput | Prisma.ProjectUpsertWithWhereUniqueWithoutWorkflowTemplateInput[]
+  createMany?: Prisma.ProjectCreateManyWorkflowTemplateInputEnvelope
+  set?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  disconnect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  delete?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  connect?: Prisma.ProjectWhereUniqueInput | Prisma.ProjectWhereUniqueInput[]
+  update?: Prisma.ProjectUpdateWithWhereUniqueWithoutWorkflowTemplateInput | Prisma.ProjectUpdateWithWhereUniqueWithoutWorkflowTemplateInput[]
+  updateMany?: Prisma.ProjectUpdateManyWithWhereWithoutWorkflowTemplateInput | Prisma.ProjectUpdateManyWithWhereWithoutWorkflowTemplateInput[]
+  deleteMany?: Prisma.ProjectScalarWhereInput | Prisma.ProjectScalarWhereInput[]
+}
+
+export type ProjectCreateNestedOneWithoutWorkingCalendarsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutWorkingCalendarsInput, Prisma.ProjectUncheckedCreateWithoutWorkingCalendarsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutWorkingCalendarsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneWithoutWorkingCalendarsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutWorkingCalendarsInput, Prisma.ProjectUncheckedCreateWithoutWorkingCalendarsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutWorkingCalendarsInput
+  upsert?: Prisma.ProjectUpsertWithoutWorkingCalendarsInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutWorkingCalendarsInput, Prisma.ProjectUpdateWithoutWorkingCalendarsInput>, Prisma.ProjectUncheckedUpdateWithoutWorkingCalendarsInput>
+}
+
+export type ProjectCreateNestedOneWithoutUploadSessionsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutUploadSessionsInput, Prisma.ProjectUncheckedCreateWithoutUploadSessionsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutUploadSessionsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneWithoutUploadSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutUploadSessionsInput, Prisma.ProjectUncheckedCreateWithoutUploadSessionsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutUploadSessionsInput
+  upsert?: Prisma.ProjectUpsertWithoutUploadSessionsInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutUploadSessionsInput, Prisma.ProjectUpdateWithoutUploadSessionsInput>, Prisma.ProjectUncheckedUpdateWithoutUploadSessionsInput>
+}
+
 export type ProjectCreateWithoutOwnerInput = {
   id?: string
   name: string
@@ -615,6 +878,7 @@ export type ProjectCreateWithoutOwnerInput = {
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -623,6 +887,15 @@ export type ProjectCreateWithoutOwnerInput = {
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutOwnerInput = {
@@ -631,6 +904,7 @@ export type ProjectUncheckedCreateWithoutOwnerInput = {
   key: string
   description?: string | null
   status?: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -641,6 +915,15 @@ export type ProjectUncheckedCreateWithoutOwnerInput = {
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutOwnerInput = {
@@ -679,6 +962,7 @@ export type ProjectScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Project"> | string | null
   status?: Prisma.StringFilter<"Project"> | string
   ownerId?: Prisma.StringFilter<"Project"> | string
+  workflowTemplateId?: Prisma.StringNullableFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
 }
@@ -692,6 +976,7 @@ export type ProjectCreateWithoutMembersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
   sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
@@ -699,6 +984,15 @@ export type ProjectCreateWithoutMembersInput = {
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutMembersInput = {
@@ -708,6 +1002,7 @@ export type ProjectUncheckedCreateWithoutMembersInput = {
   description?: string | null
   status?: string
   ownerId: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
@@ -717,6 +1012,15 @@ export type ProjectUncheckedCreateWithoutMembersInput = {
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutMembersInput = {
@@ -744,6 +1048,7 @@ export type ProjectUpdateWithoutMembersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
   sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
@@ -751,6 +1056,15 @@ export type ProjectUpdateWithoutMembersInput = {
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMembersInput = {
@@ -760,6 +1074,7 @@ export type ProjectUncheckedUpdateWithoutMembersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
@@ -769,6 +1084,15 @@ export type ProjectUncheckedUpdateWithoutMembersInput = {
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutSprintsInput = {
@@ -780,6 +1104,7 @@ export type ProjectCreateWithoutSprintsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
   labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
@@ -787,6 +1112,15 @@ export type ProjectCreateWithoutSprintsInput = {
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutSprintsInput = {
@@ -796,6 +1130,7 @@ export type ProjectUncheckedCreateWithoutSprintsInput = {
   description?: string | null
   status?: string
   ownerId: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -805,6 +1140,15 @@ export type ProjectUncheckedCreateWithoutSprintsInput = {
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutSprintsInput = {
@@ -832,6 +1176,7 @@ export type ProjectUpdateWithoutSprintsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
   labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
@@ -839,6 +1184,15 @@ export type ProjectUpdateWithoutSprintsInput = {
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutSprintsInput = {
@@ -848,6 +1202,7 @@ export type ProjectUncheckedUpdateWithoutSprintsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -857,6 +1212,15 @@ export type ProjectUncheckedUpdateWithoutSprintsInput = {
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTasksInput = {
@@ -868,6 +1232,7 @@ export type ProjectCreateWithoutTasksInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
   labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
@@ -875,6 +1240,15 @@ export type ProjectCreateWithoutTasksInput = {
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTasksInput = {
@@ -884,6 +1258,7 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
   description?: string | null
   status?: string
   ownerId: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -893,6 +1268,15 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTasksInput = {
@@ -920,6 +1304,7 @@ export type ProjectUpdateWithoutTasksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
   labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
@@ -927,6 +1312,15 @@ export type ProjectUpdateWithoutTasksInput = {
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTasksInput = {
@@ -936,6 +1330,7 @@ export type ProjectUncheckedUpdateWithoutTasksInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -945,6 +1340,15 @@ export type ProjectUncheckedUpdateWithoutTasksInput = {
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutLabelsInput = {
@@ -956,6 +1360,7 @@ export type ProjectCreateWithoutLabelsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -963,6 +1368,15 @@ export type ProjectCreateWithoutLabelsInput = {
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutLabelsInput = {
@@ -972,6 +1386,7 @@ export type ProjectUncheckedCreateWithoutLabelsInput = {
   description?: string | null
   status?: string
   ownerId: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -981,6 +1396,15 @@ export type ProjectUncheckedCreateWithoutLabelsInput = {
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutLabelsInput = {
@@ -1008,6 +1432,7 @@ export type ProjectUpdateWithoutLabelsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1015,6 +1440,15 @@ export type ProjectUpdateWithoutLabelsInput = {
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutLabelsInput = {
@@ -1024,6 +1458,7 @@ export type ProjectUncheckedUpdateWithoutLabelsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1033,6 +1468,15 @@ export type ProjectUncheckedUpdateWithoutLabelsInput = {
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTaskDependenciesInput = {
@@ -1044,6 +1488,7 @@ export type ProjectCreateWithoutTaskDependenciesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -1051,6 +1496,15 @@ export type ProjectCreateWithoutTaskDependenciesInput = {
   customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTaskDependenciesInput = {
@@ -1060,6 +1514,7 @@ export type ProjectUncheckedCreateWithoutTaskDependenciesInput = {
   description?: string | null
   status?: string
   ownerId: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1069,6 +1524,15 @@ export type ProjectUncheckedCreateWithoutTaskDependenciesInput = {
   customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTaskDependenciesInput = {
@@ -1096,6 +1560,7 @@ export type ProjectUpdateWithoutTaskDependenciesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1103,6 +1568,15 @@ export type ProjectUpdateWithoutTaskDependenciesInput = {
   customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTaskDependenciesInput = {
@@ -1112,6 +1586,7 @@ export type ProjectUncheckedUpdateWithoutTaskDependenciesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1121,6 +1596,15 @@ export type ProjectUncheckedUpdateWithoutTaskDependenciesInput = {
   customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutSyncTombstonesInput = {
@@ -1132,6 +1616,7 @@ export type ProjectCreateWithoutSyncTombstonesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -1139,6 +1624,15 @@ export type ProjectCreateWithoutSyncTombstonesInput = {
   customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutSyncTombstonesInput = {
@@ -1148,6 +1642,7 @@ export type ProjectUncheckedCreateWithoutSyncTombstonesInput = {
   description?: string | null
   status?: string
   ownerId: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1157,6 +1652,15 @@ export type ProjectUncheckedCreateWithoutSyncTombstonesInput = {
   customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutSyncTombstonesInput = {
@@ -1184,6 +1688,7 @@ export type ProjectUpdateWithoutSyncTombstonesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1191,6 +1696,15 @@ export type ProjectUpdateWithoutSyncTombstonesInput = {
   customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutSyncTombstonesInput = {
@@ -1200,6 +1714,7 @@ export type ProjectUncheckedUpdateWithoutSyncTombstonesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1209,6 +1724,15 @@ export type ProjectUncheckedUpdateWithoutSyncTombstonesInput = {
   customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutCustomerTicketsInput = {
@@ -1220,6 +1744,7 @@ export type ProjectCreateWithoutCustomerTicketsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -1227,6 +1752,15 @@ export type ProjectCreateWithoutCustomerTicketsInput = {
   attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutCustomerTicketsInput = {
@@ -1236,6 +1770,7 @@ export type ProjectUncheckedCreateWithoutCustomerTicketsInput = {
   description?: string | null
   status?: string
   ownerId: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1245,6 +1780,15 @@ export type ProjectUncheckedCreateWithoutCustomerTicketsInput = {
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutCustomerTicketsInput = {
@@ -1272,6 +1816,7 @@ export type ProjectUpdateWithoutCustomerTicketsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1279,6 +1824,15 @@ export type ProjectUpdateWithoutCustomerTicketsInput = {
   attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutCustomerTicketsInput = {
@@ -1288,6 +1842,7 @@ export type ProjectUncheckedUpdateWithoutCustomerTicketsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1297,6 +1852,15 @@ export type ProjectUncheckedUpdateWithoutCustomerTicketsInput = {
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutAttachmentsInput = {
@@ -1308,6 +1872,7 @@ export type ProjectCreateWithoutAttachmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
   sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
   tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
@@ -1315,6 +1880,15 @@ export type ProjectCreateWithoutAttachmentsInput = {
   customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutAttachmentsInput = {
@@ -1324,6 +1898,7 @@ export type ProjectUncheckedCreateWithoutAttachmentsInput = {
   description?: string | null
   status?: string
   ownerId: string
+  workflowTemplateId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1333,6 +1908,15 @@ export type ProjectUncheckedCreateWithoutAttachmentsInput = {
   customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
   taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutAttachmentsInput = {
@@ -1360,6 +1944,7 @@ export type ProjectUpdateWithoutAttachmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
   sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
@@ -1367,9 +1952,1397 @@ export type ProjectUpdateWithoutAttachmentsInput = {
   customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutTimesheetApprovalsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutTimesheetApprovalsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutTimesheetApprovalsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutTimesheetApprovalsInput, Prisma.ProjectUncheckedCreateWithoutTimesheetApprovalsInput>
+}
+
+export type ProjectUpsertWithoutTimesheetApprovalsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutTimesheetApprovalsInput, Prisma.ProjectUncheckedUpdateWithoutTimesheetApprovalsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutTimesheetApprovalsInput, Prisma.ProjectUncheckedCreateWithoutTimesheetApprovalsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutTimesheetApprovalsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutTimesheetApprovalsInput, Prisma.ProjectUncheckedUpdateWithoutTimesheetApprovalsInput>
+}
+
+export type ProjectUpdateWithoutTimesheetApprovalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutTimesheetApprovalsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutTimeLogsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutTimeLogsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutTimeLogsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutTimeLogsInput, Prisma.ProjectUncheckedCreateWithoutTimeLogsInput>
+}
+
+export type ProjectUpsertWithoutTimeLogsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutTimeLogsInput, Prisma.ProjectUncheckedUpdateWithoutTimeLogsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutTimeLogsInput, Prisma.ProjectUncheckedCreateWithoutTimeLogsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutTimeLogsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutTimeLogsInput, Prisma.ProjectUncheckedUpdateWithoutTimeLogsInput>
+}
+
+export type ProjectUpdateWithoutTimeLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutTimeLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutDocsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutDocsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutDocsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutDocsInput, Prisma.ProjectUncheckedCreateWithoutDocsInput>
+}
+
+export type ProjectUpsertWithoutDocsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutDocsInput, Prisma.ProjectUncheckedUpdateWithoutDocsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutDocsInput, Prisma.ProjectUncheckedCreateWithoutDocsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutDocsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutDocsInput, Prisma.ProjectUncheckedUpdateWithoutDocsInput>
+}
+
+export type ProjectUpdateWithoutDocsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutDocsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutDocTaskLinksInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutDocTaskLinksInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutDocTaskLinksInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutDocTaskLinksInput, Prisma.ProjectUncheckedCreateWithoutDocTaskLinksInput>
+}
+
+export type ProjectUpsertWithoutDocTaskLinksInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutDocTaskLinksInput, Prisma.ProjectUncheckedUpdateWithoutDocTaskLinksInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutDocTaskLinksInput, Prisma.ProjectUncheckedCreateWithoutDocTaskLinksInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutDocTaskLinksInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutDocTaskLinksInput, Prisma.ProjectUncheckedUpdateWithoutDocTaskLinksInput>
+}
+
+export type ProjectUpdateWithoutDocTaskLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutDocTaskLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutRecurringRulesInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutRecurringRulesInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutRecurringRulesInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutRecurringRulesInput, Prisma.ProjectUncheckedCreateWithoutRecurringRulesInput>
+}
+
+export type ProjectUpsertWithoutRecurringRulesInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutRecurringRulesInput, Prisma.ProjectUncheckedUpdateWithoutRecurringRulesInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutRecurringRulesInput, Prisma.ProjectUncheckedCreateWithoutRecurringRulesInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutRecurringRulesInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutRecurringRulesInput, Prisma.ProjectUncheckedUpdateWithoutRecurringRulesInput>
+}
+
+export type ProjectUpdateWithoutRecurringRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutRecurringRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutCustomFieldDefinitionsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutCustomFieldDefinitionsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutCustomFieldDefinitionsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutCustomFieldDefinitionsInput, Prisma.ProjectUncheckedCreateWithoutCustomFieldDefinitionsInput>
+}
+
+export type ProjectUpsertWithoutCustomFieldDefinitionsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutCustomFieldDefinitionsInput, Prisma.ProjectUncheckedUpdateWithoutCustomFieldDefinitionsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutCustomFieldDefinitionsInput, Prisma.ProjectUncheckedCreateWithoutCustomFieldDefinitionsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutCustomFieldDefinitionsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutCustomFieldDefinitionsInput, Prisma.ProjectUncheckedUpdateWithoutCustomFieldDefinitionsInput>
+}
+
+export type ProjectUpdateWithoutCustomFieldDefinitionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutCustomFieldDefinitionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutWorkflowTemplatesInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutWorkflowTemplatesInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutWorkflowTemplatesInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutWorkflowTemplatesInput, Prisma.ProjectUncheckedCreateWithoutWorkflowTemplatesInput>
+}
+
+export type ProjectCreateWithoutWorkflowTemplateInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutWorkflowTemplateInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutWorkflowTemplateInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutWorkflowTemplateInput, Prisma.ProjectUncheckedCreateWithoutWorkflowTemplateInput>
+}
+
+export type ProjectCreateManyWorkflowTemplateInputEnvelope = {
+  data: Prisma.ProjectCreateManyWorkflowTemplateInput | Prisma.ProjectCreateManyWorkflowTemplateInput[]
+  skipDuplicates?: boolean
+}
+
+export type ProjectUpsertWithoutWorkflowTemplatesInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutWorkflowTemplatesInput, Prisma.ProjectUncheckedUpdateWithoutWorkflowTemplatesInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutWorkflowTemplatesInput, Prisma.ProjectUncheckedCreateWithoutWorkflowTemplatesInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutWorkflowTemplatesInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutWorkflowTemplatesInput, Prisma.ProjectUncheckedUpdateWithoutWorkflowTemplatesInput>
+}
+
+export type ProjectUpdateWithoutWorkflowTemplatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutWorkflowTemplatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUpsertWithWhereUniqueWithoutWorkflowTemplateInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutWorkflowTemplateInput, Prisma.ProjectUncheckedUpdateWithoutWorkflowTemplateInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutWorkflowTemplateInput, Prisma.ProjectUncheckedCreateWithoutWorkflowTemplateInput>
+}
+
+export type ProjectUpdateWithWhereUniqueWithoutWorkflowTemplateInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutWorkflowTemplateInput, Prisma.ProjectUncheckedUpdateWithoutWorkflowTemplateInput>
+}
+
+export type ProjectUpdateManyWithWhereWithoutWorkflowTemplateInput = {
+  where: Prisma.ProjectScalarWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateManyMutationInput, Prisma.ProjectUncheckedUpdateManyWithoutWorkflowTemplateInput>
+}
+
+export type ProjectCreateWithoutWorkingCalendarsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutWorkingCalendarsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutWorkingCalendarsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutWorkingCalendarsInput, Prisma.ProjectUncheckedCreateWithoutWorkingCalendarsInput>
+}
+
+export type ProjectUpsertWithoutWorkingCalendarsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutWorkingCalendarsInput, Prisma.ProjectUncheckedUpdateWithoutWorkingCalendarsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutWorkingCalendarsInput, Prisma.ProjectUncheckedCreateWithoutWorkingCalendarsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutWorkingCalendarsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutWorkingCalendarsInput, Prisma.ProjectUncheckedUpdateWithoutWorkingCalendarsInput>
+}
+
+export type ProjectUpdateWithoutWorkingCalendarsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutWorkingCalendarsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutUploadSessionsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutUploadSessionsInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutUploadSessionsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutUploadSessionsInput, Prisma.ProjectUncheckedCreateWithoutUploadSessionsInput>
+}
+
+export type ProjectUpsertWithoutUploadSessionsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutUploadSessionsInput, Prisma.ProjectUncheckedUpdateWithoutUploadSessionsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutUploadSessionsInput, Prisma.ProjectUncheckedCreateWithoutUploadSessionsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutUploadSessionsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutUploadSessionsInput, Prisma.ProjectUncheckedUpdateWithoutUploadSessionsInput>
+}
+
+export type ProjectUpdateWithoutUploadSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutUploadSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateManyOwnerInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  workflowTemplateId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProjectUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ProjectCreateManyWorkflowTemplateInput = {
+  id?: string
+  name: string
+  key: string
+  description?: string | null
+  status?: string
+  ownerId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProjectUpdateWithoutWorkflowTemplateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutWorkflowTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1383,62 +3356,27 @@ export type ProjectUncheckedUpdateWithoutAttachmentsInput = {
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
   labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
   customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
-  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
-  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
-}
-
-export type ProjectCreateManyOwnerInput = {
-  id?: string
-  name: string
-  key: string
-  description?: string | null
-  status?: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type ProjectUpdateWithoutOwnerInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  key?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
-  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
-  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
-  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
-  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
-  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
-  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
-  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
-}
-
-export type ProjectUncheckedUpdateWithoutOwnerInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  key?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
-  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
-  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
-  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
-  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
   taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
   syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
 }
 
-export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
+export type ProjectUncheckedUpdateManyWithoutWorkflowTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1457,6 +3395,15 @@ export type ProjectCountOutputType = {
   attachments: number
   taskDependencies: number
   syncTombstones: number
+  timeLogs: number
+  timesheetApprovals: number
+  docs: number
+  docTaskLinks: number
+  recurringRules: number
+  customFieldDefinitions: number
+  workflowTemplates: number
+  workingCalendars: number
+  uploadSessions: number
 }
 
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1468,6 +3415,15 @@ export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   attachments?: boolean | ProjectCountOutputTypeCountAttachmentsArgs
   taskDependencies?: boolean | ProjectCountOutputTypeCountTaskDependenciesArgs
   syncTombstones?: boolean | ProjectCountOutputTypeCountSyncTombstonesArgs
+  timeLogs?: boolean | ProjectCountOutputTypeCountTimeLogsArgs
+  timesheetApprovals?: boolean | ProjectCountOutputTypeCountTimesheetApprovalsArgs
+  docs?: boolean | ProjectCountOutputTypeCountDocsArgs
+  docTaskLinks?: boolean | ProjectCountOutputTypeCountDocTaskLinksArgs
+  recurringRules?: boolean | ProjectCountOutputTypeCountRecurringRulesArgs
+  customFieldDefinitions?: boolean | ProjectCountOutputTypeCountCustomFieldDefinitionsArgs
+  workflowTemplates?: boolean | ProjectCountOutputTypeCountWorkflowTemplatesArgs
+  workingCalendars?: boolean | ProjectCountOutputTypeCountWorkingCalendarsArgs
+  uploadSessions?: boolean | ProjectCountOutputTypeCountUploadSessionsArgs
 }
 
 /**
@@ -1536,6 +3492,69 @@ export type ProjectCountOutputTypeCountSyncTombstonesArgs<ExtArgs extends runtim
   where?: Prisma.SyncTombstoneWhereInput
 }
 
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountTimeLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TimeLogWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountTimesheetApprovalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TimesheetApprovalWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountDocsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProjectDocWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountDocTaskLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocTaskLinkWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountRecurringRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RecurringRuleWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountCustomFieldDefinitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomFieldDefinitionWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountWorkflowTemplatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkflowTemplateWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountWorkingCalendarsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WorkingCalendarWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountUploadSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UploadSessionWhereInput
+}
+
 
 export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1544,9 +3563,11 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   description?: boolean
   status?: boolean
   ownerId?: boolean
+  workflowTemplateId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  workflowTemplate?: boolean | Prisma.Project$workflowTemplateArgs<ExtArgs>
   members?: boolean | Prisma.Project$membersArgs<ExtArgs>
   sprints?: boolean | Prisma.Project$sprintsArgs<ExtArgs>
   tasks?: boolean | Prisma.Project$tasksArgs<ExtArgs>
@@ -1555,6 +3576,15 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   attachments?: boolean | Prisma.Project$attachmentsArgs<ExtArgs>
   taskDependencies?: boolean | Prisma.Project$taskDependenciesArgs<ExtArgs>
   syncTombstones?: boolean | Prisma.Project$syncTombstonesArgs<ExtArgs>
+  timeLogs?: boolean | Prisma.Project$timeLogsArgs<ExtArgs>
+  timesheetApprovals?: boolean | Prisma.Project$timesheetApprovalsArgs<ExtArgs>
+  docs?: boolean | Prisma.Project$docsArgs<ExtArgs>
+  docTaskLinks?: boolean | Prisma.Project$docTaskLinksArgs<ExtArgs>
+  recurringRules?: boolean | Prisma.Project$recurringRulesArgs<ExtArgs>
+  customFieldDefinitions?: boolean | Prisma.Project$customFieldDefinitionsArgs<ExtArgs>
+  workflowTemplates?: boolean | Prisma.Project$workflowTemplatesArgs<ExtArgs>
+  workingCalendars?: boolean | Prisma.Project$workingCalendarsArgs<ExtArgs>
+  uploadSessions?: boolean | Prisma.Project$uploadSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -1565,9 +3595,11 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   description?: boolean
   status?: boolean
   ownerId?: boolean
+  workflowTemplateId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  workflowTemplate?: boolean | Prisma.Project$workflowTemplateArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
 export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1577,9 +3609,11 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   description?: boolean
   status?: boolean
   ownerId?: boolean
+  workflowTemplateId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  workflowTemplate?: boolean | Prisma.Project$workflowTemplateArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
 export type ProjectSelectScalar = {
@@ -1589,13 +3623,15 @@ export type ProjectSelectScalar = {
   description?: boolean
   status?: boolean
   ownerId?: boolean
+  workflowTemplateId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "key" | "description" | "status" | "ownerId" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "key" | "description" | "status" | "ownerId" | "workflowTemplateId" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  workflowTemplate?: boolean | Prisma.Project$workflowTemplateArgs<ExtArgs>
   members?: boolean | Prisma.Project$membersArgs<ExtArgs>
   sprints?: boolean | Prisma.Project$sprintsArgs<ExtArgs>
   tasks?: boolean | Prisma.Project$tasksArgs<ExtArgs>
@@ -1604,19 +3640,31 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   attachments?: boolean | Prisma.Project$attachmentsArgs<ExtArgs>
   taskDependencies?: boolean | Prisma.Project$taskDependenciesArgs<ExtArgs>
   syncTombstones?: boolean | Prisma.Project$syncTombstonesArgs<ExtArgs>
+  timeLogs?: boolean | Prisma.Project$timeLogsArgs<ExtArgs>
+  timesheetApprovals?: boolean | Prisma.Project$timesheetApprovalsArgs<ExtArgs>
+  docs?: boolean | Prisma.Project$docsArgs<ExtArgs>
+  docTaskLinks?: boolean | Prisma.Project$docTaskLinksArgs<ExtArgs>
+  recurringRules?: boolean | Prisma.Project$recurringRulesArgs<ExtArgs>
+  customFieldDefinitions?: boolean | Prisma.Project$customFieldDefinitionsArgs<ExtArgs>
+  workflowTemplates?: boolean | Prisma.Project$workflowTemplatesArgs<ExtArgs>
+  workingCalendars?: boolean | Prisma.Project$workingCalendarsArgs<ExtArgs>
+  uploadSessions?: boolean | Prisma.Project$uploadSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  workflowTemplate?: boolean | Prisma.Project$workflowTemplateArgs<ExtArgs>
 }
 export type ProjectIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  workflowTemplate?: boolean | Prisma.Project$workflowTemplateArgs<ExtArgs>
 }
 
 export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Project"
   objects: {
     owner: Prisma.$UserPayload<ExtArgs>
+    workflowTemplate: Prisma.$WorkflowTemplatePayload<ExtArgs> | null
     members: Prisma.$ProjectMemberPayload<ExtArgs>[]
     sprints: Prisma.$SprintPayload<ExtArgs>[]
     tasks: Prisma.$TaskPayload<ExtArgs>[]
@@ -1625,6 +3673,15 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     attachments: Prisma.$AttachmentPayload<ExtArgs>[]
     taskDependencies: Prisma.$TaskDependencyPayload<ExtArgs>[]
     syncTombstones: Prisma.$SyncTombstonePayload<ExtArgs>[]
+    timeLogs: Prisma.$TimeLogPayload<ExtArgs>[]
+    timesheetApprovals: Prisma.$TimesheetApprovalPayload<ExtArgs>[]
+    docs: Prisma.$ProjectDocPayload<ExtArgs>[]
+    docTaskLinks: Prisma.$DocTaskLinkPayload<ExtArgs>[]
+    recurringRules: Prisma.$RecurringRulePayload<ExtArgs>[]
+    customFieldDefinitions: Prisma.$CustomFieldDefinitionPayload<ExtArgs>[]
+    workflowTemplates: Prisma.$WorkflowTemplatePayload<ExtArgs>[]
+    workingCalendars: Prisma.$WorkingCalendarPayload<ExtArgs>[]
+    uploadSessions: Prisma.$UploadSessionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1633,6 +3690,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     description: string | null
     status: string
     ownerId: string
+    workflowTemplateId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["project"]>
@@ -2030,6 +4088,7 @@ readonly fields: ProjectFieldRefs;
 export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   owner<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  workflowTemplate<T extends Prisma.Project$workflowTemplateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$workflowTemplateArgs<ExtArgs>>): Prisma.Prisma__WorkflowTemplateClient<runtime.Types.Result.GetResult<Prisma.$WorkflowTemplatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   members<T extends Prisma.Project$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sprints<T extends Prisma.Project$sprintsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$sprintsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SprintPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tasks<T extends Prisma.Project$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2038,6 +4097,15 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   attachments<T extends Prisma.Project$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   taskDependencies<T extends Prisma.Project$taskDependenciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$taskDependenciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDependencyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   syncTombstones<T extends Prisma.Project$syncTombstonesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$syncTombstonesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SyncTombstonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  timeLogs<T extends Prisma.Project$timeLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$timeLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TimeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  timesheetApprovals<T extends Prisma.Project$timesheetApprovalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$timesheetApprovalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TimesheetApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  docs<T extends Prisma.Project$docsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$docsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectDocPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  docTaskLinks<T extends Prisma.Project$docTaskLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$docTaskLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocTaskLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  recurringRules<T extends Prisma.Project$recurringRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$recurringRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecurringRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  customFieldDefinitions<T extends Prisma.Project$customFieldDefinitionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$customFieldDefinitionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomFieldDefinitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  workflowTemplates<T extends Prisma.Project$workflowTemplatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$workflowTemplatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  workingCalendars<T extends Prisma.Project$workingCalendarsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$workingCalendarsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkingCalendarPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  uploadSessions<T extends Prisma.Project$uploadSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$uploadSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UploadSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2073,6 +4141,7 @@ export interface ProjectFieldRefs {
   readonly description: Prisma.FieldRef<"Project", 'String'>
   readonly status: Prisma.FieldRef<"Project", 'String'>
   readonly ownerId: Prisma.FieldRef<"Project", 'String'>
+  readonly workflowTemplateId: Prisma.FieldRef<"Project", 'String'>
   readonly createdAt: Prisma.FieldRef<"Project", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Project", 'DateTime'>
 }
@@ -2476,6 +4545,25 @@ export type ProjectDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * Project.workflowTemplate
+ */
+export type Project$workflowTemplateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowTemplate
+   */
+  select?: Prisma.WorkflowTemplateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowTemplate
+   */
+  omit?: Prisma.WorkflowTemplateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowTemplateInclude<ExtArgs> | null
+  where?: Prisma.WorkflowTemplateWhereInput
+}
+
+/**
  * Project.members
  */
 export type Project$membersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2665,6 +4753,222 @@ export type Project$syncTombstonesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.SyncTombstoneScalarFieldEnum | Prisma.SyncTombstoneScalarFieldEnum[]
+}
+
+/**
+ * Project.timeLogs
+ */
+export type Project$timeLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TimeLog
+   */
+  select?: Prisma.TimeLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TimeLog
+   */
+  omit?: Prisma.TimeLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TimeLogInclude<ExtArgs> | null
+  where?: Prisma.TimeLogWhereInput
+  orderBy?: Prisma.TimeLogOrderByWithRelationInput | Prisma.TimeLogOrderByWithRelationInput[]
+  cursor?: Prisma.TimeLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TimeLogScalarFieldEnum | Prisma.TimeLogScalarFieldEnum[]
+}
+
+/**
+ * Project.timesheetApprovals
+ */
+export type Project$timesheetApprovalsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TimesheetApproval
+   */
+  select?: Prisma.TimesheetApprovalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TimesheetApproval
+   */
+  omit?: Prisma.TimesheetApprovalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TimesheetApprovalInclude<ExtArgs> | null
+  where?: Prisma.TimesheetApprovalWhereInput
+  orderBy?: Prisma.TimesheetApprovalOrderByWithRelationInput | Prisma.TimesheetApprovalOrderByWithRelationInput[]
+  cursor?: Prisma.TimesheetApprovalWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TimesheetApprovalScalarFieldEnum | Prisma.TimesheetApprovalScalarFieldEnum[]
+}
+
+/**
+ * Project.docs
+ */
+export type Project$docsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProjectDoc
+   */
+  select?: Prisma.ProjectDocSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProjectDoc
+   */
+  omit?: Prisma.ProjectDocOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProjectDocInclude<ExtArgs> | null
+  where?: Prisma.ProjectDocWhereInput
+  orderBy?: Prisma.ProjectDocOrderByWithRelationInput | Prisma.ProjectDocOrderByWithRelationInput[]
+  cursor?: Prisma.ProjectDocWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProjectDocScalarFieldEnum | Prisma.ProjectDocScalarFieldEnum[]
+}
+
+/**
+ * Project.docTaskLinks
+ */
+export type Project$docTaskLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocTaskLink
+   */
+  select?: Prisma.DocTaskLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DocTaskLink
+   */
+  omit?: Prisma.DocTaskLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocTaskLinkInclude<ExtArgs> | null
+  where?: Prisma.DocTaskLinkWhereInput
+  orderBy?: Prisma.DocTaskLinkOrderByWithRelationInput | Prisma.DocTaskLinkOrderByWithRelationInput[]
+  cursor?: Prisma.DocTaskLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocTaskLinkScalarFieldEnum | Prisma.DocTaskLinkScalarFieldEnum[]
+}
+
+/**
+ * Project.recurringRules
+ */
+export type Project$recurringRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RecurringRule
+   */
+  select?: Prisma.RecurringRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RecurringRule
+   */
+  omit?: Prisma.RecurringRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecurringRuleInclude<ExtArgs> | null
+  where?: Prisma.RecurringRuleWhereInput
+  orderBy?: Prisma.RecurringRuleOrderByWithRelationInput | Prisma.RecurringRuleOrderByWithRelationInput[]
+  cursor?: Prisma.RecurringRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RecurringRuleScalarFieldEnum | Prisma.RecurringRuleScalarFieldEnum[]
+}
+
+/**
+ * Project.customFieldDefinitions
+ */
+export type Project$customFieldDefinitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomFieldDefinition
+   */
+  select?: Prisma.CustomFieldDefinitionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomFieldDefinition
+   */
+  omit?: Prisma.CustomFieldDefinitionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomFieldDefinitionInclude<ExtArgs> | null
+  where?: Prisma.CustomFieldDefinitionWhereInput
+  orderBy?: Prisma.CustomFieldDefinitionOrderByWithRelationInput | Prisma.CustomFieldDefinitionOrderByWithRelationInput[]
+  cursor?: Prisma.CustomFieldDefinitionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomFieldDefinitionScalarFieldEnum | Prisma.CustomFieldDefinitionScalarFieldEnum[]
+}
+
+/**
+ * Project.workflowTemplates
+ */
+export type Project$workflowTemplatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkflowTemplate
+   */
+  select?: Prisma.WorkflowTemplateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkflowTemplate
+   */
+  omit?: Prisma.WorkflowTemplateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkflowTemplateInclude<ExtArgs> | null
+  where?: Prisma.WorkflowTemplateWhereInput
+  orderBy?: Prisma.WorkflowTemplateOrderByWithRelationInput | Prisma.WorkflowTemplateOrderByWithRelationInput[]
+  cursor?: Prisma.WorkflowTemplateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkflowTemplateScalarFieldEnum | Prisma.WorkflowTemplateScalarFieldEnum[]
+}
+
+/**
+ * Project.workingCalendars
+ */
+export type Project$workingCalendarsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WorkingCalendar
+   */
+  select?: Prisma.WorkingCalendarSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WorkingCalendar
+   */
+  omit?: Prisma.WorkingCalendarOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkingCalendarInclude<ExtArgs> | null
+  where?: Prisma.WorkingCalendarWhereInput
+  orderBy?: Prisma.WorkingCalendarOrderByWithRelationInput | Prisma.WorkingCalendarOrderByWithRelationInput[]
+  cursor?: Prisma.WorkingCalendarWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WorkingCalendarScalarFieldEnum | Prisma.WorkingCalendarScalarFieldEnum[]
+}
+
+/**
+ * Project.uploadSessions
+ */
+export type Project$uploadSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UploadSession
+   */
+  select?: Prisma.UploadSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UploadSession
+   */
+  omit?: Prisma.UploadSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UploadSessionInclude<ExtArgs> | null
+  where?: Prisma.UploadSessionWhereInput
+  orderBy?: Prisma.UploadSessionOrderByWithRelationInput | Prisma.UploadSessionOrderByWithRelationInput[]
+  cursor?: Prisma.UploadSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UploadSessionScalarFieldEnum | Prisma.UploadSessionScalarFieldEnum[]
 }
 
 /**
