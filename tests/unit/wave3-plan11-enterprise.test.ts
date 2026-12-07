@@ -357,6 +357,43 @@ describe("WAVE 3 — PLAN-11 Enterprise Backend", () => {
         { email: "nam@kztek.net", ldapBindVerified: false }
       );
       expect(failLdap.valid).toBe(false);
+
+      // TL-FIX-G3-02: SAML & LDAP MUST fail-closed without signed HMAC state (anti-CSRF/forged callback)
+      const forgedSamlNoState = validateSsoCallbackPayload(
+        { providerType: "SAML", slug: "corp-saml", defaultRole: "ADMIN" },
+        { email: "admin@kztek.net", samlAssertion: "<saml:Assertion>signed-payload</saml:Assertion>" }
+      );
+      expect(forgedSamlNoState.valid).toBe(false);
+
+      const forgedLdapNoState = validateSsoCallbackPayload(
+        { providerType: "LDAP", slug: "ad-corp", defaultRole: "ADMIN" },
+        { email: "admin@kztek.net", ldapBindVerified: true }
+      );
+      expect(forgedLdapNoState.valid).toBe(false);
+
+      const { state: samlState } = createSsoStateNonce("corp-saml");
+      const samlMissingAssertion = validateSsoCallbackPayload(
+        { providerType: "SAML", slug: "corp-saml", defaultRole: "MEMBER" },
+        { state: samlState, email: "nam@kztek.net" }
+      );
+      expect(samlMissingAssertion.valid).toBe(false);
+
+      const okSaml = validateSsoCallbackPayload(
+        { providerType: "SAML", slug: "corp-saml", defaultRole: "MEMBER" },
+        {
+          state: samlState,
+          email: "nam@kztek.net",
+          samlAssertion: "<saml:Assertion>valid-assertion-token</saml:Assertion>",
+        }
+      );
+      expect(okSaml.valid).toBe(true);
+
+      const { state: ldapState } = createSsoStateNonce("ad-corp");
+      const okLdap = validateSsoCallbackPayload(
+        { providerType: "LDAP", slug: "ad-corp", defaultRole: "MEMBER" },
+        { state: ldapState, email: "nam@kztek.net", ldapBindVerified: true }
+      );
+      expect(okLdap.valid).toBe(true);
     });
   });
 

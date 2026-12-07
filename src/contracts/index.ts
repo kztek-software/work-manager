@@ -7,4 +7,7 @@ export * from "./bulk-and-io";
 export * from "./web-push";
 export * from "./wave2-plan06";
 export * from "./wave2-plan07-08";
+export * from "./wave3-plan09-ai";
+export * from "./wave3-plan10-automation";
+export * from "./wave3-plan11-enterprise";
 export * from "./openapi-generator";

@@ -176,7 +176,11 @@ export function validateSsoCallbackPayload(
   }
 
   if (type === "SAML") {
-    if (!payload.samlAssertion && !payload.email) {
+    // TL-FIX-G3-02 (OWASP ASVS V2.1): Bắt buộc xác thực state HMAC-SHA256 chống CSRF/forged callback và samlAssertion
+    if (!payload.state) return { valid: false, reason: "MISSING_STATE" };
+    const check = verifySsoStateNonce(payload.state, provider.slug);
+    if (!check.valid) return { valid: false, reason: check.reason ?? "INVALID_STATE" };
+    if (!payload.samlAssertion || payload.samlAssertion.trim().length < 16) {
       return { valid: false, reason: "MISSING_SAML_ASSERTION" };
     }
     if (!payload.email) return { valid: false, reason: "MISSING_SAML_NAMEID_EMAIL" };
@@ -189,6 +193,10 @@ export function validateSsoCallbackPayload(
   }
 
   if (type === "LDAP") {
+    // TL-FIX-G3-02 (OWASP ASVS V2.1): Bắt buộc xác thực state HMAC-SHA256 + cờ bind LDAP
+    if (!payload.state) return { valid: false, reason: "MISSING_STATE" };
+    const check = verifySsoStateNonce(payload.state, provider.slug);
+    if (!check.valid) return { valid: false, reason: check.reason ?? "INVALID_STATE" };
     if (!payload.ldapBindVerified) {
       return { valid: false, reason: "LDAP_BIND_NOT_VERIFIED" };
     }

@@ -53,6 +53,8 @@ const PUBLIC_API_ALLOWLIST = new Set([
   "auth/login/route.ts",
   "auth/logout/route.ts",
   "auth/register/route.ts",
+  "auth/sso/[providerId]/route.ts",
+  "calendar/ical/route.ts",
   "tickets/public/route.ts",
   "tickets/public/[trackingCode]/route.ts",
   "tickets/public/[trackingCode]/comments/route.ts",
@@ -63,6 +65,7 @@ const PUBLIC_API_ALLOWLIST = new Set([
   "upload/public/route.ts",
   "uploads/[name]/route.ts",
   "integrations/messtie/webhook/route.ts",
+  "portal/ai-deflect/route.ts",
   "portal/b2b/tickets/route.ts",
   "portal/faq/route.ts",
   "webhooks/git/[provider]/route.ts",
@@ -82,10 +85,10 @@ function collectAllRouteFiles(dir: string, baseDir = dir): string[] {
   return results.sort();
 }
 
-describe("KS-02 Zero-Trust API Auth Coverage (111/111 routes)", () => {
-  it("ensures 100% of src/app/api/**/route.ts are either in the 17-route public allowlist or wrapped with withApiAuth", () => {
+describe("KS-02 Zero-Trust API Auth Coverage (144/144 routes)", () => {
+  it("ensures 100% of src/app/api/**/route.ts are either in the 20-route public allowlist or wrapped with withApiAuth", () => {
     const allRoutes = collectAllRouteFiles(API_ROOT);
-    expect(allRoutes.length).toBe(111);
+    expect(allRoutes.length).toBe(144);
 
     const unguardedRoutes: string[] = [];
     const legacyGuardLeaks: string[] = [];
@@ -120,8 +123,8 @@ describe("KS-02 Zero-Trust API Auth Coverage (111/111 routes)", () => {
       }
     }
 
-    expect(publicCount).toBe(17);
-    expect(protectedCount).toBe(94);
+    expect(publicCount).toBe(20);
+    expect(protectedCount).toBe(124);
     expect(unguardedRoutes).toEqual([]);
     expect(legacyGuardLeaks).toEqual([]);
 
@@ -180,6 +183,27 @@ describe("Security Middleware & Critical RBAC / Mobile API Contracts", () => {
     expect(adminApiRes.status).toBe(403);
     const adminApiBody = await adminApiRes.json();
     expect(adminApiBody.code).toBe("FORBIDDEN_ROLE");
+
+    // Wave 3 public allowlist routes pass middleware (protected by their own rate-limit/HMAC/token)
+    for (const pubUrl of [
+      "http://localhost:3000/api/portal/ai-deflect",
+      "http://localhost:3000/api/auth/sso/azure-ad",
+      "http://localhost:3000/api/calendar/ical",
+    ]) {
+      const res = await handleSecurityMiddleware(new NextRequest(pubUrl));
+      expect(res.status).toBe(200);
+    }
+
+    // Wave 3 private routes blocked with 401 UNAUTHENTICATED when no token
+    for (const privUrl of [
+      "http://localhost:3000/api/ai/status",
+      "http://localhost:3000/api/portfolio/summary",
+      "http://localhost:3000/api/automations",
+      "http://localhost:3000/api/security/audit-logs",
+    ]) {
+      const res = await handleSecurityMiddleware(new NextRequest(privUrl));
+      expect(res.status).toBe(401);
+    }
   });
 
   it("blocks unauthenticated requests on POST /api/attachments with 401", async () => {

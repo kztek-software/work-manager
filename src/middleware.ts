@@ -18,10 +18,13 @@ export const PUBLIC_API_EXACT_PATHS = new Set([
   "/api/integrations/messtie/webhook",
   "/api/portal/b2b/tickets",
   "/api/portal/faq",
+  "/api/portal/ai-deflect",
+  "/api/calendar/ical",
 ]);
 
 export function isPublicApiPath(pathname: string): boolean {
   if (PUBLIC_API_EXACT_PATHS.has(pathname)) return true;
+  if (pathname.startsWith("/api/auth/sso/")) return true;
   if (pathname.startsWith("/api/tickets/track/")) return true;
   if (pathname.startsWith("/api/tickets/public/")) return true;
   if (pathname.startsWith("/api/webhooks/git/")) return true;

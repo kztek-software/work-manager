@@ -64,6 +64,22 @@ describe("Wave 3 PLAN-09: Sovereign AI Copilot, FieldPolicyGuard & PG17 Migratio
       expect(stats.blockedEgressAttempts).toBe(0);
     });
 
+    it("blocks Cloud Metadata SSRF targets (TL-FIX-G3-01 / OWASP ASVS V12.6)", () => {
+      const metadataTargets = [
+        "http://169.254.169.254/latest/meta-data/",
+        "http://169.254.170.2/v2/credentials",
+        "http://metadata.google.internal/computeMetadata/v1/",
+        "http://[fd00:ec2::254]/latest/meta-data/",
+      ];
+      for (const url of metadataTargets) {
+        expect(() => assertSovereignEndpointAllowed(url, "LOCAL_ONLY", 128)).toThrow(
+          SovereignEgressError
+        );
+      }
+      expect(isLocalOrPrivateHost("169.254.169.254")).toBe(false);
+      expect(isLocalOrPrivateHost("metadata.google.internal")).toBe(false);
+    });
+
     it("blocks 100% of public Internet AI endpoints in LOCAL_ONLY with 0-byte egress", () => {
       const blocked = [
         "https://api.openai.com/v1/chat/completions",

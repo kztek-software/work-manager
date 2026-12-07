@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
-    "title": "KZTEK Work Management — Multi-Surface Backbone API",
-    "version": "2.8.0",
-    "description": "Hợp đồng dữ liệu chuẩn OpenAPI 3.1.0 cho Web 60fps Grid, Desktop Workstation (Electron) và C# .NET 8 Avalonia Mobile App: WBS 4 tầng (ltree), Đồ thị phụ thuộc DAG, Field-Level Merge (EC-02), Delta Sync, Tìm kiếm tiếng Việt không dấu và Transactional Outbox."
+    "title": "KZTEK Work Management — Work OS 3.0 GA API",
+    "version": "3.0.0",
+    "description": "Hợp đồng dữ liệu chuẩn OpenAPI 3.1.0 cho Work OS 3.0 GA (Web, Desktop Electron, C# .NET 8 Avalonia Mobile & WinForms): WBS 4 tầng (ltree), DAG, Field-Level Merge, Sovereign AI Copilot (BR-11/EC-05), No-Code Visual Automation (hopCount <= 3), Executive Portfolio/OKRs (BR-17), FieldPolicyGuard (US-012), TOTP 2FA, OIDC/SAML/LDAP SSO, Immutable AuditLog SHA-256 & Remote Wipe (EC-11)."
   },
   "servers": [
     {
@@ -4791,6 +4791,2514 @@
           "elapsedMs"
         ],
         "additionalProperties": false
+      },
+      "AiSovereignMode": {
+        "type": "string",
+        "enum": [
+          "LOCAL_ONLY",
+          "HYBRID_CLOUD",
+          "HEURISTIC_ONLY"
+        ]
+      },
+      "AiStatusResponse": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "LOCAL_ONLY",
+              "HYBRID_CLOUD",
+              "HEURISTIC_ONLY"
+            ]
+          },
+          "isLocalSovereign": {
+            "type": "boolean"
+          },
+          "activeProvider": {
+            "type": "string",
+            "enum": [
+              "ollama-local",
+              "cloud-llm",
+              "local-heuristic"
+            ]
+          },
+          "modelName": {
+            "type": "string"
+          },
+          "circuitState": {
+            "type": "string",
+            "enum": [
+              "CLOSED",
+              "OPEN",
+              "HALF_OPEN"
+            ]
+          },
+          "consecutiveFailures": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "egressStats": {
+            "type": "object",
+            "properties": {
+              "allowedLocalCalls": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "allowedCloudCalls": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "blockedEgressAttempts": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "externalBytesSent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "allowedLocalCalls",
+              "allowedCloudCalls",
+              "blockedEgressAttempts",
+              "externalBytesSent"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "mode",
+          "isLocalSovereign",
+          "activeProvider",
+          "modelName",
+          "circuitState",
+          "consecutiveFailures",
+          "egressStats"
+        ],
+        "additionalProperties": false
+      },
+      "AiConfigUpdate": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "LOCAL_ONLY",
+              "HYBRID_CLOUD",
+              "HEURISTIC_ONLY"
+            ]
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "WbsDecomposeRequest": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 4000
+          },
+          "maxStories": {
+            "default": 3,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      },
+      "WbsDecomposeResponse": {
+        "type": "object",
+        "properties": {
+          "previewOnly": {
+            "type": "boolean",
+            "const": true
+          },
+          "epicTitle": {
+            "type": "string",
+            "minLength": 2
+          },
+          "summary": {
+            "type": "string"
+          },
+          "totalEstimatedHours": {
+            "type": "number",
+            "minimum": 1
+          },
+          "stories": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 2
+                },
+                "estimatedHours": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "tasks": {
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 2
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "TASK",
+                          "BUG"
+                        ]
+                      },
+                      "priority": {
+                        "type": "string",
+                        "enum": [
+                          "LOW",
+                          "MEDIUM",
+                          "HIGH",
+                          "URGENT"
+                        ]
+                      },
+                      "estimatedHours": {
+                        "type": "number",
+                        "minimum": 0.5,
+                        "maximum": 200
+                      },
+                      "subtasks": {
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "type",
+                      "priority",
+                      "estimatedHours",
+                      "subtasks"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "estimatedHours",
+                "tasks"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "provider": {
+            "type": "string"
+          },
+          "fallbackUsed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "previewOnly",
+          "epicTitle",
+          "summary",
+          "totalEstimatedHours",
+          "stories",
+          "provider",
+          "fallbackUsed"
+        ],
+        "additionalProperties": false
+      },
+      "SummarizeCommentsRequest": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "comments": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "author": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "author",
+                "body"
+              ]
+            }
+          }
+        }
+      },
+      "SummarizeCommentsResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string"
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "actionItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "owner": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "title",
+                "owner"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "commentCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "provider": {
+            "type": "string"
+          },
+          "fallbackUsed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "summary",
+          "decisions",
+          "actionItems",
+          "commentCount",
+          "provider",
+          "fallbackUsed"
+        ],
+        "additionalProperties": false
+      },
+      "SprintRiskRequest": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sprintId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      },
+      "SprintRiskResponse": {
+        "type": "object",
+        "properties": {
+          "riskScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "riskLevel": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "totalTasks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "doneTasks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "overdueTasks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "blockedTasks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "completionRate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "totalTasks",
+              "doneTasks",
+              "overdueTasks",
+              "blockedTasks",
+              "completionRate"
+            ],
+            "additionalProperties": false
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provider": {
+            "type": "string"
+          },
+          "fallbackUsed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "riskScore",
+          "riskLevel",
+          "metrics",
+          "reasons",
+          "recommendations",
+          "provider",
+          "fallbackUsed"
+        ],
+        "additionalProperties": false
+      },
+      "NlFilterChip": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "priority",
+              "status",
+              "assignee",
+              "overdue",
+              "dueRange",
+              "type",
+              "keyword"
+            ]
+          },
+          "operator": {
+            "default": "eq",
+            "type": "string",
+            "enum": [
+              "eq",
+              "contains"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "field",
+          "operator",
+          "value",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "NlFilterRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "NlFilterResponse": {
+        "type": "object",
+        "properties": {
+          "originalQuery": {
+            "type": "string"
+          },
+          "chips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "enum": [
+                    "priority",
+                    "status",
+                    "assignee",
+                    "overdue",
+                    "dueRange",
+                    "type",
+                    "keyword"
+                  ]
+                },
+                "operator": {
+                  "default": "eq",
+                  "type": "string",
+                  "enum": [
+                    "eq",
+                    "contains"
+                  ]
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "field",
+                "operator",
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "provider": {
+            "type": "string"
+          },
+          "fallbackUsed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "originalQuery",
+          "chips",
+          "confidence",
+          "provider",
+          "fallbackUsed"
+        ],
+        "additionalProperties": false
+      },
+      "VoiceToTaskRequest": {
+        "type": "object",
+        "properties": {
+          "transcript": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2000
+          },
+          "audioBase64": {
+            "type": "string",
+            "maxLength": 4000000
+          },
+          "mimeType": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "VoiceToTaskResponse": {
+        "type": "object",
+        "properties": {
+          "previewOnly": {
+            "type": "boolean",
+            "const": true
+          },
+          "transcript": {
+            "type": "string"
+          },
+          "taskDraft": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 2
+              },
+              "description": {
+                "type": "string"
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "LOW",
+                  "MEDIUM",
+                  "HIGH",
+                  "URGENT"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "TASK",
+                  "BUG",
+                  "STORY"
+                ]
+              },
+              "contactName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "contactPhone": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "dueDateHint": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "subtasks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "title",
+              "description",
+              "priority",
+              "type",
+              "contactName",
+              "contactPhone",
+              "dueDateHint",
+              "subtasks"
+            ],
+            "additionalProperties": false
+          },
+          "provider": {
+            "type": "string"
+          },
+          "fallbackUsed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "previewOnly",
+          "transcript",
+          "taskDraft",
+          "provider",
+          "fallbackUsed"
+        ],
+        "additionalProperties": false
+      },
+      "RagHit": {
+        "type": "object",
+        "properties": {
+          "chunkId": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "projectId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "visibilityScope": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "chunkId",
+          "sourceType",
+          "sourceId",
+          "projectId",
+          "title",
+          "excerpt",
+          "visibilityScope",
+          "score"
+        ],
+        "additionalProperties": false
+      },
+      "RagQueryRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 1000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "topK": {
+            "default": 5,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "RagQueryResponse": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "chunkId": {
+                  "type": "string"
+                },
+                "sourceType": {
+                  "type": "string"
+                },
+                "sourceId": {
+                  "type": "string"
+                },
+                "projectId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "excerpt": {
+                  "type": "string"
+                },
+                "visibilityScope": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "chunkId",
+                "sourceType",
+                "sourceId",
+                "projectId",
+                "title",
+                "excerpt",
+                "visibilityScope",
+                "score"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "provider": {
+            "type": "string"
+          },
+          "fallbackUsed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "query",
+          "answer",
+          "citations",
+          "provider",
+          "fallbackUsed"
+        ],
+        "additionalProperties": false
+      },
+      "RagReindexRequest": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "includePublicKb": {
+            "default": true,
+            "type": "boolean"
+          }
+        }
+      },
+      "RagReindexResponse": {
+        "type": "object",
+        "properties": {
+          "indexedChunks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sourcesProcessed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "indexedChunks",
+          "sourcesProcessed"
+        ],
+        "additionalProperties": false
+      },
+      "PortalDeflectRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "limit": {
+            "default": 3,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "PortalDeflectResponse": {
+        "type": "object",
+        "properties": {
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "summary",
+                "category",
+                "score"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "deflected": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "suggestions",
+          "deflected"
+        ],
+        "additionalProperties": false
+      },
+      "TriageTicketRequest": {
+        "type": "object",
+        "properties": {
+          "ticketId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "description": {
+            "default": "",
+            "type": "string",
+            "maxLength": 3000
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "TriageTicketResponse": {
+        "type": "object",
+        "properties": {
+          "duplicateDetected": {
+            "type": "boolean"
+          },
+          "duplicates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ticketId": {
+                  "type": "string"
+                },
+                "trackingCode": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "similarity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "ticketId",
+                "trackingCode",
+                "title",
+                "status",
+                "similarity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "suggestedPriority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "suggestedAssignee": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "activeTaskCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "activeTaskCount"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "duplicateDetected",
+          "duplicates",
+          "suggestedPriority",
+          "suggestedAssignee",
+          "provider"
+        ],
+        "additionalProperties": false
+      },
+      "AutomationCondition": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "EQUALS",
+              "NOT_EQUALS",
+              "IN",
+              "CONTAINS",
+              "GT",
+              "LT"
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "operator",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "AutomationAction": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "UPDATE_STATUS",
+              "UPDATE_PRIORITY",
+              "ASSIGN_USER",
+              "ADD_COMMENT",
+              "SEND_NOTIFICATION",
+              "CREATE_SUBTASK",
+              "EMIT_WEBHOOK"
+            ]
+          },
+          "config": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "type",
+          "config"
+        ],
+        "additionalProperties": false
+      },
+      "CreateAutomationRule": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "templateKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "triggerType": {
+            "type": "string",
+            "enum": [
+              "TASK_CREATED",
+              "TASK_STATUS_CHANGED",
+              "TASK_ASSIGNED",
+              "TASK_PRIORITY_CHANGED",
+              "TICKET_CREATED",
+              "SLA_WARNING",
+              "COMMENT_ADDED",
+              "MANUAL_TRIGGER"
+            ]
+          },
+          "triggerConfig": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "conditions": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "EQUALS",
+                    "NOT_EQUALS",
+                    "IN",
+                    "CONTAINS",
+                    "GT",
+                    "LT"
+                  ]
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "operator",
+                "value"
+              ]
+            }
+          },
+          "actions": {
+            "minItems": 1,
+            "maxItems": 15,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "UPDATE_STATUS",
+                    "UPDATE_PRIORITY",
+                    "ASSIGN_USER",
+                    "ADD_COMMENT",
+                    "SEND_NOTIFICATION",
+                    "CREATE_SUBTASK",
+                    "EMIT_WEBHOOK"
+                  ]
+                },
+                "config": {
+                  "default": {},
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "type"
+              ]
+            }
+          },
+          "isActive": {
+            "default": true,
+            "type": "boolean"
+          },
+          "maxHops": {
+            "default": 3,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "name",
+          "triggerType",
+          "actions"
+        ]
+      },
+      "UpdateAutomationRule": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "triggerType": {
+            "type": "string",
+            "enum": [
+              "TASK_CREATED",
+              "TASK_STATUS_CHANGED",
+              "TASK_ASSIGNED",
+              "TASK_PRIORITY_CHANGED",
+              "TICKET_CREATED",
+              "SLA_WARNING",
+              "COMMENT_ADDED",
+              "MANUAL_TRIGGER"
+            ]
+          },
+          "triggerConfig": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "conditions": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "EQUALS",
+                    "NOT_EQUALS",
+                    "IN",
+                    "CONTAINS",
+                    "GT",
+                    "LT"
+                  ]
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "operator",
+                "value"
+              ]
+            }
+          },
+          "actions": {
+            "minItems": 1,
+            "maxItems": 15,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "UPDATE_STATUS",
+                    "UPDATE_PRIORITY",
+                    "ASSIGN_USER",
+                    "ADD_COMMENT",
+                    "SEND_NOTIFICATION",
+                    "CREATE_SUBTASK",
+                    "EMIT_WEBHOOK"
+                  ]
+                },
+                "config": {
+                  "default": {},
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "type"
+              ]
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "maxHops": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          }
+        }
+      },
+      "ExecuteAutomation": {
+        "type": "object",
+        "properties": {
+          "triggerEvent": {
+            "type": "string",
+            "enum": [
+              "TASK_CREATED",
+              "TASK_STATUS_CHANGED",
+              "TASK_ASSIGNED",
+              "TASK_PRIORITY_CHANGED",
+              "TICKET_CREATED",
+              "SLA_WARNING",
+              "COMMENT_ADDED",
+              "MANUAL_TRIGGER"
+            ]
+          },
+          "entityType": {
+            "default": "TASK",
+            "type": "string",
+            "enum": [
+              "TASK",
+              "TICKET",
+              "COMMENT",
+              "SPRINT"
+            ]
+          },
+          "entityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "payload": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "hopCount": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "dryRun": {
+            "default": false,
+            "type": "boolean"
+          },
+          "ruleId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "triggerEvent",
+          "entityId"
+        ]
+      },
+      "CreateRuleFromTemplate": {
+        "type": "object",
+        "properties": {
+          "templateKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "projectId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "isActive": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "templateKey"
+        ]
+      },
+      "PortfolioProjectItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "healthScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "healthStatus": {
+            "type": "string",
+            "enum": [
+              "GREEN",
+              "AMBER",
+              "RED"
+            ]
+          },
+          "healthOverride": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "GREEN",
+                  "AMBER",
+                  "RED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progressScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 40
+          },
+          "scheduleScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "slaBudgetScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "avgProgress": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "totalTasks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "doneTasks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "overdueTasks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "blockedTasks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "slaBreachedTickets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "loggedHours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "targetEndDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budgetHours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "costRate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimatedCost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "status",
+          "color",
+          "healthScore",
+          "healthStatus",
+          "progressScore",
+          "scheduleScore",
+          "slaBudgetScore",
+          "avgProgress",
+          "totalTasks",
+          "doneTasks",
+          "overdueTasks",
+          "blockedTasks",
+          "slaBreachedTickets",
+          "loggedHours"
+        ],
+        "additionalProperties": false
+      },
+      "PortfolioSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "number",
+            "minimum": 0
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "totalProjects": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "greenCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "amberCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "redCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "avgHealthScore": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "totalTasks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "overdueTasks": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "slaBreachedTickets": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "totalProjects",
+              "greenCount",
+              "amberCount",
+              "redCount",
+              "avgHealthScore",
+              "totalTasks",
+              "overdueTasks",
+              "slaBreachedTickets"
+            ],
+            "additionalProperties": false
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "healthScore": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "healthStatus": {
+                  "type": "string",
+                  "enum": [
+                    "GREEN",
+                    "AMBER",
+                    "RED"
+                  ]
+                },
+                "healthOverride": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "GREEN",
+                        "AMBER",
+                        "RED"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "progressScore": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 40
+                },
+                "scheduleScore": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 30
+                },
+                "slaBudgetScore": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 30
+                },
+                "avgProgress": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "totalTasks": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "doneTasks": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "overdueTasks": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "blockedTasks": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "slaBreachedTickets": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "loggedHours": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "targetEndDate": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "budgetHours": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "costRate": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "estimatedCost": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "name",
+                "status",
+                "color",
+                "healthScore",
+                "healthStatus",
+                "progressScore",
+                "scheduleScore",
+                "slaBudgetScore",
+                "avgProgress",
+                "totalTasks",
+                "doneTasks",
+                "overdueTasks",
+                "blockedTasks",
+                "slaBreachedTickets",
+                "loggedHours"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "generatedAt",
+          "durationMs",
+          "totals",
+          "projects"
+        ],
+        "additionalProperties": false
+      },
+      "CreateCompanyOkr": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "quarter": {
+            "type": "string",
+            "enum": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2020,
+            "maximum": 2100
+          },
+          "ownerId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "keyResults": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 200
+                },
+                "metricType": {
+                  "default": "PERCENT",
+                  "type": "string",
+                  "enum": [
+                    "PERCENT",
+                    "NUMBER",
+                    "CURRENCY",
+                    "PROJECT_ROLLUP"
+                  ]
+                },
+                "startValue": {
+                  "default": 0,
+                  "type": "number"
+                },
+                "targetValue": {
+                  "default": 100,
+                  "type": "number"
+                },
+                "currentValue": {
+                  "default": 0,
+                  "type": "number"
+                },
+                "unit": {
+                  "default": "%",
+                  "type": "string",
+                  "maxLength": 24
+                },
+                "weight": {
+                  "default": 1,
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "title"
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "quarter",
+          "year"
+        ]
+      },
+      "UpdateCompanyOkr": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quarter": {
+            "type": "string",
+            "enum": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2020,
+            "maximum": 2100
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ON_TRACK",
+              "AT_RISK",
+              "BEHIND",
+              "COMPLETED"
+            ]
+          },
+          "keyResultUpdate": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "currentValue": {
+                "type": "number"
+              },
+              "targetValue": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 200
+              },
+              "weight": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        }
+      },
+      "LinkOkrProject": {
+        "type": "object",
+        "properties": {
+          "keyResultId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "projectId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "weight": {
+            "default": 1,
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "keyResultId",
+          "projectId"
+        ]
+      },
+      "TwoFactorSetupResponse": {
+        "type": "object",
+        "properties": {
+          "secretBase32": {
+            "type": "string",
+            "minLength": 16
+          },
+          "otpauthUrl": {
+            "type": "string",
+            "pattern": "^otpauth:\\/\\/totp\\/.*"
+          },
+          "backupCodes": {
+            "minItems": 8,
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "secretBase32",
+          "otpauthUrl",
+          "backupCodes",
+          "isEnabled"
+        ],
+        "additionalProperties": false
+      },
+      "TwoFactorVerifyRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 16
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "UpsertSsoProvider": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "providerType": {
+            "type": "string",
+            "enum": [
+              "OIDC",
+              "SAML",
+              "LDAP"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "issuerUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "clientId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clientSecret": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1024
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadataJson": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "defaultRole": {
+            "default": "MEMBER",
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "MEMBER",
+              "VIEWER"
+            ]
+          },
+          "isEnabled": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "providerType",
+          "name",
+          "slug",
+          "issuerUrl"
+        ]
+      },
+      "SsoCallbackPayload": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "minLength": 8
+          },
+          "nonce": {
+            "type": "string",
+            "minLength": 8
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "externalId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "samlAssertion": {
+            "type": "string"
+          },
+          "ldapUsername": {
+            "type": "string"
+          },
+          "ldapBindVerified": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AuditChainVerifyResponse": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "checkedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "brokenAtSequence": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "latestHash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "valid",
+          "checkedCount",
+          "latestHash"
+        ],
+        "additionalProperties": false
+      },
+      "IssueRemoteWipeRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "deviceId": {
+            "default": "*",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "platform": {
+            "default": "ANDROID",
+            "type": "string",
+            "enum": [
+              "ANDROID",
+              "IOS",
+              "WINDOWS"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "deactivateAccount": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "userId",
+          "reason"
+        ]
+      },
+      "AcknowledgeRemoteWipe": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "tokenId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "deviceId"
+        ]
+      },
+      "UpsertCalendarSync": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "GOOGLE",
+              "OUTLOOK",
+              "ICAL"
+            ]
+          },
+          "accountEmail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessToken": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refreshToken": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "syncDirection": {
+            "default": "TWO_WAY",
+            "type": "string",
+            "enum": [
+              "ONE_WAY",
+              "TWO_WAY"
+            ]
+          },
+          "isEnabled": {
+            "default": true,
+            "type": "boolean"
+          },
+          "regenerateIcalToken": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider"
+        ]
+      },
+      "WeeklySlaBriefingResponse": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string"
+          },
+          "periodDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "slaCompliancePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "avgCsatRating": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "csatResponseCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "atRiskProjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "healthStatus": {
+                  "type": "string",
+                  "enum": [
+                    "GREEN",
+                    "AMBER",
+                    "RED"
+                  ]
+                },
+                "healthScore": {
+                  "type": "number"
+                },
+                "overdueTasks": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "slaBreachedTickets": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "name",
+                "healthStatus",
+                "healthScore",
+                "overdueTasks",
+                "slaBreachedTickets"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "executiveSummary": {
+            "type": "string"
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provider": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "generatedAt",
+          "periodDays",
+          "slaCompliancePercent",
+          "avgCsatRating",
+          "csatResponseCount",
+          "atRiskProjects",
+          "executiveSummary",
+          "recommendations",
+          "provider"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -6103,6 +8611,660 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GitWebhookResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/status": {
+      "get": {
+        "operationId": "getSovereignAiStatus",
+        "summary": "Trạng thái Sovereign AI Copilot (LOCAL_ONLY / HYBRID_CLOUD / HEURISTIC_ONLY & Egress Telemetry)",
+        "tags": [
+          "Wave 3 — Sovereign AI (PLAN-09)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Trạng thái chủ quyền AI và Circuit Breaker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateSovereignAiMode",
+        "summary": "Cập nhật chế độ chủ quyền AI (chỉ ADMIN)",
+        "tags": [
+          "Wave 3 — Sovereign AI (PLAN-09)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiConfigUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Trạng thái AI sau cập nhật",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/wbs-decompose": {
+      "post": {
+        "operationId": "aiWbsDecompose",
+        "summary": "Bóc tách yêu cầu thành bản nháp WBS 4 tầng Human-in-the-Loop (BR-12)",
+        "tags": [
+          "Wave 3 — Sovereign AI (PLAN-09)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WbsDecomposeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bản nháp cây WBS (previewOnly: true)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WbsDecomposeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/nl-filter": {
+      "post": {
+        "operationId": "aiNaturalLanguageFilter",
+        "summary": "Chuyển truy vấn tiếng Việt tự nhiên thành mảng Filter Chips (Ctrl+K)",
+        "tags": [
+          "Wave 3 — Sovereign AI (PLAN-09)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NlFilterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Danh sách Filter Chips",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NlFilterResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/voice-to-task": {
+      "post": {
+        "operationId": "aiVoiceToTask",
+        "summary": "Chuyển âm thanh / transcript hiện trường thành bản nháp Task (Faster-Whisper LAN)",
+        "tags": [
+          "Wave 3 — Sovereign AI (PLAN-09)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceToTaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bản nháp Task (previewOnly: true)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceToTaskResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/rag/query": {
+      "post": {
+        "operationId": "aiHybridRagQuery",
+        "summary": "Truy vấn tri thức Hybrid RAG tiền lọc SQL RBAC bắt buộc (EC-05)",
+        "tags": [
+          "Wave 3 — Sovereign AI (PLAN-09)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RagQueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Câu trả lời kèm trích dẫn đã lọc RBAC",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RagQueryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portal/ai-deflect": {
+      "post": {
+        "operationId": "portalAiDeflect",
+        "summary": "Gợi ý bài viết FAQ công khai tức thì trên Customer Portal (Public rate-limit 15/min/IP, 0% internalNotes)",
+        "tags": [
+          "Wave 3 — Sovereign AI (PLAN-09)"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalDeflectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Danh sách bài viết FAQ gợi ý",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalDeflectResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/triage-ticket": {
+      "post": {
+        "operationId": "aiTriageTicket",
+        "summary": "Phát hiện trùng lặp phiếu >= 85% và gợi ý phân công xử lý",
+        "tags": [
+          "Wave 3 — Sovereign AI (PLAN-09)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriageTicketRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kết quả phân loại và cảnh báo trùng lặp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriageTicketResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/automations": {
+      "get": {
+        "operationId": "listAutomationRules",
+        "summary": "Danh sách quy tắc No-Code Visual Automation & 12 mẫu sẵn có",
+        "tags": [
+          "Wave 3 — No-Code Automation (PLAN-10)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách quy tắc & templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAutomationRule",
+        "summary": "Tạo quy tắc Automation mới (When-If-Then, maxHops <= 3)",
+        "tags": [
+          "Wave 3 — No-Code Automation (PLAN-10)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAutomationRule"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tạo thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/automations/execute": {
+      "post": {
+        "operationId": "executeProjectAutomations",
+        "summary": "Thực thi quy tắc Automation theo sự kiện với Loop Guard hopCount <= 3",
+        "tags": [
+          "Wave 3 — No-Code Automation (PLAN-10)"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecuteAutomation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kết quả thực thi / LOOP_ABORTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/summary": {
+      "get": {
+        "operationId": "getPortfolioSummary",
+        "summary": "Tổng hợp sức khỏe 100+ dự án (BR-17 P95 < 120ms, lọc tài chính FieldPolicyGuard US-012)",
+        "tags": [
+          "Wave 3 — Portfolio & Enterprise (PLAN-11)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Bảng tổng hợp Portfolio 100+ dự án",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/export": {
+      "get": {
+        "operationId": "exportExecutivePortfolio",
+        "summary": "Xuất báo cáo giao ban 1 chạm (DOCX / PDF / XLSX thuần TypeScript)",
+        "tags": [
+          "Wave 3 — Portfolio & Enterprise (PLAN-11)"
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "docx",
+                "pdf",
+                "xlsx"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tệp nhị phân báo cáo DOCX/PDF/XLSX"
+          }
+        }
+      }
+    },
+    "/api/okrs": {
+      "get": {
+        "operationId": "listCompanyOkrs",
+        "summary": "Danh sách cây Company OKRs & tiến độ cuộn từ dự án liên kết",
+        "tags": [
+          "Wave 3 — Portfolio & Enterprise (PLAN-11)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách OKRs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCompanyOkr",
+        "summary": "Tạo mới Company OKR kèm Key Results",
+        "tags": [
+          "Wave 3 — Portfolio & Enterprise (PLAN-11)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompanyOkr"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tạo thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/2fa/setup": {
+      "post": {
+        "operationId": "setupTotpTwoFactor",
+        "summary": "Khởi tạo TOTP 2FA (RFC 6238, AES-256-GCM & 8 backup codes SHA-256)",
+        "tags": [
+          "Wave 3 — Zero-Trust Security (ASVS L2)"
+        ],
+        "responses": {
+          "200": {
+            "description": "URI otpauth:// và 8 mã dự phòng dùng 1 lần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorSetupResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/2fa/verify": {
+      "post": {
+        "operationId": "verifyTotpTwoFactor",
+        "summary": "Xác thực mã TOTP 6 chữ số (±30s) hoặc mã dự phòng để kích hoạt 2FA",
+        "tags": [
+          "Wave 3 — Zero-Trust Security (ASVS L2)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorVerifyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Xác thực thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/sso/{providerId}": {
+      "get": {
+        "operationId": "initiateSsoFlow",
+        "summary": "Khởi tạo luồng SSO OIDC/SAML/LDAP (trả state & nonce ký HMAC-SHA256 chống CSRF)",
+        "tags": [
+          "Wave 3 — Zero-Trust Security (ASVS L2)"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thông tin chuyển hướng SSO kèm state/nonce"
+          }
+        }
+      },
+      "post": {
+        "operationId": "handleSsoCallback",
+        "summary": "Xác thực callback SSO Fail-Closed (bắt buộc state HMAC cho OIDC/SAML/LDAP, rate-limit 10/min/IP)",
+        "tags": [
+          "Wave 3 — Zero-Trust Security (ASVS L2)"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "providerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SsoCallbackPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đăng nhập SSO thành công"
+          },
+          "401": {
+            "description": "Xác thực SSO thất bại (Fail-Closed)"
+          }
+        }
+      }
+    },
+    "/api/security/audit-logs/verify": {
+      "get": {
+        "operationId": "verifyAuditHashChain",
+        "summary": "Xác minh toàn vẹn chuỗi băm SHA-256 SecurityAuditLog (bảo vệ bởi PG17 Trigger 42501)",
+        "tags": [
+          "Wave 3 — Zero-Trust Security (ASVS L2)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả kiểm chứng chuỗi băm SHA-256",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditChainVerifyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/security/remote-wipe": {
+      "post": {
+        "operationId": "issueDeviceRemoteWipe",
+        "summary": "Phát lệnh Remote Wipe thu hồi thiết bị & trả 403 ACCOUNT_DEACTIVATED (EC-11, chỉ ADMIN)",
+        "tags": [
+          "Wave 3 — Zero-Trust Security (ASVS L2)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueRemoteWipeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đã phát lệnh Remote Wipe & ghi AuditLog"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "acknowledgeDeviceRemoteWipe",
+        "summary": "Thiết bị xác nhận đã xóa sạch SQLite & bộ đệm ảnh cục bộ",
+        "tags": [
+          "Wave 3 — Zero-Trust Security (ASVS L2)"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcknowledgeRemoteWipe"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã ghi nhận EXECUTED"
+          }
+        }
+      }
+    },
+    "/api/calendar/ical": {
+      "get": {
+        "operationId": "getSignedIcalFeed",
+        "summary": "Nguồn cấp iCalendar RFC 5545 (.ics) ký bằng icalFeedTokenHash cho Google/Outlook Calendar",
+        "tags": [
+          "Wave 3 — Portfolio & Enterprise (PLAN-11)"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nội dung text/calendar (.ics)"
+          }
+        }
+      }
+    },
+    "/api/reports/weekly-sla-briefing": {
+      "get": {
+        "operationId": "getWeeklySlaBriefing",
+        "summary": "Bản tin tổng hợp SLA / CSAT / Dự án rủi ro hàng tuần qua Sovereign AI",
+        "tags": [
+          "Wave 3 — Portfolio & Enterprise (PLAN-11)"
+        ],
+        "responses": {
+          "200": {
+            "description": "Bản tin tổng hợp SLA tuần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklySlaBriefingResponse"
                 }
               }
             }

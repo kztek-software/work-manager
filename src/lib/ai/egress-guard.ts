@@ -56,12 +56,24 @@ export function resetEgressTelemetryStats(): void {
   telemetry.externalBytesSent = 0;
 }
 
+const BLOCKED_CLOUD_METADATA_HOSTS = new Set([
+  "169.254.169.254",
+  "169.254.170.2",
+  "169.254.169.253",
+  "100.100.100.200",
+  "metadata.google.internal",
+  "metadata.goog",
+  "fd00:ec2::254",
+]);
+
 /**
  * Kiểm tra hostname/IP có thuộc loopback, RFC 1918 Private LAN hoặc tên nội bộ Docker/LAN hay không.
+ * TL-FIX-G3-01 (OWASP ASVS V12.6): Chặn cứng Cloud Metadata SSRF (169.254.169.254, metadata.google.internal...).
  */
 export function isLocalOrPrivateHost(rawHost: string): boolean {
   const host = rawHost.trim().toLowerCase().replace(/^\[|\]$/g, "");
   if (!host) return false;
+  if (BLOCKED_CLOUD_METADATA_HOSTS.has(host)) return false;
 
   if (host === "localhost" || host === "::1" || host === "0.0.0.0") {
     return true;

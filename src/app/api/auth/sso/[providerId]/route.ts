@@ -8,6 +8,11 @@ import {
 import { SsoCallbackPayloadSchema } from "@/contracts/wave3-plan11-enterprise";
 import { createSession, hashPassword, generateTempPassword } from "@/lib/auth";
 import { appendAuditLog } from "@/lib/security/audit-log";
+import {
+  checkRateLimit,
+  createRateLimitResponse,
+  getClientIp,
+} from "@/lib/rate-limit";
 
 async function findEnabledProvider(providerIdOrSlug: string) {
   return prisma.ssoProviderConfig.findFirst({
@@ -79,6 +84,18 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ providerId: string }> }
 ) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`sso-callback:${ip}`, {
+    windowMs: 60_000,
+    maxRequests: 10,
+  });
+  if (!rl.success) {
+    return createRateLimitResponse(
+      "Quá nhiều yêu cầu xác thực SSO từ địa chỉ IP này, vui lòng thử lại sau.",
+      rl
+    );
+  }
+
   const { providerId } = await context.params;
   const provider = await findEnabledProvider(providerId);
   if (!provider) {

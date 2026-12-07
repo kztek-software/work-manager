@@ -41,6 +41,7 @@ import {
   Briefcase,
   Workflow,
   ShieldCheck,
+  Smartphone,
 } from "lucide-react";
 import { SovereignShieldBadge } from "@/components/ai/sovereign-shield-badge";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
@@ -387,13 +388,18 @@ export function AppShell({
     { href: "/dashboard", label: "Dashboard Dự Án", icon: LayoutDashboard },
     { href: "/sprints", label: "Sprints & Kế Hoạch", icon: Rocket },
     { href: "/reports", label: "Báo Cáo & KPI", icon: BarChart3 },
+    ...(project?.id
+      ? [{ href: `/projects/${project.id}/docs`, label: "Tài Liệu Dự Án (Docs)", icon: FileText }]
+      : []),
   ];
 
-  // Mục không gắn với dự án đang chọn: Board xem 1 hoặc nhiều dự án (/board), Việc Của Tôi (/my-work) và số liệu tổng hợp
+  // Mục không gắn với dự án đang chọn: Board xem 1 hoặc nhiều dự án (/board), Việc Của Tôi (/my-work), Chấm Công (/timesheet), Mobile Hub (/mobile)
   const workspaceNav = [
     { href: "/board", label: "Board Công Việc", icon: KanbanSquare },
     { href: "/my-work", label: "Việc Của Tôi", icon: CheckSquare },
+    { href: "/timesheet", label: "Bảng Chấm Công", icon: Clock },
     { href: "/my-stats", label: "Thống Kê Công Việc", icon: TrendingUp },
+    { href: "/mobile", label: "Mobile & QR Hub", icon: Smartphone },
   ];
 
   // Nhóm riêng "Hỗ trợ khách hàng": Ticket Khách Hàng (/tickets — module riêng, dự án chỉ là thuộc tính/bộ lọc)

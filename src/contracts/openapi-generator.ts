@@ -58,6 +58,55 @@ import {
   UploadSessionSchema,
   WorkingCalendarSchema,
 } from "./wave2-plan07-08";
+import {
+  AiConfigUpdateSchema,
+  AiSovereignModeSchema,
+  AiStatusResponseSchema,
+  NlFilterChipSchema,
+  NlFilterRequestSchema,
+  NlFilterResponseSchema,
+  PortalDeflectRequestSchema,
+  PortalDeflectResponseSchema,
+  RagHitSchema,
+  RagQueryRequestSchema,
+  RagQueryResponseSchema,
+  RagReindexRequestSchema,
+  RagReindexResponseSchema,
+  SprintRiskRequestSchema,
+  SprintRiskResponseSchema,
+  SummarizeCommentsRequestSchema,
+  SummarizeCommentsResponseSchema,
+  TriageTicketRequestSchema,
+  TriageTicketResponseSchema,
+  VoiceToTaskRequestSchema,
+  VoiceToTaskResponseSchema,
+  WbsDecomposeRequestSchema,
+  WbsDecomposeResponseSchema,
+} from "./wave3-plan09-ai";
+import {
+  AutomationActionSchema,
+  AutomationConditionSchema,
+  CreateAutomationRuleSchema,
+  CreateRuleFromTemplateSchema,
+  ExecuteAutomationSchema,
+  UpdateAutomationRuleSchema,
+} from "./wave3-plan10-automation";
+import {
+  AcknowledgeRemoteWipeSchema,
+  AuditChainVerifyResponseSchema,
+  CreateCompanyOkrSchema,
+  IssueRemoteWipeRequestSchema,
+  LinkOkrProjectSchema,
+  PortfolioProjectItemSchema,
+  PortfolioSummaryResponseSchema,
+  SsoCallbackPayloadSchema,
+  TwoFactorSetupResponseSchema,
+  TwoFactorVerifyRequestSchema,
+  UpdateCompanyOkrSchema,
+  UpsertCalendarSyncSchema,
+  UpsertSsoProviderSchema,
+  WeeklySlaBriefingResponseSchema,
+} from "./wave3-plan11-enterprise";
 
 export interface OpenApi31Document {
   openapi: "3.1.0";
@@ -142,16 +191,62 @@ export function buildOpenApi31Document(): OpenApi31Document {
     B2bOrganization: toCleanJsonSchema(B2bOrganizationSchema),
     PublicKbArticle: toCleanJsonSchema(PublicKbArticleSchema),
     GitWebhookResponse: toCleanJsonSchema(GitWebhookResponseSchema),
+    // Wave 3 — PLAN-09 Sovereign AI Copilot & Hybrid RAG
+    AiSovereignMode: toCleanJsonSchema(AiSovereignModeSchema),
+    AiStatusResponse: toCleanJsonSchema(AiStatusResponseSchema),
+    AiConfigUpdate: toCleanJsonSchema(AiConfigUpdateSchema, "input"),
+    WbsDecomposeRequest: toCleanJsonSchema(WbsDecomposeRequestSchema, "input"),
+    WbsDecomposeResponse: toCleanJsonSchema(WbsDecomposeResponseSchema),
+    SummarizeCommentsRequest: toCleanJsonSchema(SummarizeCommentsRequestSchema, "input"),
+    SummarizeCommentsResponse: toCleanJsonSchema(SummarizeCommentsResponseSchema),
+    SprintRiskRequest: toCleanJsonSchema(SprintRiskRequestSchema, "input"),
+    SprintRiskResponse: toCleanJsonSchema(SprintRiskResponseSchema),
+    NlFilterChip: toCleanJsonSchema(NlFilterChipSchema),
+    NlFilterRequest: toCleanJsonSchema(NlFilterRequestSchema, "input"),
+    NlFilterResponse: toCleanJsonSchema(NlFilterResponseSchema),
+    VoiceToTaskRequest: toCleanJsonSchema(VoiceToTaskRequestSchema, "input"),
+    VoiceToTaskResponse: toCleanJsonSchema(VoiceToTaskResponseSchema),
+    RagHit: toCleanJsonSchema(RagHitSchema),
+    RagQueryRequest: toCleanJsonSchema(RagQueryRequestSchema, "input"),
+    RagQueryResponse: toCleanJsonSchema(RagQueryResponseSchema),
+    RagReindexRequest: toCleanJsonSchema(RagReindexRequestSchema, "input"),
+    RagReindexResponse: toCleanJsonSchema(RagReindexResponseSchema),
+    PortalDeflectRequest: toCleanJsonSchema(PortalDeflectRequestSchema, "input"),
+    PortalDeflectResponse: toCleanJsonSchema(PortalDeflectResponseSchema),
+    TriageTicketRequest: toCleanJsonSchema(TriageTicketRequestSchema, "input"),
+    TriageTicketResponse: toCleanJsonSchema(TriageTicketResponseSchema),
+    // Wave 3 — PLAN-10 No-Code Visual Automation
+    AutomationCondition: toCleanJsonSchema(AutomationConditionSchema),
+    AutomationAction: toCleanJsonSchema(AutomationActionSchema),
+    CreateAutomationRule: toCleanJsonSchema(CreateAutomationRuleSchema, "input"),
+    UpdateAutomationRule: toCleanJsonSchema(UpdateAutomationRuleSchema, "input"),
+    ExecuteAutomation: toCleanJsonSchema(ExecuteAutomationSchema, "input"),
+    CreateRuleFromTemplate: toCleanJsonSchema(CreateRuleFromTemplateSchema, "input"),
+    // Wave 3 — PLAN-11 Executive Portfolio, OKRs & Zero-Trust ASVS L2
+    PortfolioProjectItem: toCleanJsonSchema(PortfolioProjectItemSchema),
+    PortfolioSummaryResponse: toCleanJsonSchema(PortfolioSummaryResponseSchema),
+    CreateCompanyOkr: toCleanJsonSchema(CreateCompanyOkrSchema, "input"),
+    UpdateCompanyOkr: toCleanJsonSchema(UpdateCompanyOkrSchema, "input"),
+    LinkOkrProject: toCleanJsonSchema(LinkOkrProjectSchema, "input"),
+    TwoFactorSetupResponse: toCleanJsonSchema(TwoFactorSetupResponseSchema),
+    TwoFactorVerifyRequest: toCleanJsonSchema(TwoFactorVerifyRequestSchema, "input"),
+    UpsertSsoProvider: toCleanJsonSchema(UpsertSsoProviderSchema, "input"),
+    SsoCallbackPayload: toCleanJsonSchema(SsoCallbackPayloadSchema, "input"),
+    AuditChainVerifyResponse: toCleanJsonSchema(AuditChainVerifyResponseSchema),
+    IssueRemoteWipeRequest: toCleanJsonSchema(IssueRemoteWipeRequestSchema, "input"),
+    AcknowledgeRemoteWipe: toCleanJsonSchema(AcknowledgeRemoteWipeSchema, "input"),
+    UpsertCalendarSync: toCleanJsonSchema(UpsertCalendarSyncSchema, "input"),
+    WeeklySlaBriefingResponse: toCleanJsonSchema(WeeklySlaBriefingResponseSchema),
   };
 
   return {
     openapi: "3.1.0",
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
     info: {
-      title: "KZTEK Work Management — Multi-Surface Backbone API",
-      version: "2.8.0",
+      title: "KZTEK Work Management — Work OS 3.0 GA API",
+      version: "3.0.0",
       description:
-        "Hợp đồng dữ liệu chuẩn OpenAPI 3.1.0 cho Web 60fps Grid, Desktop Workstation (Electron) và C# .NET 8 Avalonia Mobile App: WBS 4 tầng (ltree), Đồ thị phụ thuộc DAG, Field-Level Merge (EC-02), Delta Sync, Tìm kiếm tiếng Việt không dấu và Transactional Outbox.",
+        "Hợp đồng dữ liệu chuẩn OpenAPI 3.1.0 cho Work OS 3.0 GA (Web, Desktop Electron, C# .NET 8 Avalonia Mobile & WinForms): WBS 4 tầng (ltree), DAG, Field-Level Merge, Sovereign AI Copilot (BR-11/EC-05), No-Code Visual Automation (hopCount <= 3), Executive Portfolio/OKRs (BR-17), FieldPolicyGuard (US-012), TOTP 2FA, OIDC/SAML/LDAP SSO, Immutable AuditLog SHA-256 & Remote Wipe (EC-11).",
     },
     servers: [
       {
@@ -969,6 +1064,340 @@ export function buildOpenApi31Document(): OpenApi31Document {
                   schema: { $ref: "#/components/schemas/GitWebhookResponse" },
                 },
               },
+            },
+          },
+        },
+      },
+      "/api/ai/status": {
+        get: {
+          operationId: "getSovereignAiStatus",
+          summary: "Trạng thái Sovereign AI Copilot (LOCAL_ONLY / HYBRID_CLOUD / HEURISTIC_ONLY & Egress Telemetry)",
+          tags: ["Wave 3 — Sovereign AI (PLAN-09)"],
+          responses: {
+            "200": {
+              description: "Trạng thái chủ quyền AI và Circuit Breaker",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/AiStatusResponse" } } },
+            },
+          },
+        },
+        put: {
+          operationId: "updateSovereignAiMode",
+          summary: "Cập nhật chế độ chủ quyền AI (chỉ ADMIN)",
+          tags: ["Wave 3 — Sovereign AI (PLAN-09)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/AiConfigUpdate" } } },
+          },
+          responses: {
+            "200": {
+              description: "Trạng thái AI sau cập nhật",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/AiStatusResponse" } } },
+            },
+          },
+        },
+      },
+      "/api/ai/wbs-decompose": {
+        post: {
+          operationId: "aiWbsDecompose",
+          summary: "Bóc tách yêu cầu thành bản nháp WBS 4 tầng Human-in-the-Loop (BR-12)",
+          tags: ["Wave 3 — Sovereign AI (PLAN-09)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/WbsDecomposeRequest" } } },
+          },
+          responses: {
+            "200": {
+              description: "Bản nháp cây WBS (previewOnly: true)",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/WbsDecomposeResponse" } } },
+            },
+          },
+        },
+      },
+      "/api/ai/nl-filter": {
+        post: {
+          operationId: "aiNaturalLanguageFilter",
+          summary: "Chuyển truy vấn tiếng Việt tự nhiên thành mảng Filter Chips (Ctrl+K)",
+          tags: ["Wave 3 — Sovereign AI (PLAN-09)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/NlFilterRequest" } } },
+          },
+          responses: {
+            "200": {
+              description: "Danh sách Filter Chips",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/NlFilterResponse" } } },
+            },
+          },
+        },
+      },
+      "/api/ai/voice-to-task": {
+        post: {
+          operationId: "aiVoiceToTask",
+          summary: "Chuyển âm thanh / transcript hiện trường thành bản nháp Task (Faster-Whisper LAN)",
+          tags: ["Wave 3 — Sovereign AI (PLAN-09)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/VoiceToTaskRequest" } } },
+          },
+          responses: {
+            "200": {
+              description: "Bản nháp Task (previewOnly: true)",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/VoiceToTaskResponse" } } },
+            },
+          },
+        },
+      },
+      "/api/ai/rag/query": {
+        post: {
+          operationId: "aiHybridRagQuery",
+          summary: "Truy vấn tri thức Hybrid RAG tiền lọc SQL RBAC bắt buộc (EC-05)",
+          tags: ["Wave 3 — Sovereign AI (PLAN-09)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/RagQueryRequest" } } },
+          },
+          responses: {
+            "200": {
+              description: "Câu trả lời kèm trích dẫn đã lọc RBAC",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/RagQueryResponse" } } },
+            },
+          },
+        },
+      },
+      "/api/portal/ai-deflect": {
+        post: {
+          operationId: "portalAiDeflect",
+          summary: "Gợi ý bài viết FAQ công khai tức thì trên Customer Portal (Public rate-limit 15/min/IP, 0% internalNotes)",
+          tags: ["Wave 3 — Sovereign AI (PLAN-09)"],
+          security: [],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/PortalDeflectRequest" } } },
+          },
+          responses: {
+            "200": {
+              description: "Danh sách bài viết FAQ gợi ý",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/PortalDeflectResponse" } } },
+            },
+          },
+        },
+      },
+      "/api/ai/triage-ticket": {
+        post: {
+          operationId: "aiTriageTicket",
+          summary: "Phát hiện trùng lặp phiếu >= 85% và gợi ý phân công xử lý",
+          tags: ["Wave 3 — Sovereign AI (PLAN-09)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TriageTicketRequest" } } },
+          },
+          responses: {
+            "200": {
+              description: "Kết quả phân loại và cảnh báo trùng lặp",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/TriageTicketResponse" } } },
+            },
+          },
+        },
+      },
+      "/api/automations": {
+        get: {
+          operationId: "listAutomationRules",
+          summary: "Danh sách quy tắc No-Code Visual Automation & 12 mẫu sẵn có",
+          tags: ["Wave 3 — No-Code Automation (PLAN-10)"],
+          responses: {
+            "200": { description: "Danh sách quy tắc & templates", content: { "application/json": { schema: { type: "object" } } } },
+          },
+        },
+        post: {
+          operationId: "createAutomationRule",
+          summary: "Tạo quy tắc Automation mới (When-If-Then, maxHops <= 3)",
+          tags: ["Wave 3 — No-Code Automation (PLAN-10)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/CreateAutomationRule" } } },
+          },
+          responses: {
+            "201": { description: "Tạo thành công", content: { "application/json": { schema: { type: "object" } } } },
+          },
+        },
+      },
+      "/api/projects/{projectId}/automations/execute": {
+        post: {
+          operationId: "executeProjectAutomations",
+          summary: "Thực thi quy tắc Automation theo sự kiện với Loop Guard hopCount <= 3",
+          tags: ["Wave 3 — No-Code Automation (PLAN-10)"],
+          parameters: [{ name: "projectId", in: "path", required: true, schema: { type: "string" } }],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/ExecuteAutomation" } } },
+          },
+          responses: {
+            "200": { description: "Kết quả thực thi / LOOP_ABORTED", content: { "application/json": { schema: { type: "object" } } } },
+          },
+        },
+      },
+      "/api/portfolio/summary": {
+        get: {
+          operationId: "getPortfolioSummary",
+          summary: "Tổng hợp sức khỏe 100+ dự án (BR-17 P95 < 120ms, lọc tài chính FieldPolicyGuard US-012)",
+          tags: ["Wave 3 — Portfolio & Enterprise (PLAN-11)"],
+          responses: {
+            "200": {
+              description: "Bảng tổng hợp Portfolio 100+ dự án",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/PortfolioSummaryResponse" } } },
+            },
+          },
+        },
+      },
+      "/api/portfolio/export": {
+        get: {
+          operationId: "exportExecutivePortfolio",
+          summary: "Xuất báo cáo giao ban 1 chạm (DOCX / PDF / XLSX thuần TypeScript)",
+          tags: ["Wave 3 — Portfolio & Enterprise (PLAN-11)"],
+          parameters: [
+            { name: "format", in: "query", required: false, schema: { type: "string", enum: ["docx", "pdf", "xlsx"] } },
+          ],
+          responses: {
+            "200": { description: "Tệp nhị phân báo cáo DOCX/PDF/XLSX" },
+          },
+        },
+      },
+      "/api/okrs": {
+        get: {
+          operationId: "listCompanyOkrs",
+          summary: "Danh sách cây Company OKRs & tiến độ cuộn từ dự án liên kết",
+          tags: ["Wave 3 — Portfolio & Enterprise (PLAN-11)"],
+          responses: {
+            "200": { description: "Danh sách OKRs", content: { "application/json": { schema: { type: "object" } } } },
+          },
+        },
+        post: {
+          operationId: "createCompanyOkr",
+          summary: "Tạo mới Company OKR kèm Key Results",
+          tags: ["Wave 3 — Portfolio & Enterprise (PLAN-11)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/CreateCompanyOkr" } } },
+          },
+          responses: {
+            "201": { description: "Tạo thành công", content: { "application/json": { schema: { type: "object" } } } },
+          },
+        },
+      },
+      "/api/auth/2fa/setup": {
+        post: {
+          operationId: "setupTotpTwoFactor",
+          summary: "Khởi tạo TOTP 2FA (RFC 6238, AES-256-GCM & 8 backup codes SHA-256)",
+          tags: ["Wave 3 — Zero-Trust Security (ASVS L2)"],
+          responses: {
+            "200": {
+              description: "URI otpauth:// và 8 mã dự phòng dùng 1 lần",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/TwoFactorSetupResponse" } } },
+            },
+          },
+        },
+      },
+      "/api/auth/2fa/verify": {
+        post: {
+          operationId: "verifyTotpTwoFactor",
+          summary: "Xác thực mã TOTP 6 chữ số (±30s) hoặc mã dự phòng để kích hoạt 2FA",
+          tags: ["Wave 3 — Zero-Trust Security (ASVS L2)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/TwoFactorVerifyRequest" } } },
+          },
+          responses: {
+            "200": { description: "Xác thực thành công", content: { "application/json": { schema: { type: "object" } } } },
+          },
+        },
+      },
+      "/api/auth/sso/{providerId}": {
+        get: {
+          operationId: "initiateSsoFlow",
+          summary: "Khởi tạo luồng SSO OIDC/SAML/LDAP (trả state & nonce ký HMAC-SHA256 chống CSRF)",
+          tags: ["Wave 3 — Zero-Trust Security (ASVS L2)"],
+          security: [],
+          parameters: [{ name: "providerId", in: "path", required: true, schema: { type: "string" } }],
+          responses: {
+            "200": { description: "Thông tin chuyển hướng SSO kèm state/nonce" },
+          },
+        },
+        post: {
+          operationId: "handleSsoCallback",
+          summary: "Xác thực callback SSO Fail-Closed (bắt buộc state HMAC cho OIDC/SAML/LDAP, rate-limit 10/min/IP)",
+          tags: ["Wave 3 — Zero-Trust Security (ASVS L2)"],
+          security: [],
+          parameters: [{ name: "providerId", in: "path", required: true, schema: { type: "string" } }],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/SsoCallbackPayload" } } },
+          },
+          responses: {
+            "200": { description: "Đăng nhập SSO thành công" },
+            "401": { description: "Xác thực SSO thất bại (Fail-Closed)" },
+          },
+        },
+      },
+      "/api/security/audit-logs/verify": {
+        get: {
+          operationId: "verifyAuditHashChain",
+          summary: "Xác minh toàn vẹn chuỗi băm SHA-256 SecurityAuditLog (bảo vệ bởi PG17 Trigger 42501)",
+          tags: ["Wave 3 — Zero-Trust Security (ASVS L2)"],
+          responses: {
+            "200": {
+              description: "Kết quả kiểm chứng chuỗi băm SHA-256",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/AuditChainVerifyResponse" } } },
+            },
+          },
+        },
+      },
+      "/api/security/remote-wipe": {
+        post: {
+          operationId: "issueDeviceRemoteWipe",
+          summary: "Phát lệnh Remote Wipe thu hồi thiết bị & trả 403 ACCOUNT_DEACTIVATED (EC-11, chỉ ADMIN)",
+          tags: ["Wave 3 — Zero-Trust Security (ASVS L2)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/IssueRemoteWipeRequest" } } },
+          },
+          responses: {
+            "201": { description: "Đã phát lệnh Remote Wipe & ghi AuditLog" },
+          },
+        },
+        patch: {
+          operationId: "acknowledgeDeviceRemoteWipe",
+          summary: "Thiết bị xác nhận đã xóa sạch SQLite & bộ đệm ảnh cục bộ",
+          tags: ["Wave 3 — Zero-Trust Security (ASVS L2)"],
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: { $ref: "#/components/schemas/AcknowledgeRemoteWipe" } } },
+          },
+          responses: {
+            "200": { description: "Đã ghi nhận EXECUTED" },
+          },
+        },
+      },
+      "/api/calendar/ical": {
+        get: {
+          operationId: "getSignedIcalFeed",
+          summary: "Nguồn cấp iCalendar RFC 5545 (.ics) ký bằng icalFeedTokenHash cho Google/Outlook Calendar",
+          tags: ["Wave 3 — Portfolio & Enterprise (PLAN-11)"],
+          security: [],
+          parameters: [{ name: "token", in: "query", required: true, schema: { type: "string" } }],
+          responses: {
+            "200": { description: "Nội dung text/calendar (.ics)" },
+          },
+        },
+      },
+      "/api/reports/weekly-sla-briefing": {
+        get: {
+          operationId: "getWeeklySlaBriefing",
+          summary: "Bản tin tổng hợp SLA / CSAT / Dự án rủi ro hàng tuần qua Sovereign AI",
+          tags: ["Wave 3 — Portfolio & Enterprise (PLAN-11)"],
+          responses: {
+            "200": {
+              description: "Bản tin tổng hợp SLA tuần",
+              content: { "application/json": { schema: { $ref: "#/components/schemas/WeeklySlaBriefingResponse" } } },
             },
           },
         },
