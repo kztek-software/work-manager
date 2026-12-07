@@ -449,7 +449,7 @@ export function MemberDialog({
                           value: r.key,
                         }))}
                         onChange={(e) => setSelectedRole(e.value as ProjectRole)}
-                        className="w-36 h-8.5 text-xs bg-surface border border-line rounded-lg"
+                        className="w-44 min-w-[168px] h-8.5 text-xs bg-surface border border-line rounded-lg"
                       />
 
                       <Button
@@ -487,7 +487,14 @@ export function MemberDialog({
             </div>
 
             <div className="divide-y divide-line rounded-xl border border-line bg-surface max-h-72 overflow-y-auto">
-              {members.map((m) => {
+              {[...members]
+                .sort((a, b) => {
+                  const rank = (r: string) =>
+                    r === "OWNER" ? 0 : r === "ADMIN" ? 1 : r === "MANAGER" ? 2 : r === "MEMBER" ? 3 : 4;
+                  const diff = rank(a.role) - rank(b.role);
+                  return diff !== 0 ? diff : a.user.name.localeCompare(b.user.name, "vi");
+                })
+                .map((m) => {
                 const isOwner = m.role === "OWNER";
                 const roleObj = roleOptions.find((ro) => ro.key === m.role);
                 const roleDisplayName = roleObj ? roleObj.name : m.role;
@@ -536,7 +543,7 @@ export function MemberDialog({
                             value: r.key,
                           }))}
                           onChange={(e) => handleUpdateRole(m.userId, e.value as ProjectRole)}
-                          className="w-32 h-8.5 text-xs bg-surface-2 border border-line rounded-xl"
+                          className="w-44 min-w-[168px] h-8.5 text-xs bg-surface-2 border border-line rounded-xl"
                         />
                       ) : (
                         <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted flex items-center gap-1 border border-line">

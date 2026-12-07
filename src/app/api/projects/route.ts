@@ -40,7 +40,7 @@ export const GET = withApiAuth(async (_req: NextRequest, _ctx, user) => {
 
 const createSchema = z.object({
   name: z.string().min(2, "Tên dự án phải từ 2 ký tự").max(100),
-  key: z.string().min(2, "Key phải từ 2-6 ký tự").max(6).regex(/^[A-Z][A-Z0-9]*$/, "Key phải viết hoa, bắt đầu bằng chữ"),
+  key: z.string().min(2, "Mã dự án phải có ít nhất 2 ký tự").regex(/^[A-Z][A-Z0-9_-]*$/, "Mã dự án viết hoa, bắt đầu bằng chữ (chỉ gồm chữ, số, -, _)"),
   description: z.string().max(1000).optional(),
   status: z.enum(["PLANNING", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CANCELLED"]).default("PLANNING"),
   teamIds: z.array(z.string()).optional(),

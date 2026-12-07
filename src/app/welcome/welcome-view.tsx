@@ -141,7 +141,9 @@ export function WelcomeView() {
         setError(data.error ?? "Không tạo được project");
         return;
       }
+      document.cookie = `flowboard_active_project=${data.project.id}; path=/; max-age=2592000; SameSite=Lax`;
       router.push(`/dashboard?projectId=${data.project.id}`);
+      router.refresh();
       router.refresh();
     } catch {
       setError("Lỗi kết nối máy chủ");
@@ -236,7 +238,6 @@ export function WelcomeView() {
                   className="text-xs h-9 font-mono uppercase"
                   required
                   minLength={2}
-                  maxLength={6}
                 />
               </div>
             </div>

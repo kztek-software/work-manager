@@ -218,7 +218,34 @@ export function SprintsView() {
             </Button>
           </div>
         ) : (
-          [...sprints].reverse().map((sprint) => {
+          [...sprints]
+            .sort((a, b) => {
+              const aCompleted = a.status === "COMPLETED";
+              const bCompleted = b.status === "COMPLETED";
+              if (aCompleted !== bCompleted) return aCompleted ? 1 : -1;
+
+              if (!aCompleted) {
+                // Sprint chưa hoàn thành: sắp xếp theo thời gian thực hiện (startDate tăng dần, fallback endDate)
+                const aExec = a.startDate
+                  ? new Date(a.startDate).getTime()
+                  : a.endDate
+                  ? new Date(a.endDate).getTime()
+                  : Number.POSITIVE_INFINITY;
+                const bExec = b.startDate
+                  ? new Date(b.startDate).getTime()
+                  : b.endDate
+                  ? new Date(b.endDate).getTime()
+                  : Number.POSITIVE_INFINITY;
+                if (aExec !== bExec) return aExec - bExec;
+              } else {
+                // Sprint đã hoàn thành: mới nhất lên trước
+                const aDone = a.endDate ? new Date(a.endDate).getTime() : 0;
+                const bDone = b.endDate ? new Date(b.endDate).getTime() : 0;
+                if (aDone !== bDone) return bDone - aDone;
+              }
+              return a.name.localeCompare(b.name, "vi");
+            })
+            .map((sprint) => {
             const stats = sprintStats(sprint.id);
             const progress = stats.total > 0 ? Math.round((stats.done / stats.total) * 100) : 0;
             const taskProgress = stats.count > 0 ? Math.round((stats.doneCount / stats.count) * 100) : 0;

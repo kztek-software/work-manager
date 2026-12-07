@@ -71,7 +71,7 @@ export const GET = withApiAuth<{ projectId: string }>(
 
 const updateProjectSchema = z.object({
   name: z.string().min(2).max(100).optional(),
-  key: z.string().min(2).max(6).regex(/^[A-Z][A-Z0-9]*$/, "Key phải viết hoa, bắt đầu bằng chữ").optional(),
+  key: z.string().min(2, "Mã dự án phải có ít nhất 2 ký tự").regex(/^[A-Z][A-Z0-9_-]*$/, "Mã dự án viết hoa, bắt đầu bằng chữ (chỉ gồm chữ, số, -, _)").optional(),
   description: z.string().max(1000).optional().nullable(),
   status: z.enum(["PLANNING", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CANCELLED"]).optional(),
   ownerId: z.string().optional(),

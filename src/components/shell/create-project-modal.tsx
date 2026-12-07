@@ -20,6 +20,7 @@ export function CreateProjectModal({ open, user, onClose }: { open: boolean; use
   const [name, setName] = useState("");
   const [key, setKey] = useState("");
   const [desc, setDesc] = useState("");
+  const [chatNote, setChatNote] = useState("");
   const [status, setStatus] = useState("PLANNING");
   const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>([]);
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
@@ -67,13 +68,16 @@ export function CreateProjectModal({ open, user, onClose }: { open: boolean; use
     setError("");
     setCreating(true);
     try {
+      const combinedDescription = [desc.trim(), chatNote.trim() ? `💬 Trao đổi / Kênh chat: ${chatNote.trim()}` : ""]
+        .filter(Boolean)
+        .join("\n\n");
       const res = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
           key: key.trim().toUpperCase(),
-          description: desc.trim() || undefined,
+          description: combinedDescription || undefined,
           status,
           teamIds: selectedTeamIds,
           memberIds: selectedMemberIds,
@@ -82,39 +86,42 @@ export function CreateProjectModal({ open, user, onClose }: { open: boolean; use
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Không tạo được dự án"); return; }
-      onClose(); setName(""); setKey(""); setDesc(""); setStatus("PLANNING"); setSelectedTeamIds([]); setSelectedMemberIds([]); setAttachments([]);
-      router.push(`/projects/${data.project.id}/dashboard`);
+      onClose(); setName(""); setKey(""); setDesc(""); setChatNote(""); setStatus("PLANNING"); setSelectedTeamIds([]); setSelectedMemberIds([]); setAttachments([]);
+      document.cookie = `flowboard_active_project=${data.project.id}; path=/; max-age=2592000; SameSite=Lax`;
+      router.push(`/dashboard?projectId=${data.project.id}`);
       router.refresh();
     } catch { setError("Lỗi kết nối máy chủ"); } finally { setCreating(false); }
   };
 
   return (
-    <Dialog dismissableMask closeOnEscape header="Khởi Tạo Dự Án Mới" visible={open} onHide={onClose} className="w-full max-w-2xl border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden" contentClassName="p-4 sm:p-5 max-h-[82vh] overflow-y-auto">
+    <Dialog dismissableMask closeOnEscape header="Khởi Tạo Dự Án Mới" visible={open} onHide={onClose} className="w-full max-w-5xl border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden" contentClassName="p-4 sm:p-5 max-h-[82vh] overflow-y-auto">
       <form onSubmit={handleSubmit} onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); void handleSubmit(e); } }} className="space-y-4">
         {error && <div className="rounded-xl bg-accent-subtle border border-accent/30 p-2.5 text-xs text-accent font-medium">{error}</div>}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <div className="space-y-1"><Label className="text-xs font-semibold">Tên dự án *</Label><Input placeholder="VD: Hệ Thống Bãi Xe Thông Minh" value={name} onChange={(e) => handleNameChange(e.target.value)} className="text-xs h-9 bg-surface-2" required minLength={2} /></div>
-          <div className="space-y-1">
-            <div className="flex items-center justify-between"><Label className="text-xs font-semibold">Mã dự án (2-6 ký tự) *</Label><span className="text-[10px] font-mono text-muted">VD: KZ, PARK</span></div>
-            <Input placeholder="VD: KZ" value={key} onChange={(e) => setKey(e.target.value.toUpperCase())} className="text-xs h-9 bg-surface-2 font-mono uppercase" required minLength={2} maxLength={6} />
-          </div>
-        </div>
-        <div className="space-y-1.5">
-          <Label className="text-xs font-semibold">Trạng thái khởi tạo dự án</Label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-            {PROJECT_STATUSES.map((st) => {
-              const isSelected = status === st.id;
-              return (
-                <button key={st.id} type="button" onClick={() => setStatus(st.id)} className={cn("flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all cursor-pointer font-bold", isSelected ? "border-2 shadow-sm scale-[1.02]" : "border-line bg-surface-2/60 hover:bg-surface-2 opacity-80 hover:opacity-100")} style={{ borderColor: isSelected ? st.color : undefined, backgroundColor: isSelected ? `${st.color}18` : undefined }}>
-                  <span className="text-xs font-bold" style={{ color: isSelected ? st.color : "inherit" }}>{st.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        <div className="space-y-1"><Label className="text-xs font-semibold">Mô tả mục tiêu dự án (Tùy chọn)</Label><Textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={2} className="text-xs bg-surface-2" /></div>
-        <div className="space-y-2 rounded-xl border border-line bg-surface-2/40 p-3.5"><FileUploadZone files={attachments} onChange={setAttachments} label="Tài liệu, hình ảnh & video dự án (Tùy chọn)" maxFiles={10} /></div>
-        <div className="space-y-2.5 rounded-xl border border-line bg-surface-2/40 p-3.5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div className="space-y-1"><Label className="text-xs font-semibold">Tên dự án *</Label><Input placeholder="VD: Hệ Thống Bãi Xe Thông Minh" value={name} onChange={(e) => handleNameChange(e.target.value)} className="text-xs h-9 bg-surface-2" required minLength={2} /></div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between"><Label className="text-xs font-semibold">Mã dự án *</Label><span className="text-[10px] font-mono text-muted">VD: KZ, PARK_2026</span></div>
+                <Input placeholder="VD: KZ_PARKING" value={key} onChange={(e) => setKey(e.target.value.toUpperCase())} className="text-xs h-9 bg-surface-2 font-mono uppercase" required minLength={2} />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Trạng thái khởi tạo dự án</Label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                {PROJECT_STATUSES.map((st) => {
+                  const isSelected = status === st.id;
+                  return (
+                    <button key={st.id} type="button" onClick={() => setStatus(st.id)} className={cn("flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all cursor-pointer font-bold", isSelected ? "border-2 shadow-sm scale-[1.02]" : "border-line bg-surface-2/60 hover:bg-surface-2 opacity-80 hover:opacity-100")} style={{ borderColor: isSelected ? st.color : undefined, backgroundColor: isSelected ? `${st.color}18` : undefined }}>
+                      <span className="text-xs font-bold" style={{ color: isSelected ? st.color : "inherit" }}>{st.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="space-y-1"><Label className="text-xs font-semibold">Mô tả mục tiêu dự án (Tùy chọn)</Label><Textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={2} className="text-xs bg-surface-2" /></div>
+            <div className="space-y-1"><Label className="text-xs font-semibold">Ô chat / Ghi chú trao đổi ban đầu (Tùy chọn)</Label><Textarea value={chatNote} onChange={(e) => setChatNote(e.target.value)} rows={2} placeholder="Nhập nội dung trao đổi, link nhóm chat Zalo/Discord hoặc lưu ý cho team..." className="text-xs bg-surface-2" /></div>
+            <div className="space-y-2.5 rounded-xl border border-line bg-surface-2/40 p-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2"><Building2 className="h-4 w-4 text-accent" /><span className="text-xs font-bold text-foreground">Chọn phòng ban / Team tham gia</span></div>
             <span className="text-[10px] text-muted">(Tự động chọn nhân sự của team)</span>
@@ -154,6 +161,11 @@ export function CreateProjectModal({ open, user, onClose }: { open: boolean; use
                 );
               })}
             </div>
+          </div>
+          </div>
+          </div>
+          <div className="lg:col-span-5 space-y-2 rounded-xl border border-line bg-surface-2/40 p-3.5">
+            <FileUploadZone files={attachments} onChange={setAttachments} label="Import tài liệu, hình ảnh & video dự án" maxFiles={10} />
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-3 border-t border-line">

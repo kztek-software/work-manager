@@ -746,8 +746,8 @@ export default function AllProjectsManagementPage() {
                         </div>
                       </td>
 
-                      {/* Column 2: Status with PrimeReact Dropdown (Never Clipped) */}
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      {/* Column 2: Status with PrimeReact Dropdown (Fixed width per row) */}
+                      <td className="px-4 py-4 whitespace-nowrap w-[176px]">
                         <Dropdown
                           value={p.status}
                           options={[...PROJECT_STATUSES]}
@@ -756,7 +756,7 @@ export default function AllProjectsManagementPage() {
                           onChange={(e) => handleQuickStatusChange(p.id, e.value)}
                           disabled={isUpdatingStatus}
                           appendTo={typeof document !== "undefined" ? document.body : undefined}
-                          className="h-8 text-xs font-bold rounded-xl border shadow-sm transition-all"
+                          className="w-[152px] min-w-[152px] h-8 text-xs font-bold rounded-xl border shadow-sm transition-all"
                           style={{
                             backgroundColor: sMeta.bg,
                             color: sMeta.color,
@@ -946,7 +946,7 @@ export default function AllProjectsManagementPage() {
         header="Chỉnh Sửa Thông Tin Dự Án"
         visible={editModalOpen}
         onHide={() => setEditModalOpen(false)}
-        className="w-full max-w-lg border border-line bg-surface rounded-2xl shadow-2xl"
+        className="w-full max-w-5xl border border-line bg-surface rounded-2xl shadow-2xl"
       >
         <form onSubmit={handleSaveEdit} className="space-y-4 pt-2">
           {editError && (
@@ -955,106 +955,113 @@ export default function AllProjectsManagementPage() {
             </div>
           )}
 
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold">Tên dự án *</Label>
-            <Input
-              value={editName}
-              onChange={(e) => setEditName(e.target.value)}
-              className="text-xs h-9 bg-surface-2"
-              required
-              minLength={2}
-            />
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Cột trái: Thông tin cấu hình dự án */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Tên dự án *</Label>
+                <Input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="text-xs h-9 bg-surface-2"
+                  required
+                  minLength={2}
+                />
+              </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Mã Key dự án *</Label>
-              <Input
-                value={editKey}
-                onChange={(e) => setEditKey(e.target.value.toUpperCase())}
-                className="text-xs h-9 bg-surface-2 font-mono uppercase"
-                required
-                minLength={2}
-                maxLength={6}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Trạng thái dự án</Label>
-              <Dropdown
-                value={editStatus}
-                options={PROJECT_STATUSES.map((st) => ({
-                  label: st.label,
-                  value: st.id,
-                }))}
-                onChange={(e) => setEditStatus(e.value)}
-                className="w-full h-9 text-xs bg-surface-2 border border-line rounded-xl"
-              />
-            </div>
-          </div>
-
-          {/* Chuyển giao Chủ dự án */}
-          <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold">Chủ dự án (Owner)</Label>
-              <span className="text-[10px] text-amber-600 font-medium">Toàn quyền quản trị dự án</span>
-            </div>
-            <Dropdown
-              value={editOwnerId}
-              options={allUsers.map((u) => ({
-                label: `${u.name} (${u.email})${u.title ? ` — ${u.title}` : ""}`,
-                value: u.id,
-              }))}
-              onChange={(e) => setEditOwnerId(e.value)}
-              className="w-full h-9 text-xs bg-surface-2 border border-line rounded-xl"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold">Mô tả mục tiêu dự án</Label>
-            <Textarea
-              value={editDesc}
-              onChange={(e) => setEditDesc(e.target.value)}
-              rows={3}
-              className="text-xs bg-surface-2"
-              placeholder="Mô tả phạm vi và mục tiêu triển khai..."
-            />
-          </div>
-
-          {/* Quản lý tệp tài liệu dự án */}
-          {editingProject && (
-            <div className="rounded-xl border border-line bg-surface-2/40 p-3 space-y-2">
-              <ProjectAttachmentGallery
-                projectId={editingProject.id}
-                compact={true}
-              />
-            </div>
-          )}
-
-          {/* Danger Zone: Xóa dự án */}
-          <div className="rounded-xl border border-accent/30 bg-accent-subtle p-3 space-y-2 mt-2">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-bold text-accent flex items-center gap-1.5">
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Khu vực nguy hiểm: Xóa dự án
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">Mã Key dự án *</Label>
+                  <Input
+                    value={editKey}
+                    onChange={(e) => setEditKey(e.target.value.toUpperCase())}
+                    className="text-xs h-9 bg-surface-2 font-mono uppercase"
+                    required
+                    minLength={2}
+                  />
                 </div>
-                <div className="text-[10px] text-muted mt-0.5">
-                  Xóa vĩnh viễn dự án này cùng toàn bộ công việc, sprint và dữ liệu liên quan.
+
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">Trạng thái dự án</Label>
+                  <Dropdown
+                    value={editStatus}
+                    options={PROJECT_STATUSES.map((st) => ({
+                      label: st.label,
+                      value: st.id,
+                    }))}
+                    onChange={(e) => setEditStatus(e.value)}
+                    className="w-full h-9 text-xs bg-surface-2 border border-line rounded-xl"
+                  />
                 </div>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setEditModalOpen(false);
-                  if (editingProject) openDeleteModal(editingProject);
-                }}
-                className="text-xs font-bold text-accent hover:bg-accent-subtle border border-accent/30 shrink-0"
-              >
-                Xóa dự án này
-              </Button>
+
+              {/* Chuyển giao Chủ dự án */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold">Chủ dự án (Owner)</Label>
+                  <span className="text-[10px] text-amber-600 font-medium">Toàn quyền quản trị dự án</span>
+                </div>
+                <Dropdown
+                  value={editOwnerId}
+                  options={allUsers.map((u) => ({
+                    label: `${u.name} (${u.email})${u.title ? ` — ${u.title}` : ""}`,
+                    value: u.id,
+                  }))}
+                  onChange={(e) => setEditOwnerId(e.value)}
+                  className="w-full h-9 text-xs bg-surface-2 border border-line rounded-xl"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Mô tả mục tiêu dự án</Label>
+                <Textarea
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                  rows={4}
+                  className="text-xs bg-surface-2"
+                  placeholder="Mô tả phạm vi và mục tiêu triển khai..."
+                />
+              </div>
+
+              {/* Danger Zone: Xóa dự án */}
+              <div className="rounded-xl border border-accent/30 bg-accent-subtle p-3 space-y-2 mt-2">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-bold text-accent flex items-center gap-1.5">
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Khu vực nguy hiểm: Xóa dự án
+                    </div>
+                    <div className="text-[10px] text-muted mt-0.5">
+                      Xóa vĩnh viễn dự án này cùng toàn bộ công việc, sprint và dữ liệu liên quan.
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditModalOpen(false);
+                      if (editingProject) openDeleteModal(editingProject);
+                    }}
+                    className="text-xs font-bold text-accent hover:bg-accent-subtle border border-accent/30 shrink-0"
+                  >
+                    Xóa dự án này
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Cột phải: Import & quản lý tài liệu dự án */}
+            <div className="lg:col-span-6">
+              {editingProject && (
+                <div className="rounded-xl border border-line bg-surface-2/40 p-3.5 space-y-2 max-h-[60vh] overflow-y-auto">
+                  <ProjectAttachmentGallery
+                    projectId={editingProject.id}
+                    compact={true}
+                    onAttachmentsChanged={() => loadProjectsData()}
+                  />
+                </div>
+              )}
             </div>
           </div>
 

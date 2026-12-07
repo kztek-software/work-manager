@@ -77,8 +77,41 @@ export function ProjectAttachmentGallery({
   const [dragOver, setDragOver] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [previewMedia, setPreviewMedia] = useState<AttachmentDto | null>(null);
+  const [previewTextContent, setPreviewTextContent] = useState<string | null>(null);
+  const [previewTextLoading, setPreviewTextLoading] = useState(false);
   const [filterType, setFilterType] = useState<"ALL" | "IMAGE" | "VIDEO" | "DOC">("ALL");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const isTextPreviewable = (fileName: string, mimeType?: string | null) =>
+    /\.(txt|md|markdown|json|csv|log|xml|yml|yaml|sql|js|ts|tsx|jsx|py|cs|css|html)$/i.test(fileName) ||
+    Boolean(mimeType && mimeType.startsWith("text/"));
+
+  const isPdfPreviewable = (fileName: string, mimeType?: string | null) =>
+    /\.pdf$/i.test(fileName) || mimeType === "application/pdf";
+
+  useEffect(() => {
+    if (!previewMedia || !isTextPreviewable(previewMedia.fileName, previewMedia.mimeType)) {
+      setPreviewTextContent(null);
+      setPreviewTextLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setPreviewTextLoading(true);
+    fetch(previewMedia.fileUrl)
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error("Không thể tải nội dung"))))
+      .then((text) => {
+        if (!cancelled) setPreviewTextContent(text.slice(0, 200_000));
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewTextContent("Không thể tải xem trước nội dung tệp văn bản này.");
+      })
+      .finally(() => {
+        if (!cancelled) setPreviewTextLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [previewMedia]);
 
   const fetchInternalAttachments = useCallback(async () => {
     if (!projectId) return;
@@ -154,9 +187,10 @@ export function ProjectAttachmentGallery({
       if (!res.ok) {
         setUploadError(data?.error || "Không thể tải lên tài liệu");
       } else {
-        if (onAttachmentsChanged) {
-          onAttachmentsChanged();
+        if (propAttachments === undefined) {
+          await fetchInternalAttachments();
         }
+        onAttachmentsChanged?.();
       }
     } catch (err) {
       console.error("Lỗi khi tải lên file dự án:", err);
@@ -181,9 +215,10 @@ export function ProjectAttachmentGallery({
         { method: "DELETE" }
       );
       if (res.ok) {
-        if (onAttachmentsChanged) {
-          onAttachmentsChanged();
+        if (propAttachments === undefined) {
+          await fetchInternalAttachments();
         }
+        onAttachmentsChanged?.();
       } else {
         const err = await res.json().catch(() => null);
         notifyToast(err?.error || "Không thể xóa tài liệu");
@@ -494,6 +529,14 @@ export function ProjectAttachmentGallery({
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMedia(doc)}
+                    className="p-1.5 rounded-lg hover:bg-surface-2 text-muted hover:text-accent cursor-pointer transition-colors"
+                    title="Xem tài liệu trực tuyến"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                  </button>
                   <a
                     href={doc.fileUrl}
                     download={doc.fileName}
@@ -535,7 +578,7 @@ export function ProjectAttachmentGallery({
         onHide={() => setPreviewMedia(null)}
         className="w-full max-w-4xl border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden"
       >
-        <div className="p-3 flex flex-col items-center justify-center max-h-[75vh] overflow-auto">
+        <div className="p-3 flex flex-col items-center justify-center max-h-[80vh] overflow-auto">
           {previewMedia?.fileType === "image" ||
           /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)$/i.test(previewMedia?.fileName || "") ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -544,7 +587,8 @@ export function ProjectAttachmentGallery({
               alt={previewMedia?.fileName}
               className="max-h-[70vh] max-w-full rounded-xl object-contain shadow-md"
             />
-          ) : (
+          ) : previewMedia?.fileType === "video" ||
+            /\.(mp4|webm|mov|avi|mkv|wmv|flv)$/i.test(previewMedia?.fileName || "") ? (
             <video
               src={previewMedia?.fileUrl}
               controls
@@ -553,7 +597,52 @@ export function ProjectAttachmentGallery({
             >
               Trình duyệt của bạn không hỗ trợ phát video.
             </video>
-          )}
+          ) : previewMedia && isPdfPreviewable(previewMedia.fileName, previewMedia.mimeType) ? (
+            <iframe
+              src={previewMedia.fileUrl}
+              title={previewMedia.fileName}
+              className="w-full h-[70vh] rounded-xl border border-line bg-white shadow-md"
+            />
+          ) : previewMedia && isTextPreviewable(previewMedia.fileName, previewMedia.mimeType) ? (
+            <div className="w-full h-[70vh] overflow-auto rounded-xl border border-line bg-surface-2 p-4 text-xs font-mono text-foreground whitespace-pre-wrap">
+              {previewTextLoading ? (
+                <div className="flex items-center justify-center h-full gap-2 text-muted">
+                  <Loader2 className="h-4 w-4 animate-spin" /> Đang tải nội dung tài liệu...
+                </div>
+              ) : (
+                previewTextContent
+              )}
+            </div>
+          ) : previewMedia ? (
+            <div className="w-full py-10 px-6 flex flex-col items-center justify-center gap-4 text-center rounded-xl border border-dashed border-line bg-surface-2/40">
+              <div className="h-14 w-14 rounded-2xl bg-surface flex items-center justify-center border border-line shadow-sm">
+                {getFileIcon(previewMedia.fileType, previewMedia.fileName)}
+              </div>
+              <div className="space-y-1 max-w-md">
+                <div className="text-sm font-bold text-foreground break-all">{previewMedia.fileName}</div>
+                <div className="text-xs text-muted">
+                  Định dạng tệp này không hỗ trợ render trực tiếp trong trình duyệt. Bạn có thể mở trong tab mới hoặc tải xuống để xem chi tiết.
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={previewMedia.fileUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-surface hover:bg-surface-2 text-xs font-bold text-foreground transition-colors"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 text-accent" /> Mở trong tab mới
+                </a>
+                <a
+                  href={previewMedia.fileUrl}
+                  download={previewMedia.fileName}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent/90 text-xs font-bold text-white shadow-md shadow-accent/20"
+                >
+                  <Download className="h-3.5 w-3.5" /> Tải tệp xuống
+                </a>
+              </div>
+            </div>
+          ) : null}
 
           <div className="flex items-center justify-between w-full pt-3 px-2 text-xs text-muted border-t border-line mt-3">
             <div className="flex items-center gap-2">

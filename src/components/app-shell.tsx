@@ -124,6 +124,7 @@ export function AppShell({
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectKey, setNewProjectKey] = useState("");
   const [newProjectDesc, setNewProjectDesc] = useState("");
+  const [newProjectChatNote, setNewProjectChatNote] = useState("");
   const [newProjectStatus, setNewProjectStatus] = useState<string>("PLANNING");
   const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>([]);
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
@@ -453,13 +454,20 @@ export function AppShell({
     setCreatingProject(true);
 
     try {
+      const combinedDescription = [
+        newProjectDesc.trim(),
+        newProjectChatNote.trim() ? `💬 Trao đổi / Kênh chat: ${newProjectChatNote.trim()}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+
       const res = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: newProjectName.trim(),
           key: newProjectKey.trim().toUpperCase(),
-          description: newProjectDesc.trim() || undefined,
+          description: combinedDescription || undefined,
           status: newProjectStatus,
           teamIds: selectedTeamIds,
           memberIds: selectedMemberIds,
@@ -483,14 +491,20 @@ export function AppShell({
       setNewProjectName("");
       setNewProjectKey("");
       setNewProjectDesc("");
+      setNewProjectChatNote("");
       setNewProjectStatus("PLANNING");
       setSelectedTeamIds([]);
       setSelectedMemberIds([]);
       setNewProjectAttachments([]);
 
-      // Redirect directly to the new project dashboard
-      router.push(`/dashboard?projectId=${data.project.id}`);
-      router.refresh();
+      // Cập nhật cookie dự án đang hoạt động & chuyển thẳng sang Dashboard dự án vừa tạo
+      document.cookie = `flowboard_active_project=${data.project.id}; path=/; max-age=2592000; SameSite=Lax`;
+      if (pathname === "/dashboard") {
+        window.location.href = `/dashboard?projectId=${data.project.id}`;
+      } else {
+        router.push(`/dashboard?projectId=${data.project.id}`);
+        router.refresh();
+      }
     } catch {
       setCreateProjectError("Lỗi kết nối máy chủ");
     } finally {
@@ -1138,7 +1152,7 @@ export function AppShell({
         header="Khởi Tạo Dự Án Mới"
         visible={createProjectOpen}
         onHide={() => setCreateProjectOpen(false)}
-        className="w-full max-w-2xl border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-5xl border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden"
         contentClassName="p-4 sm:p-5 max-h-[82vh] overflow-y-auto"
       >
         <form
@@ -1157,95 +1171,95 @@ export function AppShell({
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Tên dự án *</Label>
-              <Input
-                placeholder="VD: Hệ Thống Bãi Xe Thông Minh KZ-2026"
-                value={newProjectName}
-                onChange={(e) => handleNameChange(e.target.value)}
-                className="text-xs h-9 bg-surface-2"
-                required
-                minLength={2}
-              />
-            </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Cột trái: Thông tin dự án + Ô chat/trao đổi + Phòng ban & nhân sự */}
+            <div className="lg:col-span-7 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">Tên dự án *</Label>
+                  <Input
+                    placeholder="VD: Hệ Thống Bãi Xe Thông Minh KZ-2026"
+                    value={newProjectName}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    className="text-xs h-9 bg-surface-2"
+                    required
+                    minLength={2}
+                  />
+                </div>
 
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold">Mã dự án (Key: 2-6 ký tự in hoa) *</Label>
-                <span className="text-[10px] font-mono text-muted">VD: KZ, PARK</span>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-semibold">Mã dự án (Key in hoa) *</Label>
+                    <span className="text-[10px] font-mono text-muted">VD: KZ, PARK_2026</span>
+                  </div>
+                  <Input
+                    placeholder="VD: KZ_PARKING_2026"
+                    value={newProjectKey}
+                    onChange={(e) => setNewProjectKey(e.target.value.toUpperCase())}
+                    className="text-xs h-9 bg-surface-2 font-mono uppercase"
+                    required
+                    minLength={2}
+                  />
+                </div>
               </div>
-              <Input
-                placeholder="VD: KZ"
-                value={newProjectKey}
-                onChange={(e) => setNewProjectKey(e.target.value.toUpperCase())}
-                className="text-xs h-9 bg-surface-2 font-mono uppercase"
-                required
-                minLength={2}
-                maxLength={6}
-              />
-            </div>
-          </div>
 
-          {/* Trạng thái dự án ban đầu */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold">Trạng thái khởi tạo dự án</Label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-              {PROJECT_STATUSES.map((st) => {
-                const isSelected = newProjectStatus === st.id;
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => setNewProjectStatus(st.id)}
-                    className={cn(
-                      "flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all cursor-pointer font-bold",
-                      isSelected
-                        ? "border-2 shadow-sm scale-[1.02]"
-                        : "border-line bg-surface-2/60 hover:bg-surface-2 opacity-80 hover:opacity-100"
-                    )}
-                    style={{
-                      borderColor: isSelected ? st.color : undefined,
-                      backgroundColor: isSelected ? `${st.color}18` : undefined,
-                    }}
-                  >
-                    <span className="text-xs font-bold" style={{ color: isSelected ? st.color : "inherit" }}>
-                      {st.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+              {/* Trạng thái dự án ban đầu */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Trạng thái khởi tạo dự án</Label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                  {PROJECT_STATUSES.map((st) => {
+                    const isSelected = newProjectStatus === st.id;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => setNewProjectStatus(st.id)}
+                        className={cn(
+                          "flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all cursor-pointer font-bold",
+                          isSelected
+                            ? "border-2 shadow-sm scale-[1.02]"
+                            : "border-line bg-surface-2/60 hover:bg-surface-2 opacity-80 hover:opacity-100"
+                        )}
+                        style={{
+                          borderColor: isSelected ? st.color : undefined,
+                          backgroundColor: isSelected ? `${st.color}18` : undefined,
+                        }}
+                      >
+                        <span className="text-xs font-bold" style={{ color: isSelected ? st.color : "inherit" }}>
+                          {st.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold">Mô tả mục tiêu dự án (Tùy chọn)</Label>
-            <Textarea
-              placeholder="Mô tả phạm vi, kế hoạch triển khai của dự án..."
-              value={newProjectDesc}
-              onChange={(e) => setNewProjectDesc(e.target.value)}
-              rows={2}
-              className="text-xs bg-surface-2"
-            />
-          </div>
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Mô tả mục tiêu dự án (Tùy chọn)</Label>
+                <Textarea
+                  placeholder="Mô tả phạm vi, kế hoạch triển khai của dự án..."
+                  value={newProjectDesc}
+                  onChange={(e) => setNewProjectDesc(e.target.value)}
+                  rows={2}
+                  className="text-xs bg-surface-2"
+                />
+              </div>
 
-          {/* ========================================================================= */}
-          {/* ĐÍNH KÈM TÀI LIỆU DỰ ÁN (FILE, ẢNH, VIDEO)                               */}
-          {/* ========================================================================= */}
-          <div className="space-y-2 rounded-xl border border-line bg-surface-2/40 p-3.5">
-            <FileUploadZone
-              files={newProjectAttachments}
-              onChange={setNewProjectAttachments}
-              label="Tài liệu, hình ảnh & video dự án (Tùy chọn)"
-              helperText="Hỗ trợ đính kèm tài liệu đặc tả, bản vẽ sơ đồ hoặc video demo (PNG, JPG, WebP, MP4, WebM, MOV, PDF, Word, Excel, Zip... Tối đa dưới 50MB/tệp)"
-              maxFiles={10}
-            />
-          </div>
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Ô chat / Ghi chú trao đổi ban đầu (Tùy chọn)</Label>
+                <Textarea
+                  placeholder="Nhập nội dung trao đổi, link nhóm chat Zalo/Discord hoặc lưu ý cho thành viên..."
+                  value={newProjectChatNote}
+                  onChange={(e) => setNewProjectChatNote(e.target.value)}
+                  rows={2}
+                  className="text-xs bg-surface-2"
+                />
+              </div>
 
-          {/* ========================================================================= */}
-          {/* CHỌN TEAM / PHÒNG BAN THAM GIA -> TỰ ĐỘNG CHỌN THÀNH VIÊN                 */}
-          {/* ========================================================================= */}
-          <div className="space-y-2.5 rounded-xl border border-line bg-surface-2/40 p-3.5">
+              {/* ========================================================================= */}
+              {/* CHỌN TEAM / PHÒNG BAN THAM GIA -> TỰ ĐỘNG CHỌN THÀNH VIÊN                 */}
+              {/* ========================================================================= */}
+              <div className="space-y-2.5 rounded-xl border border-line bg-surface-2/40 p-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Building2 className="h-4 w-4 text-accent" />
@@ -1369,6 +1383,19 @@ export function AppShell({
               </div>
             </div>
           </div>
+          </div>
+
+          {/* Cột phải: Import / Đính kèm tài liệu dự án */}
+          <div className="lg:col-span-5 space-y-2 rounded-xl border border-line bg-surface-2/40 p-3.5">
+            <FileUploadZone
+              files={newProjectAttachments}
+              onChange={setNewProjectAttachments}
+              label="Import tài liệu, hình ảnh & video dự án"
+              helperText="Hỗ trợ đính kèm tài liệu đặc tả, bản vẽ sơ đồ hoặc video demo (PNG, JPG, WebP, MP4, WebM, MOV, PDF, Word, Excel, Zip... Tối đa dưới 50MB/tệp)"
+              maxFiles={10}
+            />
+          </div>
+        </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <Button

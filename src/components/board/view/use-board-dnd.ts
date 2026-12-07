@@ -69,7 +69,22 @@ export function useBoardDnd({
       ? overId
       : null;
 
-    if (!targetStatus || activeTaskItem.status === targetStatus) return;
+    if (!targetStatus) return;
+
+    if (activeTaskItem.status === targetStatus) {
+      if (!overTaskItem || overTaskItem.projectId !== activeTaskItem.projectId) return;
+      setData((prev) => {
+        if (!prev) return prev;
+        const activeIndex = prev.tasks.findIndex((t) => t.id === activeId);
+        const overIndex = prev.tasks.findIndex((t) => t.id === overId);
+        if (activeIndex < 0 || overIndex < 0 || activeIndex === overIndex) return prev;
+        return {
+          ...prev,
+          tasks: arrayMove(prev.tasks, activeIndex, overIndex),
+        };
+      });
+      return;
+    }
 
     setData((prev) => {
       if (!prev) return prev;
@@ -111,9 +126,22 @@ export function useBoardDnd({
     if (sameProjectOverTask && sameProjectOverTask.id !== task.id) {
       const overIndex = columnTasks.findIndex((t) => t.id === sameProjectOverTask.id);
       if (overIndex >= 0) {
-        const prevTask = columnTasks[overIndex - 1];
-        const prevPos = prevTask ? prevTask.position : sameProjectOverTask.position - 1000;
-        newPosition = (prevPos + sameProjectOverTask.position) / 2;
+        const isMovingDown = task.status === newStatus && task.position < sameProjectOverTask.position;
+        if (isMovingDown) {
+          const nextTask = columnTasks[overIndex + 1];
+          const nextPos = nextTask ? nextTask.position : sameProjectOverTask.position + 1000;
+          newPosition = (sameProjectOverTask.position + nextPos) / 2;
+          if (newPosition <= sameProjectOverTask.position) {
+            newPosition = sameProjectOverTask.position + 1;
+          }
+        } else {
+          const prevTask = columnTasks[overIndex - 1];
+          const prevPos = prevTask ? prevTask.position : sameProjectOverTask.position - 1000;
+          newPosition = (prevPos + sameProjectOverTask.position) / 2;
+          if (newPosition >= sameProjectOverTask.position) {
+            newPosition = sameProjectOverTask.position - 1;
+          }
+        }
       } else {
         newPosition = sameProjectOverTask.position + 500;
       }
