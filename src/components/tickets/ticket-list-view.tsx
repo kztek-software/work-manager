@@ -804,6 +804,7 @@ export function TicketListView({
                   ...projectOptions.map((p) => ({ label: `${p.name} (${p.key})`, value: p.id })),
                 ]}
                 onChange={(e) => setNewProjectId(e.value)}
+                placeholder="-- Chưa gán (chờ điều phối) --"
                 filter
                 filterPlaceholder="Tìm dự án..."
                 className="w-full h-8 text-xs font-medium bg-surface-2 border border-line rounded-lg"

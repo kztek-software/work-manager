@@ -193,6 +193,12 @@
     cursor: pointer;
   }
 
+  /* Chiều rộng mặc định cho combobox (specificity 0,0,0 ở @layer base nên w-full / w-* luôn ghi đè được) */
+  :where(.p-dropdown, .p-multiselect) {
+    width: 11rem;
+    max-width: 100%;
+  }
+
   select option,
   select optgroup {
     background-color: var(--bg-subtle);
@@ -663,10 +669,9 @@
     color: var(--text-muted);
   }
 
-  /* Dropdown & MultiSelect — cố định chiều rộng mặc định để không nhảy kích thước khi chọn option */
+  /* Dropdown & MultiSelect */
   :where(body) .p-dropdown,
   :where(body) .p-multiselect {
-    width: 11rem;
     max-width: 100%;
     font-family: inherit;
     background: var(--bg-surface);
@@ -727,6 +732,33 @@
   }
   body .p-dropdown-panel .p-dropdown-items-wrapper {
     max-height: 280px !important;
+  }
+  body .p-dropdown-panel .p-dropdown-header,
+  body .p-multiselect-panel .p-multiselect-header {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--pr-border-soft);
+    padding: 0.5rem 0.625rem;
+  }
+  body .p-dropdown-panel .p-dropdown-header .p-dropdown-filter,
+  body .p-multiselect-panel .p-multiselect-header .p-multiselect-filter {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--pr-border-med);
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    padding: 0.375rem 1.75rem 0.375rem 0.625rem;
+    width: 100%;
+  }
+  body .p-dropdown-panel .p-dropdown-header .p-dropdown-filter:focus,
+  body .p-multiselect-panel .p-multiselect-header .p-multiselect-filter:focus {
+    border-color: var(--kz-accent);
+    box-shadow: 0 0 0 2px rgba(240, 89, 34, 0.2);
+    outline: none;
+  }
+  body .p-dropdown-panel .p-dropdown-header .p-dropdown-filter-icon,
+  body .p-multiselect-panel .p-multiselect-header .p-multiselect-filter-icon {
+    color: var(--text-secondary);
   }
   body .p-dropdown-panel .p-dropdown-items .p-dropdown-item,
   body .p-multiselect-panel .p-multiselect-items .p-multiselect-item {
