@@ -488,6 +488,16 @@ function formatPrismaTicket(row: any, includeInternal: boolean): CustomerTicketD
     internalNotes: includeInternal ? row.internalNotes : undefined,
     resolutionNotes: row.resolutionNotes,
     resolvedAt: toIso(row.resolvedAt),
+    slaFirstResponseDueAt: toIso(row.slaFirstResponseDueAt),
+    slaResolutionDueAt: toIso(row.slaResolutionDueAt),
+    slaFirstRespondedAt: toIso(row.slaFirstRespondedAt),
+    slaPausedAt: toIso(row.slaPausedAt),
+    slaAccumulatedPauseSec:
+      typeof row.slaAccumulatedPauseSec === "number" ? row.slaAccumulatedPauseSec : 0,
+    acceptancePdfUrl: row.acceptancePdfUrl ?? null,
+    acceptanceSignedAt: toIso(row.acceptanceSignedAt),
+    csatRating: typeof row.csatRating === "number" ? row.csatRating : null,
+    csatComment: row.csatComment ?? null,
     // Luồng trạng thái mới (src/lib/ticket-status.ts)
     closeReason: row.closeReason ?? null,
     closedAt: toIso(row.resolvedAt),

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { hasInlineDataUri, INLINE_DATA_URI_ERROR } from "@/lib/ticket-status";
 import { addTicketComment } from "@/lib/tickets";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { notifyCustomerAboutTicket } from "@/lib/ticket-mail";
 import {
   findAccessibleTicket,
@@ -19,12 +19,8 @@ const commentSchema = z.object({
   isInternalOnly: z.boolean().default(false),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ ticketId: string }> }
-) {
+export const POST = withApiAuth<{ ticketId: string }>(async (req, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { ticketId } = await params;
 
     const access = await getTicketAccess(user);
@@ -67,4 +63,4 @@ export async function POST(
   } catch (error) {
     return ticketRouteError(error, "Lỗi khi thêm bình luận ticket:", "Không thể thêm phản hồi vào lúc này");
   }
-}
+});

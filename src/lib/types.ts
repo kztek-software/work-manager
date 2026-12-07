@@ -323,6 +323,15 @@ export type CustomerTicketDto = {
   // Mô tả kết quả khi Đóng / Hủy
   resolutionNotes?: string | null;
   resolvedAt?: string | null;
+  slaFirstResponseDueAt?: string | null;
+  slaResolutionDueAt?: string | null;
+  slaFirstRespondedAt?: string | null;
+  slaPausedAt?: string | null;
+  slaAccumulatedPauseSec?: number;
+  acceptancePdfUrl?: string | null;
+  acceptanceSignedAt?: string | null;
+  csatRating?: number | null;
+  csatComment?: string | null;
   closeReason?: string | null;
   closedAt?: string | null;
   closedById?: string | null;

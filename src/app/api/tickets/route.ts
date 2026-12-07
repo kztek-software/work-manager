@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { hasInlineDataUri } from "@/lib/ticket-status";
 import { getTickets, createTicket } from "@/lib/tickets";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { prisma } from "@/lib/prisma";
 import {
   buildTicketScopeWhere,
@@ -18,9 +18,8 @@ import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate
 
 // GET /api/tickets?projectId=ALL|UNASSIGNED|<id>&status=&priority=&type=&search=
 // Danh sách ticket trong phạm vi xem của user (xem src/lib/ticket-access.ts)
-export async function GET(req: NextRequest) {
+export const GET = withApiAuth(async (req, _ctx, user) => {
   try {
-    const user = await requireUser(req);
     const access = await getTicketAccess(user);
     if (!canUseTicketModule(access)) {
       return NextResponse.json({ error: "Bạn không có quyền xem Ticket khách hàng" }, { status: 403 });
@@ -71,7 +70,7 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     return ticketRouteError(err, "GET /api/tickets error:", "Lỗi tải danh sách tickets");
   }
-}
+});
 
 function normalizeAssigneeFilter(raw: string | null): string {
   const value = (raw || "").trim();
@@ -99,7 +98,7 @@ const createInternalTicketSchema = z.object({
 });
 
 // POST /api/tickets -> Nhân viên ghi nhận ticket thay khách hàng
-export async function POST(req: NextRequest) {
+export const POST = withApiAuth(async (req, _ctx, user) => {
   try {
     // Rate limit: 5 requests / phút / IP (giữ từ main)
     const clientIp = getClientIp(req);
@@ -111,7 +110,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const user = await requireUser(req);
     const access = await getTicketAccess(user);
     if (!canCreateTickets(access)) {
       return NextResponse.json(
@@ -159,4 +157,4 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return ticketRouteError(err, "POST /api/tickets error:", "Lỗi tạo ticket");
   }
-}
+});

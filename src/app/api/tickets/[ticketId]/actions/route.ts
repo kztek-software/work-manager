@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { getTicketById } from "@/lib/tickets";
 import { findAccessibleTicket, getTicketAccess, getTicketCapabilities, ticketRouteError } from "@/lib/ticket-access";
 import { performTicketAction, TicketWorkflowError } from "@/lib/ticket-workflow";
@@ -43,12 +43,8 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reopen"), note: z.string().max(2000).optional() }),
 ]);
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ ticketId: string }> }
-) {
+export const POST = withApiAuth<{ ticketId: string }>(async (req, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { ticketId } = await params;
 
     const access = await getTicketAccess(user);
@@ -95,4 +91,4 @@ export async function POST(
   } catch (error) {
     return ticketRouteError(error, "Lỗi thực hiện hành động ticket:");
   }
-}
+});

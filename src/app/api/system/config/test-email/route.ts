@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { sendTestEmail } from "@/lib/mail";
 import { getSettingsAccess } from "@/lib/settings-access";
 
@@ -13,11 +13,7 @@ const testEmailSchema = z.object({
  * Gửi email thử nghiệm từ trang Cấu hình & Cài đặt — yêu cầu quyền "Cấu hình Email & SMTP" (email.config).
  * Tách khỏi /api/notifications/email-logs (proxy chỉ cho ADMIN) để quyền được cấp qua ma trận phân quyền.
  */
-export async function POST(req: NextRequest) {
-  const user = await getSessionUser(req);
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
+export const POST = withApiAuth(async (req, _ctx, user) => {
   if (!(await getSettingsAccess(user)).canEdit.smtp) {
     return NextResponse.json({ error: "Bạn chưa được cấp quyền Cấu hình Email & SMTP để gửi thử" }, { status: 403 });
   }
@@ -38,4 +34,4 @@ export async function POST(req: NextRequest) {
     console.error("Lỗi khi gửi email test:", error);
     return NextResponse.json({ error: "Không thể gửi email thử nghiệm" }, { status: 500 });
   }
-}
+});

@@ -1,16 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { findAccessibleTicket, getTicketAccess, ticketRouteError } from "@/lib/ticket-access";
 import { getEligibleTicketHandlers } from "@/lib/ticket-workflow";
 
 // GET /api/tickets/[ticketId]/handlers -> Người có thể được giao xử lý ticket
 // (thành viên dự án của ticket có quyền xử lý ticket). Chỉ người điều phối dùng.
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ ticketId: string }> }
-) {
+export const GET = withApiAuth<{ ticketId: string }>(async (_req, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { ticketId } = await params;
 
     const access = await getTicketAccess(user);
@@ -32,4 +28,4 @@ export async function GET(
   } catch (error) {
     return ticketRouteError(error, "Lỗi tải danh sách người xử lý ticket:");
   }
-}
+});

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { getUserPermissionContext } from "@/lib/permissions-server";
 
 /**
@@ -89,19 +89,7 @@ function parseDay(v: string | null): Date | null {
 
 type Level = "all" | "team" | "self";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
-  let user: Awaited<ReturnType<typeof requireUser>>;
-  try {
-    user = await requireUser();
-  } catch (err: unknown) {
-    if (err instanceof Response && err.status === 401) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    throw err;
-  }
+export const GET = withApiAuth<{ projectId: string }>(async (req, { params }, user) => {
   const { projectId } = await params;
   const sp = req.nextUrl.searchParams;
   const now = new Date();
@@ -580,4 +568,4 @@ export async function GET(
     summary,
     currentRole,
   });
-}
+});

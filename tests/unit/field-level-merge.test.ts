@@ -23,6 +23,12 @@ const prismaMock = vi.hoisted(() => ({
   activity: { createMany: vi.fn() },
   sprint: { findMany: vi.fn() },
   label: { findMany: vi.fn() },
+  customerTicket: { findMany: vi.fn().mockResolvedValue([]) },
+  roleDefinition: {
+    findMany: vi.fn().mockResolvedValue([]),
+    findUnique: vi.fn().mockResolvedValue(null),
+    create: vi.fn().mockResolvedValue({}),
+  },
   taskDependency: { findMany: vi.fn() },
   syncTombstone: { findMany: vi.fn() },
   systemSetting: {
@@ -201,6 +207,8 @@ describe("Composite Cursor Pagination, Backward-Compatible Board & Delta Sync AP
     ]);
     prismaMock.sprint.findMany.mockResolvedValue([]);
     prismaMock.label.findMany.mockResolvedValue([]);
+    prismaMock.customerTicket.findMany.mockResolvedValue([]);
+    prismaMock.roleDefinition.findMany.mockResolvedValue([]);
     prismaMock.task.findMany.mockResolvedValue([
       { id: "t-1", projectId: "p-1", position: 1000, title: "A" },
       { id: "t-2", projectId: "p-1", position: 2000, title: "B" },
@@ -220,6 +228,7 @@ describe("Composite Cursor Pagination, Backward-Compatible Board & Delta Sync AP
       "projects",
       "sprints",
       "tasks",
+      "ticketTaskIds",
     ]);
     expect(legacyBody.tasks).toHaveLength(3);
 

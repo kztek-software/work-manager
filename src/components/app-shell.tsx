@@ -60,6 +60,7 @@ import type { UserLite } from "@/lib/types";
 
 import { usePermissions } from "@/lib/permissions-context";
 import { useTheme } from "@/lib/theme-context";
+import { useKzNotify } from "@/components/ui/kz-confirm-popover";
 import { prefetchTab } from "@/lib/tab-cache";
 import { useLocalStorageRaw, writeLocalStorage } from "@/lib/client-store";
 import { SETTINGS_PERMISSION_KEYS } from "@/lib/permissions";
@@ -118,6 +119,7 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const notify = useKzNotify();
 
   // Create Project Modal State
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
@@ -311,7 +313,11 @@ export function AppShell({
     if (!discordOauthStatus) return;
 
     if (discordOauthStatus === "error") {
-      alert(searchParams.get("discord_oauth_message") || "Kết nối Discord thất bại");
+      notify({
+        title: "Kết nối Discord thất bại",
+        message: searchParams.get("discord_oauth_message") || "Kết nối Discord thất bại",
+        variant: "error",
+      });
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mở modal một lần theo kết quả redirect OAuth trên URL; URL bị xoá ngay sau đó nên không thể derive trong render
     setIsDiscordLinkOpen(true);

@@ -41,6 +41,7 @@ import { Label } from "@/components/ui/label";
 import { MesstiePanel } from "@/components/settings/messtie-panel";
 import { boardHref } from "@/lib/board-link";
 import { SETTINGS_SECTIONS, type SettingsSection } from "@/lib/permissions";
+import { useKzNotify } from "@/components/ui/kz-confirm-popover";
 
 type SettingsAccess = { canView: boolean; canEdit: Record<SettingsSection, boolean> };
 
@@ -105,6 +106,7 @@ type SystemConfigState = {
 export default function AdminSettingsPage() {
   const router = useRouter();
   const projectId = useActiveProjectId();
+  const notify = useKzNotify();
 
   const [activeTab, setActiveTab] = useState<"smtp" | "branding" | "notifications" | "messtie" | "discord" | "diagnostics">("smtp");
   const [loading, setLoading] = useState(true);
@@ -240,7 +242,11 @@ export default function AdminSettingsPage() {
 
   async function handleSendTestEmail() {
     if (!testEmail) {
-      alert("Vui lòng nhập địa chỉ email nhận kiểm tra");
+      notify({
+        title: "Thiếu thông tin",
+        message: "Vui lòng nhập địa chỉ email nhận kiểm tra",
+        variant: "warning",
+      });
       return;
     }
 
@@ -281,7 +287,11 @@ export default function AdminSettingsPage() {
 
   async function handleSendDiscordTest(channel: "DM" | "WEBHOOK") {
     if (channel === "DM" && !testDiscordUserId) {
-      alert("Vui lòng nhập Discord User ID để gửi thử qua DM");
+      notify({
+        title: "Thiếu thông tin",
+        message: "Vui lòng nhập Discord User ID để gửi thử qua DM",
+        variant: "warning",
+      });
       return;
     }
 

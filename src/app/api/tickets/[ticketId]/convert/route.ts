@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
 import { notifyTaskAssigned } from "@/lib/notifications";
 import { addTicketComment, getTicketById, publishTicketEvent } from "@/lib/tickets";
@@ -28,12 +28,8 @@ const CONVERT_FORBIDDEN_ERROR = "Bạn không có quyền chuyển ticket thành
 class TicketAlreadyConvertedError extends Error {}
 
 // GET /api/tickets/[ticketId]/convert -> Dữ liệu cho form chuyển đổi: sprint & thành viên của dự án đã gán
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ ticketId: string }> }
-) {
+export const GET = withApiAuth<{ ticketId: string }>(async (_req, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { ticketId } = await params;
 
     const access = await getTicketAccess(user);
@@ -76,15 +72,11 @@ export async function GET(
   } catch (error) {
     return ticketRouteError(error, "Lỗi tải dữ liệu chuyển đổi ticket:");
   }
-}
+});
 
 // POST /api/tickets/[ticketId]/convert -> Tạo task trong dự án ĐÃ GÁN của ticket
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ ticketId: string }> }
-) {
+export const POST = withApiAuth<{ ticketId: string }>(async (req, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { ticketId: ticketParam } = await params;
 
     const access = await getTicketAccess(user);
@@ -297,4 +289,4 @@ export async function POST(
   } catch (error) {
     return ticketRouteError(error, "Lỗi khi chuyển đổi ticket sang task:", "Lỗi máy chủ khi chuyển đổi");
   }
-}
+});

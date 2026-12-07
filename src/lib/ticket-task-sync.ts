@@ -4,7 +4,7 @@ export type SyncOrigin = "TASK" | "TICKET";
 
 export interface TaskToTicketPlan {
   shouldSync: boolean;
-  nextTicketStatus?: "OPEN" | "IN_PROGRESS" | "CLOSED";
+  nextTicketStatus?: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
   setResolvedAt?: boolean;
   internalComment?: string;
 }
@@ -45,7 +45,7 @@ export function mapTaskStatusToTicketStatus(
     if (cStatus !== "RESOLVED" && cStatus !== "CLOSED" && cStatus !== "REJECTED" && cStatus !== "CANCELLED") {
       return {
         shouldSync: true,
-        nextTicketStatus: "CLOSED",
+        nextTicketStatus: "RESOLVED",
         setResolvedAt: true,
       };
     }

@@ -7,7 +7,7 @@ import {
   dispatchTicketToProject,
   publishTicketEvent,
 } from "@/lib/tickets";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { prisma } from "@/lib/prisma";
 import {
   buildTicketActor,
@@ -31,12 +31,8 @@ import {
 
 // GET /api/tickets/[ticketId] -> Chi tiết ticket cho nhân viên (id hoặc mã tra cứu).
 // Khách hàng tra cứu qua /api/tickets/public/[trackingCode].
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ ticketId: string }> }
-) {
+export const GET = withApiAuth<{ ticketId: string }>(async (_req, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { ticketId } = await params;
 
     const access = await getTicketAccess(user);
@@ -57,7 +53,7 @@ export async function GET(
   } catch (error) {
     return ticketRouteError(error, "Lỗi khi tải ticket:");
   }
-}
+});
 
 // PATCH chỉ cập nhật THÔNG TIN ticket. Trạng thái / người xử lý / Đóng-Hủy đi qua
 // POST /api/tickets/[ticketId]/actions (server là nguồn sự thật của luồng trạng thái).
@@ -80,12 +76,18 @@ const updateTicketSchema = z.object({
     .optional(),
 });
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ ticketId: string }> }
-) {
+export const PATCH = withApiAuth<{ ticketId: string }>(async (req, { params }, user) => {
   try {
-    const user = await requireUser(req);
+    if ((user.role || "").toUpperCase() === "VIEWER") {
+      return NextResponse.json(
+        {
+          error: "Người xem (VIEWER) không có quyền chỉnh sửa ticket",
+          code: "FORBIDDEN_VIEWER",
+        },
+        { status: 403 }
+      );
+    }
+
     const { ticketId } = await params;
 
     const access = await getTicketAccess(user);
@@ -244,4 +246,4 @@ export async function PATCH(
   } catch (error) {
     return ticketRouteError(error, "Lỗi cập nhật ticket:");
   }
-}
+});

@@ -24,6 +24,7 @@ import {
 import { COLOR_PRESETS, type ColorPreset } from "./rich-text-toolbar";
 import { findOversizedFileError } from "@/lib/upload-limits";
 import { sanitizeHtml } from "@/lib/sanitize";
+import { useKzNotify } from "./kz-confirm-popover";
 
 /**
  * Converts Markdown string to HTML for WYSIWYG editor initialization
@@ -178,6 +179,7 @@ export const WysiwygEditor = React.memo(function WysiwygEditor({
   autoFocus = false,
   uploadUrl = "/api/upload",
 }: WysiwygEditorProps) {
+  const notify = useKzNotify();
   const editorRef = useRef<HTMLDivElement | null>(null);
   const [showColorMenu, setShowColorMenu] = useState(false);
   const [showHeadingMenu, setShowHeadingMenu] = useState(false);
@@ -596,7 +598,11 @@ export const WysiwygEditor = React.memo(function WysiwygEditor({
       insertHtmlAt(range, sanitizeHtml(doc.body.innerHTML));
     } catch (err) {
       console.error("Paste image upload failed:", err);
-      alert(err instanceof Error ? err.message : "Không tải được ảnh lên");
+      notify({
+        title: "Tải ảnh thất bại",
+        message: err instanceof Error ? err.message : "Không tải được ảnh lên",
+        variant: "error",
+      });
     }
   };
 
@@ -611,7 +617,11 @@ export const WysiwygEditor = React.memo(function WysiwygEditor({
       insertHtmlAt(caret, urls.map((u) => `<img src="${u}" alt="Ảnh đính kèm">`).join(""));
     } catch (err) {
       console.error("Drop image upload failed:", err);
-      alert(err instanceof Error ? err.message : "Không tải được ảnh lên");
+      notify({
+        title: "Tải ảnh thất bại",
+        message: err instanceof Error ? err.message : "Không tải được ảnh lên",
+        variant: "error",
+      });
     }
   };
 

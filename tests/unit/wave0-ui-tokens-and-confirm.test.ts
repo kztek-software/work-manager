@@ -199,7 +199,7 @@ describe("Wave 0 Step 2.2 — WCAG 2.1 AA Design Tokens, Zero Native Confirm/Ale
 
   it("(e) enforces Rule R14.3 100% Auto-Size table on users/page.tsx, Portal light-mode legibility & /desktop cancelReason", () => {
     const usersPageSource =
-      fs.readFileSync(path.resolve(ROOT, "src/app/projects/[projectId]/users/page.tsx"), "utf8") +
+      fs.readFileSync(path.resolve(ROOT, "src/app/(system)/users/page.tsx"), "utf8") +
       "\n" +
       fs.readFileSync(
         path.resolve(ROOT, "src/components/projects/users/users-table-tab.tsx"),

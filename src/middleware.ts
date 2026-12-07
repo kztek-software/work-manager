@@ -15,6 +15,7 @@ export const PUBLIC_API_EXACT_PATHS = new Set([
   "/api/upload/public-token",
   "/api/upload/public",
   "/api/integrations/zalo/webhook",
+  "/api/integrations/messtie/webhook",
   "/api/portal/b2b/tickets",
   "/api/portal/faq",
 ]);
@@ -22,7 +23,12 @@ export const PUBLIC_API_EXACT_PATHS = new Set([
 export function isPublicApiPath(pathname: string): boolean {
   if (PUBLIC_API_EXACT_PATHS.has(pathname)) return true;
   if (pathname.startsWith("/api/tickets/track/")) return true;
+  if (pathname.startsWith("/api/tickets/public/")) return true;
   if (pathname.startsWith("/api/webhooks/git/")) return true;
+  // Phục vụ tệp tĩnh qua rewrite /uploads/<name> -> /api/uploads/<name> (KHÔNG bao gồm /api/uploads/sessions/*)
+  if (pathname.startsWith("/api/uploads/") && !pathname.startsWith("/api/uploads/sessions")) {
+    return true;
+  }
   return false;
 }
 

@@ -42,6 +42,7 @@ import { FileUploadZone, type UploadedFileItem } from "@/components/ui/file-uplo
 import { RichMarkdown } from "@/components/ui/rich-markdown";
 import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-text-toolbar";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { useKzConfirm } from "@/components/ui/kz-confirm-popover";
 import type { CustomerTicketDto, SprintDto, MemberDto } from "@/lib/types";
 import {
   TICKET_CANCEL_REASONS,
@@ -82,6 +83,7 @@ export function TicketDrawer({
   onClose,
   onTicketUpdated,
 }: TicketDrawerProps) {
+  const confirmAction = useKzConfirm();
   // Mức ưu tiên đang chọn (chỉ lưu khi bấm "Xác nhận ưu tiên")
   const [priority, setPriority] = useState(ticket?.priority || "MEDIUM");
   const [internalNotes, setInternalNotes] = useState(ticket?.internalNotes || "");
@@ -293,7 +295,13 @@ export function TicketDrawer({
   }
 
   async function handleReopen() {
-    if (!confirm("Mở lại ticket này? Lý do và mô tả kết quả cũ sẽ được lưu vào bình luận nội bộ.")) return;
+    const ok = await confirmAction({
+      title: "Mở lại ticket",
+      message: "Mở lại ticket này? Lý do và mô tả kết quả cũ sẽ được lưu vào bình luận nội bộ.",
+      confirmLabel: "Mở lại",
+      tone: "warning",
+    });
+    if (!ok) return;
     await postAction({ action: "reopen" });
   }
 
@@ -370,7 +378,13 @@ export function TicketDrawer({
   }
 
   async function handleDeleteAttachment(attachmentId: string) {
-    if (!confirm("Bạn có chắc chắn muốn xóa tệp đính kèm này?")) return;
+    const ok = await confirmAction({
+      title: "Xóa tệp đính kèm",
+      message: "Bạn có chắc chắn muốn xóa tệp đính kèm này?",
+      confirmLabel: "Xóa tệp",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/attachments/${attachmentId}`, { method: "DELETE" });
       if (res.ok) onTicketUpdated();
