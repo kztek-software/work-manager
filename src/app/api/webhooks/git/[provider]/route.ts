@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  checkGitWebhookDeliveryReplay,
   type GitProvider,
   processGitPrMergedEvent,
   resolveGitWebhookSecret,
   verifyGitHubHmacSignature,
   verifyGitLabWebhookToken,
 } from "@/lib/git-webhook";
+import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
 
 /**
  * POST /api/webhooks/git/[provider] (Public Allowlist #13 — provider: "github" | "gitlab")
@@ -17,6 +19,16 @@ export async function POST(
   { params }: { params: Promise<{ provider: string }> }
 ) {
   try {
+    // TL-FIX-G2-03: Rate limit IP chống DoS trên cổng Webhook công khai
+    const clientIp = getClientIp(req);
+    const rl = checkRateLimit(`git_webhook:${clientIp}`, {
+      maxRequests: 60,
+      windowMs: 60 * 1000,
+    });
+    if (!rl.success) {
+      return createRateLimitResponse("Quá nhiều yêu cầu Git Webhook. Vui lòng thử lại sau.", rl);
+    }
+
     const { provider: rawProvider } = await params;
     const provider = rawProvider.trim().toLowerCase();
     if (provider !== "github" && provider !== "gitlab") {
@@ -54,6 +66,19 @@ export async function POST(
           { status: 403 }
         );
       }
+    }
+
+    // TL-FIX-G2-03: Chặn Replay theo delivery UUID sau khi chữ ký đã xác thực thành công
+    const deliveryId =
+      provider === "github"
+        ? req.headers.get("x-github-delivery")
+        : req.headers.get("x-gitlab-event-uuid");
+    const replayCheck = checkGitWebhookDeliveryReplay(provider as GitProvider, deliveryId);
+    if (!replayCheck.ok) {
+      return NextResponse.json(
+        { error: replayCheck.error, code: replayCheck.code },
+        { status: 409 }
+      );
     }
 
     let payload: unknown;

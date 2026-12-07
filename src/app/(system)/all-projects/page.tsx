@@ -46,6 +46,8 @@ import { PROJECT_STATUSES, projectStatusMeta } from "@/lib/constants";
 import { MemberDialog } from "@/components/project/member-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ProjectAttachmentGallery } from "@/components/project/project-attachment-gallery";
+import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { descriptionToPlainText } from "@/lib/task-description";
 
 type AdminProjectItem = {
   id: string;
@@ -777,7 +779,7 @@ export default function AllProjectsManagementPage() {
                               )}
                             </div>
                             <div className="text-[11px] text-muted truncate mt-0.5">
-                              {p.description || "Chưa có mô tả mục tiêu"}
+                              {descriptionToPlainText(p.description) || "Chưa có mô tả mục tiêu"}
                             </div>
                             <div className="text-[10px] text-muted/80 font-mono mt-0.5">
                               Tạo ngày: {new Date(p.createdAt).toLocaleDateString("vi-VN")}
@@ -1074,11 +1076,10 @@ export default function AllProjectsManagementPage() {
 
               <div className="space-y-1">
                 <Label className="text-xs font-semibold">Mô tả mục tiêu dự án</Label>
-                <Textarea
+                <WysiwygEditor
                   value={editDesc}
-                  onChange={(e) => setEditDesc(e.target.value)}
-                  rows={4}
-                  className="text-xs bg-surface-2"
+                  onChange={setEditDesc}
+                  minHeight="130px"
                   placeholder="Mô tả phạm vi và mục tiêu triển khai..."
                 />
               </div>

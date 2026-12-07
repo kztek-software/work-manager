@@ -52,6 +52,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
 import { Dialog } from "primereact/dialog";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { FileUploadZone, type UploadedFileItem } from "@/components/ui/file-upload-zone";
@@ -1259,12 +1260,11 @@ export function AppShell({
 
               <div className="space-y-1">
                 <Label className="text-xs font-semibold">Mô tả mục tiêu dự án (Tùy chọn)</Label>
-                <Textarea
+                <WysiwygEditor
                   placeholder="Mô tả phạm vi, kế hoạch triển khai của dự án..."
                   value={newProjectDesc}
-                  onChange={(e) => setNewProjectDesc(e.target.value)}
-                  rows={2}
-                  className="text-xs bg-surface-2"
+                  onChange={setNewProjectDesc}
+                  minHeight="110px"
                 />
               </div>
 

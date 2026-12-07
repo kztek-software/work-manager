@@ -18,6 +18,49 @@ export interface ParsedGitPrMergedEvent {
 }
 
 const CLOSING_TASK_REGEX = /(?:Closes|Fixes|Resolves)\s+#?([A-Z][A-Z0-9]+)-(\d+)/gi;
+const GIT_DELIVERY_REPLAY_TTL_MS = 24 * 60 * 60 * 1000;
+const GIT_DELIVERY_REPLAY_MAX_ENTRIES = 10_000;
+const gitDeliveryReplayCache = new Map<string, number>();
+
+/**
+ * TL-FIX-G2-03: Chống Replay Attack cho Git PR Webhook theo delivery ID (`X-GitHub-Delivery` / `X-Gitlab-Event-UUID`).
+ * Phải gọi SAU khi xác thực HMAC/Token để chống đầu độc bộ đệm từ request chưa xác thực.
+ */
+export function checkGitWebhookDeliveryReplay(
+  provider: GitProvider,
+  deliveryId: string | null | undefined,
+  nowMs = Date.now()
+): { ok: true } | { ok: false; code: "REPLAY_DUPLICATE"; error: string } {
+  const normalized = deliveryId?.trim();
+  if (!normalized) return { ok: true };
+
+  // Dọn các bản ghi hết hạn trước khi kiểm tra
+  for (const [key, exp] of gitDeliveryReplayCache.entries()) {
+    if (exp <= nowMs) gitDeliveryReplayCache.delete(key);
+  }
+
+  const cacheKey = `${provider}:${normalized}`;
+  const existingExp = gitDeliveryReplayCache.get(cacheKey);
+  if (existingExp && existingExp > nowMs) {
+    return {
+      ok: false,
+      code: "REPLAY_DUPLICATE",
+      error: "Sự kiện Git Webhook này đã được xử lý trước đó (Replay bị chặn)",
+    };
+  }
+
+  if (gitDeliveryReplayCache.size >= GIT_DELIVERY_REPLAY_MAX_ENTRIES) {
+    const oldestKey = gitDeliveryReplayCache.keys().next().value;
+    if (oldestKey) gitDeliveryReplayCache.delete(oldestKey);
+  }
+
+  gitDeliveryReplayCache.set(cacheKey, nowMs + GIT_DELIVERY_REPLAY_TTL_MS);
+  return { ok: true };
+}
+
+export function clearGitWebhookDeliveryReplayCache(): void {
+  gitDeliveryReplayCache.clear();
+}
 
 /**
  * Phân giải GIT_WEBHOOK_SECRET theo nguyên tắc Fail-Closed ở môi trường Production (HTTP 403).

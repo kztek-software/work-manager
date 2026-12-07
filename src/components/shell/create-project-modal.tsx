@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
 import { FileUploadZone, type UploadedFileItem } from "@/components/ui/file-upload-zone";
 import type { UserLite } from "@/lib/types";
 import type { TeamData, UserData } from "./shell-types";
@@ -125,7 +126,7 @@ export function CreateProjectModal({ open, user, onClose }: { open: boolean; use
                 })}
               </div>
             </div>
-            <div className="space-y-1"><Label className="text-xs font-semibold">Mô tả mục tiêu dự án (Tùy chọn)</Label><Textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={2} className="text-xs bg-surface-2" /></div>
+            <div className="space-y-1"><Label className="text-xs font-semibold">Mô tả mục tiêu dự án (Tùy chọn)</Label><WysiwygEditor value={desc} onChange={setDesc} minHeight="110px" placeholder="Mô tả phạm vi, kế hoạch triển khai của dự án..." /></div>
             <div className="space-y-1"><Label className="text-xs font-semibold">Ô chat / Ghi chú trao đổi ban đầu (Tùy chọn)</Label><Textarea value={chatNote} onChange={(e) => setChatNote(e.target.value)} rows={2} placeholder="Nhập nội dung trao đổi, link nhóm chat Zalo/Discord hoặc lưu ý cho team..." className="text-xs bg-surface-2" /></div>
             <div className="space-y-2.5 rounded-xl border border-line bg-surface-2/40 p-3.5">
           <div className="flex items-center justify-between">

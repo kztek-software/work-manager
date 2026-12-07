@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
 import { CreateUploadSessionRequestSchema } from "@/contracts/wave2-plan07-08";
 import {
+  cleanupChunkSessionTempDir,
   computeMissingChunks,
   computeUploadProgressPercent,
   DEFAULT_CHUNK_SIZE_BYTES,
@@ -39,14 +40,15 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
   });
 
   const now = new Date();
-  if (existing && existing.expiresAt.getTime() > now.getTime()) {
-    if (existing.userId && existing.userId !== user.id && user.role?.toUpperCase() !== "ADMIN") {
-      return NextResponse.json(
-        { error: "Idempotency-Key thuộc về phiên tải của người dùng khác", code: "FORBIDDEN_SESSION" },
-        { status: 403 }
-      );
-    }
+  // TL-FIX-G2-01: Kiểm tra quyền sở hữu Idempotency-Key kể cả khi phiên đã hết hạn để chống chiếm quyền phiên người dùng khác
+  if (existing && existing.userId && existing.userId !== user.id && user.role?.toUpperCase() !== "ADMIN") {
+    return NextResponse.json(
+      { error: "Idempotency-Key thuộc về phiên tải của người dùng khác", code: "FORBIDDEN_SESSION" },
+      { status: 403 }
+    );
+  }
 
+  if (existing && existing.expiresAt.getTime() > now.getTime()) {
     const receivedChunks = parseReceivedChunks(existing.receivedChunksJson);
     return NextResponse.json(
       {
@@ -69,6 +71,11 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
       },
       { status: 200 }
     );
+  }
+
+  // Dọn sạch các mảnh .part cũ trên đĩa nếu phiên hết hạn được khởi tạo lại
+  if (existing) {
+    await cleanupChunkSessionTempDir(existing.id);
   }
 
   const chunkSizeBytes = data.chunkSizeBytes || DEFAULT_CHUNK_SIZE_BYTES;

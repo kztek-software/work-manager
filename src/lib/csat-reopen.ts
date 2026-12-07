@@ -90,11 +90,11 @@ export async function submitTicketCsatReview(
     throw new CsatError(404, "TICKET_NOT_FOUND", "Không tìm thấy phiếu hỗ trợ tương ứng");
   }
 
-  // Nếu phiếu đã cấp magicTokenHash và người gửi truyền token thì bắt buộc khớp bằng timingSafeEqual
-  if (ticket.magicTokenHash && params.magicToken !== undefined && params.magicToken !== null) {
+  // TL-FIX-G2-04: Nếu phiếu đã cấp magicTokenHash thì BẮT BUỘC phải truyền đúng magicToken (timingSafeEqual), cấm bỏ trống để bypass
+  if (ticket.magicTokenHash) {
     const valid = verifyMagicTrackingToken(params.magicToken, ticket.magicTokenHash);
     if (!valid) {
-      throw new CsatError(403, "INVALID_MAGIC_TOKEN", "Mã xác thực liên kết khảo sát không hợp lệ");
+      throw new CsatError(403, "INVALID_MAGIC_TOKEN", "Mã xác thực liên kết khảo sát không hợp lệ hoặc bị thiếu");
     }
   }
 

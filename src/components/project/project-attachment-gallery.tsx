@@ -229,102 +229,103 @@ export function ProjectAttachmentGallery({
   }
 
   return (
-    <div className="space-y-3.5">
-      {/* Header & Upload Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent/15 text-accent font-bold">
+    <div className="space-y-3">
+      {/* Header Row 1: Title + Count + Compact Upload CTA (always 1 clean line) */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
             <Paperclip className="h-3.5 w-3.5" />
           </div>
-          <div>
-            <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <span>Tài Liệu, Hình Ảnh & Video Dự Án</span>
-              <span className="rounded-full bg-accent/15 text-accent px-2 py-0.2 text-[10px] font-mono font-bold">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-xs font-bold text-foreground truncate">
+                {compact ? "Tài liệu & Tệp dự án" : "Tài Liệu, Hình Ảnh & Video Dự Án"}
+              </span>
+              <span className="rounded-full bg-accent/15 text-accent px-2 py-0.5 text-[10px] font-mono font-bold whitespace-nowrap shrink-0 leading-none">
                 {attachments.length} tệp
               </span>
             </div>
-            <div className="text-[10px] text-muted">
-              {images.length} ảnh • {videos.length} video • {docs.length} tài liệu đặc tả
+            <div className="text-[10px] text-muted truncate">
+              {images.length} ảnh · {videos.length} video · {docs.length} tài liệu
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {/* Quick Filter Buttons */}
-          {attachments.length > 0 && (
-            <div className="flex items-center rounded-xl bg-surface-2 p-1 border border-line text-xs">
-              <button
-                type="button"
-                onClick={() => setFilterType("ALL")}
-                className={`h-7.5 px-3 rounded-lg font-semibold transition-colors cursor-pointer ${
-                  filterType === "ALL" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
-                }`}
-              >
-                Tất cả ({attachments.length})
-              </button>
-              {images.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setFilterType("IMAGE")}
-                  className={`h-7.5 px-3 rounded-lg font-semibold transition-colors cursor-pointer ${
-                    filterType === "IMAGE" ? "bg-surface text-emerald-600 shadow-sm" : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  Ảnh ({images.length})
-                </button>
+        {canUpload && (
+          <div className="shrink-0">
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={(e) => e.target.files && handleFilesUpload(e.target.files)}
+              multiple
+              accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.log,.zip,.rar,.json,.sql"
+              className="hidden"
+            />
+            <Button
+              type="button"
+              size="sm"
+              disabled={uploading}
+              onClick={() => fileInputRef.current?.click()}
+              className="h-7.5 px-3 text-[11px] font-bold rounded-lg bg-accent hover:bg-accent/90 text-white shadow-sm shadow-accent/20 cursor-pointer whitespace-nowrap gap-1"
+            >
+              {uploading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Upload className="h-3.5 w-3.5" />
               )}
-              {videos.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setFilterType("VIDEO")}
-                  className={`h-7.5 px-3 rounded-lg font-semibold transition-colors cursor-pointer ${
-                    filterType === "VIDEO" ? "bg-surface text-purple-600 shadow-sm" : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  Video ({videos.length})
-                </button>
-              )}
-              {docs.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setFilterType("DOC")}
-                  className={`h-7.5 px-3 rounded-lg font-semibold transition-colors cursor-pointer ${
-                    filterType === "DOC" ? "bg-surface text-blue-600 shadow-sm" : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  Tài liệu ({docs.length})
-                </button>
-              )}
-            </div>
-          )}
+              <span>Tải lên</span>
+            </Button>
+          </div>
+        )}
+      </div>
 
-          {canUpload && (
-            <div>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={(e) => e.target.files && handleFilesUpload(e.target.files)}
-                multiple
-                accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.log,.zip,.rar,.json,.sql"
-                className="hidden"
-              />
-              <Button
-                type="button"
-                disabled={uploading}
-                onClick={() => fileInputRef.current?.click()}
-                className="h-8.5 sm:h-9 text-xs sm:text-sm font-bold px-4 rounded-xl bg-accent hover:bg-accent/90 text-white shadow-sm shadow-accent/20 cursor-pointer"
-              >
-                {uploading ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
-                ) : (
-                  <Plus className="h-4 w-4 mr-1.5 stroke-[2.5]" />
-                )}
-                Tải tệp lên
-              </Button>
-            </div>
+      {/* Filter Tabs Row 2: Dedicated clean segmented bar */}
+      {attachments.length > 0 && (
+        <div className="inline-flex items-center rounded-lg bg-surface p-0.5 border border-line text-[11px] gap-0.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setFilterType("ALL")}
+            className={`h-6.5 px-2.5 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              filterType === "ALL" ? "bg-surface-2 text-foreground shadow-xs border border-line/60" : "text-muted hover:text-foreground"
+            }`}
+          >
+            Tất cả ({attachments.length})
+          </button>
+          {images.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setFilterType("IMAGE")}
+              className={`h-6.5 px-2.5 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                filterType === "IMAGE" ? "bg-surface-2 text-emerald-600 shadow-xs border border-line/60" : "text-muted hover:text-foreground"
+              }`}
+            >
+              Ảnh ({images.length})
+            </button>
+          )}
+          {videos.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setFilterType("VIDEO")}
+              className={`h-6.5 px-2.5 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                filterType === "VIDEO" ? "bg-surface-2 text-purple-600 shadow-xs border border-line/60" : "text-muted hover:text-foreground"
+              }`}
+            >
+              Video ({videos.length})
+            </button>
+          )}
+          {docs.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setFilterType("DOC")}
+              className={`h-6.5 px-2.5 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                filterType === "DOC" ? "bg-surface-2 text-blue-600 shadow-xs border border-line/60" : "text-muted hover:text-foreground"
+              }`}
+            >
+              Tài liệu ({docs.length})
+            </button>
           )}
         </div>
-      </div>
+      )}
 
       {/* Error alert */}
       {uploadError && (

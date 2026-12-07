@@ -42,7 +42,7 @@ const createSchema = z.object({
   name: z.string().min(2, "Tên dự án phải từ 2 ký tự").max(100),
   key: z.string().min(2, "Mã dự án phải có ít nhất 2 ký tự").regex(/^[A-Z][A-Z0-9_-]*$/, "Mã dự án viết hoa, bắt đầu bằng chữ (chỉ gồm chữ, số, -, _)"),
   subsystem: z.string().trim().max(100).optional().nullable(),
-  description: z.string().max(1000).optional(),
+  description: z.string().max(20000).optional(),
   status: z.enum(["PLANNING", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CANCELLED"]).default("PLANNING"),
   teamIds: z.array(z.string()).optional(),
   memberIds: z.array(z.string()).optional(),

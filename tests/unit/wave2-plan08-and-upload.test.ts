@@ -661,6 +661,64 @@ describe("Wave 2 — PLAN-08 & Chunked Upload 1MB Backend Suite", () => {
           data: expect.objectContaining({ status: "DONE" }),
         })
       );
+
+      // TL-FIX-G2-03: Chặn Replay khi X-GitHub-Delivery bị gửi lặp lại sau khi xác thực HMAC
+      const deliveryId = "gh-delivery-uuid-g2-replay-001";
+      const firstDeliveryReq = new NextRequest("http://localhost:3000/api/webhooks/git/github", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-hub-signature-256": validSig,
+          "x-github-delivery": deliveryId,
+        },
+        body: payloadStr,
+      });
+      const firstDeliveryRes = await postGitWebhook(firstDeliveryReq, {
+        params: Promise.resolve({ provider: "github" }),
+      });
+      expect(firstDeliveryRes.status).toBe(200);
+
+      const replayDeliveryReq = new NextRequest("http://localhost:3000/api/webhooks/git/github", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-hub-signature-256": validSig,
+          "x-github-delivery": deliveryId,
+        },
+        body: payloadStr,
+      });
+      const replayDeliveryRes = await postGitWebhook(replayDeliveryReq, {
+        params: Promise.resolve({ provider: "github" }),
+      });
+      expect(replayDeliveryRes.status).toBe(409);
+      const replayJson = await replayDeliveryRes.json();
+      expect(replayJson.code).toBe("REPLAY_DUPLICATE");
+    });
+
+    it("TL-FIX-G2-04: rejects CSAT submission when ticket has magicTokenHash but magicToken is omitted", async () => {
+      const { hashMagicToken } = await import("@/lib/acceptance-pdf");
+      const { submitTicketCsatReview } = await import("@/lib/csat-reopen");
+
+      prismaMock.customerTicket.findUnique.mockResolvedValue({
+        id: "t-csat-magic-1",
+        trackingCode: "TK-20261207-MAG1",
+        projectId: "proj-1",
+        customerName: "Nguyễn Văn A",
+        magicTokenHash: hashMagicToken("secret-magic-token-2026"),
+        csatReview: null,
+        convertedTask: null,
+      });
+
+      await expect(
+        submitTicketCsatReview({
+          trackingCode: "TK-20261207-MAG1",
+          rating: 1,
+          comment: "Attempt bypass without magicToken",
+        })
+      ).rejects.toMatchObject({
+        status: 403,
+        code: "INVALID_MAGIC_TOKEN",
+      });
     });
   });
 });
