@@ -124,49 +124,49 @@ export async function destroySession() {
   }
 }
 
-export async function getSessionUser(req?: Request | null): Promise<SessionUser | null> {
-  let token: string | undefined;
+/** Lấy token Bearer từ header Authorization (nếu có) */
+function bearerFrom(value: string | null | undefined): string | undefined {
+  if (!value || !value.startsWith("Bearer ")) return undefined;
+  return value.substring(7).trim() || undefined;
+}
 
-  // 1. Kiểm tra Header Authorization & Cookie từ request truyền vào
+/**
+ * Thu thập các token ứng viên theo thứ tự ưu tiên: Bearer (request) -> Cookie (request)
+ * -> Bearer (next/headers) -> Cookie (next/headers). Không dừng ở token đầu tiên: một Bearer
+ * cũ (vd. client lưu token trước khi đổi mật khẩu) không được che mất cookie còn hợp lệ.
+ */
+async function collectSessionTokens(req?: Request | null): Promise<string[]> {
+  const tokens: string[] = [];
+  const push = (t: string | undefined) => {
+    if (t && !tokens.includes(t)) tokens.push(t);
+  };
+
   if (req) {
-    const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-      token = authHeader.substring(7).trim();
-    }
-    if (!token) {
-      const cookieHeader = req.headers.get("cookie");
-      if (cookieHeader) {
-        const match = cookieHeader.match(new RegExp(`${COOKIE_NAME}=([^;]+)`));
-        if (match) token = match[1];
-      }
-    }
+    push(bearerFrom(req.headers.get("authorization")));
+    const cookieHeader = req.headers.get("cookie");
+    const match = cookieHeader?.match(new RegExp(`(?:^|;\\s*)${COOKIE_NAME}=([^;]+)`));
+    push(match?.[1]);
   }
 
-  // 2. Kiểm tra Header Authorization từ next/headers
-  if (!token) {
-    try {
-      const headerStore = await headers();
-      const authHeader = headerStore.get("authorization") || headerStore.get("Authorization");
-      if (authHeader && authHeader.startsWith("Bearer ")) {
-        token = authHeader.substring(7).trim();
-      }
-    } catch {
-      // headers() có thể ném exception nếu chạy ngoài request context
-    }
+  try {
+    const headerStore = await headers();
+    push(bearerFrom(headerStore.get("authorization")));
+  } catch {
+    // headers() có thể ném exception nếu chạy ngoài request context
   }
 
-  // 3. Fallback kiểm tra Cookie session
-  if (!token) {
-    try {
-      const store = await cookies();
-      token = store.get(COOKIE_NAME)?.value;
-    } catch {
-      // cookies() có thể ném exception
-    }
+  try {
+    const store = await cookies();
+    push(store.get(COOKIE_NAME)?.value);
+  } catch {
+    // cookies() có thể ném exception
   }
 
-  if (!token) return null;
+  return tokens;
+}
 
+/** Xác minh 1 token: chữ ký, user còn hoạt động, tokenVersion khớp DB */
+async function userFromToken(token: string): Promise<SessionUser | null> {
   try {
     const { payload } = await jwtVerify(token, SECRET);
     if (!payload.sub) return null;
@@ -189,20 +189,24 @@ export async function getSessionUser(req?: Request | null): Promise<SessionUser 
     if (!user) return null;
 
     // Chặn tài khoản bị vô hiệu hóa
-    if (!user.isActive) {
-      return null;
-    }
+    if (!user.isActive) return null;
 
     // Đối chiếu tokenVersion trong token với DB để thu hồi phiên cũ khi đổi mật khẩu
     const payloadVersion = typeof payload.tokenVersion === "number" ? payload.tokenVersion : null;
-    if (payloadVersion === null || payloadVersion !== user.tokenVersion) {
-      return null;
-    }
+    if (payloadVersion === null || payloadVersion !== user.tokenVersion) return null;
 
     return user;
   } catch {
     return null;
   }
+}
+
+export async function getSessionUser(req?: Request | null): Promise<SessionUser | null> {
+  for (const token of await collectSessionTokens(req)) {
+    const user = await userFromToken(token);
+    if (user) return user;
+  }
+  return null;
 }
 
 export async function requireUser(req?: Request | null): Promise<SessionUser> {

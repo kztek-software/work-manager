@@ -105,10 +105,6 @@ export function DashboardView() {
 
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      try {
-        const token = localStorage.getItem("flowboard_session");
-        if (token) headers["Authorization"] = `Bearer ${token}`;
-      } catch {}
 
       const res = await fetch(`/api/projects/${projectId}`, {
         method: "PATCH",
@@ -155,10 +151,6 @@ export function DashboardView() {
     setDeleting(true);
     try {
       const headers: Record<string, string> = {};
-      try {
-        const token = localStorage.getItem("flowboard_session");
-        if (token) headers["Authorization"] = `Bearer ${token}`;
-      } catch {}
 
       const res = await fetch(`/api/projects/${projectId}`, {
         method: "DELETE",
@@ -187,10 +179,6 @@ export function DashboardView() {
   const fetchDashboard = useCallback(async (): Promise<ProjectDashboardData> => {
     if (!projectId) throw new Error("No project ID");
     const headers: Record<string, string> = {};
-    try {
-      const token = localStorage.getItem("flowboard_session");
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-    } catch {}
 
     const res = await fetch(`/api/projects/${projectId}/dashboard`, {
       credentials: "same-origin",

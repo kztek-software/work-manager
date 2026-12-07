@@ -16,13 +16,15 @@ export type QuickLoginAccountProp = {
   password: string;
 };
 
-// Lưu session (cookie + localStorage) rồi chuyển trang — tách ra ngoài component
+// Lưu session (cookie) rồi chuyển trang — tách ra ngoài component
 // để React Compiler không coi việc gán document.cookie / window.location là mutate trong render.
 function completeLogin(token: string | undefined, mustChangePassword: boolean | undefined) {
   if (token) {
     document.cookie = `flowboard_session=${token}; path=/; max-age=604800; SameSite=Lax`;
-    try { localStorage.setItem("flowboard_session", token); } catch {}
   }
+  // Phiên chỉ dựa vào cookie — dọn token cũ từng lưu ở localStorage (bản cũ gửi nó qua
+  // header Bearer, token hết hiệu lực sau khi đổi mật khẩu làm API trả 401).
+  try { localStorage.removeItem("flowboard_session"); } catch {}
   window.location.href = mustChangePassword ? "/change-password" : "/";
 }
 
