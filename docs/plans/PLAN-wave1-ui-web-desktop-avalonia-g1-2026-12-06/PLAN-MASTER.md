@@ -2,7 +2,7 @@
 task: wave1-ui-web-desktop-avalonia-g1
 created: 2026-12-06
 updated: 2026-12-07
-status: in_progress
+status: done
 workflow: WF-FEATURE
 priority: P0
 ---
@@ -67,7 +67,7 @@ Triển khai trọn vẹn 3 gói giao diện và trải nghiệm đa bề mặt 
 | 4.3 | Viết & chạy `tests/e2e/wave1-gate-g1.spec.ts` + regression `wave0-gate-g0.spec.ts` + `plan02-backbone.spec.ts` + `Vitest` + `dotnet test`, đo benchmark chuyển góc nhìn `< 50ms`, cuộn `60 FPS`, đồng bộ `A1 ↔ A3` `0%` lệch, đồng bộ `Ticket ↔ Task` `< 1s`, dọn sạch `COUNT([TEST]) = 0` | `qa-engineer` | ✅ | `steps/STEP-4.3-qae-wave1-e2e-and-perf-g1.md` | 2026-12-07 |
 | 4.4 | Thẩm định độc lập toàn bộ tiêu chí **`GATE G1`**, xác nhận `P0 = P1 = 0`, ký `docs/qa/QA-SIGNOFF-wave1-gate-g1-2026-12-06.md` (+ `.docx`, `.pdf`) | `qa-lead` | ✅ | `steps/STEP-4.4-qal-wave1-g1-signoff.md` | 2026-12-07 |
 | 4.5 | Cập nhật `.github/workflows/ci-gate-g0.yml` bổ sung `wave1-gate-g1.spec.ts` & kiểm soát God-Component (`< 300 dòng`), cập nhật `docs/SDLC-INDEX.md` & `code-graph/CODE-GRAPH.md` (+ `.docx`, `.pdf`) | `devops-engineer` | ✅ | `steps/STEP-4.5-doe-ci-g1-and-sdlc-index.md` | 2026-12-07 |
-| 4.6 | Thẩm định Two-Eyes toàn bộ cổng **`GATE G1`** (`PLAN-03 + PLAN-04 + PLAN-05`), xuất `docs/deploy/DEPLOY-wave1-gate-g1-2026-12-06.{md,docx,pdf}` & đóng `PLAN-MASTER.md` (`status: done`), mở khóa Wave 2 (`PLAN-06..08`) | `devops-lead` | ⬜ | `steps/STEP-4.6-dol-gate-g1-release-approval.md` | — |
+| 4.6 | Thẩm định Two-Eyes toàn bộ cổng **`GATE G1`** (`PLAN-03 + PLAN-04 + PLAN-05`), xuất `docs/deploy/DEPLOY-wave1-gate-g1-2026-12-06.{md,docx,pdf}` & đóng `PLAN-MASTER.md` (`status: done`), mở khóa Wave 2 (`PLAN-06..08`) | `devops-lead` | ✅ | `steps/STEP-4.6-dol-gate-g1-release-approval.md` | 2026-12-07 |
 
 ## Artifacts dự kiến (tổng)
 - [x] `docs/tech/TDD-wave1-ui-web-desktop-avalonia-2026-12-06.md` (+ `.docx`, `.pdf`)
@@ -79,7 +79,7 @@ Triển khai trọn vẹn 3 gói giao diện và trải nghiệm đa bề mặt 
 - [x] Đồng bộ 2 chiều `CustomerTicket ↔ Task`, chống replay `± 300s` Zalo Webhook, `TicketSlideOverDrawer (620px)` + phím tắt `J/K`, `Alt+C/D/L`
 - [x] `code-graph/CODE-GRAPH.md` v2.8+ (+ `.docx`, `.pdf`) & `docs/tech/REVIEW-wave1-g1-stride-audit-2026-12-06.md` (+ `.docx`, `.pdf`)
 - [x] `docs/qa/UX-REFLECTION-wave1-gate-g1-2026-12-06.md`, `tests/e2e/wave1-gate-g1.spec.ts`, `docs/qa/QA-REPORT-wave1-gate-g1-2026-12-06.md`, `docs/qa/QA-SIGNOFF-wave1-gate-g1-2026-12-06.md` (+ `.docx`, `.pdf`)
-- [ ] `.github/workflows/ci-gate-g0.yml`, `docs/SDLC-INDEX.md` & `docs/deploy/DEPLOY-wave1-gate-g1-2026-12-06.md` (+ `.docx`, `.pdf`)
+- [x] `.github/workflows/ci-gate-g0.yml`, `docs/SDLC-INDEX.md` & `docs/deploy/DEPLOY-wave1-gate-g1-2026-12-06.md` (+ `.docx`, `.pdf`)
 
 ## Blockers
 Không có
@@ -104,6 +104,7 @@ Không có
 | 2026-12-07 | Hoàn thành Bước `4.3` (E2E & Benchmark `GATE G1` + Hồi quy đa tầng): Viết & chạy `tests/e2e/wave1-gate-g1.spec.ts` (`5/5` PASS) cùng regression `plan02-backbone.spec.ts` (`6/6` PASS) + `wave0-gate-g0.spec.ts` (`5/5` PASS) trên Next.js 16.3.1 Production (`:3014`) + PostgreSQL 17.11, `98/98` Vitest PASS, `11/11` Avalonia Headless PASS (tổng **`125/125` PASS**); đo thực địa `Kanban+ → List Grid P95 = 19.8ms` (`Combined P95 = 43.7ms < 50ms`), `KzVirtualTaskGrid` `38` DOM rows / `60 FPS`, `A1 ↔ A3` `0%` lệch, `Ticket ↔ Task` `51.03ms / 41.41ms`, `ACTIVE_TEST_PORTS = 0`, SQL `COUNT([TEST]) = 0`, xuất `QA-REPORT-wave1-gate-g1-2026-12-06.{md,docx,pdf}` | qa-engineer |
 | 2026-12-07 | Hoàn thành Bước `4.4` (Thẩm định Độc lập `GATE G1` & `QA Release Sign-off` — Rule R4 & R5): Kiểm chứng trực tiếp `98/98` Vitest PASS, `11/11` Avalonia Headless PASS, `26` tệp thuộc 5 cụm God-Components + `ticket-drawer` (`0` tệp ≥ 300 dòng, max `277` dòng), `0` `!important`, `12/12` ảnh Light/Dark, SQL chỉ đọc `PostgreSQL 17.11` xác nhận `COUNT([TEST]) = 0` trên `11/11` bảng & `108/108` tasks gốc toàn vẹn; đối soát đạt `10/10` tiêu chí `GATE G1` (`P0 = P1 = P2 = 0`, không kích hoạt `VETO`), ký duyệt `GO` và xuất `QA-SIGNOFF-wave1-gate-g1-2026-12-06.{md,docx,pdf}` | qa-lead |
 | 2026-12-07 | Hoàn thành Bước `4.5` (Khóa cứng CI `GATE G1`, `.env.example` Fail-Closed, `SDLC-INDEX` v1.3 & `CODE-GRAPH` v2.9): Nâng cấp `.github/workflows/ci-gate-g0.yml` chạy trọn `125` tests (`98` Vitest + `16` Playwright gồm `wave1-gate-g1.spec.ts` + `11` `.NET 8` Avalonia Headless), khóa `OpenAPI 3.1.0` (`29` schemas / `12` paths `0-drift`), bổ sung God-Component & CSS Hygiene Guard (`49` files `< 300` dòng max `279`, `0` `!important`, xác thực YAML & Guard `Exit 0`), bổ sung ghi chú Production Fail-Closed (`ENCRYPTION_KEY 64 hex`, `ZALO_WEBHOOK_SECRET`) trong `.env.example`, xuất `docs/SDLC-INDEX.{md,docx,pdf}` v1.3 (`01..17` Rule R13) & `code-graph/CODE-GRAPH.{md,docx,pdf}` v2.9 | devops-engineer |
+| 2026-12-07 | Hoàn thành Bước `4.6` (Thẩm định `Two-Eyes` Cuối & Đóng Cổng **`GATE G1`** — `PLAN-MASTER.md` chuyển `status: done`): Xác minh độc lập CI `GATE G1` (`125` tests), `OpenAPI 3.1.0` (`29` schemas / `12` paths `0-drift`), God-Component Guard (`49` files max `279 < 300`, `0` `!important`), `Dockerfile` non-root (`USER nextjs`) + healthcheck (`/api/health`), `.env.example` Fail-Closed & `10/10` tiêu chí `GATE G1`; ban hành **`✅ GATE G1 PASSED — APPROVED FOR PRODUCTION RELEASE & UNLOCKING WAVE 2 (PLAN-06, PLAN-07, PLAN-08)`** tại `docs/deploy/DEPLOY-wave1-gate-g1-2026-12-06.{md,docx,pdf}` (kèm Runbook & Rollback Plan `< 90s`), nâng `docs/SDLC-INDEX.{md,docx,pdf}` lên `v1.4` và đóng sổ trọn bộ Wave 1 (`320 MD`) | devops-lead |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
