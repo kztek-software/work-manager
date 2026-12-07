@@ -1,13 +1,12 @@
 "use client";
 
-import { AlertTriangle, Check, Clock, Layers, MessageSquare, Settings2, Tag, User, UserPlus, X } from "lucide-react";
+import { AlertTriangle, Check, Clock, Layers, Settings2, Tag, User, UserPlus, X } from "lucide-react";
 import { Dropdown } from "primereact/dropdown";
 import { cn } from "@/lib/utils";
 import { nowLocalDatetimeInput } from "@/lib/date-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { MentionCommentInput } from "../mention-comment-input";
-import type { LabelDto, MemberDto, SprintDto } from "@/lib/types";
+import type { LabelDto, SprintDto } from "@/lib/types";
 
 export function TaskMetadataPanel({
   visibleOnMobile,
@@ -26,7 +25,6 @@ export function TaskMetadataPanel({
   sprints,
   labels,
   labelIds,
-  members,
   onAssignMe,
   onStartDateChange,
   onDueDateChange,
@@ -36,7 +34,6 @@ export function TaskMetadataPanel({
   onSprintChange,
   onToggleLabel,
   onOpenLabelManager,
-  onAddComment,
 }: {
   visibleOnMobile: boolean;
   canEdit: boolean;
@@ -54,7 +51,6 @@ export function TaskMetadataPanel({
   sprints: SprintDto[];
   labels: LabelDto[];
   labelIds: string[];
-  members: MemberDto[];
   onAssignMe: (uid: string) => void;
   onStartDateChange: (val: string) => void;
   onDueDateChange: (val: string | null) => void;
@@ -64,7 +60,6 @@ export function TaskMetadataPanel({
   onSprintChange: (val: string | null) => void;
   onToggleLabel: (labelId: string) => void;
   onOpenLabelManager: () => void;
-  onAddComment: (data: { body: string; parentId?: string; mentionedUserIds?: string[]; mentions?: string[] }) => Promise<void>;
 }) {
   return (
     <div
@@ -251,13 +246,6 @@ export function TaskMetadataPanel({
             })}
             {labels.length === 0 && <span className="text-[11px] text-muted italic">Dự án chưa có nhãn nào. Bấm &ldquo;Quản lý&rdquo; để thêm.</span>}
           </div>
-        </div>
-
-        <div className="rounded-lg border border-line bg-surface p-2.5 space-y-1 shadow-sm">
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted flex items-center gap-1.5">
-            <MessageSquare className="h-3 w-3 text-accent" /> Viết bình luận trao đổi
-          </div>
-          <MentionCommentInput members={members} onSubmit={onAddComment} placeholder="Viết bình luận... Gõ '@' để gắn thẻ" />
         </div>
       </div>
     </div>

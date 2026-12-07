@@ -4,15 +4,17 @@ import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import { MessageSquare } from "lucide-react";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
-import { RenderCommentContent } from "../mention-comment-input";
+import { MentionCommentInput, RenderCommentContent } from "../mention-comment-input";
 import type { CommentDto, MemberDto } from "@/lib/types";
 
 export function TaskCommentsSection({
   comments,
   members,
+  onAddComment,
 }: {
   comments: CommentDto[];
   members: MemberDto[];
+  onAddComment: (data: { body: string; parentId?: string; mentionedUserIds?: string[]; mentions?: string[] }) => Promise<void>;
 }) {
   return (
     <div className="space-y-2 pt-2 border-t border-line/60">
@@ -50,6 +52,14 @@ export function TaskCommentsSection({
             Chưa có bình luận nào
           </p>
         )}
+      </div>
+
+      <div className="pt-1">
+        <MentionCommentInput
+          members={members}
+          onSubmit={onAddComment}
+          placeholder="Viết bình luận... Gõ '@' để gắn thẻ"
+        />
       </div>
     </div>
   );
