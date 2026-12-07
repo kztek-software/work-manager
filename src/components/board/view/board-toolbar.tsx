@@ -84,8 +84,8 @@ export function BoardToolbar({
             />
           </div>
 
-          <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.sprintFilter} options={sprintOptions} onChange={(e) => onChange("sprintFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8 w-[140px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.assigneeFilter} options={assigneeOptions} onChange={(e) => onChange("assigneeFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8 w-[154px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.sprintFilter} options={sprintOptions} onChange={(e) => onChange("sprintFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8 w-[156px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.assigneeFilter} options={assigneeOptions} onChange={(e) => onChange("assigneeFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8 w-[184px] text-xs bg-surface border border-line rounded-xl" />
           <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.statusFilter} options={STATUS_OPTIONS} onChange={(e) => onChange("statusFilter", e.value)} className="p-inputtext-sm h-8 w-[112px] text-xs bg-surface border border-line rounded-xl" />
           <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.priorityFilter} options={PRIORITY_OPTIONS} onChange={(e) => onChange("priorityFilter", e.value)} className="p-inputtext-sm h-8 w-[104px] text-xs bg-surface border border-line rounded-xl" />
           <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.timeFilter} options={TIME_OPTIONS} onChange={(e) => onChange("timeFilter", e.value)} className="p-inputtext-sm h-8 w-[108px] text-xs bg-surface border border-line rounded-xl" />
