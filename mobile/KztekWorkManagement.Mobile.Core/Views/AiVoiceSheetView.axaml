@@ -1,0 +1,194 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kz="using:KztekComponentAvalonia.Controls"
+             xmlns:vm="using:KztekWorkManagement.Mobile.ViewModels"
+             x:Class="KztekWorkManagement.Mobile.Views.AiVoiceSheetView"
+             x:DataType="vm:AiVoiceSheetViewModel"
+             Background="{DynamicResource KzBackground}">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+    <!-- G012: Header ghim cố định ngoài ScrollViewer -->
+    <kz:KzHeaderBar Grid.Row="0">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+          <TextBlock Text="AI VOICE-TO-TASK (10s)"
+                     FontSize="15"
+                     FontWeight="Bold"
+                     Foreground="{DynamicResource KzTextPrimary}" />
+          <TextBlock Text="Thu âm lệnh giọng nói tiếng Việt — Sovereign AI bóc tách việc"
+                     FontSize="11"
+                     Foreground="{DynamicResource KzTextMuted}" />
+        </StackPanel>
+        <kz:KzBadge Grid.Column="1"
+                    Background="{DynamicResource KzPrimary}"
+                    Text="{Binding ProviderBadge}" />
+      </Grid>
+    </kz:KzHeaderBar>
+
+    <ScrollViewer Grid.Row="1" Padding="14">
+      <StackPanel Spacing="12">
+        <!-- Thẻ thu âm 10s + biểu đồ sóng âm trực quan (G008 ClipToBounds=True) -->
+        <kz:KzCard Padding="14" ClipToBounds="True">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0"
+                         Text="Biểu đồ sóng âm trực quan"
+                         FontSize="13"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource KzTextPrimary}"
+                         VerticalAlignment="Center" />
+              <kz:KzBadge Grid.Column="1"
+                          Background="{DynamicResource KzAccent}"
+                          Text="{Binding DurationLabel}" />
+            </Grid>
+
+            <Border Background="{DynamicResource KzSubtleSurface}"
+                    BorderBrush="{DynamicResource KzBorder}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    ClipToBounds="True"
+                    Height="62"
+                    Padding="10,8">
+              <ItemsControl x:Name="PART_WaveformList"
+                            ItemsSource="{Binding WaveformBars}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WaveformBarItem">
+                    <Border Width="8"
+                            Height="{Binding BarHeight}"
+                            CornerRadius="4"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource KzAccent}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*">
+              <kz:KzButton x:Name="PART_RecordButton"
+                           Grid.Column="0"
+                           Margin="0,0,5,0"
+                           KzVariant="Accent"
+                           MinHeight="48"
+                           VerticalContentAlignment="Center"
+                           HorizontalContentAlignment="Center"
+                           Content="{Binding RecordButtonLabel}"
+                           Command="{Binding ToggleRecordCommand}"
+                           ToolTip.Tip="Bắt đầu / dừng thu âm tối đa 10 giây" />
+              <kz:KzButton x:Name="PART_AnalyzeButton"
+                           Grid.Column="1"
+                           Margin="5,0,0,0"
+                           KzVariant="Primary"
+                           MinHeight="48"
+                           VerticalContentAlignment="Center"
+                           HorizontalContentAlignment="Center"
+                           Content="Phân tích AI"
+                           Command="{Binding AnalyzeCommand}"
+                           ToolTip.Tip="Gửi tới /api/ai/voice-to-task để xem trước" />
+            </Grid>
+
+            <TextBlock Text="Nội dung giọng nói / Transcript (chỉnh sửa nhanh nếu cần)"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource KzTextSecondary}" />
+            <kz:KzTextBox x:Name="PART_TranscriptInput"
+                          Text="{Binding Transcript, Mode=TwoWay}"
+                          Watermark="VD: Khẩn cấp sửa barie hầm B3 gọi anh Hùng 0909123456 trước ngày mai"
+                          AcceptsReturn="True"
+                          TextWrapping="Wrap"
+                          MinHeight="68"
+                          VerticalContentAlignment="Center" />
+
+            <TextBlock Text="{Binding StatusMessage}"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource KzTextMuted}" />
+          </StackPanel>
+        </kz:KzCard>
+
+        <!-- Bản xem trước Human-in-the-Loop (BR-12) -->
+        <kz:KzCard x:Name="PART_PreviewCard"
+                   Padding="14"
+                   ClipToBounds="True"
+                   IsVisible="{Binding HasPreview}">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0"
+                         Text="Xem trước công việc AI bóc tách"
+                         FontSize="13"
+                         FontWeight="Bold"
+                         Foreground="{DynamicResource KzTextPrimary}"
+                         VerticalAlignment="Center" />
+              <kz:KzBadge Grid.Column="1"
+                          Background="{DynamicResource KzPrimary}"
+                          Text="{Binding DraftPriority}" />
+            </Grid>
+
+            <TextBlock Text="Tiêu đề đề xuất" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource KzTextMuted}" />
+            <kz:KzTextBox x:Name="PART_DraftTitleInput"
+                          Text="{Binding DraftTitle, Mode=TwoWay}"
+                          VerticalContentAlignment="Center" />
+
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Grid.Column="0" Margin="0,0,4,0" Spacing="2">
+                <TextBlock Text="Hạn chót dự kiến" FontSize="11" Foreground="{DynamicResource KzTextMuted}" />
+                <TextBlock Text="{Binding DraftDueDateHint}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource KzTextPrimary}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Margin="4,0,0,0" Spacing="2">
+                <TextBlock Text="Liên hệ hiện trường" FontSize="11" Foreground="{DynamicResource KzTextMuted}" />
+                <TextBlock Text="{Binding DraftContactSummary}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource KzTextPrimary}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Danh sách việc con đề xuất" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource KzTextMuted}" />
+            <ItemsControl ItemsSource="{Binding DraftSubtasks}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource KzTextSecondary}" Margin="0,2" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </kz:KzCard>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Footer hành động cố định (Rule R14: HotKey + căn giữa dọc) -->
+    <Border Grid.Row="2"
+            Background="{DynamicResource KzNavBackground}"
+            BorderBrush="{DynamicResource KzBorder}"
+            BorderThickness="0,1,0,0"
+            Padding="14,10">
+      <Grid ColumnDefinitions="*,*">
+        <kz:KzButton x:Name="PART_CancelButton"
+                     Grid.Column="0"
+                     Margin="0,0,5,0"
+                     KzVariant="Outline"
+                     MinHeight="46"
+                     VerticalContentAlignment="Center"
+                     HorizontalContentAlignment="Center"
+                     HotKey="Escape"
+                     Content="Đóng (Esc)"
+                     Command="{Binding CancelCommand}"
+                     ToolTip.Tip="Đóng bảng thu âm (Esc)" />
+        <kz:KzButton x:Name="PART_ConfirmButton"
+                     Grid.Column="1"
+                     Margin="5,0,0,0"
+                     KzVariant="Primary"
+                     MinHeight="46"
+                     VerticalContentAlignment="Center"
+                     HorizontalContentAlignment="Center"
+                     HotKey="Ctrl+Enter"
+                     Content="Xác nhận tạo việc"
+                     Command="{Binding ConfirmCreateCommand}"
+                     ToolTip.Tip="Xác nhận tạo công việc từ bản nháp AI (Ctrl+Enter)" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

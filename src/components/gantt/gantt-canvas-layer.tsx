@@ -92,9 +92,13 @@ export function GanttCanvasLayer(props: GanttCanvasLayerProps) {
         >
           {Array.from({ length: Math.min(totalDays, 120) }).map((_, i) => {
             const dt = new Date(rangeStartMs + i * DAY_MS);
+            const showMonth = pxPerDay >= 36 || dt.getDate() === 1 || dt.getDay() === 1;
+            const label = pxPerDay >= 20 || i % 5 === 0
+              ? (showMonth ? `${dt.getDate()}/${dt.getMonth() + 1}` : `${dt.getDate()}`)
+              : "";
             return (
-              <div key={i} style={{ width: pxPerDay }} className="flex h-full shrink-0 items-center justify-center border-r border-line/50">
-                {pxPerDay >= 20 || i % 5 === 0 ? `${dt.getDate()}/${dt.getMonth() + 1}` : ""}
+              <div key={i} style={{ width: pxPerDay }} className="flex h-full shrink-0 items-center justify-center border-r border-line/50 px-0.5">
+                {label}
               </div>
             );
           })}

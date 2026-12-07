@@ -31,6 +31,7 @@ import { FileUploadZone, type UploadedFileItem } from "@/components/ui/file-uplo
 import { RichMarkdown } from "@/components/ui/rich-markdown";
 import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-text-toolbar";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { AiSmartDeflectionBar } from "@/components/portal/ai-smart-deflection-bar";
 
 const typeOptions = [
   { id: "BUG", label: "Lỗi phần mềm", icon: Bug, color: "text-accent bg-accent-subtle border-accent/30" },
@@ -442,6 +443,14 @@ export default function CustomerPortalPage() {
                     placeholder="Ví dụ: Không thể xuất báo cáo ra file Excel trên giao diện..."
                     className="h-10 bg-surface-2 border-line text-xs font-semibold"
                     required
+                  />
+                  <AiSmartDeflectionBar
+                    title={title}
+                    description={description}
+                    onResolved={() => {
+                      setTitle("");
+                      setDescription("");
+                    }}
                   />
                 </div>
 

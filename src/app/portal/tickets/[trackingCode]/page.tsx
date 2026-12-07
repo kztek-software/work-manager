@@ -70,7 +70,7 @@ export default function TicketTrackingPage({
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/portal"
-              className="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-foreground px-2.5 py-1.5 rounded-lg hover:bg-surface-2 transition-colors shrink-0"
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs font-semibold text-muted hover:text-foreground px-2.5 py-1.5 rounded-lg hover:bg-surface-2 transition-colors shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Cổng hỗ trợ</span>
@@ -100,7 +100,7 @@ export default function TicketTrackingPage({
               variant="ghost"
               size="sm"
               onClick={() => void loadTicket()}
-              className="min-h-[40px] text-xs text-muted hover:text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-w-[44px] min-h-[44px] text-xs text-muted hover:text-foreground inline-flex items-center justify-center gap-1.5 cursor-pointer"
               title="Làm mới trạng thái"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />

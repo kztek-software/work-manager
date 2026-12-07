@@ -5,7 +5,7 @@ export type GanttZoom = "day" | "week" | "month" | "quarter";
 
 export const GANTT_PX_PER_DAY: Record<GanttZoom, number> = {
   day: 44,
-  week: 22,
+  week: 28,
   month: 10,
   quarter: 4,
 };

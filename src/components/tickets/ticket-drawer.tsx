@@ -52,6 +52,7 @@ import {
   isTicketFinal,
 } from "@/lib/ticket-status";
 import { TicketStatusBadge, TicketStatusStepper } from "./ticket-status-ui";
+import { AiTriageBanner } from "./ai-triage-banner";
 
 type TicketHandlerOption = { id: string; name: string; avatarColor: string; title: string | null };
 
@@ -538,6 +539,12 @@ export function TicketDrawer({
         className="w-full max-w-4xl border border-line bg-surface rounded-2xl shadow-2xl"
       >
         <div className="space-y-6 pt-2 max-h-[80vh] overflow-y-auto pr-1">
+          <AiTriageBanner
+            ticketId={ticket.id}
+            title={ticket.title}
+            description={ticket.description}
+            projectId={ticket.projectId}
+          />
           {(actionError || !canWrite) && (
             <div className="p-3 rounded-xl bg-[#F05922]/10 border border-[#F05922]/30 text-accent text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-accent shrink-0" />

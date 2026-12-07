@@ -38,7 +38,11 @@ import {
   Bot,
   TrendingUp,
   CheckSquare,
+  Briefcase,
+  Workflow,
+  ShieldCheck,
 } from "lucide-react";
+import { SovereignShieldBadge } from "@/components/ai/sovereign-shield-badge";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { CommandPalette } from "@/components/desktop/command-palette";
@@ -398,6 +402,24 @@ export function AppShell({
     : [];
 
   const systemNav = [
+    {
+      href: "/portfolio",
+      label: "Executive Portfolio & OKRs",
+      icon: Briefcase,
+      visible: true,
+    },
+    {
+      href: "/automations",
+      label: "Tự Động Hóa (Automation)",
+      icon: Workflow,
+      visible: true,
+    },
+    {
+      href: "/security",
+      label: "Bảo Mật Doanh Nghiệp",
+      icon: ShieldCheck,
+      visible: true,
+    },
     {
       href: "/all-projects",
       label: "Tất Cả Dự Án",
@@ -944,6 +966,7 @@ export function AppShell({
 
           {/* Right Top-Bar: Desktop Tools, Notifications & User Account Profile Card */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0" suppressHydrationWarning>
+            <SovereignShieldBadge compact className="hidden md:inline-flex" />
             {/* Quick Command Palette Button */}
             <button
               type="button"

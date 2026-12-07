@@ -1,0 +1,178 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kz="using:KztekComponentAvalonia.Controls"
+             xmlns:vm="using:KztekWorkManagement.Mobile.ViewModels"
+             x:Class="KztekWorkManagement.Mobile.Views.MobilePortfolioView"
+             x:DataType="vm:MobilePortfolioViewModel"
+             Background="{DynamicResource KzBackground}">
+
+  <Grid RowDefinitions="Auto,Auto,*">
+    <!-- G012: Thanh tiêu đề ghim cố định ngoài ScrollViewer + R14 HotKeys (Ctrl+N, F5, Escape) -->
+    <kz:KzHeaderBar Grid.Row="0">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Grid.Column="0" Margin="0,0,8,0" Spacing="2" VerticalAlignment="Center">
+          <TextBlock Text="DANH MỤC DỰ ÁN &amp; OKRs"
+                     FontSize="15"
+                     FontWeight="Bold"
+                     Foreground="{DynamicResource KzTextPrimary}" />
+          <TextBlock Text="{Binding StatusMessage}"
+                     FontSize="11"
+                     Foreground="{DynamicResource KzTextMuted}"
+                     TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <kz:KzButton x:Name="PART_FocusSearchHotkeyBtn"
+                       KzVariant="Outline"
+                       MinHeight="38"
+                       Padding="10,6"
+                       HotKey="Ctrl+F"
+                       Content="Tìm (Ctrl+F)"
+                       Click="OnFocusSearchClicked"
+                       ToolTip.Tip="Tập trung ô tìm kiếm dự án (Ctrl+F)" />
+          <kz:KzButton x:Name="PART_RefreshButton"
+                       KzVariant="Outline"
+                       MinHeight="38"
+                       Padding="10,6"
+                       HotKey="F5"
+                       Content="Làm mới (F5)"
+                       Command="{Binding RefreshCommand}"
+                       ToolTip.Tip="Làm mới sức khỏe danh mục dự án (F5)" />
+          <kz:KzButton x:Name="PART_QuickCreateButton"
+                       KzVariant="Accent"
+                       MinHeight="38"
+                       Padding="10,6"
+                       HotKey="Ctrl+N"
+                       Content="+ Mới (Ctrl+N)"
+                       Command="{Binding QuickCreateCommand}"
+                       ToolTip.Tip="Tạo công việc mới / Voice AI (Ctrl+N)" />
+          <kz:KzButton x:Name="PART_ResetFilterButton"
+                       KzVariant="Outline"
+                       MinHeight="38"
+                       Padding="10,6"
+                       HotKey="Escape"
+                       Content="Xóa lọc (Esc)"
+                       Command="{Binding ResetFilterCommand}"
+                       ToolTip.Tip="Đặt lại bộ lọc tìm kiếm (Esc)" />
+        </StackPanel>
+      </Grid>
+    </kz:KzHeaderBar>
+
+    <!-- Thanh tìm kiếm & lọc sức khỏe GREEN / AMBER / RED -->
+    <Border Grid.Row="1"
+            Background="{DynamicResource KzNavBackground}"
+            BorderBrush="{DynamicResource KzBorder}"
+            BorderThickness="0,0,0,1"
+            Padding="14,10">
+      <StackPanel Spacing="8">
+        <kz:KzSearchBox x:Name="PART_SearchBox"
+                        Text="{Binding SearchQuery, Mode=TwoWay}"
+                        Watermark="Tìm theo mã hoặc tên dự án... (Ctrl+F)"
+                        VerticalContentAlignment="Center" />
+
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <kz:KzButton KzVariant="Outline" MinHeight="36" Padding="10,4" Content="Tất cả" Command="{Binding FilterHealthCommand}" CommandParameter="ALL" />
+          <kz:KzButton KzVariant="Outline" MinHeight="36" Padding="10,4" Content="GREEN" Command="{Binding FilterHealthCommand}" CommandParameter="GREEN" />
+          <kz:KzButton KzVariant="Outline" MinHeight="36" Padding="10,4" Content="AMBER" Command="{Binding FilterHealthCommand}" CommandParameter="AMBER" />
+          <kz:KzButton KzVariant="Outline" MinHeight="36" Padding="10,4" Content="RED" Command="{Binding FilterHealthCommand}" CommandParameter="RED" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer Grid.Row="2" Padding="14">
+      <StackPanel Spacing="12">
+        <!-- 4 thẻ KPI tổng quan sức khỏe danh mục -->
+        <Grid ColumnDefinitions="*,*,*,*">
+          <kz:KzCard Grid.Column="0" Margin="0,0,4,0" Padding="10" ClipToBounds="True" Background="{DynamicResource KzKpiTodoBackground}">
+            <StackPanel Spacing="2">
+              <TextBlock Text="Tổng dự án" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource KzKpiTodoLabel}" />
+              <TextBlock Text="{Binding TotalProjects}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource KzKpiTodoValue}" />
+            </StackPanel>
+          </kz:KzCard>
+
+          <kz:KzCard Grid.Column="1" Margin="4,0" Padding="10" ClipToBounds="True" Background="{DynamicResource KzKpiDoneBackground}">
+            <StackPanel Spacing="2">
+              <TextBlock Text="GREEN" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource KzKpiDoneLabel}" />
+              <TextBlock Text="{Binding GreenCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource KzKpiDoneValue}" />
+            </StackPanel>
+          </kz:KzCard>
+
+          <kz:KzCard Grid.Column="2" Margin="4,0" Padding="10" ClipToBounds="True" Background="{DynamicResource KzKpiProgressBackground}">
+            <StackPanel Spacing="2">
+              <TextBlock Text="AMBER" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource KzKpiProgressLabel}" />
+              <TextBlock Text="{Binding AmberCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource KzKpiProgressValue}" />
+            </StackPanel>
+          </kz:KzCard>
+
+          <kz:KzCard Grid.Column="3" Margin="4,0,0,0" Padding="10" ClipToBounds="True" Background="{DynamicResource KzKpiUrgentBackground}">
+            <StackPanel Spacing="2">
+              <TextBlock Text="RED" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource KzKpiUrgentLabel}" />
+              <TextBlock Text="{Binding RedCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource KzKpiUrgentValue}" />
+            </StackPanel>
+          </kz:KzCard>
+        </Grid>
+
+        <!-- Danh sách thẻ sức khỏe dự án -->
+        <TextBlock Text="Sức khỏe dự án (BR-17)"
+                   FontSize="13"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource KzTextPrimary}" />
+
+        <ItemsControl x:Name="PART_PortfolioList" ItemsSource="{Binding FilteredProjects}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="10" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PortfolioProjectHealthItem">
+              <kz:KzCard Padding="12" ClipToBounds="True">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Key}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource KzAccent}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource KzTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <kz:KzBadge Grid.Column="1" Background="{DynamicResource KzPrimary}" Text="{Binding HealthBadgeLabel}" />
+                  </Grid>
+
+                  <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" Height="6" Foreground="{DynamicResource KzAccent}" />
+
+                  <TextBlock Text="{Binding ProgressLabel}" FontSize="12" Foreground="{DynamicResource KzTextSecondary}" />
+                  <TextBlock Text="{Binding SummaryNote}" FontSize="11" Foreground="{DynamicResource KzTextMuted}" TextWrapping="Wrap" />
+                </StackPanel>
+              </kz:KzCard>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Tiến độ OKRs công ty rút gọn -->
+        <TextBlock Text="Tiến độ Company OKRs"
+                   FontSize="13"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource KzTextPrimary}" />
+
+        <ItemsControl ItemsSource="{Binding OkrDigests}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="8" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PortfolioOkrDigestItem">
+              <kz:KzCard Padding="12" ClipToBounds="True">
+                <StackPanel Spacing="4">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource KzTextPrimary}" TextWrapping="Wrap" />
+                    <kz:KzBadge Grid.Column="1" Background="{DynamicResource KzAccent}" Text="{Binding Quarter}" />
+                  </Grid>
+                  <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" Height="5" Foreground="{DynamicResource KzPrimary}" />
+                </StackPanel>
+              </kz:KzCard>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

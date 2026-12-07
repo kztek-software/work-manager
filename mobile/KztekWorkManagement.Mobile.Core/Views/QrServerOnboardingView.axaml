@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kz="using:KztekComponentAvalonia.Controls"
+             xmlns:vm="using:KztekWorkManagement.Mobile.ViewModels"
+             x:Class="KztekWorkManagement.Mobile.Views.QrServerOnboardingView"
+             x:DataType="vm:QrServerOnboardingViewModel"
+             Background="{DynamicResource KzBackground}">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+    <kz:KzHeaderBar Grid.Row="0">
+      <StackPanel Spacing="2">
+        <TextBlock Text="CẤU HÌNH NHANH MÁY CHỦ QUA MÃ QR"
+                   FontSize="15"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource KzTextPrimary}" />
+        <TextBlock Text="Quét 1 mã QR từ trang /mobile để tự động kết nối LAN / Cloud"
+                   FontSize="11"
+                   Foreground="{DynamicResource KzTextMuted}" />
+      </StackPanel>
+    </kz:KzHeaderBar>
+
+    <ScrollViewer Grid.Row="1" Padding="14">
+      <StackPanel Spacing="12">
+        <kz:KzCard Padding="14" ClipToBounds="True">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Chuỗi mã QR (kztek-work://onboard?server=...)"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource KzTextSecondary}" />
+            <kz:KzTextBox x:Name="PART_QrPayloadInput"
+                          Text="{Binding RawQrPayload, Mode=TwoWay}"
+                          Watermark="kztek-work://onboard?server=http%3A%2F%2F192.168.1.50%3A3000"
+                          VerticalContentAlignment="Center" />
+            <kz:KzButton x:Name="PART_ParseQrButton"
+                         KzVariant="Accent"
+                         MinHeight="46"
+                         VerticalContentAlignment="Center"
+                         HorizontalContentAlignment="Center"
+                         Content="Áp dụng mã QR &amp; Kiểm tra /api/health"
+                         Command="{Binding ApplyQrPayloadCommand}" />
+          </StackPanel>
+        </kz:KzCard>
+
+        <kz:KzCard Padding="14" ClipToBounds="True">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0"
+                         Text="Thông số máy chủ đã nhận diện"
+                         FontSize="13"
+                         FontWeight="Bold"
+                         Foreground="{DynamicResource KzTextPrimary}"
+                         VerticalAlignment="Center" />
+              <kz:KzBadge Grid.Column="1"
+                          Background="{DynamicResource KzPrimary}"
+                          Text="{Binding OrganizationName}" />
+            </Grid>
+
+            <TextBlock Text="Địa chỉ máy chủ (ServerUrl)" FontSize="12" Foreground="{DynamicResource KzTextMuted}" />
+            <kz:KzTextBox x:Name="PART_ServerUrlInput"
+                          Text="{Binding ServerUrl, Mode=TwoWay}"
+                          Watermark="http://192.168.1.50:3000"
+                          VerticalContentAlignment="Center" />
+
+            <kz:KzButton x:Name="PART_HealthCheckButton"
+                         KzVariant="Outline"
+                         MinHeight="44"
+                         VerticalContentAlignment="Center"
+                         HorizontalContentAlignment="Center"
+                         HotKey="F5"
+                         Content="Kiểm tra /api/health (F5 — 2 giây)"
+                         Command="{Binding CheckHealthCommand}"
+                         ToolTip.Tip="Kiểm tra kết nối máy chủ trong tối đa 2 giây (F5)" />
+
+            <TextBlock x:Name="PART_HealthStatusText"
+                       Text="{Binding HealthStatusMessage}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource KzTextSecondary}" />
+          </StackPanel>
+        </kz:KzCard>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="2"
+            Background="{DynamicResource KzNavBackground}"
+            BorderBrush="{DynamicResource KzBorder}"
+            BorderThickness="0,1,0,0"
+            Padding="14,10">
+      <Grid ColumnDefinitions="*,*">
+        <kz:KzButton x:Name="PART_CancelOnboardingButton"
+                     Grid.Column="0"
+                     Margin="0,0,5,0"
+                     KzVariant="Outline"
+                     MinHeight="46"
+                     VerticalContentAlignment="Center"
+                     HorizontalContentAlignment="Center"
+                     HotKey="Escape"
+                     Content="Quay lại (Esc)"
+                     Command="{Binding CancelCommand}" />
+        <kz:KzButton x:Name="PART_SaveServerButton"
+                     Grid.Column="1"
+                     Margin="5,0,0,0"
+                     KzVariant="Primary"
+                     MinHeight="46"
+                     VerticalContentAlignment="Center"
+                     HorizontalContentAlignment="Center"
+                     Content="Lưu &amp; Kết nối"
+                     Command="{Binding SaveAndConnectCommand}" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

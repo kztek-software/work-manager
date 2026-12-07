@@ -22,7 +22,11 @@ import {
   Layers,
   TrendingUp,
   CheckSquare,
+  Briefcase,
+  Workflow,
+  ShieldCheck,
 } from "lucide-react";
+import { NlpFilterBar } from "@/components/ai/nlp-filter-bar";
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -172,6 +176,39 @@ export function CommandPalette({
       },
     },
     {
+      id: "act-open-portfolio",
+      category: "🧭 Điều Hướng",
+      title: "Executive Portfolio & OKR Command Center",
+      subtitle: "Sức khỏe 100+ dự án BR-17, OKRs công ty & xuất báo cáo giao ban",
+      icon: Briefcase,
+      action: () => {
+        onClose();
+        router.push("/portfolio");
+      },
+    },
+    {
+      id: "act-open-automations",
+      category: "🧭 Điều Hướng",
+      title: "No-Code Visual Automation Builder",
+      subtitle: "Thiết lập quy tắc KHI → NẾU → THỰC HIỆN & 12 mẫu 1 chạm",
+      icon: Workflow,
+      action: () => {
+        onClose();
+        router.push("/automations");
+      },
+    },
+    {
+      id: "act-open-security",
+      category: "🧭 Điều Hướng",
+      title: "Trung tâm Bảo mật Doanh nghiệp (ASVS L2)",
+      subtitle: "TOTP 2FA, SSO Providers, SecurityAuditLog SHA-256 & Lịch",
+      icon: ShieldCheck,
+      action: () => {
+        onClose();
+        router.push("/security");
+      },
+    },
+    {
       id: "act-open-shortcuts",
       category: "⚡ Trợ Giúp",
       title: "Bảng Tra Cứu Phím Tắt (Shortcuts Cheat-sheet)",
@@ -271,6 +308,18 @@ export function CommandPalette({
             ESC
           </kbd>
         </div>
+
+        <NlpFilterBar
+          query={query}
+          onApplyChips={(chips) => {
+            const params = new URLSearchParams();
+            for (const c of chips) {
+              params.set(c.field, c.value);
+            }
+            onClose();
+            router.push(`/board?${params.toString()}`);
+          }}
+        />
 
         {/* Results List */}
         <div className="overflow-y-auto p-2 space-y-1 max-h-[60vh]">
