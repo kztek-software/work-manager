@@ -311,10 +311,12 @@
   .glow-accent {
     box-shadow: 0 0 20px -5px rgba(240, 89, 34, 0.3);
   }
+}
 
-  /* ========================================================================= */
-  /* UNIFIED PRIMEREACT THEME LAYER (DARK & LIGHT VIA CSS VARIABLES, 0 !imp)   */
-  /* ========================================================================= */
+/* ========================================================================= */
+/* UNIFIED PRIMEREACT THEME LAYER (DARK & LIGHT VIA CSS VARIABLES, 0 !imp)   */
+/* Kept unlayered so CSS Cascade beats unlayered PrimeReact lara-dark theme. */
+/* ========================================================================= */
   .p-component {
     font-family: inherit;
     font-size: 0.8125rem;
@@ -831,4 +833,3 @@
     background: var(--kz-accent);
     color: #FFFFFF;
   }
-}

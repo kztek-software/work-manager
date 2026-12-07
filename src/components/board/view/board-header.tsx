@@ -120,8 +120,8 @@ export function BoardHeader({
           <div
             className={`hidden sm:flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0 ${
               connected
-                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                : "bg-neutral-800 text-muted"
+                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-600/25 dark:border-emerald-500/20"
+                : "bg-surface-2 text-muted border border-line"
             }`}
           >
             {connected ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
