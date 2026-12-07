@@ -8,6 +8,7 @@ import {
 } from "@/lib/tickets";
 import { withApiAuth } from "@/lib/api-guard";
 import { prisma } from "@/lib/prisma";
+import { syncTaskFromTicketChange } from "@/lib/ticket-task-sync";
 
 /**
  * GET & PATCH /api/tickets/[ticketId] — Endpoint NỘI BỘ dành cho nhân sự đã đăng nhập.
@@ -156,6 +157,18 @@ export const PATCH = withApiAuth<{ ticketId: string }>(
       let updatedTicket = null;
       if (Object.keys(ticketUpdates).length > 0) {
         updatedTicket = await updateTicket(ticketId, ticketUpdates);
+        if (ticketUpdates.status && updatedTicket?.convertedTaskId) {
+          await syncTaskFromTicketChange({
+            ticketId,
+            convertedTaskId: updatedTicket.convertedTaskId,
+            projectId: updatedTicket.projectId,
+            nextStatus: ticketUpdates.status,
+            actorId: user.id,
+            syncOrigin: "TICKET",
+          }).catch((err) => {
+            console.error("[ticket-task-sync] Lỗi đồng bộ Ticket -> Task:", err);
+          });
+        }
       }
 
       if (newComment) {

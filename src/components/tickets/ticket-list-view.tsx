@@ -624,6 +624,16 @@ export function TicketListView({
         userRole={userRole}
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
+        onNavigateTicket={(direction) => {
+          if (!selectedTicket || tickets.length === 0) return;
+          const idx = tickets.findIndex((t) => t.id === selectedTicket.id);
+          if (idx === -1) return;
+          const nextIdx =
+            direction === "next"
+              ? (idx + 1) % tickets.length
+              : (idx - 1 + tickets.length) % tickets.length;
+          setSelectedTicket(tickets[nextIdx]);
+        }}
         onTicketUpdated={async () => {
           await fetchTickets();
           if (selectedTicket) {

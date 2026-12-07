@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using KztekWorkManagement.Mobile.ViewModels;
@@ -19,9 +20,14 @@ namespace KztekWorkManagement.Mobile
 
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                desktop.MainWindow = new MainWindow
+                desktop.MainWindow = new Window
                 {
-                    DataContext = mainViewModel
+                    Title = "KZTEK Work Management",
+                    Width = 420,
+                    Height = 860,
+                    MinWidth = 360,
+                    MinHeight = 640,
+                    Content = new MainView { DataContext = mainViewModel }
                 };
             }
             else if (ApplicationLifetime is ISingleViewApplicationLifetime singleViewPlatform)

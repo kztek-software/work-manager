@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyZaloWebhookSignature } from "@/lib/zalo/client";
 import { consumeZaloLinkCode } from "@/lib/zalo/link";
+import { verifyZaloReplayWindow } from "@/lib/zalo/replay-guard";
 import { getEffectiveZaloConfig } from "@/lib/system-config";
 import crypto from "node:crypto";
-
-const MAX_WEBHOOK_DRIFT_MS = 5 * 60 * 1000; // ±300s chống Replay Attack
 
 export async function POST(req: NextRequest) {
   const cfg = getEffectiveZaloConfig();
@@ -36,17 +35,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Payload không hợp lệ" }, { status: 400 });
   }
 
-  // Chống Replay Attack nếu payload có đính kèm timestamp hợp lệ (ms hoặc s)
-  if (body.timestamp) {
-    const rawTs = Number(body.timestamp);
-    if (Number.isFinite(rawTs) && rawTs > 0) {
-      const tsMs = rawTs < 1e12 ? rawTs * 1000 : rawTs;
-      if (Math.abs(Date.now() - tsMs) > MAX_WEBHOOK_DRIFT_MS) {
-        return NextResponse.json(
-          { error: "Timestamp sự kiện nằm ngoài cửa sổ thời gian cho phép (±300s)", code: "REPLAY_REJECTED" },
-          { status: 401 }
-        );
-      }
+  // Chống Replay Attack (±300s + Replay Nonce Cache): bắt buộc khi có x-zevent-signature hoặc khi payload gửi timestamp
+  const signatureHeader = req.headers.get("x-zevent-signature");
+  if (signatureHeader || body.timestamp !== undefined) {
+    const replayCheck = verifyZaloReplayWindow({
+      timestamp: body.timestamp,
+      rawBody,
+      msgId: body.message?.msg_id ?? null,
+    });
+    if (!replayCheck.ok) {
+      return NextResponse.json(
+        { error: replayCheck.error, code: replayCheck.code },
+        { status: 401 }
+      );
     }
   }
 
@@ -76,17 +77,14 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  if (!isAuthorized && cfg.oaSecretKey) {
-    const signatureHeader = req.headers.get("x-zevent-signature");
-    if (signatureHeader) {
-      isAuthorized = verifyZaloWebhookSignature({
-        rawBody,
-        appId: body.app_id || cfg.appId,
-        timestamp: body.timestamp || "",
-        oaSecretKey: cfg.oaSecretKey,
-        signatureHeader,
-      });
-    }
+  if (!isAuthorized && cfg.oaSecretKey && signatureHeader) {
+    isAuthorized = verifyZaloWebhookSignature({
+      rawBody,
+      appId: body.app_id || cfg.appId,
+      timestamp: body.timestamp || "",
+      oaSecretKey: cfg.oaSecretKey,
+      signatureHeader,
+    });
   }
 
   if (!isAuthorized) {

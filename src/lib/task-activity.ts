@@ -21,6 +21,7 @@ import {
   sanitizeLtreeLabel,
   validateHierarchyPlacement,
 } from "@/lib/task-rollup";
+import { syncTicketFromTaskChange } from "@/lib/ticket-task-sync";
 
 export const TASK_ACTIVITY_ACTIONS = {
   CREATED: "CREATED",
@@ -873,6 +874,21 @@ export async function executeTaskPatch(params: {
       });
 
       publish(projectId, { type: "TASK_CHANGED", taskId, actorId: user.id });
+
+      if (d.status && d.status !== task.status) {
+        await syncTicketFromTaskChange({
+          taskId,
+          projectId,
+          nextStatus: d.status,
+          cancelReason: updated.cancelReason,
+          actorId: user.id,
+          actorName: user.name,
+          actorEmail: user.email,
+          syncOrigin: "TASK",
+        }).catch((err) => {
+          console.error("[ticket-task-sync] Lỗi đồng bộ Task -> Ticket:", err);
+        });
+      }
 
       if (nextAssigneeId && nextAssigneeId !== task.assigneeId) {
         notifyTaskAssigned({

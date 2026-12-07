@@ -110,7 +110,7 @@ namespace KztekWorkManagement.Mobile.HeadlessTests
         public void BrandTokens_ProvideCompleteLightAndDarkDynamicResources_WithWcagAccent()
         {
             var dict = (ResourceDictionary)AvaloniaXamlLoader.Load(
-                new Uri("avares://KztekWorkManagement.Mobile/Styles/BrandTokens.axaml"));
+                new Uri("avares://KztekWorkManagement.Mobile.Core/Styles/BrandTokens.axaml"));
 
             string[] requiredThemeKeys =
             {

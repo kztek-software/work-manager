@@ -132,6 +132,21 @@ namespace KztekWorkManagement.Mobile.Models
         [JsonPropertyName("cancelReason")]
         public string? CancelReason { get; set; }
 
+        [JsonPropertyName("hierarchyLevel")]
+        public int HierarchyLevel { get; set; } = 3;
+
+        [JsonPropertyName("hierarchyPath")]
+        public string? HierarchyPath { get; set; }
+
+        [JsonPropertyName("progressPercent")]
+        public int ProgressPercent { get; set; }
+
+        [JsonPropertyName("version")]
+        public int Version { get; set; } = 1;
+
+        [JsonPropertyName("isBlocked")]
+        public bool IsBlocked { get; set; }
+
         [JsonPropertyName("createdAt")]
         public DateTime CreatedAt { get; set; }
 

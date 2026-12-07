@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kz="using:KztekComponentAvalonia.Controls"
+             xmlns:vm="using:KztekWorkManagement.Mobile.ViewModels"
+             x:Class="KztekWorkManagement.Mobile.Views.KzMobileTopBarView"
+             x:DataType="vm:MainViewModel">
+
+  <kz:KzHeaderBar Background="{DynamicResource KzPrimary}" BorderThickness="0" Padding="16,12">
+    <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+      <!-- Brand Mark -->
+      <Border Grid.Column="0" Background="{DynamicResource KzAccent}" Width="32" Height="32" CornerRadius="8" Margin="0,0,10,0" VerticalAlignment="Center">
+        <TextBlock Text="K" Foreground="{DynamicResource KzOnAccentForeground}" FontWeight="Bold" FontSize="17"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+
+      <!-- Dynamic Screen Title -->
+      <TextBlock Grid.Column="1" Text="{Binding HeaderTitle}" Foreground="{DynamicResource KzTextOnPrimary}"
+                 FontSize="16" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+      <!-- Vector Bell Notification Button (0 Emoji) -->
+      <kz:KzButton Grid.Column="2" Classes="kz-nav-tab" Command="{Binding NavigateTabCommand}" CommandParameter="NOTIFICATIONS"
+                   ToolTip.Tip="Mở thông báo (Alt+4)" Padding="6" MinHeight="38" Background="Transparent" BorderThickness="0">
+        <Grid VerticalAlignment="Center">
+          <PathIcon Width="18" Height="18" Foreground="{DynamicResource KzTextOnPrimary}"
+                    Data="M12,22A2,2 0 0,0 14,20H10A2,2 0 0,0 12,22M18,16V11C18,7.93 16.36,5.36 13.5,4.68V4A1.5,1.5 0 0,0 12,2.5A1.5,1.5 0 0,0 10.5,4V4.68C7.63,5.36 6,7.92 6,11V16L4,18V19H20V18L18,16Z" />
+          <Border Background="{DynamicResource KzAccent}" MinWidth="16" Height="16" CornerRadius="8" Padding="3,0"
+                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0"
+                  IsVisible="{Binding NotificationsVM.UnreadCount}">
+            <TextBlock Text="{Binding NotificationsVM.UnreadCount}" Foreground="{DynamicResource KzOnAccentForeground}"
+                       FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </Grid>
+      </kz:KzButton>
+    </Grid>
+  </kz:KzHeaderBar>
+</UserControl>

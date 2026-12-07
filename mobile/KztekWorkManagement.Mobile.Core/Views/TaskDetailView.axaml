@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kz="using:KztekComponentAvalonia.Controls"
+             xmlns:vm="using:KztekWorkManagement.Mobile.ViewModels"
+             xmlns:views="using:KztekWorkManagement.Mobile.Views"
+             xmlns:models="using:KztekWorkManagement.Mobile.Models"
+             xmlns:conv="using:KztekWorkManagement.Mobile.Common"
+             x:Class="KztekWorkManagement.Mobile.Views.TaskDetailView"
+             x:DataType="vm:TaskDetailViewModel">
+
+  <Grid RowDefinitions="Auto,*" Background="{DynamicResource KzBackground}">
+
+    <!-- Sticky Back Header Bar OUTSIDE ScrollViewer (GOTCHAS G012) -->
+    <kz:KzHeaderBar Grid.Row="0">
+      <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+        <kz:KzButton Grid.Column="0" KzVariant="Outline" Command="{Binding BackCommand}"
+                     HotKey="Escape" ToolTip.Tip="Quay lại Bảng việc (Esc)" Padding="12,8" MinHeight="38">
+          <TextBlock Text="Quay lại (Esc)" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </kz:KzButton>
+        <TextBlock Grid.Column="1" Text="{Binding Task.TaskCode}" FontWeight="Bold" FontSize="13"
+                   Foreground="{DynamicResource KzAccent}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+      </Grid>
+    </kz:KzHeaderBar>
+
+    <ScrollViewer Grid.Row="1" Background="{DynamicResource KzBackground}">
+      <StackPanel Margin="16" Spacing="14">
+
+        <!-- Task Main Card -->
+        <kz:KzCard Padding="18">
+          <StackPanel Spacing="12">
+
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" VerticalAlignment="Center">
+              <TextBlock Grid.Column="0" Text="{Binding Task.TaskCode}" FontWeight="Bold" FontSize="14"
+                         Foreground="{DynamicResource KzAccent}" Margin="0,0,8,0" VerticalAlignment="Center" />
+              <kz:KzBadge Grid.Column="1" Text="{Binding Task.Priority}"
+                          Background="{Binding Task.Priority, Converter={x:Static conv:PriorityToColorConverter.Instance}}" />
+              <kz:KzBadge Grid.Column="3" Text="{Binding Task.Status}"
+                          Background="{Binding Task.Status, Converter={x:Static conv:StatusToBrushConverter.Instance}}" />
+            </Grid>
+
+            <TextBlock Text="{Binding Task.Title}" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" />
+
+            <!-- Cancel Reason Alert -->
+            <Border Classes="kz-alert-danger" IsVisible="{Binding Task.IsCancelled, FallbackValue=False}">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Công việc đã hủy" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource KzDangerForeground}" />
+                <TextBlock Text="{Binding Task.CancelReason, FallbackValue='Không ghi lý do'}" FontSize="12"
+                           Foreground="{DynamicResource KzDangerForeground}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <!-- Rich Markdown Viewer (0 raw HTML tags) -->
+            <views:KzRichMarkdownViewer x:Name="PART_DescriptionViewer" ContentText="{Binding Task.Description}" />
+
+            <!-- Metadata Grid -->
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,6,0,0">
+              <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2" Margin="0,0,6,8">
+                <TextBlock Text="Người thực hiện" FontSize="11" Foreground="{DynamicResource KzTextMuted}" />
+                <TextBlock Text="{Binding Task.AssigneeName}" FontSize="13" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2" Margin="6,0,0,8">
+                <TextBlock Text="Hạn hoàn thành" FontSize="11" Foreground="{DynamicResource KzTextMuted}" />
+                <TextBlock Text="{Binding Task.DueDateFormatted}" FontSize="13" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2" Margin="0,0,6,0">
+                <TextBlock Text="Ngày bắt đầu" FontSize="11" Foreground="{DynamicResource KzTextMuted}" />
+                <TextBlock Text="{Binding Task.StartedAtFormatted}" FontSize="12" FontWeight="Medium" />
+              </StackPanel>
+              <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" Margin="6,0,0,0">
+                <TextBlock Text="Người liên hệ" FontSize="11" Foreground="{DynamicResource KzTextMuted}" />
+                <TextBlock Text="{Binding Task.ContactDisplay}" FontSize="12" FontWeight="Medium" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+
+            <!-- 1-Tap Call (tel:) & Zalo Quick Actions -->
+            <Grid ColumnDefinitions="*,*" IsVisible="{Binding HasContactPhone}" Margin="0,4,0,0">
+              <kz:KzButton Grid.Column="0" KzVariant="Outline" Command="{Binding CallContactCommand}" Margin="0,0,4,0" MinHeight="38" HorizontalAlignment="Stretch">
+                <TextBlock Text="Gọi ngay (tel:)" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+              </kz:KzButton>
+              <kz:KzButton Grid.Column="1" KzVariant="Primary" Command="{Binding OpenZaloCommand}" Margin="4,0,0,0" MinHeight="38" HorizontalAlignment="Stretch">
+                <TextBlock Text="Nhắn Zalo" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource KzTextOnPrimary}" VerticalAlignment="Center" />
+              </kz:KzButton>
+            </Grid>
+
+            <!-- Status Transition Buttons -->
+            <StackPanel Spacing="6" Margin="0,8,0,0">
+              <TextBlock Text="Đổi trạng thái nhanh:" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource KzTextSecondary}" />
+              <Grid ColumnDefinitions="*,*,*,*">
+                <kz:KzButton Grid.Column="0" KzVariant="Outline" Command="{Binding UpdateStatusCommand}" CommandParameter="TODO" Margin="0,0,3,0" Padding="4,8" MinHeight="38" HorizontalAlignment="Stretch">
+                  <TextBlock Text="TODO" FontSize="11" VerticalAlignment="Center" />
+                </kz:KzButton>
+                <kz:KzButton Grid.Column="1" KzVariant="Outline" Command="{Binding UpdateStatusCommand}" CommandParameter="IN_PROGRESS" Margin="2,0" Padding="4,8" MinHeight="38" HorizontalAlignment="Stretch">
+                  <TextBlock Text="ĐANG LÀM" FontSize="10" VerticalAlignment="Center" />
+                </kz:KzButton>
+                <kz:KzButton Grid.Column="2" KzVariant="Outline" Command="{Binding UpdateStatusCommand}" CommandParameter="IN_REVIEW" Margin="2,0" Padding="4,8" MinHeight="38" HorizontalAlignment="Stretch">
+                  <TextBlock Text="DUYỆT" FontSize="11" VerticalAlignment="Center" />
+                </kz:KzButton>
+                <kz:KzButton Grid.Column="3" KzVariant="Outline" Command="{Binding UpdateStatusCommand}" CommandParameter="DONE" Margin="3,0,0,0" Padding="4,8" MinHeight="38" HorizontalAlignment="Stretch">
+                  <TextBlock Text="XONG" FontSize="11" VerticalAlignment="Center" />
+                </kz:KzButton>
+              </Grid>
+            </StackPanel>
+
+          </StackPanel>
+        </kz:KzCard>
+
+        <!-- Subtasks Checklist (Atomic SubtaskItemView) -->
+        <kz:KzCard Padding="16">
+          <StackPanel Spacing="10">
+            <TextBlock Text="Danh sách việc nhỏ (Subtasks)" FontSize="15" FontWeight="Bold" />
+            <ItemsControl ItemsSource="{Binding Subtasks}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:Subtask">
+                  <views:SubtaskItemView />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Chưa có subtask nào" FontSize="12" Foreground="{DynamicResource KzTextMuted}"
+                       IsVisible="{Binding !Subtasks.Count}" />
+          </StackPanel>
+        </kz:KzCard>
+
+        <!-- Comments Discussion (Atomic CommentItemView) -->
+        <kz:KzCard Padding="16">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Thảo luận &amp; Bình luận" FontSize="15" FontWeight="Bold" />
+
+            <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+              <kz:KzTextBox Grid.Column="0" Text="{Binding NewCommentText, Mode=TwoWay}" Watermark="Viết bình luận..." Margin="0,0,8,0" />
+              <kz:KzButton Grid.Column="1" KzVariant="Primary" Command="{Binding AddCommentCommand}"
+                           HotKey="Ctrl+Enter" ToolTip.Tip="Gửi bình luận (Ctrl+Enter)" Padding="14,10" MinHeight="46">
+                <TextBlock Text="Gửi" Foreground="{DynamicResource KzTextOnPrimary}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+              </kz:KzButton>
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding Comments}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:CommentItem">
+                  <views:CommentItemView />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </kz:KzCard>
+
+      </StackPanel>
+    </ScrollViewer>
+
+  </Grid>
+</UserControl>

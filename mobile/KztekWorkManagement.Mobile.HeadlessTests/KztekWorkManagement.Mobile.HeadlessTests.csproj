@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\KztekWorkManagement.Mobile.Core\KztekWorkManagement.Mobile.Core.csproj" />
     <ProjectReference Include="..\KztekWorkManagement.Mobile\KztekWorkManagement.Mobile.csproj" />
   </ItemGroup>
 </Project>

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
 import { getTicketById, updateTicket, addTicketComment } from "@/lib/tickets";
+import { syncTaskFromTicketChange } from "@/lib/ticket-task-sync";
 
 export const GET = withApiAuth<{ projectId: string; ticketId: string }>(
   async (_req: NextRequest, { params }, user) => {
@@ -105,6 +106,19 @@ export const PATCH = withApiAuth<{ projectId: string; ticketId: string }>(
         internalNotes: d.internalNotes,
         resolutionNotes: d.resolutionNotes,
       });
+
+      if (d.status && existing.convertedTaskId) {
+        await syncTaskFromTicketChange({
+          ticketId,
+          convertedTaskId: existing.convertedTaskId,
+          projectId,
+          nextStatus: d.status,
+          actorId: user.id,
+          syncOrigin: "TICKET",
+        }).catch((err) => {
+          console.error("[ticket-task-sync] Lỗi đồng bộ Ticket -> Task:", err);
+        });
+      }
 
       if (d.newComment && d.newComment.message.trim()) {
         await addTicketComment({

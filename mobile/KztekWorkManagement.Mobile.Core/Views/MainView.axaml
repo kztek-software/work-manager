@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KztekWorkManagement.Mobile.ViewModels"
+             xmlns:views="using:KztekWorkManagement.Mobile.Views"
+             x:Class="KztekWorkManagement.Mobile.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+  <Grid RowDefinitions="Auto,*,Auto,Auto" Background="{DynamicResource KzBackground}">
+
+    <!-- Atomic Top Header Bar at Grid.Row="0" OUTSIDE ScrollViewer (GOTCHAS G012) -->
+    <views:KzMobileTopBarView x:Name="PART_TopBar" Grid.Row="0" IsVisible="{Binding IsLoggedIn}" />
+
+    <!-- Main Content Host Area -->
+    <ContentControl Grid.Row="1" Content="{Binding CurrentView}">
+      <ContentControl.DataTemplates>
+        <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+          <views:LoginView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MyWorkViewModel}">
+          <views:MyWorkView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+          <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProjectsViewModel}">
+          <views:ProjectsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:KanbanBoardViewModel}">
+          <views:KanbanBoardView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TaskDetailViewModel}">
+          <views:TaskDetailView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CreateTaskViewModel}">
+          <views:CreateTaskView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TicketsViewModel}">
+          <views:TicketsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:NotificationsViewModel}">
+          <views:NotificationsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+          <views:SettingsView />
+        </DataTemplate>
+      </ContentControl.DataTemplates>
+    </ContentControl>
+
+    <!-- Atomic Bottom Navigation Bar at Grid.Row="3" (5 Vector PathIcons, 0 Emoji) -->
+    <views:KzBottomTabNavView x:Name="PART_BottomNav" Grid.Row="3" IsVisible="{Binding IsLoggedIn}" />
+
+  </Grid>
+</UserControl>
