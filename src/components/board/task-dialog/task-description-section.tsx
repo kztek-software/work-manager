@@ -27,7 +27,7 @@ export function TaskDescriptionSection({
   onCancelEdit: () => void;
 }) {
   return (
-    <div className="space-y-1 rounded-xl border border-line bg-surface p-2.5 sm:p-3 shadow-xs">
+    <div className="space-y-1 rounded-xl border border-line bg-surface p-2.5 shadow-xs">
       <div className="flex items-center justify-between">
         <Label className="text-[11.5px] font-bold text-foreground flex items-center gap-1.5">
           <FileText className="h-3.5 w-3.5 text-accent" />
@@ -58,7 +58,7 @@ export function TaskDescriptionSection({
             value={descriptionValue}
             onChange={onChange}
             placeholder="Thêm mô tả..."
-            minHeight="90px"
+            minHeight="72px"
             autoFocus
             borderless
             onSave={onDoneEdit}
@@ -81,7 +81,7 @@ export function TaskDescriptionSection({
       ) : (
         <div
           onClick={onToggleEdit}
-          className="p-2.5 sm:p-3 rounded-xl bg-surface-2/70 border border-line hover:border-line-strong transition-all min-h-[64px] max-h-[220px] overflow-y-auto cursor-pointer group relative text-xs"
+          className="p-2 rounded-lg bg-surface-2/70 border border-line hover:border-line-strong transition-all min-h-[44px] max-h-[115px] overflow-y-auto cursor-pointer group relative text-xs"
         >
           {descriptionValue?.trim() ? (
             <RichMarkdown content={descriptionValue} members={members} />

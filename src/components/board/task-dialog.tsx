@@ -230,26 +230,28 @@ export function TaskDialog({
               </button>
             ))}
           </div>
-          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px_280px] xl:grid-cols-[minmax(0,1fr)_320px_320px] lg:divide-x divide-line overflow-hidden">
-            <div className={cn(mobileSection === "content" ? "flex" : "hidden lg:flex", "flex-col min-w-0 min-h-0 h-full overflow-hidden bg-surface")}>
-              <div ref={leftScrollRef} className="flex-1 min-h-0 p-3 sm:p-3.5 space-y-2.5 overflow-y-auto">
-                {!canEdit && <div className="p-2.5 rounded-xl border border-line bg-surface-2/70 flex items-center gap-2 text-xs text-muted"><Eye className="h-3.5 w-3.5 shrink-0 text-accent" /><span>Bạn đang xem ở chế độ <strong>Chỉ xem (Viewer)</strong>.</span></div>}
-                {saveError && (
-                  <div className="p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 flex items-center justify-between gap-2 text-xs text-rose-700 dark:text-rose-300">
-                    <div className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 shrink-0" /><span className="font-semibold">{saveError}</span></div>
-                    <button type="button" onClick={() => setSaveError(null)} className="text-rose-500 hover:text-rose-700 cursor-pointer"><X className="h-3.5 w-3.5" /></button>
-                  </div>
-                )}
-                <TaskCancelBanner task={task} status={status} canEdit={canEdit} cancelReason={cancelReason} cancelReasonError={cancelReasonError} isEditingCancelReason={isEditingCancelReason} cancelReasonInputRef={cancelReasonInputRef} onSetCancelReason={setCancelReason} onClearError={() => setCancelReasonError(null)} onStartEditReason={() => { setIsEditingCancelReason(true); setTimeout(() => cancelReasonInputRef.current?.focus(), 40); }} />
-                {(title.startsWith("[TK-") || descriptionValue.includes("Nguồn: Báo lỗi từ khách hàng")) && (
-                  <div className="p-2 rounded-lg border border-accent/40 bg-accent/10 flex items-center justify-between gap-2 text-xs text-accent">
-                    <div className="flex items-center gap-2"><LifeBuoy className="w-3.5 h-3.5 text-accent shrink-0" /><span className="font-semibold text-foreground text-[11.5px]">Công việc tạo từ <strong>Ticket Báo lỗi Khách hàng</strong></span></div>
-                    <Link href={task?.customerTicket?.id ? `/tickets?ticketId=${task.customerTicket.id}` : `/tickets?projectId=${projectId}`} prefetch={false} className="text-xs font-bold text-accent hover:underline flex items-center gap-1 shrink-0"><span>Mở Hộp Thư Ticket</span><ExternalLink className="w-3 h-3" /></Link>
-                  </div>
-                )}
-                <TaskDescriptionSection descriptionValue={descriptionValue} originalDescription={task.description ?? ""} isEditing={isEditingDescription} members={members} onChange={setDescriptionValue} onToggleEdit={() => setIsEditingDescription((v) => !v)} onDoneEdit={() => setIsEditingDescription(false)} onCancelEdit={() => setIsEditingDescription(false)} />
-                <TaskSubtasksSection subtasks={task.subtasks} newSubtask={newSubtask} subtaskFeedback={subtaskFeedback} deletingSubtaskId={deletingSubtaskId} onNewSubtaskChange={setNewSubtask} onAddSubtask={addSubtask} onToggleSubtask={toggleSubtask} onDeleteSubtask={deleteSubtask} />
-                <TaskAttachmentGallery projectId={projectId} taskId={taskId} attachments={task.attachments || []} onAttachmentChanged={() => { scheduleRefresh(); onChanged(); }} />
+          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_290px_280px] xl:grid-cols-[minmax(0,1fr)_320px_310px] lg:divide-x divide-line overflow-hidden">
+            <div className={cn(mobileSection === "content" ? "flex" : "hidden lg:flex", "flex-col min-w-0 min-h-0 h-full overflow-y-auto lg:overflow-hidden bg-surface")}>
+              <div ref={leftScrollRef} className="flex-1 min-h-0 flex flex-col p-3 gap-2 lg:overflow-hidden">
+                <div className="shrink-0 space-y-2">
+                  {!canEdit && <div className="p-2 rounded-xl border border-line bg-surface-2/70 flex items-center gap-2 text-xs text-muted"><Eye className="h-3.5 w-3.5 shrink-0 text-accent" /><span>Bạn đang xem ở chế độ <strong>Chỉ xem (Viewer)</strong>.</span></div>}
+                  {saveError && (
+                    <div className="p-2 rounded-xl border border-rose-500/40 bg-rose-500/10 flex items-center justify-between gap-2 text-xs text-rose-700 dark:text-rose-300">
+                      <div className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 shrink-0" /><span className="font-semibold">{saveError}</span></div>
+                      <button type="button" onClick={() => setSaveError(null)} className="text-rose-500 hover:text-rose-700 cursor-pointer"><X className="h-3.5 w-3.5" /></button>
+                    </div>
+                  )}
+                  <TaskCancelBanner task={task} status={status} canEdit={canEdit} cancelReason={cancelReason} cancelReasonError={cancelReasonError} isEditingCancelReason={isEditingCancelReason} cancelReasonInputRef={cancelReasonInputRef} onSetCancelReason={setCancelReason} onClearError={() => setCancelReasonError(null)} onStartEditReason={() => { setIsEditingCancelReason(true); setTimeout(() => cancelReasonInputRef.current?.focus(), 40); }} />
+                  {(title.startsWith("[TK-") || descriptionValue.includes("Nguồn: Báo lỗi từ khách hàng")) && (
+                    <div className="p-2 rounded-lg border border-accent/40 bg-accent/10 flex items-center justify-between gap-2 text-xs text-accent">
+                      <div className="flex items-center gap-2"><LifeBuoy className="w-3.5 h-3.5 text-accent shrink-0" /><span className="font-semibold text-foreground text-[11.5px]">Công việc tạo từ <strong>Ticket Báo lỗi Khách hàng</strong></span></div>
+                      <Link href={task?.customerTicket?.id ? `/tickets?ticketId=${task.customerTicket.id}` : `/tickets?projectId=${projectId}`} prefetch={false} className="text-xs font-bold text-accent hover:underline flex items-center gap-1 shrink-0"><span>Mở Hộp Thư Ticket</span><ExternalLink className="w-3 h-3" /></Link>
+                    </div>
+                  )}
+                  <TaskDescriptionSection descriptionValue={descriptionValue} originalDescription={task.description ?? ""} isEditing={isEditingDescription} members={members} onChange={setDescriptionValue} onToggleEdit={() => setIsEditingDescription((v) => !v)} onDoneEdit={() => setIsEditingDescription(false)} onCancelEdit={() => setIsEditingDescription(false)} />
+                  <TaskSubtasksSection subtasks={task.subtasks} newSubtask={newSubtask} subtaskFeedback={subtaskFeedback} deletingSubtaskId={deletingSubtaskId} onNewSubtaskChange={setNewSubtask} onAddSubtask={addSubtask} onToggleSubtask={toggleSubtask} onDeleteSubtask={deleteSubtask} />
+                  <TaskAttachmentGallery projectId={projectId} taskId={taskId} attachments={task.attachments || []} onAttachmentChanged={() => { scheduleRefresh(); onChanged(); }} />
+                </div>
                 <TaskCommentsSection comments={comments} members={members} onAddComment={handleAddComment} />
               </div>
             </div>

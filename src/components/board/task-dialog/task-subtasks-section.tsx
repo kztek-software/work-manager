@@ -29,7 +29,7 @@ export function TaskSubtasksSection({
   const progress = subtasks.length > 0 ? (doneCount / subtasks.length) * 100 : 0;
 
   return (
-    <div className="space-y-1.5 rounded-xl border border-line bg-surface p-2.5 sm:p-3 shadow-xs">
+    <div className="space-y-1.5 rounded-xl border border-line bg-surface p-2.5 shadow-xs">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Label className="text-[11.5px] font-bold text-foreground flex items-center gap-1.5">
@@ -62,7 +62,7 @@ export function TaskSubtasksSection({
       )}
 
       {subtasks.length > 0 && (
-        <div className="max-h-[140px] overflow-y-auto pr-0.5 space-y-0.5">
+        <div className="max-h-[96px] overflow-y-auto pr-0.5 space-y-0.5">
           {subtasks.map((s) => (
             <div key={s.id} className="flex items-center gap-1 rounded px-1.5 py-0.5 text-xs hover:bg-surface-2/60 transition-colors group">
               <button type="button" onClick={() => onToggleSubtask(s.id, s.done)} className="flex min-w-0 flex-1 items-center gap-2 py-0.5 text-left cursor-pointer">
@@ -91,8 +91,8 @@ export function TaskSubtasksSection({
       )}
 
       <form onSubmit={onAddSubtask} className="flex gap-1.5 pt-0.5">
-        <Input placeholder="Thêm mục việc con mới..." value={newSubtask} onChange={(e) => onNewSubtaskChange(e.target.value)} className="h-8.5 text-xs bg-surface rounded-xl" />
-        <Button type="submit" size="sm" variant="secondary" className="h-8.5 text-xs font-semibold px-3 rounded-xl">
+        <Input placeholder="Thêm mục việc con mới..." value={newSubtask} onChange={(e) => onNewSubtaskChange(e.target.value)} className="h-8 text-xs bg-surface rounded-lg" />
+        <Button type="submit" size="sm" variant="secondary" className="h-8 text-xs font-semibold px-2.5 rounded-lg">
           <Plus className="h-3.5 w-3.5 mr-0.5" /> Thêm
         </Button>
       </form>

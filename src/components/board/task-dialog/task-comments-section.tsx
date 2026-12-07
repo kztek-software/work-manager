@@ -17,8 +17,8 @@ export function TaskCommentsSection({
   onAddComment: (data: { body: string; parentId?: string; mentionedUserIds?: string[]; mentions?: string[] }) => Promise<void>;
 }) {
   return (
-    <div className="space-y-2 pt-2 border-t border-line/60">
-      <div className="flex items-center justify-between">
+    <div className="flex-1 min-h-[210px] flex flex-col overflow-hidden rounded-xl border border-line bg-surface p-2.5 shadow-xs">
+      <div className="flex items-center justify-between shrink-0 pb-1.5 border-b border-line/60">
         <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
           <MessageSquare className="h-3.5 w-3.5 text-accent" />
           <span>Bình luận trao đổi</span>
@@ -28,7 +28,7 @@ export function TaskCommentsSection({
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="flex-1 min-h-[64px] overflow-y-auto py-2 pr-0.5 space-y-2">
         {comments.map((c) => (
           <div key={c.id} className="flex gap-2">
             <Avatar className="h-6 w-6 shrink-0 border border-white/10 mt-0.5">
@@ -48,13 +48,13 @@ export function TaskCommentsSection({
           </div>
         ))}
         {comments.length === 0 && (
-          <p className="text-xs text-muted py-3 text-center rounded-xl border border-dashed border-line bg-surface-2/20">
-            Chưa có bình luận nào
-          </p>
+          <div className="h-full min-h-[56px] flex items-center justify-center rounded-lg border border-dashed border-line bg-surface-2/20">
+            <p className="text-xs text-muted">Chưa có bình luận nào</p>
+          </div>
         )}
       </div>
 
-      <div className="pt-1">
+      <div className="shrink-0 pt-1.5 border-t border-line/60">
         <MentionCommentInput
           members={members}
           onSubmit={onAddComment}

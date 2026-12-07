@@ -68,7 +68,7 @@ export function TaskMetadataPanel({
         "flex-col min-w-0 min-h-0 h-full overflow-hidden bg-surface-2/30"
       )}
     >
-      <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-3.5 space-y-2.5">
+      <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3 space-y-2">
         {!assigneeId && currentUser && (
           <button
             type="button"
@@ -79,13 +79,13 @@ export function TaskMetadataPanel({
           </button>
         )}
 
-        <div className="rounded-lg border border-line bg-surface p-2.5 space-y-2.5">
+        <div className="rounded-lg border border-line bg-surface p-2 space-y-1.5">
           <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted">Thông số &amp; Thời hạn</div>
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <Label className="text-[10.5px] font-semibold text-muted flex items-center justify-between gap-1">
-              <span>Ngày bắt đầu thực hiện</span>
+              <span>Ngày bắt đầu</span>
               {autoFilledHint && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-[9.5px] font-bold text-emerald-700 dark:text-emerald-300">
                   Tự động ghi nhận
                 </span>
               )}
@@ -96,66 +96,71 @@ export function TaskMetadataPanel({
                 disabled={!canEdit}
                 value={startDateLocal}
                 onChange={(e) => onStartDateChange(e.target.value)}
-                className={cn("h-8.5 text-xs bg-surface-2 px-2.5 flex-1 min-w-0 rounded-xl", autoFilledHint && "ring-2 ring-emerald-500/35 border-emerald-500/50")}
+                className={cn("h-8 text-xs bg-surface-2 px-2 flex-1 min-w-0 rounded-lg", autoFilledHint && "ring-2 ring-emerald-500/35 border-emerald-500/50")}
               />
               {canEdit && (
-                <button type="button" onClick={() => onStartDateChange(nowLocalDatetimeInput())} title="Đặt thời điểm bắt đầu là hiện tại" className="h-8.5 w-8.5 shrink-0 rounded-xl border border-line bg-surface-2 hover:bg-surface-3 flex items-center justify-center text-muted hover:text-foreground transition-colors cursor-pointer">
+                <button type="button" onClick={() => onStartDateChange(nowLocalDatetimeInput())} title="Đặt thời điểm bắt đầu là hiện tại" className="h-8 w-8 shrink-0 rounded-lg border border-line bg-surface-2 hover:bg-surface-3 flex items-center justify-center text-muted hover:text-foreground transition-colors cursor-pointer">
                   <Clock className="h-3.5 w-3.5" />
                 </button>
               )}
               {canEdit && startDateLocal && (
-                <button type="button" onClick={() => onStartDateChange("")} title="Xóa ngày bắt đầu về trống" className="h-8.5 w-8.5 shrink-0 rounded-xl border border-line bg-surface-2 hover:bg-rose-500/10 hover:border-rose-500/30 flex items-center justify-center text-muted hover:text-rose-600 transition-colors cursor-pointer">
+                <button type="button" onClick={() => onStartDateChange("")} title="Xóa ngày bắt đầu về trống" className="h-8 w-8 shrink-0 rounded-lg border border-line bg-surface-2 hover:bg-rose-500/10 hover:border-rose-500/30 flex items-center justify-center text-muted hover:text-rose-600 transition-colors cursor-pointer">
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
           </div>
 
-          <div className="space-y-0.5">
-            <Label className="text-[10.5px] font-semibold text-muted flex items-center justify-between">
-              <span>Hạn chót hoàn thành</span>
-              {isOverdue && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-accent">
-                  <AlertTriangle className="h-3 w-3" /> Quá hạn
-                </span>
-              )}
-            </Label>
-            <Input
-              type="date"
-              disabled={!canEdit}
-              value={dueDate ?? ""}
-              className={`h-8.5 text-xs bg-surface-2 px-3 w-full rounded-xl ${isOverdue ? "text-accent font-bold border-accent/40" : ""}`}
-              onChange={(e) => onDueDateChange(e.target.value || null)}
-            />
-            {isStartAfterDue && (
-              <div className="mt-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 flex items-center gap-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                <span>Ngày bắt đầu sau hạn chót hoàn thành</span>
-              </div>
-            )}
+          <div className="grid grid-cols-[minmax(0,1fr)_88px] gap-1.5">
+            <div className="space-y-0.5 min-w-0">
+              <Label className="text-[10.5px] font-semibold text-muted flex items-center justify-between">
+                <span>Hạn chót</span>
+                {isOverdue && (
+                  <span className="inline-flex items-center gap-0.5 text-[9.5px] font-bold text-accent">
+                    <AlertTriangle className="h-2.5 w-2.5" /> Quá hạn
+                  </span>
+                )}
+              </Label>
+              <Input
+                type="date"
+                disabled={!canEdit}
+                value={dueDate ?? ""}
+                className={`h-8 text-xs bg-surface-2 px-2 w-full rounded-lg ${isOverdue ? "text-accent font-bold border-accent/40" : ""}`}
+                onChange={(e) => onDueDateChange(e.target.value || null)}
+              />
+            </div>
+
+            <div className="space-y-0.5">
+              <Label className="text-[10.5px] font-semibold text-muted">Points</Label>
+              <Input type="number" disabled={!canEdit} value={storyPoints} className="h-8 text-xs bg-surface-2 font-mono px-2 w-full rounded-lg" placeholder="—" onChange={(e) => onStoryPointsChange(e.target.value)} />
+            </div>
           </div>
 
-          <div className="space-y-0.5">
-            <Label className="text-[10.5px] font-semibold text-muted">Điểm ước lượng (Story points)</Label>
-            <Input type="number" disabled={!canEdit} value={storyPoints} className="h-8.5 text-xs bg-surface-2 font-mono px-3 w-full rounded-xl" placeholder="Chưa ước lượng (—)" onChange={(e) => onStoryPointsChange(e.target.value)} />
-          </div>
+          {isStartAfterDue && (
+            <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2 py-1 flex items-center gap-1.5 text-[10.5px] font-medium text-amber-700 dark:text-amber-300">
+              <AlertTriangle className="h-3 w-3 shrink-0" />
+              <span>Ngày bắt đầu sau hạn chót</span>
+            </div>
+          )}
         </div>
 
-        <div className="rounded-lg border border-line bg-surface p-2.5 space-y-2">
+        <div className="rounded-lg border border-line bg-surface p-2 space-y-1.5">
           <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted flex items-center gap-1.5">
             <User className="h-3 w-3 text-accent" /> Người liên hệ &amp; SĐT
           </div>
-          <div className="space-y-0.5">
-            <Label className="text-[10.5px] font-semibold text-muted">Họ tên người liên hệ</Label>
-            <Input type="text" value={contactName} placeholder="VD: Anh Nam, Khách hàng..." className="h-8.5 text-xs bg-surface-2 px-3 w-full rounded-xl" onChange={(e) => onContactNameChange(e.target.value)} />
-          </div>
-          <div className="space-y-0.5">
-            <Label className="text-[10.5px] font-semibold text-muted">Số điện thoại liên hệ</Label>
-            <Input type="text" value={contactPhone} placeholder="VD: 0912 345 678" className="h-8.5 text-xs bg-surface-2 font-mono px-3 w-full rounded-xl" onChange={(e) => onContactPhoneChange(e.target.value)} />
+          <div className="grid grid-cols-2 gap-1.5">
+            <div className="space-y-0.5 min-w-0">
+              <Label className="text-[10.5px] font-semibold text-muted">Họ tên</Label>
+              <Input type="text" value={contactName} placeholder="Anh Nam..." className="h-8 text-xs bg-surface-2 px-2 w-full rounded-lg" onChange={(e) => onContactNameChange(e.target.value)} />
+            </div>
+            <div className="space-y-0.5 min-w-0">
+              <Label className="text-[10.5px] font-semibold text-muted">Số điện thoại</Label>
+              <Input type="text" value={contactPhone} placeholder="0912 345 678" className="h-8 text-xs bg-surface-2 font-mono px-2 w-full rounded-lg" onChange={(e) => onContactPhoneChange(e.target.value)} />
+            </div>
           </div>
         </div>
 
-        <div className="rounded-lg border border-line bg-surface p-2.5 space-y-1">
+        <div className="rounded-lg border border-line bg-surface p-2 space-y-1">
           <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted flex items-center gap-1.5">
             <Layers className="h-3 w-3" /> Kế hoạch Sprint
           </div>
@@ -171,7 +176,7 @@ export function TaskMetadataPanel({
             ]}
             onChange={(e) => onSprintChange(e.value === "none" ? null : e.value)}
             panelClassName="border border-line bg-surface rounded-xl shadow-2xl p-1 text-xs min-w-[240px]"
-            className="h-8.5 w-full text-xs bg-surface-2 border border-line rounded-xl"
+            className="h-8 w-full text-xs bg-surface-2 border border-line rounded-lg"
             valueTemplate={(opt) => {
               const s = sprints.find((x) => x.id === (opt?.value || sprintId));
               if (!s || opt?.value === "none" || sprintId === "none" || !sprintId) {
@@ -214,7 +219,7 @@ export function TaskMetadataPanel({
           />
         </div>
 
-        <div className="rounded-lg border border-line bg-surface p-2.5 space-y-2">
+        <div className="rounded-lg border border-line bg-surface p-2 space-y-1.5">
           <div className="flex items-center justify-between">
             <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted flex items-center gap-1.5">
               <Tag className="h-3 w-3 text-accent" />
@@ -225,7 +230,7 @@ export function TaskMetadataPanel({
               <span>Quản lý</span>
             </button>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5 max-h-[120px] overflow-y-auto">
             {labels.map((l) => {
               const isSelected = labelIds.includes(l.id);
               return (
