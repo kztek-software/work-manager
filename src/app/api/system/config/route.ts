@@ -2,19 +2,36 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { withApiAuth } from "@/lib/api-guard";
 import { getMaskedSystemConfigAsync, updateSystemConfigAsync } from "@/lib/system-config";
+import { getSettingsAccess } from "@/lib/settings-access";
+import { PERMISSION_CATEGORIES, SETTINGS_SECTION_PERMISSIONS, SETTINGS_SECTIONS, type SettingsSection } from "@/lib/permissions";
 
-export const GET = withApiAuth(
-  async (_req: NextRequest, _ctx, user) => {
-    try {
-      const config = await getMaskedSystemConfigAsync();
-      return NextResponse.json({ config, currentUserRole: user.role });
-    } catch (error) {
-      console.error("Lỗi khi tải cấu hình hệ thống:", error);
-      return NextResponse.json({ error: "Lỗi máy chủ khi lấy cấu hình" }, { status: 500 });
+function permissionName(key: string): string {
+  for (const cat of PERMISSION_CATEGORIES) {
+    const found = cat.permissions.find((p) => p.key === key);
+    if (found) return found.name;
+  }
+  return key;
+}
+
+export const GET = withApiAuth(async (_req: NextRequest, _ctx, user) => {
+  try {
+    // Phân quyền theo ma trận (nhóm "Cấu hình & Cài đặt Hệ thống"), xét theo vai trò hệ thống
+    const access = await getSettingsAccess(user);
+    if (!access.canView) {
+      return NextResponse.json(
+        { error: "Truy cập bị từ chối. Bạn chưa được cấp quyền xem Cấu hình & Cài đặt hệ thống." },
+        { status: 403 }
+      );
     }
-  },
-  { requiredRole: "ADMIN" }
-);
+
+    // Khóa bí mật luôn được che (getMaskedSystemConfigAsync) kể cả với người có quyền sửa
+    const config = await getMaskedSystemConfigAsync();
+    return NextResponse.json({ config, access, currentUserRole: user.role });
+  } catch (error) {
+    console.error("Lỗi khi tải cấu hình hệ thống:", error);
+    return NextResponse.json({ error: "Lỗi máy chủ khi lấy cấu hình" }, { status: 500 });
+  }
+});
 
 const updateConfigSchema = z.object({
   smtp: z
@@ -44,19 +61,6 @@ const updateConfigSchema = z.object({
       notifyOnStatusChange: z.boolean().optional(),
       notifyOnComment: z.boolean().optional(),
       enableRealtimeSse: z.boolean().optional(),
-    })
-    .optional(),
-  zalo: z
-    .object({
-      enabled: z.boolean().optional(),
-      appId: z.string().optional(),
-      appSecret: z.string().optional(),
-      oaId: z.string().optional(),
-      oaSecretKey: z.string().optional(),
-      znsTemplateId: z.string().optional(),
-      notifyOnAssign: z.boolean().optional(),
-      notifyOnStatusChange: z.boolean().optional(),
-      notifyOnComment: z.boolean().optional(),
     })
     .optional(),
   discord: z
@@ -92,16 +96,36 @@ const updateConfigSchema = z.object({
     .optional(),
 });
 
-export const POST = withApiAuth(
-  async (req: NextRequest, _ctx, user) => {
-    try {
-      const body = await req.json().catch(() => ({}));
+export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
+  try {
+    const body = await req.json().catch(() => ({}));
 
     const parsed = updateConfigSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: "Dữ liệu cấu hình không hợp lệ", details: parsed.error.issues },
         { status: 400 }
+      );
+    }
+
+    // Mỗi nhóm cấu hình gửi lên phải có quyền sửa tương ứng (ma trận phân quyền)
+    const access = await getSettingsAccess(user);
+    // "zalo" (KZ-Messtie) có API lưu riêng (/api/integrations/messtie), không nằm trong cấu hình này
+    const submitted = SETTINGS_SECTIONS.filter(
+      (section): section is Exclude<SettingsSection, "zalo"> => section !== "zalo" && parsed.data[section] !== undefined
+    );
+    if (submitted.length === 0) {
+      return NextResponse.json({ error: "Không có nhóm cấu hình nào để lưu" }, { status: 400 });
+    }
+    const denied = submitted.filter((section) => !access.canEdit[section]);
+    if (denied.length > 0) {
+      return NextResponse.json(
+        {
+          error: `Truy cập bị từ chối. Bạn chưa được cấp quyền: ${denied
+            .map((section) => permissionName(SETTINGS_SECTION_PERMISSIONS[section]))
+            .join(", ")}.`,
+        },
+        { status: 403 }
       );
     }
 
@@ -121,6 +145,4 @@ export const POST = withApiAuth(
       { status: 400 }
     );
   }
-},
-  { requiredRole: "ADMIN" }
-);
+});

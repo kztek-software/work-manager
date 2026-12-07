@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
 import { TASK_ACTIVITY_ACTIONS, requireProjectTaskAccess } from "@/lib/task-activity";
+import { findAccessibleTicket, getTicketAccess, getTicketCapabilities } from "@/lib/ticket-access";
 
 export const DELETE = withApiAuth<{ id: string }>(async (_req: NextRequest, { params }, user) => {
   try {
@@ -50,39 +51,44 @@ export const DELETE = withApiAuth<{ id: string }>(async (_req: NextRequest, { pa
       return NextResponse.json({ success: true, message: "Đã xóa tệp đính kèm" });
     }
 
-    const userRoleUpper = (user.role || "MEMBER").toUpperCase();
-    if (userRoleUpper === "VIEWER") {
-      return NextResponse.json(
-        { error: "Tài khoản Người xem (VIEWER) không có quyền xóa tệp đính kèm", code: "FORBIDDEN_VIEWER" },
-        { status: 403 }
-      );
-    }
-
-    let canDelete = false;
-
-    if (userRoleUpper === "ADMIN") {
-      canDelete = true;
-    } else if (attachment.uploaderId && attachment.uploaderId === user.id) {
-      canDelete = true;
-    } else if (attachment.projectId) {
-      const membership = await prisma.projectMember.findUnique({
-        where: {
-          projectId_userId: {
-            projectId: attachment.projectId,
-            userId: user.id,
-          },
-        },
-      });
-      if (membership && (membership.role === "OWNER" || membership.role === "MANAGER")) {
-        canDelete = true;
+    // Tệp của ticket: kiểm tra phạm vi xem & quyền xử lý ticket
+    if (attachment.ticketId) {
+      const access = await getTicketAccess(user);
+      const ticket = await findAccessibleTicket(access, attachment.ticketId);
+      if (!ticket) {
+        return NextResponse.json({ error: "Không tìm thấy tệp đính kèm" }, { status: 404 });
       }
-    }
+      if (!getTicketCapabilities(access, ticket.projectId).canWrite) {
+        return NextResponse.json({ error: "Bạn chỉ có quyền xem ticket này" }, { status: 403 });
+      }
+    } else {
+      // Kiểm tra quyền xóa: ADMIN | Người tải lên (uploader) | Quản lý dự án (OWNER / MANAGER)
+      let canDelete = false;
 
-    if (!canDelete) {
-      return NextResponse.json(
-        { error: "Bạn không có quyền xóa tệp đính kèm này" },
-        { status: 403 }
-      );
+      if (user.role === "ADMIN") {
+        canDelete = true;
+      } else if (attachment.uploaderId && attachment.uploaderId === user.id) {
+        canDelete = true;
+      } else if (attachment.projectId) {
+        const membership = await prisma.projectMember.findUnique({
+          where: {
+            projectId_userId: {
+              projectId: attachment.projectId,
+              userId: user.id,
+            },
+          },
+        });
+        if (membership && (membership.role === "OWNER" || membership.role === "MANAGER")) {
+          canDelete = true;
+        }
+      }
+
+      if (!canDelete) {
+        return NextResponse.json(
+          { error: "Bạn không có quyền xóa tệp đính kèm này" },
+          { status: 403 }
+        );
+      }
     }
 
     await prisma.attachment.delete({

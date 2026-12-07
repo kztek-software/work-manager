@@ -18,10 +18,12 @@ namespace KztekWorkManagement.Mobile.Common
                 "IN_PROGRESS" => new SolidColorBrush(Color.Parse("#D94814")), // WCAG AA KZTEK Orange
                 "IN_REVIEW" => new SolidColorBrush(Color.Parse("#7C3AED")),
                 "DONE" => new SolidColorBrush(Color.Parse("#059669")),
-                "CANCELLED" => new SolidColorBrush(Color.Parse("#64748B")),
                 "OPEN" => new SolidColorBrush(Color.Parse("#DC2626")),
+                "ACKNOWLEDGED" => new SolidColorBrush(Color.Parse("#4A3F8C")), // KZTEK Navy light
                 "TRIAGED" => new SolidColorBrush(Color.Parse("#D97706")),
                 "RESOLVED" => new SolidColorBrush(Color.Parse("#059669")),
+                "CLOSED" => new SolidColorBrush(Color.Parse("#059669")),
+                "CANCELLED" => new SolidColorBrush(Color.Parse("#64748B")),
                 _ => new SolidColorBrush(Color.Parse("#64748B"))
             };
         }

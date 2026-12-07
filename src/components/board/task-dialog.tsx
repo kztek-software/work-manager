@@ -244,7 +244,7 @@ export function TaskDialog({
                 {(title.startsWith("[TK-") || descriptionValue.includes("Nguồn: Báo lỗi từ khách hàng")) && (
                   <div className="p-2 rounded-lg border border-accent/40 bg-accent/10 flex items-center justify-between gap-2 text-xs text-accent">
                     <div className="flex items-center gap-2"><LifeBuoy className="w-3.5 h-3.5 text-accent shrink-0" /><span className="font-semibold text-foreground text-[11.5px]">Công việc tạo từ <strong>Ticket Báo lỗi Khách hàng</strong></span></div>
-                    <Link href={`/projects/${projectId}/tickets`} className="text-xs font-bold text-accent hover:underline flex items-center gap-1 shrink-0"><span>Mở Hộp Thư Ticket</span><ExternalLink className="w-3 h-3" /></Link>
+                    <Link href={task?.customerTicket?.id ? `/tickets?ticketId=${task.customerTicket.id}` : `/tickets?projectId=${projectId}`} prefetch={false} className="text-xs font-bold text-accent hover:underline flex items-center gap-1 shrink-0"><span>Mở Hộp Thư Ticket</span><ExternalLink className="w-3 h-3" /></Link>
                   </div>
                 )}
                 <TaskDescriptionSection descriptionValue={descriptionValue} originalDescription={task.description ?? ""} isEditing={isEditingDescription} members={members} onChange={setDescriptionValue} onToggleEdit={() => setIsEditingDescription((v) => !v)} onDoneEdit={() => setIsEditingDescription(false)} onCancelEdit={() => setIsEditingDescription(false)} />

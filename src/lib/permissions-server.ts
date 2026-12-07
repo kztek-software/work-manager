@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import {
   ALL_PERMISSION_KEYS,
   DEFAULT_ROLE_PRESETS,
+  GLOBAL_ROLE_ONLY_PERMISSIONS,
+  isSystemLevelPermission,
 } from "@/lib/permissions";
 
 // ---------------------------------------------------------------------------
@@ -200,20 +202,10 @@ export async function checkUserPermission(
 
   // Nếu là Chủ dự án (Owner) thì có toàn quyền trong dự án (trừ system.* và users.manage)
   if (isProjectOwner) {
-    const isSystemPerm =
-      requiredPermission.startsWith("system.") ||
-      requiredPermission === "users.manage" ||
-      requiredPermission === "roles.manage" ||
-      requiredPermission === "email.config";
+    const isSystemPerm = isSystemLevelPermission(requiredPermission);
 
     if (!isSystemPerm) {
-      const ownerPerms = ALL_PERMISSION_KEYS.filter(
-        (k) =>
-          !k.startsWith("system.") &&
-          k !== "users.manage" &&
-          k !== "roles.manage" &&
-          k !== "email.config"
-      );
+      const ownerPerms = ALL_PERMISSION_KEYS.filter((k) => !isSystemLevelPermission(k));
       return {
         allowed: true,
         role: userRole || "MEMBER",
@@ -231,7 +223,10 @@ export async function checkUserPermission(
     projectRole ? getRolePermissions(projectRole) : Promise.resolve([]),
   ]);
 
-  const combinedPerms = Array.from(new Set([...globalPerms, ...projectPerms]));
+  // Quyền chỉ xét theo vai trò hệ thống (vd: tickets.assign) không được cấp qua vai trò trong dự án
+  const combinedPerms = Array.from(
+    new Set([...globalPerms, ...projectPerms.filter((k) => !GLOBAL_ROLE_ONLY_PERMISSIONS.includes(k))])
+  );
   const allowed = combinedPerms.includes(requiredPermission);
 
   return {
@@ -326,15 +321,11 @@ export async function getUserPermissionContext(
     projectRole ? getRolePermissions(projectRole) : Promise.resolve([]),
   ]);
 
-  let combinedPerms = Array.from(new Set([...globalPerms, ...projectPerms]));
+  let combinedPerms = Array.from(
+    new Set([...globalPerms, ...projectPerms.filter((k) => !GLOBAL_ROLE_ONLY_PERMISSIONS.includes(k))])
+  );
   if (isOwner) {
-    const ownerPerms = ALL_PERMISSION_KEYS.filter(
-      (k) =>
-        !k.startsWith("system.") &&
-        k !== "users.manage" &&
-        k !== "roles.manage" &&
-        k !== "email.config"
-    );
+    const ownerPerms = ALL_PERMISSION_KEYS.filter((k) => !isSystemLevelPermission(k));
     combinedPerms = Array.from(new Set([...combinedPerms, ...ownerPerms]));
   }
 
@@ -352,4 +343,39 @@ export async function getUserPermissionContext(
     canCreateProject,
     permissions: combinedPerms,
   };
+}
+
+/**
+ * Tính quyền của 1 user trên NHIỀU dự án cùng lúc (Board đa dự án) — cùng quy tắc với checkUserPermission
+ * nhưng không query từng dự án: vai trò trong dự án đã có sẵn, quyền theo vai trò lấy từ cache.
+ * `keys` (tùy chọn): chỉ trả về các quyền cần cho UI để payload gọn.
+ */
+export async function getProjectPermissionsMap(
+  user: { id: string; role: string },
+  projects: { id: string; ownerId: string; role: string | null }[],
+  keys?: string[]
+): Promise<Map<string, string[]>> {
+  const pick = (perms: string[]) => (keys ? perms.filter((k) => keys.includes(k)) : perms);
+  const result = new Map<string, string[]>();
+
+  if ((user.role || "").toUpperCase() === "ADMIN") {
+    for (const p of projects) result.set(p.id, pick(ALL_PERMISSION_KEYS));
+    return result;
+  }
+
+  const ownerPerms = ALL_PERMISSION_KEYS.filter((k) => !isSystemLevelPermission(k));
+  const globalPerms = await getRolePermissions(user.role || "MEMBER");
+  const roleKeys = Array.from(new Set(projects.map((p) => p.role).filter((r): r is string => !!r)));
+  const permsByRole = new Map(await Promise.all(roleKeys.map(async (r) => [r, await getRolePermissions(r)] as const)));
+
+  for (const p of projects) {
+    const isOwner = p.ownerId === user.id || p.role?.toUpperCase() === "OWNER";
+    const projectPerms = p.role ? permsByRole.get(p.role) ?? [] : [];
+    let combined = Array.from(
+      new Set([...globalPerms, ...projectPerms.filter((k) => !GLOBAL_ROLE_ONLY_PERMISSIONS.includes(k))])
+    );
+    if (isOwner) combined = Array.from(new Set([...combined, ...ownerPerms]));
+    result.set(p.id, pick(combined));
+  }
+  return result;
 }

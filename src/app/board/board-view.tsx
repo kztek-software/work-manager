@@ -25,6 +25,7 @@ const TaskDialog = dynamic(() => import("@/components/board/task-dialog").then((
 const NewTaskDialog = dynamic(() => import("@/components/board/new-task-dialog").then((m) => m.NewTaskDialog), { ssr: false });
 const NotionDialog = dynamic(() => import("@/components/notion/notion-dialog").then((m) => m.NotionDialog), { ssr: false });
 const MemberDialog = dynamic(() => import("@/components/project/member-dialog").then((m) => m.MemberDialog), { ssr: false });
+const ImportDialog = dynamic(() => import("@/components/import/import-dialog").then((m) => m.ImportDialog), { ssr: false });
 
 const dropAnimationConfig: DropAnimation = {
   sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: "0.35" } } }),
@@ -34,11 +35,13 @@ const dropAnimationConfig: DropAnimation = {
 
 export function BoardView({
   userId,
+  userName,
   projects,
   memberProjectIds,
   defaultProjectId,
 }: {
   userId: string;
+  userName?: string;
   projects: BoardProjectOption[];
   memberProjectIds: string[];
   defaultProjectId: string;
@@ -88,6 +91,9 @@ export function BoardView({
   const [projectChooserOpen, setProjectChooserOpen] = useState(false);
   const [notionOpen, setNotionOpen] = useState(false);
   const [memberOpen, setMemberOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importProjectId, setImportProjectId] = useState<string | null>(null);
+  const [chooserMode, setChooserMode] = useState<"NEW_TASK" | "IMPORT">("NEW_TASK");
   const [activeMobileColumn, setActiveMobileColumn] = useState("TODO");
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [autoFillToast, setAutoFillToast] = useState<string | null>(null);
@@ -125,7 +131,13 @@ export function BoardView({
     if (creatableProjects.length === 0) return;
     setNewTaskStatus(status);
     if (creatableProjects.length === 1) { setNewTaskProjectId(creatableProjects[0].id); setNewTaskOpen(true); }
-    else setProjectChooserOpen(true);
+    else { setChooserMode("NEW_TASK"); setProjectChooserOpen(true); }
+  }, [creatableProjects]);
+
+  const openImport = useCallback(() => {
+    if (creatableProjects.length === 0) return;
+    if (creatableProjects.length === 1) { setImportProjectId(creatableProjects[0].id); setImportOpen(true); }
+    else { setChooserMode("IMPORT"); setProjectChooserOpen(true); }
   }, [creatableProjects]);
 
   useEffect(() => {
@@ -198,12 +210,13 @@ export function BoardView({
 
   const readOnlyProjects = data.projects.filter((p) => readOnlyProjectIds.has(p.id));
   const newTaskProject = newTaskProjectId ? projectById.get(newTaskProjectId) ?? null : null;
+  const importProject = importProjectId ? projectById.get(importProjectId) ?? null : singleProject;
   const openTask = openTaskId ? data.tasks.find((t) => t.id === openTaskId) ?? null : null;
   const openTaskProject = openTask ? projectById.get(openTask.projectId) ?? null : null;
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-background">
-      <BoardHeader projectPicker={projectPicker} singleProject={singleProject} readOnlyProjects={readOnlyProjects} activeSprint={activeSprint} connected={connected} membersCount={data.members.length} canCreateAny={creatableProjects.length > 0} onOpenMembers={() => setMemberOpen(true)} onOpenNotion={() => setNotionOpen(true)} onNewTask={() => openNewTask("TODO")} />
+      <BoardHeader projectPicker={projectPicker} singleProject={singleProject} readOnlyProjects={readOnlyProjects} activeSprint={activeSprint} connected={connected} membersCount={data.members.length} canCreateAny={creatableProjects.length > 0} onOpenMembers={() => setMemberOpen(true)} onOpenNotion={() => setNotionOpen(true)} onOpenImport={openImport} onNewTask={() => openNewTask("TODO")} />
       <BoardToolbar filters={filters} onChange={updateFilter} onReset={resetFilters} activeFilterCount={activeFilterCount} totalCancelledCount={totalCancelledCount} sprintOptions={sprintOptions} assigneeOptions={assigneeOptions} isMulti={isMulti} searchInputRef={searchInputRef} mobileFilterOpen={mobileFilterOpen} onSetMobileFilterOpen={setMobileFilterOpen} />
 
       {filters.statusFilter === "CANCELLED" ? (
@@ -248,7 +261,19 @@ export function BoardView({
         />
       )}
 
-      <BoardProjectChooser open={projectChooserOpen} projects={creatableProjects} onSelect={(pid) => { setNewTaskProjectId(pid); setProjectChooserOpen(false); setNewTaskOpen(true); }} onClose={() => setProjectChooserOpen(false)} />
+      <BoardProjectChooser open={projectChooserOpen} projects={creatableProjects} onSelect={(pid) => { setProjectChooserOpen(false); if (chooserMode === "IMPORT") { setImportProjectId(pid); setImportOpen(true); } else { setNewTaskProjectId(pid); setNewTaskOpen(true); } }} onClose={() => setProjectChooserOpen(false)} />
+      {importProject && (
+        <ImportDialog
+          open={importOpen}
+          project={{ id: importProject.id, key: importProject.key, name: importProject.name }}
+          userName={userName}
+          canChangeProject={creatableProjects.length > 1}
+          onChangeProject={() => { setImportOpen(false); setChooserMode("IMPORT"); setProjectChooserOpen(true); }}
+          onOpenChange={setImportOpen}
+          onImported={() => { void loadBoard(); }}
+          onOpenTask={(taskId) => { setImportOpen(false); setOpenTaskId(taskId); }}
+        />
+      )}
       {openTask && openTaskProject && (
         <TaskDialog projectId={openTaskProject.id} projectName={openTaskProject.name} taskId={openTask.id} tasks={data.tasks} members={membersByProject[openTaskProject.id] ?? []} labels={data.labels.filter((l) => l.projectId === openTaskProject.id)} sprints={data.sprints.filter((s) => s.projectId === openTaskProject.id)} canEdit={!isReadOnlyTask(openTask)} onClose={() => { setOpenTaskId(null); if (urlTaskId) { const u = new URL(window.location.href); u.searchParams.delete("taskId"); window.history.replaceState({}, "", u.toString()); } }} onChanged={loadBoard} />
       )}

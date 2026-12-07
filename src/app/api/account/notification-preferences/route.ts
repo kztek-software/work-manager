@@ -6,22 +6,30 @@ import {
   updateUserNotificationPreference,
 } from "@/lib/notification-preferences";
 import { getSystemConfigAsync } from "@/lib/system-config";
+import { getMesstieConfig, isMesstieReady } from "@/lib/messtie/config";
 
+/**
+ * GET: Tùy chọn thông báo cá nhân của user hiện tại + công tắc tổng hệ thống (để UI biết field nào bị khóa/mờ đi).
+ */
 export const GET = withApiAuth(async (_req: NextRequest, _ctx, user) => {
-  const [preference, systemConfig] = await Promise.all([
+  const [preference, systemConfig, messtie] = await Promise.all([
     getUserNotificationPreference(user.id),
     getSystemConfigAsync(),
+    getMesstieConfig(),
   ]);
+
+  // Kênh Zalo khả dụng khi KZ-Messtie đã cấu hình đủ.
+  const messtieReady = isMesstieReady(messtie);
 
   return NextResponse.json({
     preference,
     systemDefaults: {
       email: systemConfig.notifications,
-      zaloEnabled: systemConfig.zalo.enabled,
+      zaloEnabled: messtieReady,
       zalo: {
-        notifyOnAssign: systemConfig.zalo.notifyOnAssign,
-        notifyOnStatusChange: systemConfig.zalo.notifyOnStatusChange,
-        notifyOnComment: systemConfig.zalo.notifyOnComment,
+        notifyOnAssign: messtieReady && messtie.notifyOnAssign,
+        notifyOnStatusChange: messtieReady && messtie.notifyOnStatusChange,
+        notifyOnComment: messtieReady && messtie.notifyOnComment,
       },
       discordEnabled: systemConfig.discord.enabled,
       discord: {

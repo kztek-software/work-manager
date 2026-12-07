@@ -102,6 +102,7 @@ export function NewTaskDialog({
     setType("TASK");
     setPriority("MEDIUM");
     setStoryPoints("");
+    setDueDate("");
     setAssigneeId("");
     setSprintId("");
     setContactName("");
@@ -423,20 +424,7 @@ export function NewTaskDialog({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold text-muted">Điểm ước lượng (Story points)</Label>
-              <Input
-                type="number"
-                min={0}
-                max={100}
-                placeholder="VD: 5"
-                value={storyPoints}
-                onChange={(e) => setStoryPoints(e.target.value)}
-                className="text-xs h-8 bg-surface-2 font-mono"
-              />
-            </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             <div className="space-y-1">
               <Label className="text-xs font-semibold text-muted">Người phụ trách</Label>
               <AssigneeQuickSelect
@@ -444,6 +432,17 @@ export function NewTaskDialog({
                 currentAssigneeId={assigneeId || null}
                 members={members}
                 onAssign={(_, userId) => setAssigneeId(userId || "")}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="new-task-due-date" className="text-xs font-semibold text-muted">Hạn chót hoàn thành</Label>
+              <Input
+                id="new-task-due-date"
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="text-xs h-8 bg-surface-2"
               />
             </div>
 
@@ -505,6 +504,19 @@ export function NewTaskDialog({
                     </div>
                   );
                 }}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs font-semibold text-muted">Điểm ước lượng (Story points)</Label>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                placeholder="VD: 5"
+                value={storyPoints}
+                onChange={(e) => setStoryPoints(e.target.value)}
+                className="text-xs h-8 bg-surface-2 font-mono"
               />
             </div>
           </div>
@@ -784,7 +796,7 @@ export function NewTaskDialog({
               compact={true}
               maxFiles={10}
               label=""
-              helperText="Hỗ trợ ảnh chụp, video lỗi và tài liệu (Tối đa 25MB/tệp, 100MB/video)"
+              helperText="Hỗ trợ ảnh chụp, video lỗi và tài liệu (Tối đa dưới 50MB/tệp)"
             />
           </div>
 

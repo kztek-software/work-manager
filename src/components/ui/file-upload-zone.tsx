@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import type { AttachmentDto } from "@/lib/types";
+import { findOversizedFileError } from "@/lib/upload-limits";
 
 export type UploadedFileItem = {
   id?: string;
@@ -30,6 +32,8 @@ interface FileUploadZoneProps {
   helperText?: string;
   disabled?: boolean;
   uploadMode?: "authenticated" | "public-portal";
+  /** Endpoint upload — portal khách hàng dùng /api/tickets/public/upload */
+  uploadUrl?: string;
 }
 
 export function FileUploadZone({
@@ -38,9 +42,10 @@ export function FileUploadZone({
   maxFiles = 10,
   compact = false,
   label = "Đính kèm ảnh, video quay màn hình hoặc tài liệu lỗi",
-  helperText = "Hỗ trợ PNG, JPG, GIF, WebP, MP4, WebM, MOV, PDF, DOCX, XLSX, LOG (Tối đa 20MB/ảnh & tài liệu, 100MB/video)",
+  helperText = "Hỗ trợ PNG, JPG, GIF, WebP, MP4, WebM, MOV, PDF, DOCX, XLSX, LOG (Tối đa dưới 50MB/tệp)",
   disabled = false,
   uploadMode = "authenticated",
+  uploadUrl = "/api/upload",
 }: FileUploadZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -82,6 +87,13 @@ export function FileUploadZone({
       return;
     }
 
+    const oversizedError = findOversizedFileError(Array.from(selectedFiles));
+    if (oversizedError) {
+      setUploadError(oversizedError);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
     setUploadError("");
     setUploading(true);
 
@@ -95,7 +107,7 @@ export function FileUploadZone({
       };
 
       let res: Response;
-      if (uploadMode === "public-portal") {
+      if (uploadMode === "public-portal" && uploadUrl === "/api/upload") {
         const token = await ensurePublicUploadToken(false);
         res = await fetch("/api/upload/public", {
           method: "POST",
@@ -112,7 +124,7 @@ export function FileUploadZone({
           });
         }
       } else {
-        res = await fetch("/api/upload", {
+        res = await fetch(uploadUrl, {
           method: "POST",
           body: buildFormData(),
         });

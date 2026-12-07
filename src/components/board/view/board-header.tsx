@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Plus, Shield, Sparkles, Users, Wifi, WifiOff } from "lucide-react";
+import { Eye, FileSpreadsheet, Plus, Shield, Sparkles, Users, Wifi, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { MultiBoardData } from "@/lib/types";
 
@@ -65,6 +65,7 @@ export function BoardHeader({
   canCreateAny,
   onOpenMembers,
   onOpenNotion,
+  onOpenImport,
   onNewTask,
 }: {
   projectPicker: React.ReactNode;
@@ -76,6 +77,7 @@ export function BoardHeader({
   canCreateAny: boolean;
   onOpenMembers: () => void;
   onOpenNotion: () => void;
+  onOpenImport?: () => void;
   onNewTask: () => void;
 }) {
   return (
@@ -157,6 +159,19 @@ export function BoardHeader({
                 <span className="hidden sm:inline">Notion Hub</span>
               </Button>
             </>
+          )}
+
+          {canCreateAny && onOpenImport && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onOpenImport}
+              className="h-8.5 sm:h-9 px-2.5 sm:px-3 text-xs font-semibold border-line bg-surface hover:bg-surface-2 shadow-sm rounded-xl flex items-center gap-1.5"
+              title="Import Task/Sprint từ Excel (.xlsx)"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" />
+              <span className="hidden sm:inline">Import Excel</span>
+            </Button>
           )}
 
           {canCreateAny ? (

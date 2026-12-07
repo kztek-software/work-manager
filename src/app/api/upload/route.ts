@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { withApiAuth } from "@/lib/api-guard";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
 import { getStorageAdapter } from "@/lib/storage-adapter";
@@ -117,6 +117,7 @@ function validateImageMagicBytes(buffer: Buffer, mimeType: string, ext: string):
   return true;
 }
 
+// POST /api/upload -> Nhân viên đã đăng nhập tải tệp lên (lưu qua IStorageAdapter)
 export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
   try {
     if ((user.role || "").toUpperCase() === "VIEWER") {
@@ -134,7 +135,6 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
     }
 
     const formData = await req.formData();
-
     // Hỗ trợ cả 3 key "files", "file" và "attachments" trong FormData
     const files = [
       ...(formData.getAll("files") as File[]),
@@ -223,7 +223,10 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
         contentType: mimeType,
       });
 
-      const fileUrl = stored.publicUrl;
+      // Local storage phục vụ qua route handler /api/uploads/... để ảnh dán hiển thị ngay cả trong Next standalone
+      const fileUrl = stored.publicUrl.startsWith("/uploads/")
+        ? `/api${stored.publicUrl}`
+        : stored.publicUrl;
 
       // Tên hiển thị làm sạch ký tự lạ
       const safeDisplayName = path.basename(originalName).slice(0, 100);

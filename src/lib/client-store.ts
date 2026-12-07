@@ -64,3 +64,21 @@ export function useUrlParam(name: string): string | null {
 }
 
 export * from "./store/normalized-store";
+
+/** Theo dõi media query. `false` khi render trên server. */
+export function useMediaQuery(query: string): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const mql = window.matchMedia(query);
+      // Safari < 14 chưa có addEventListener ở đây: chỉ mất cập nhật trực tiếp khi đổi kích thước cửa sổ
+      mql.addEventListener?.("change", onChange);
+      return () => mql.removeEventListener?.("change", onChange);
+    },
+    [query]
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false
+  );
+}

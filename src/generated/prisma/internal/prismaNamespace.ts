@@ -420,7 +420,6 @@ export const ModelName = {
   SystemSetting: 'SystemSetting',
   DiscordMessageLog: 'DiscordMessageLog',
   ZaloMessageLog: 'ZaloMessageLog',
-  ZaloLinkCode: 'ZaloLinkCode',
   TimesheetApproval: 'TimesheetApproval',
   TimeLog: 'TimeLog',
   ProjectDoc: 'ProjectDoc',
@@ -450,7 +449,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userNotificationPreference" | "team" | "roleDefinition" | "notification" | "project" | "projectMember" | "sprint" | "task" | "label" | "taskLabel" | "subtask" | "taskDependency" | "transactionalOutbox" | "syncTombstone" | "comment" | "activity" | "customerTicket" | "ticketComment" | "attachment" | "systemSetting" | "discordMessageLog" | "zaloMessageLog" | "zaloLinkCode" | "timesheetApproval" | "timeLog" | "projectDoc" | "projectDocRevision" | "docTaskLink" | "recurringRule" | "customFieldDefinition" | "workflowTemplate" | "workflowStatus" | "workingCalendar" | "uploadSession" | "ticketCsatReview" | "b2bOrganization" | "publicKbArticle"
+    modelProps: "user" | "userNotificationPreference" | "team" | "roleDefinition" | "notification" | "project" | "projectMember" | "sprint" | "task" | "label" | "taskLabel" | "subtask" | "taskDependency" | "transactionalOutbox" | "syncTombstone" | "comment" | "activity" | "customerTicket" | "ticketComment" | "attachment" | "systemSetting" | "discordMessageLog" | "zaloMessageLog" | "timesheetApproval" | "timeLog" | "projectDoc" | "projectDocRevision" | "docTaskLink" | "recurringRule" | "customFieldDefinition" | "workflowTemplate" | "workflowStatus" | "workingCalendar" | "uploadSession" | "ticketCsatReview" | "b2bOrganization" | "publicKbArticle"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2156,80 +2155,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    ZaloLinkCode: {
-      payload: Prisma.$ZaloLinkCodePayload<ExtArgs>
-      fields: Prisma.ZaloLinkCodeFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.ZaloLinkCodeFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.ZaloLinkCodeFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload>
-        }
-        findFirst: {
-          args: Prisma.ZaloLinkCodeFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.ZaloLinkCodeFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload>
-        }
-        findMany: {
-          args: Prisma.ZaloLinkCodeFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload>[]
-        }
-        create: {
-          args: Prisma.ZaloLinkCodeCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload>
-        }
-        createMany: {
-          args: Prisma.ZaloLinkCodeCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.ZaloLinkCodeCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload>[]
-        }
-        delete: {
-          args: Prisma.ZaloLinkCodeDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload>
-        }
-        update: {
-          args: Prisma.ZaloLinkCodeUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload>
-        }
-        deleteMany: {
-          args: Prisma.ZaloLinkCodeDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.ZaloLinkCodeUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.ZaloLinkCodeUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload>[]
-        }
-        upsert: {
-          args: Prisma.ZaloLinkCodeUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ZaloLinkCodePayload>
-        }
-        aggregate: {
-          args: Prisma.ZaloLinkCodeAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateZaloLinkCode>
-        }
-        groupBy: {
-          args: Prisma.ZaloLinkCodeGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ZaloLinkCodeGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.ZaloLinkCodeCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ZaloLinkCodeCountAggregateOutputType> | number
-        }
-      }
-    }
     TimesheetApproval: {
       payload: Prisma.$TimesheetApprovalPayload<ExtArgs>
       fields: Prisma.TimesheetApprovalFieldRefs
@@ -3318,8 +3243,9 @@ export const UserScalarFieldEnum = {
   role: 'role',
   teamId: 'teamId',
   phone: 'phone',
-  zaloUserId: 'zaloUserId',
-  zaloLinkedAt: 'zaloLinkedAt',
+  messtieThreadId: 'messtieThreadId',
+  messtieLinkedAt: 'messtieLinkedAt',
+  messtieNoZaloPhone: 'messtieNoZaloPhone',
   discordUserId: 'discordUserId',
   discordUsername: 'discordUsername',
   discordLinkedAt: 'discordLinkedAt',
@@ -3598,6 +3524,14 @@ export const CustomerTicketScalarFieldEnum = {
   internalNotes: 'internalNotes',
   resolutionNotes: 'resolutionNotes',
   resolvedAt: 'resolvedAt',
+  closeReason: 'closeReason',
+  closedById: 'closedById',
+  acknowledgedAt: 'acknowledgedAt',
+  acknowledgedById: 'acknowledgedById',
+  priorityConfirmedAt: 'priorityConfirmedAt',
+  priorityConfirmedById: 'priorityConfirmedById',
+  startedAt: 'startedAt',
+  assigneeId: 'assigneeId',
   slaFirstResponseDueAt: 'slaFirstResponseDueAt',
   slaResolutionDueAt: 'slaResolutionDueAt',
   slaFirstRespondedAt: 'slaFirstRespondedAt',
@@ -3668,18 +3602,18 @@ export const SystemSettingScalarFieldEnum = {
   notifyOnStatusChange: 'notifyOnStatusChange',
   notifyOnComment: 'notifyOnComment',
   enableRealtimeSse: 'enableRealtimeSse',
-  enableZaloIntegration: 'enableZaloIntegration',
-  zaloAppId: 'zaloAppId',
-  zaloAppSecret: 'zaloAppSecret',
-  zaloOaId: 'zaloOaId',
-  zaloOaSecretKey: 'zaloOaSecretKey',
-  zaloAccessToken: 'zaloAccessToken',
-  zaloRefreshToken: 'zaloRefreshToken',
-  zaloTokenExpiresAt: 'zaloTokenExpiresAt',
-  zaloZnsTemplateId: 'zaloZnsTemplateId',
-  notifyZaloOnAssign: 'notifyZaloOnAssign',
-  notifyZaloOnStatusChange: 'notifyZaloOnStatusChange',
-  notifyZaloOnComment: 'notifyZaloOnComment',
+  enableMesstie: 'enableMesstie',
+  messtieBaseUrl: 'messtieBaseUrl',
+  messtieClientId: 'messtieClientId',
+  messtieClientSecret: 'messtieClientSecret',
+  messtieKeyring: 'messtieKeyring',
+  messtieCurrentKid: 'messtieCurrentKid',
+  messtieNotifyOnAssign: 'messtieNotifyOnAssign',
+  messtieNotifyOnStatusChange: 'messtieNotifyOnStatusChange',
+  messtieNotifyOnComment: 'messtieNotifyOnComment',
+  messtieOverdueReminder: 'messtieOverdueReminder',
+  messtieOverdueHour: 'messtieOverdueHour',
+  messtieOverdueLastRunOn: 'messtieOverdueLastRunOn',
   enableDiscordIntegration: 'enableDiscordIntegration',
   discordClientId: 'discordClientId',
   discordClientSecret: 'discordClientSecret',
@@ -3719,10 +3653,8 @@ export const ZaloMessageLogScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   zaloUserId: 'zaloUserId',
-  phone: 'phone',
   channel: 'channel',
   notificationType: 'notificationType',
-  templateId: 'templateId',
   content: 'content',
   status: 'status',
   providerMsgId: 'providerMsgId',
@@ -3732,18 +3664,6 @@ export const ZaloMessageLogScalarFieldEnum = {
 } as const
 
 export type ZaloMessageLogScalarFieldEnum = (typeof ZaloMessageLogScalarFieldEnum)[keyof typeof ZaloMessageLogScalarFieldEnum]
-
-
-export const ZaloLinkCodeScalarFieldEnum = {
-  id: 'id',
-  code: 'code',
-  userId: 'userId',
-  expiresAt: 'expiresAt',
-  consumedAt: 'consumedAt',
-  createdAt: 'createdAt'
-} as const
-
-export type ZaloLinkCodeScalarFieldEnum = (typeof ZaloLinkCodeScalarFieldEnum)[keyof typeof ZaloLinkCodeScalarFieldEnum]
 
 
 export const TimesheetApprovalScalarFieldEnum = {
@@ -4294,7 +4214,6 @@ export type GlobalOmitConfig = {
   systemSetting?: Prisma.SystemSettingOmit
   discordMessageLog?: Prisma.DiscordMessageLogOmit
   zaloMessageLog?: Prisma.ZaloMessageLogOmit
-  zaloLinkCode?: Prisma.ZaloLinkCodeOmit
   timesheetApproval?: Prisma.TimesheetApprovalOmit
   timeLog?: Prisma.TimeLogOmit
   projectDoc?: Prisma.ProjectDocOmit

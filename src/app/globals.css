@@ -29,6 +29,8 @@
     --danger: #DC2626;
     --danger-hover: #B91C1C;
     --status-danger: #DC2626;
+    --kz-ink: #B8B3D6;
+    --kz-warn-ink: #FFAA80;
 
     /* Semantic KzUI & PrimeReact Unified Surface Tokens (Dark) */
     --bg-surface: #111520;
@@ -74,6 +76,8 @@
     --danger: #DC2626;
     --danger-hover: #B91C1C;
     --status-danger: #DC2626;
+    --kz-ink: #B8B3D6;
+    --kz-warn-ink: #FFAA80;
 
     /* Semantic KzUI & PrimeReact Unified Surface Tokens (Light) */
     --bg-surface: #FFFFFF;
@@ -93,6 +97,57 @@
     --pr-shadow-toast: 0 8px 24px -4px rgba(37, 28, 83, 0.12);
     --pr-tooltip-bg: #251C53;
     --pr-tooltip-fg: #FFFFFF;
+    --kz-ink: #4A3F8C;
+    --kz-warn-ink: #251C53;
+  }
+
+  /* Nhãn trạng thái dùng chung (Import, Danh sách) — xem src/components/ui/status-pill.tsx */
+  .kz-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    border-width: 1px;
+    border-style: solid;
+    padding: 0.125rem 0.5rem;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .kz-badge-ok {
+    background-color: rgba(184, 179, 214, 0.15);
+    border-color: rgba(184, 179, 214, 0.3);
+    color: #B8B3D6;
+  }
+  [data-theme="light"] .kz-badge-ok {
+    background-color: rgba(74, 63, 140, 0.1);
+    border-color: rgba(74, 63, 140, 0.25);
+    color: #4A3F8C;
+  }
+  .kz-badge-reuse {
+    background-color: transparent;
+    border-color: rgba(184, 179, 214, 0.45);
+    color: #B8B3D6;
+  }
+  [data-theme="light"] .kz-badge-reuse {
+    border-color: rgba(74, 63, 140, 0.35);
+    color: #4A3F8C;
+  }
+  .kz-badge-warn {
+    background-color: rgba(255, 170, 128, 0.2);
+    border-color: rgba(255, 170, 128, 0.5);
+    color: var(--kz-warn-ink);
+  }
+  .kz-badge-dup {
+    background-color: var(--surface-3);
+    border-color: rgba(203, 203, 203, 0.4);
+    color: var(--muted);
+  }
+  .kz-badge-error {
+    background-color: var(--accent-subtle);
+    border-color: rgba(240, 89, 34, 0.4);
+    color: var(--accent);
   }
 
   html {

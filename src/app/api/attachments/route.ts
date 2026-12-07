@@ -8,8 +8,9 @@ import {
   buildAttachmentAddedDetail,
   requireProjectTaskAccess,
 } from "@/lib/task-activity";
+import { findAccessibleTicket, getTicketAccess, getTicketCapabilities } from "@/lib/ticket-access";
 
-const SAFE_INTERNAL_UPLOAD_URL = /^\/uploads\/[a-zA-Z0-9/_.-]+$/;
+const SAFE_INTERNAL_UPLOAD_URL = /^\/(?:api\/)?uploads\/[a-zA-Z0-9/_.-]+$/;
 
 const createAttachmentSchema = z.object({
   projectId: z.string().optional().nullable(),
@@ -104,48 +105,23 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
       return NextResponse.json({ attachment }, { status: 201 });
     }
 
-    // Nhánh 2: Đính kèm vào Ticket (cấm VIEWER; nếu gắn dự án thì phải là thành viên có quyền sửa)
+    // Nhánh 2: Đính kèm vào Ticket (kiểm tra phạm vi xem & quyền xử lý ticket theo ticket-access)
     if (ticketId) {
-      if (userRoleUpper === "VIEWER") {
-        return NextResponse.json(
-          { error: "Tài khoản Người xem (VIEWER) không có quyền đính kèm tệp vào Ticket", code: "FORBIDDEN_VIEWER" },
-          { status: 403 }
-        );
-      }
-
-      const ticket = await prisma.customerTicket.findUnique({
-        where: { id: ticketId },
-        select: { id: true, projectId: true },
-      });
+      const access = await getTicketAccess(user);
+      const ticket = await findAccessibleTicket(access, ticketId);
       if (!ticket) {
         return NextResponse.json({ error: "Không tìm thấy phiếu hỗ trợ" }, { status: 404 });
       }
-
-      const effectiveTicketProjectId = ticket.projectId || projectId || null;
-      if (effectiveTicketProjectId && !isGlobalAdmin) {
-        const member = await prisma.projectMember.findUnique({
-          where: {
-            projectId_userId: {
-              projectId: effectiveTicketProjectId,
-              userId: user.id,
-            },
-          },
-          select: { role: true },
-        });
-
-        if (!member || member.role.toUpperCase() === "VIEWER") {
-          return NextResponse.json(
-            { error: "Bạn không có quyền đính kèm tệp vào phiếu hỗ trợ của dự án này", code: "FORBIDDEN" },
-            { status: 403 }
-          );
-        }
+      if (!getTicketCapabilities(access, ticket.projectId).canWrite) {
+        return NextResponse.json({ error: "Bạn chỉ có quyền xem ticket này" }, { status: 403 });
       }
 
+      const effectiveTicketProjectId = ticket.projectId || projectId || null;
       const attachment = await prisma.attachment.create({
         data: {
           projectId: effectiveTicketProjectId,
           taskId: null,
-          ticketId,
+          ticketId: ticket.id,
           uploaderId: user.id,
           fileName,
           fileUrl,

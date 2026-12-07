@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { getSettingsAccess } from "@/lib/settings-access";
 import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
 import { sendDiscordDM, sendDiscordWebhookEmbed, DiscordApiError } from "@/lib/discord/client";
@@ -10,8 +11,14 @@ const testSendSchema = z.object({
   discordUserId: z.string().optional(),
 });
 
+/**
+ * Gửi thử 1 tin nhắn Discord (DM hoặc Webhook kênh chung) để kiểm tra kết nối đã đúng chưa.
+ */
 export const POST = withApiAuth(
   async (req: NextRequest, _ctx, user) => {
+    if (!(await getSettingsAccess(user)).canEdit.discord) {
+      return NextResponse.json({ error: "Bạn chưa được cấp quyền Tích hợp Discord để gửi thử" }, { status: 403 });
+    }
     const body = await req.json().catch(() => null);
     const parsed = testSendSchema.safeParse(body);
     if (!parsed.success) {
@@ -77,6 +84,5 @@ export const POST = withApiAuth(
       });
       return NextResponse.json({ error: message }, { status: 502 });
     }
-  },
-  { requiredRole: "ADMIN" }
+  }
 );

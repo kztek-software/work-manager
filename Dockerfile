@@ -6,7 +6,7 @@
 # qua biến môi trường DATABASE_URL (xem prisma/schema.prisma + src/lib/prisma.ts).
 # ---------------------------------------------------------------------------
 
-ARG NODE_VERSION=20
+ARG NODE_VERSION=22
 
 # --- Stage 1: deps — cài dependencies + generate Prisma Client -------------
 FROM node:${NODE_VERSION}-bookworm-slim AS deps
@@ -44,6 +44,11 @@ RUN npm run build
 FROM node:${NODE_VERSION}-bookworm-slim AS migrate
 WORKDIR /app
 
+# openssl: Prisma CLI cần để chọn đúng engine (tránh cảnh báo "failed to detect libssl")
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssl \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/src/generated ./src/generated
 COPY package.json prisma.config.ts tsconfig.json ./
@@ -51,9 +56,10 @@ COPY prisma ./prisma
 COPY src/lib/prisma.ts ./src/lib/prisma.ts
 COPY src/lib/pg17-bootstrap.ts ./src/lib/pg17-bootstrap.ts
 
-# db push KHÔNG dùng --accept-data-loss: nếu thay đổi schema làm mất dữ liệu thì
-# dừng lại báo lỗi (app không khởi động) thay vì tự xoá cột/bảng.
-CMD ["sh", "-c", "npx prisma db push && npx tsx prisma/seed.ts"]
+# db push LUÔN chạy với --accept-data-loss (theo yêu cầu vận hành): schema đổi làm mất cột/bảng thì
+# vẫn áp dụng, không dừng lại hỏi. Hệ quả: mỗi lần deploy có thể xoá dữ liệu của cột/bảng bị bỏ khỏi
+# schema.prisma — luôn sao lưu DB trước khi deploy thay đổi schema có xoá cột/bảng.
+CMD ["sh", "-c", "npx prisma db push --accept-data-loss && npx tsx prisma/seed.ts"]
 
 # --- Stage 3: runner — image production tối giản ---------------------------
 FROM node:${NODE_VERSION}-bookworm-slim AS runner

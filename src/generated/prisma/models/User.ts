@@ -47,8 +47,9 @@ export type UserMinAggregateOutputType = {
   role: string | null
   teamId: string | null
   phone: string | null
-  zaloUserId: string | null
-  zaloLinkedAt: Date | null
+  messtieThreadId: string | null
+  messtieLinkedAt: Date | null
+  messtieNoZaloPhone: string | null
   discordUserId: string | null
   discordUsername: string | null
   discordLinkedAt: Date | null
@@ -68,8 +69,9 @@ export type UserMaxAggregateOutputType = {
   role: string | null
   teamId: string | null
   phone: string | null
-  zaloUserId: string | null
-  zaloLinkedAt: Date | null
+  messtieThreadId: string | null
+  messtieLinkedAt: Date | null
+  messtieNoZaloPhone: string | null
   discordUserId: string | null
   discordUsername: string | null
   discordLinkedAt: Date | null
@@ -89,8 +91,9 @@ export type UserCountAggregateOutputType = {
   role: number
   teamId: number
   phone: number
-  zaloUserId: number
-  zaloLinkedAt: number
+  messtieThreadId: number
+  messtieLinkedAt: number
+  messtieNoZaloPhone: number
   discordUserId: number
   discordUsername: number
   discordLinkedAt: number
@@ -120,8 +123,9 @@ export type UserMinAggregateInputType = {
   role?: true
   teamId?: true
   phone?: true
-  zaloUserId?: true
-  zaloLinkedAt?: true
+  messtieThreadId?: true
+  messtieLinkedAt?: true
+  messtieNoZaloPhone?: true
   discordUserId?: true
   discordUsername?: true
   discordLinkedAt?: true
@@ -141,8 +145,9 @@ export type UserMaxAggregateInputType = {
   role?: true
   teamId?: true
   phone?: true
-  zaloUserId?: true
-  zaloLinkedAt?: true
+  messtieThreadId?: true
+  messtieLinkedAt?: true
+  messtieNoZaloPhone?: true
   discordUserId?: true
   discordUsername?: true
   discordLinkedAt?: true
@@ -162,8 +167,9 @@ export type UserCountAggregateInputType = {
   role?: true
   teamId?: true
   phone?: true
-  zaloUserId?: true
-  zaloLinkedAt?: true
+  messtieThreadId?: true
+  messtieLinkedAt?: true
+  messtieNoZaloPhone?: true
   discordUserId?: true
   discordUsername?: true
   discordLinkedAt?: true
@@ -270,8 +276,9 @@ export type UserGroupByOutputType = {
   role: string
   teamId: string | null
   phone: string | null
-  zaloUserId: string | null
-  zaloLinkedAt: Date | null
+  messtieThreadId: string | null
+  messtieLinkedAt: Date | null
+  messtieNoZaloPhone: string | null
   discordUserId: string | null
   discordUsername: string | null
   discordLinkedAt: Date | null
@@ -314,8 +321,9 @@ export type UserWhereInput = {
   role?: Prisma.StringFilter<"User"> | string
   teamId?: Prisma.StringNullableFilter<"User"> | string | null
   phone?: Prisma.StringNullableFilter<"User"> | string | null
-  zaloUserId?: Prisma.StringNullableFilter<"User"> | string | null
-  zaloLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  messtieThreadId?: Prisma.StringNullableFilter<"User"> | string | null
+  messtieLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  messtieNoZaloPhone?: Prisma.StringNullableFilter<"User"> | string | null
   discordUserId?: Prisma.StringNullableFilter<"User"> | string | null
   discordUsername?: Prisma.StringNullableFilter<"User"> | string | null
   discordLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -325,6 +333,7 @@ export type UserWhereInput = {
   ownedProjects?: Prisma.ProjectListRelationFilter
   memberships?: Prisma.ProjectMemberListRelationFilter
   assignedTasks?: Prisma.TaskListRelationFilter
+  assignedTickets?: Prisma.CustomerTicketListRelationFilter
   createdTasks?: Prisma.TaskListRelationFilter
   comments?: Prisma.CommentListRelationFilter
   activities?: Prisma.ActivityListRelationFilter
@@ -332,7 +341,6 @@ export type UserWhereInput = {
   receivedNotifications?: Prisma.NotificationListRelationFilter
   triggeredNotifications?: Prisma.NotificationListRelationFilter
   zaloMessageLogs?: Prisma.ZaloMessageLogListRelationFilter
-  zaloLinkCodes?: Prisma.ZaloLinkCodeListRelationFilter
   discordMessageLogs?: Prisma.DiscordMessageLogListRelationFilter
   notificationPreference?: Prisma.XOR<Prisma.UserNotificationPreferenceNullableScalarRelationFilter, Prisma.UserNotificationPreferenceWhereInput> | null
   assignedSubtasks?: Prisma.SubtaskListRelationFilter
@@ -362,8 +370,9 @@ export type UserOrderByWithRelationInput = {
   role?: Prisma.SortOrder
   teamId?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
-  zaloUserId?: Prisma.SortOrderInput | Prisma.SortOrder
-  zaloLinkedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  messtieThreadId?: Prisma.SortOrderInput | Prisma.SortOrder
+  messtieLinkedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  messtieNoZaloPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   discordUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   discordUsername?: Prisma.SortOrderInput | Prisma.SortOrder
   discordLinkedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -373,6 +382,7 @@ export type UserOrderByWithRelationInput = {
   ownedProjects?: Prisma.ProjectOrderByRelationAggregateInput
   memberships?: Prisma.ProjectMemberOrderByRelationAggregateInput
   assignedTasks?: Prisma.TaskOrderByRelationAggregateInput
+  assignedTickets?: Prisma.CustomerTicketOrderByRelationAggregateInput
   createdTasks?: Prisma.TaskOrderByRelationAggregateInput
   comments?: Prisma.CommentOrderByRelationAggregateInput
   activities?: Prisma.ActivityOrderByRelationAggregateInput
@@ -380,7 +390,6 @@ export type UserOrderByWithRelationInput = {
   receivedNotifications?: Prisma.NotificationOrderByRelationAggregateInput
   triggeredNotifications?: Prisma.NotificationOrderByRelationAggregateInput
   zaloMessageLogs?: Prisma.ZaloMessageLogOrderByRelationAggregateInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeOrderByRelationAggregateInput
   discordMessageLogs?: Prisma.DiscordMessageLogOrderByRelationAggregateInput
   notificationPreference?: Prisma.UserNotificationPreferenceOrderByWithRelationInput
   assignedSubtasks?: Prisma.SubtaskOrderByRelationAggregateInput
@@ -400,7 +409,7 @@ export type UserOrderByWithRelationInput = {
 export type UserWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   email?: string
-  zaloUserId?: string
+  messtieThreadId?: string
   discordUserId?: string
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
@@ -415,7 +424,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   role?: Prisma.StringFilter<"User"> | string
   teamId?: Prisma.StringNullableFilter<"User"> | string | null
   phone?: Prisma.StringNullableFilter<"User"> | string | null
-  zaloLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  messtieLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  messtieNoZaloPhone?: Prisma.StringNullableFilter<"User"> | string | null
   discordUsername?: Prisma.StringNullableFilter<"User"> | string | null
   discordLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -424,6 +434,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   ownedProjects?: Prisma.ProjectListRelationFilter
   memberships?: Prisma.ProjectMemberListRelationFilter
   assignedTasks?: Prisma.TaskListRelationFilter
+  assignedTickets?: Prisma.CustomerTicketListRelationFilter
   createdTasks?: Prisma.TaskListRelationFilter
   comments?: Prisma.CommentListRelationFilter
   activities?: Prisma.ActivityListRelationFilter
@@ -431,7 +442,6 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   receivedNotifications?: Prisma.NotificationListRelationFilter
   triggeredNotifications?: Prisma.NotificationListRelationFilter
   zaloMessageLogs?: Prisma.ZaloMessageLogListRelationFilter
-  zaloLinkCodes?: Prisma.ZaloLinkCodeListRelationFilter
   discordMessageLogs?: Prisma.DiscordMessageLogListRelationFilter
   notificationPreference?: Prisma.XOR<Prisma.UserNotificationPreferenceNullableScalarRelationFilter, Prisma.UserNotificationPreferenceWhereInput> | null
   assignedSubtasks?: Prisma.SubtaskListRelationFilter
@@ -446,7 +456,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   assignedRecurringRules?: Prisma.RecurringRuleListRelationFilter
   uploadSessions?: Prisma.UploadSessionListRelationFilter
   publicKbArticles?: Prisma.PublicKbArticleListRelationFilter
-}, "id" | "email" | "zaloUserId" | "discordUserId">
+}, "id" | "email" | "messtieThreadId" | "discordUserId">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -461,8 +471,9 @@ export type UserOrderByWithAggregationInput = {
   role?: Prisma.SortOrder
   teamId?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
-  zaloUserId?: Prisma.SortOrderInput | Prisma.SortOrder
-  zaloLinkedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  messtieThreadId?: Prisma.SortOrderInput | Prisma.SortOrder
+  messtieLinkedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  messtieNoZaloPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   discordUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   discordUsername?: Prisma.SortOrderInput | Prisma.SortOrder
   discordLinkedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -490,8 +501,9 @@ export type UserScalarWhereWithAggregatesInput = {
   role?: Prisma.StringWithAggregatesFilter<"User"> | string
   teamId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  zaloUserId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
-  zaloLinkedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  messtieThreadId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  messtieLinkedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  messtieNoZaloPhone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   discordUserId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   discordUsername?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   discordLinkedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
@@ -510,8 +522,9 @@ export type UserCreateInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -521,6 +534,7 @@ export type UserCreateInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -528,7 +542,6 @@ export type UserCreateInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -558,8 +571,9 @@ export type UserUncheckedCreateInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -568,6 +582,7 @@ export type UserUncheckedCreateInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -575,7 +590,6 @@ export type UserUncheckedCreateInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -604,8 +618,9 @@ export type UserUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -615,6 +630,7 @@ export type UserUpdateInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -622,7 +638,6 @@ export type UserUpdateInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -652,8 +667,9 @@ export type UserUncheckedUpdateInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -662,6 +678,7 @@ export type UserUncheckedUpdateInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -669,7 +686,6 @@ export type UserUncheckedUpdateInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -699,8 +715,9 @@ export type UserCreateManyInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -719,8 +736,9 @@ export type UserUpdateManyMutationInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -740,8 +758,9 @@ export type UserUncheckedUpdateManyInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -761,8 +780,9 @@ export type UserCountOrderByAggregateInput = {
   role?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   phone?: Prisma.SortOrder
-  zaloUserId?: Prisma.SortOrder
-  zaloLinkedAt?: Prisma.SortOrder
+  messtieThreadId?: Prisma.SortOrder
+  messtieLinkedAt?: Prisma.SortOrder
+  messtieNoZaloPhone?: Prisma.SortOrder
   discordUserId?: Prisma.SortOrder
   discordUsername?: Prisma.SortOrder
   discordLinkedAt?: Prisma.SortOrder
@@ -786,8 +806,9 @@ export type UserMaxOrderByAggregateInput = {
   role?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   phone?: Prisma.SortOrder
-  zaloUserId?: Prisma.SortOrder
-  zaloLinkedAt?: Prisma.SortOrder
+  messtieThreadId?: Prisma.SortOrder
+  messtieLinkedAt?: Prisma.SortOrder
+  messtieNoZaloPhone?: Prisma.SortOrder
   discordUserId?: Prisma.SortOrder
   discordUsername?: Prisma.SortOrder
   discordLinkedAt?: Prisma.SortOrder
@@ -807,8 +828,9 @@ export type UserMinOrderByAggregateInput = {
   role?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   phone?: Prisma.SortOrder
-  zaloUserId?: Prisma.SortOrder
-  zaloLinkedAt?: Prisma.SortOrder
+  messtieThreadId?: Prisma.SortOrder
+  messtieLinkedAt?: Prisma.SortOrder
+  messtieNoZaloPhone?: Prisma.SortOrder
   discordUserId?: Prisma.SortOrder
   discordUsername?: Prisma.SortOrder
   discordLinkedAt?: Prisma.SortOrder
@@ -1085,6 +1107,22 @@ export type UserUpdateOneRequiredWithoutActivitiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutActivitiesInput, Prisma.UserUpdateWithoutActivitiesInput>, Prisma.UserUncheckedUpdateWithoutActivitiesInput>
 }
 
+export type UserCreateNestedOneWithoutAssignedTicketsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedTicketsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAssignedTicketsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAssignedTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedTicketsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAssignedTicketsInput
+  upsert?: Prisma.UserUpsertWithoutAssignedTicketsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAssignedTicketsInput, Prisma.UserUpdateWithoutAssignedTicketsInput>, Prisma.UserUncheckedUpdateWithoutAssignedTicketsInput>
+}
+
 export type UserCreateNestedOneWithoutAttachmentsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAttachmentsInput, Prisma.UserUncheckedCreateWithoutAttachmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAttachmentsInput
@@ -1131,20 +1169,6 @@ export type UserUpdateOneWithoutZaloMessageLogsNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutZaloMessageLogsInput, Prisma.UserUpdateWithoutZaloMessageLogsInput>, Prisma.UserUncheckedUpdateWithoutZaloMessageLogsInput>
-}
-
-export type UserCreateNestedOneWithoutZaloLinkCodesInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutZaloLinkCodesInput, Prisma.UserUncheckedCreateWithoutZaloLinkCodesInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutZaloLinkCodesInput
-  connect?: Prisma.UserWhereUniqueInput
-}
-
-export type UserUpdateOneRequiredWithoutZaloLinkCodesNestedInput = {
-  create?: Prisma.XOR<Prisma.UserCreateWithoutZaloLinkCodesInput, Prisma.UserUncheckedCreateWithoutZaloLinkCodesInput>
-  connectOrCreate?: Prisma.UserCreateOrConnectWithoutZaloLinkCodesInput
-  upsert?: Prisma.UserUpsertWithoutZaloLinkCodesInput
-  connect?: Prisma.UserWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutZaloLinkCodesInput, Prisma.UserUpdateWithoutZaloLinkCodesInput>, Prisma.UserUncheckedUpdateWithoutZaloLinkCodesInput>
 }
 
 export type UserCreateNestedOneWithoutTimesheetApprovalsInput = {
@@ -1307,8 +1331,9 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -1318,6 +1343,7 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -1325,7 +1351,6 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
   createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
@@ -1354,8 +1379,9 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -1364,6 +1390,7 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -1371,7 +1398,6 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
   createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1415,8 +1441,9 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1426,6 +1453,7 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -1433,7 +1461,6 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
   createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
@@ -1462,8 +1489,9 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1472,6 +1500,7 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -1479,7 +1508,6 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
   createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1507,8 +1535,9 @@ export type UserCreateWithoutLedTeamsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -1517,6 +1546,7 @@ export type UserCreateWithoutLedTeamsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -1524,7 +1554,6 @@ export type UserCreateWithoutLedTeamsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -1554,8 +1583,9 @@ export type UserUncheckedCreateWithoutLedTeamsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -1563,6 +1593,7 @@ export type UserUncheckedCreateWithoutLedTeamsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -1570,7 +1601,6 @@ export type UserUncheckedCreateWithoutLedTeamsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -1604,8 +1634,9 @@ export type UserCreateWithoutTeamInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -1614,6 +1645,7 @@ export type UserCreateWithoutTeamInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -1621,7 +1653,6 @@ export type UserCreateWithoutTeamInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -1650,8 +1681,9 @@ export type UserUncheckedCreateWithoutTeamInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -1660,6 +1692,7 @@ export type UserUncheckedCreateWithoutTeamInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -1667,7 +1700,6 @@ export type UserUncheckedCreateWithoutTeamInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -1717,8 +1749,9 @@ export type UserUpdateWithoutLedTeamsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1727,6 +1760,7 @@ export type UserUpdateWithoutLedTeamsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -1734,7 +1768,6 @@ export type UserUpdateWithoutLedTeamsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -1764,8 +1797,9 @@ export type UserUncheckedUpdateWithoutLedTeamsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1773,6 +1807,7 @@ export type UserUncheckedUpdateWithoutLedTeamsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -1780,7 +1815,6 @@ export type UserUncheckedUpdateWithoutLedTeamsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -1829,8 +1863,9 @@ export type UserScalarWhereInput = {
   role?: Prisma.StringFilter<"User"> | string
   teamId?: Prisma.StringNullableFilter<"User"> | string | null
   phone?: Prisma.StringNullableFilter<"User"> | string | null
-  zaloUserId?: Prisma.StringNullableFilter<"User"> | string | null
-  zaloLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  messtieThreadId?: Prisma.StringNullableFilter<"User"> | string | null
+  messtieLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  messtieNoZaloPhone?: Prisma.StringNullableFilter<"User"> | string | null
   discordUserId?: Prisma.StringNullableFilter<"User"> | string | null
   discordUsername?: Prisma.StringNullableFilter<"User"> | string | null
   discordLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
@@ -1849,8 +1884,9 @@ export type UserCreateWithoutReceivedNotificationsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -1860,13 +1896,13 @@ export type UserCreateWithoutReceivedNotificationsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -1896,8 +1932,9 @@ export type UserUncheckedCreateWithoutReceivedNotificationsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -1906,13 +1943,13 @@ export type UserUncheckedCreateWithoutReceivedNotificationsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -1946,8 +1983,9 @@ export type UserCreateWithoutTriggeredNotificationsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -1957,13 +1995,13 @@ export type UserCreateWithoutTriggeredNotificationsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -1993,8 +2031,9 @@ export type UserUncheckedCreateWithoutTriggeredNotificationsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -2003,13 +2042,13 @@ export type UserUncheckedCreateWithoutTriggeredNotificationsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -2054,8 +2093,9 @@ export type UserUpdateWithoutReceivedNotificationsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2065,13 +2105,13 @@ export type UserUpdateWithoutReceivedNotificationsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -2101,8 +2141,9 @@ export type UserUncheckedUpdateWithoutReceivedNotificationsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2111,13 +2152,13 @@ export type UserUncheckedUpdateWithoutReceivedNotificationsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -2157,8 +2198,9 @@ export type UserUpdateWithoutTriggeredNotificationsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2168,13 +2210,13 @@ export type UserUpdateWithoutTriggeredNotificationsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -2204,8 +2246,9 @@ export type UserUncheckedUpdateWithoutTriggeredNotificationsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2214,13 +2257,13 @@ export type UserUncheckedUpdateWithoutTriggeredNotificationsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -2249,8 +2292,9 @@ export type UserCreateWithoutOwnedProjectsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -2259,6 +2303,7 @@ export type UserCreateWithoutOwnedProjectsInput = {
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -2266,7 +2311,6 @@ export type UserCreateWithoutOwnedProjectsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -2296,8 +2340,9 @@ export type UserUncheckedCreateWithoutOwnedProjectsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -2305,6 +2350,7 @@ export type UserUncheckedCreateWithoutOwnedProjectsInput = {
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -2312,7 +2358,6 @@ export type UserUncheckedCreateWithoutOwnedProjectsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -2357,8 +2402,9 @@ export type UserUpdateWithoutOwnedProjectsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2367,6 +2413,7 @@ export type UserUpdateWithoutOwnedProjectsInput = {
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -2374,7 +2421,6 @@ export type UserUpdateWithoutOwnedProjectsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -2404,8 +2450,9 @@ export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2413,6 +2460,7 @@ export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -2420,7 +2468,6 @@ export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -2449,8 +2496,9 @@ export type UserCreateWithoutMembershipsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -2459,6 +2507,7 @@ export type UserCreateWithoutMembershipsInput = {
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -2466,7 +2515,6 @@ export type UserCreateWithoutMembershipsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -2496,8 +2544,9 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -2505,6 +2554,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -2512,7 +2562,6 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -2557,8 +2606,9 @@ export type UserUpdateWithoutMembershipsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2567,6 +2617,7 @@ export type UserUpdateWithoutMembershipsInput = {
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -2574,7 +2625,6 @@ export type UserUpdateWithoutMembershipsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -2604,8 +2654,9 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2613,6 +2664,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -2620,7 +2672,6 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -2649,8 +2700,9 @@ export type UserCreateWithoutAssignedTasksInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -2659,6 +2711,7 @@ export type UserCreateWithoutAssignedTasksInput = {
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -2666,7 +2719,6 @@ export type UserCreateWithoutAssignedTasksInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -2696,8 +2748,9 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -2705,6 +2758,7 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -2712,7 +2766,6 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -2746,8 +2799,9 @@ export type UserCreateWithoutCreatedTasksInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -2757,13 +2811,13 @@ export type UserCreateWithoutCreatedTasksInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -2793,8 +2847,9 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -2803,13 +2858,13 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -2854,8 +2909,9 @@ export type UserUpdateWithoutAssignedTasksInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2864,6 +2920,7 @@ export type UserUpdateWithoutAssignedTasksInput = {
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -2871,7 +2928,6 @@ export type UserUpdateWithoutAssignedTasksInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -2901,8 +2957,9 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2910,6 +2967,7 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -2917,7 +2975,6 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -2957,8 +3014,9 @@ export type UserUpdateWithoutCreatedTasksInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2968,13 +3026,13 @@ export type UserUpdateWithoutCreatedTasksInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -3004,8 +3062,9 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3014,13 +3073,13 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -3049,8 +3108,9 @@ export type UserCreateWithoutAssignedSubtasksInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -3060,6 +3120,7 @@ export type UserCreateWithoutAssignedSubtasksInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -3067,7 +3128,6 @@ export type UserCreateWithoutAssignedSubtasksInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
@@ -3096,8 +3156,9 @@ export type UserUncheckedCreateWithoutAssignedSubtasksInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -3106,6 +3167,7 @@ export type UserUncheckedCreateWithoutAssignedSubtasksInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -3113,7 +3175,6 @@ export type UserUncheckedCreateWithoutAssignedSubtasksInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
@@ -3157,8 +3218,9 @@ export type UserUpdateWithoutAssignedSubtasksInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3168,6 +3230,7 @@ export type UserUpdateWithoutAssignedSubtasksInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -3175,7 +3238,6 @@ export type UserUpdateWithoutAssignedSubtasksInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
@@ -3204,8 +3266,9 @@ export type UserUncheckedUpdateWithoutAssignedSubtasksInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3214,6 +3277,7 @@ export type UserUncheckedUpdateWithoutAssignedSubtasksInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -3221,7 +3285,6 @@ export type UserUncheckedUpdateWithoutAssignedSubtasksInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -3249,8 +3312,9 @@ export type UserCreateWithoutCreatedDependenciesInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -3260,6 +3324,7 @@ export type UserCreateWithoutCreatedDependenciesInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -3267,7 +3332,6 @@ export type UserCreateWithoutCreatedDependenciesInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -3296,8 +3360,9 @@ export type UserUncheckedCreateWithoutCreatedDependenciesInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -3306,6 +3371,7 @@ export type UserUncheckedCreateWithoutCreatedDependenciesInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -3313,7 +3379,6 @@ export type UserUncheckedCreateWithoutCreatedDependenciesInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -3357,8 +3422,9 @@ export type UserUpdateWithoutCreatedDependenciesInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3368,6 +3434,7 @@ export type UserUpdateWithoutCreatedDependenciesInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -3375,7 +3442,6 @@ export type UserUpdateWithoutCreatedDependenciesInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -3404,8 +3470,9 @@ export type UserUncheckedUpdateWithoutCreatedDependenciesInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3414,6 +3481,7 @@ export type UserUncheckedUpdateWithoutCreatedDependenciesInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -3421,7 +3489,6 @@ export type UserUncheckedUpdateWithoutCreatedDependenciesInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -3449,8 +3516,9 @@ export type UserCreateWithoutCommentsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -3460,13 +3528,13 @@ export type UserCreateWithoutCommentsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -3496,8 +3564,9 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -3506,13 +3575,13 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -3557,8 +3626,9 @@ export type UserUpdateWithoutCommentsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3568,13 +3638,13 @@ export type UserUpdateWithoutCommentsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -3604,8 +3674,9 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3614,13 +3685,13 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -3649,8 +3720,9 @@ export type UserCreateWithoutActivitiesInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -3660,13 +3732,13 @@ export type UserCreateWithoutActivitiesInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -3696,8 +3768,9 @@ export type UserUncheckedCreateWithoutActivitiesInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -3706,13 +3779,13 @@ export type UserUncheckedCreateWithoutActivitiesInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -3757,8 +3830,9 @@ export type UserUpdateWithoutActivitiesInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3768,13 +3842,13 @@ export type UserUpdateWithoutActivitiesInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -3804,8 +3878,213 @@ export type UserUncheckedUpdateWithoutActivitiesInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+}
+
+export type UserCreateWithoutAssignedTicketsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  createdAt?: Date | string
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+}
+
+export type UserUncheckedCreateWithoutAssignedTicketsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  teamId?: string | null
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  createdAt?: Date | string
+  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+}
+
+export type UserCreateOrConnectWithoutAssignedTicketsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedTicketsInput>
+}
+
+export type UserUpsertWithoutAssignedTicketsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAssignedTicketsInput, Prisma.UserUncheckedUpdateWithoutAssignedTicketsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAssignedTicketsInput, Prisma.UserUncheckedCreateWithoutAssignedTicketsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAssignedTicketsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAssignedTicketsInput, Prisma.UserUncheckedUpdateWithoutAssignedTicketsInput>
+}
+
+export type UserUpdateWithoutAssignedTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3816,11 +4095,11 @@ export type UserUncheckedUpdateWithoutActivitiesInput = {
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -3849,8 +4128,9 @@ export type UserCreateWithoutAttachmentsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -3860,13 +4140,13 @@ export type UserCreateWithoutAttachmentsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -3896,8 +4176,9 @@ export type UserUncheckedCreateWithoutAttachmentsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -3906,13 +4187,13 @@ export type UserUncheckedCreateWithoutAttachmentsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -3957,8 +4238,9 @@ export type UserUpdateWithoutAttachmentsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3968,13 +4250,13 @@ export type UserUpdateWithoutAttachmentsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -4004,8 +4286,9 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4014,13 +4297,13 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -4049,8 +4332,9 @@ export type UserCreateWithoutDiscordMessageLogsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -4060,6 +4344,7 @@ export type UserCreateWithoutDiscordMessageLogsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -4067,7 +4352,6 @@ export type UserCreateWithoutDiscordMessageLogsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
   createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
@@ -4096,8 +4380,9 @@ export type UserUncheckedCreateWithoutDiscordMessageLogsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -4106,6 +4391,7 @@ export type UserUncheckedCreateWithoutDiscordMessageLogsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -4113,7 +4399,6 @@ export type UserUncheckedCreateWithoutDiscordMessageLogsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
   createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
@@ -4157,8 +4442,9 @@ export type UserUpdateWithoutDiscordMessageLogsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4168,6 +4454,7 @@ export type UserUpdateWithoutDiscordMessageLogsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -4175,7 +4462,6 @@ export type UserUpdateWithoutDiscordMessageLogsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
   createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
@@ -4204,8 +4490,9 @@ export type UserUncheckedUpdateWithoutDiscordMessageLogsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4214,6 +4501,7 @@ export type UserUncheckedUpdateWithoutDiscordMessageLogsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -4221,7 +4509,6 @@ export type UserUncheckedUpdateWithoutDiscordMessageLogsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
   createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -4249,8 +4536,9 @@ export type UserCreateWithoutZaloMessageLogsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -4260,13 +4548,13 @@ export type UserCreateWithoutZaloMessageLogsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -4296,8 +4584,9 @@ export type UserUncheckedCreateWithoutZaloMessageLogsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -4306,13 +4595,13 @@ export type UserUncheckedCreateWithoutZaloMessageLogsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -4357,8 +4646,9 @@ export type UserUpdateWithoutZaloMessageLogsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4368,13 +4658,13 @@ export type UserUpdateWithoutZaloMessageLogsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -4404,8 +4694,9 @@ export type UserUncheckedUpdateWithoutZaloMessageLogsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4414,213 +4705,13 @@ export type UserUncheckedUpdateWithoutZaloMessageLogsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
-  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
-  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
-  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
-  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutUserNestedInput
-  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutUserNestedInput
-  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutApproverNestedInput
-  createdProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutCreatedByNestedInput
-  updatedProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutUpdatedByNestedInput
-  docRevisions?: Prisma.ProjectDocRevisionUncheckedUpdateManyWithoutEditedByNestedInput
-  createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
-  assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
-  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
-  publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
-}
-
-export type UserCreateWithoutZaloLinkCodesInput = {
-  id?: string
-  name: string
-  email: string
-  passwordHash: string
-  mustChangePassword?: boolean
-  isActive?: boolean
-  tokenVersion?: number
-  avatarColor?: string
-  title?: string | null
-  role?: string
-  phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
-  discordUserId?: string | null
-  discordUsername?: string | null
-  discordLinkedAt?: Date | string | null
-  createdAt?: Date | string
-  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
-  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
-  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
-  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
-  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
-  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
-  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
-  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
-  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
-  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
-  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
-  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
-  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
-  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
-  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
-  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutUserInput
-  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutUserInput
-  approvedTimesheets?: Prisma.TimesheetApprovalCreateNestedManyWithoutApproverInput
-  createdProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutCreatedByInput
-  updatedProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutUpdatedByInput
-  docRevisions?: Prisma.ProjectDocRevisionCreateNestedManyWithoutEditedByInput
-  createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
-  assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
-  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
-  publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
-}
-
-export type UserUncheckedCreateWithoutZaloLinkCodesInput = {
-  id?: string
-  name: string
-  email: string
-  passwordHash: string
-  mustChangePassword?: boolean
-  isActive?: boolean
-  tokenVersion?: number
-  avatarColor?: string
-  title?: string | null
-  role?: string
-  teamId?: string | null
-  phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
-  discordUserId?: string | null
-  discordUsername?: string | null
-  discordLinkedAt?: Date | string | null
-  createdAt?: Date | string
-  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
-  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
-  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
-  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
-  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
-  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
-  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
-  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
-  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
-  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
-  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
-  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
-  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
-  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
-  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutUserInput
-  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutUserInput
-  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutApproverInput
-  createdProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutCreatedByInput
-  updatedProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutUpdatedByInput
-  docRevisions?: Prisma.ProjectDocRevisionUncheckedCreateNestedManyWithoutEditedByInput
-  createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
-  assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
-  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
-  publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
-}
-
-export type UserCreateOrConnectWithoutZaloLinkCodesInput = {
-  where: Prisma.UserWhereUniqueInput
-  create: Prisma.XOR<Prisma.UserCreateWithoutZaloLinkCodesInput, Prisma.UserUncheckedCreateWithoutZaloLinkCodesInput>
-}
-
-export type UserUpsertWithoutZaloLinkCodesInput = {
-  update: Prisma.XOR<Prisma.UserUpdateWithoutZaloLinkCodesInput, Prisma.UserUncheckedUpdateWithoutZaloLinkCodesInput>
-  create: Prisma.XOR<Prisma.UserCreateWithoutZaloLinkCodesInput, Prisma.UserUncheckedCreateWithoutZaloLinkCodesInput>
-  where?: Prisma.UserWhereInput
-}
-
-export type UserUpdateToOneWithWhereWithoutZaloLinkCodesInput = {
-  where?: Prisma.UserWhereInput
-  data: Prisma.XOR<Prisma.UserUpdateWithoutZaloLinkCodesInput, Prisma.UserUncheckedUpdateWithoutZaloLinkCodesInput>
-}
-
-export type UserUpdateWithoutZaloLinkCodesInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
-  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
-  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.StringFieldUpdateOperationsInput | string
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
-  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
-  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
-  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
-  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
-  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
-  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
-  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
-  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
-  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
-  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
-  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
-  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
-  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
-  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
-  timeLogs?: Prisma.TimeLogUpdateManyWithoutUserNestedInput
-  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutUserNestedInput
-  approvedTimesheets?: Prisma.TimesheetApprovalUpdateManyWithoutApproverNestedInput
-  createdProjectDocs?: Prisma.ProjectDocUpdateManyWithoutCreatedByNestedInput
-  updatedProjectDocs?: Prisma.ProjectDocUpdateManyWithoutUpdatedByNestedInput
-  docRevisions?: Prisma.ProjectDocRevisionUpdateManyWithoutEditedByNestedInput
-  createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
-  assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
-  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
-  publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
-}
-
-export type UserUncheckedUpdateWithoutZaloLinkCodesInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
-  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
-  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
-  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.StringFieldUpdateOperationsInput | string
-  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
-  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
-  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
-  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
-  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
-  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
-  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
-  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
-  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
-  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
-  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -4649,8 +4740,9 @@ export type UserCreateWithoutTimesheetApprovalsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -4660,6 +4752,7 @@ export type UserCreateWithoutTimesheetApprovalsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -4667,7 +4760,6 @@ export type UserCreateWithoutTimesheetApprovalsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -4696,8 +4788,9 @@ export type UserUncheckedCreateWithoutTimesheetApprovalsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -4706,6 +4799,7 @@ export type UserUncheckedCreateWithoutTimesheetApprovalsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -4713,7 +4807,6 @@ export type UserUncheckedCreateWithoutTimesheetApprovalsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -4746,8 +4839,9 @@ export type UserCreateWithoutApprovedTimesheetsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -4757,6 +4851,7 @@ export type UserCreateWithoutApprovedTimesheetsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -4764,7 +4859,6 @@ export type UserCreateWithoutApprovedTimesheetsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -4793,8 +4887,9 @@ export type UserUncheckedCreateWithoutApprovedTimesheetsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -4803,6 +4898,7 @@ export type UserUncheckedCreateWithoutApprovedTimesheetsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -4810,7 +4906,6 @@ export type UserUncheckedCreateWithoutApprovedTimesheetsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -4854,8 +4949,9 @@ export type UserUpdateWithoutTimesheetApprovalsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4865,6 +4961,7 @@ export type UserUpdateWithoutTimesheetApprovalsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -4872,7 +4969,6 @@ export type UserUpdateWithoutTimesheetApprovalsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -4901,8 +4997,9 @@ export type UserUncheckedUpdateWithoutTimesheetApprovalsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4911,6 +5008,7 @@ export type UserUncheckedUpdateWithoutTimesheetApprovalsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -4918,7 +5016,6 @@ export type UserUncheckedUpdateWithoutTimesheetApprovalsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -4957,8 +5054,9 @@ export type UserUpdateWithoutApprovedTimesheetsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -4968,6 +5066,7 @@ export type UserUpdateWithoutApprovedTimesheetsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -4975,7 +5074,6 @@ export type UserUpdateWithoutApprovedTimesheetsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -5004,8 +5102,9 @@ export type UserUncheckedUpdateWithoutApprovedTimesheetsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5014,6 +5113,7 @@ export type UserUncheckedUpdateWithoutApprovedTimesheetsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -5021,7 +5121,6 @@ export type UserUncheckedUpdateWithoutApprovedTimesheetsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -5049,8 +5148,9 @@ export type UserCreateWithoutTimeLogsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5060,6 +5160,7 @@ export type UserCreateWithoutTimeLogsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -5067,7 +5168,6 @@ export type UserCreateWithoutTimeLogsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -5096,8 +5196,9 @@ export type UserUncheckedCreateWithoutTimeLogsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5106,6 +5207,7 @@ export type UserUncheckedCreateWithoutTimeLogsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -5113,7 +5215,6 @@ export type UserUncheckedCreateWithoutTimeLogsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -5157,8 +5258,9 @@ export type UserUpdateWithoutTimeLogsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5168,6 +5270,7 @@ export type UserUpdateWithoutTimeLogsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -5175,7 +5278,6 @@ export type UserUpdateWithoutTimeLogsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -5204,8 +5306,9 @@ export type UserUncheckedUpdateWithoutTimeLogsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5214,6 +5317,7 @@ export type UserUncheckedUpdateWithoutTimeLogsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -5221,7 +5325,6 @@ export type UserUncheckedUpdateWithoutTimeLogsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -5249,8 +5352,9 @@ export type UserCreateWithoutCreatedProjectDocsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5260,6 +5364,7 @@ export type UserCreateWithoutCreatedProjectDocsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -5267,7 +5372,6 @@ export type UserCreateWithoutCreatedProjectDocsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -5296,8 +5400,9 @@ export type UserUncheckedCreateWithoutCreatedProjectDocsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5306,6 +5411,7 @@ export type UserUncheckedCreateWithoutCreatedProjectDocsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -5313,7 +5419,6 @@ export type UserUncheckedCreateWithoutCreatedProjectDocsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -5346,8 +5451,9 @@ export type UserCreateWithoutUpdatedProjectDocsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5357,6 +5463,7 @@ export type UserCreateWithoutUpdatedProjectDocsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -5364,7 +5471,6 @@ export type UserCreateWithoutUpdatedProjectDocsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -5393,8 +5499,9 @@ export type UserUncheckedCreateWithoutUpdatedProjectDocsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5403,6 +5510,7 @@ export type UserUncheckedCreateWithoutUpdatedProjectDocsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -5410,7 +5518,6 @@ export type UserUncheckedCreateWithoutUpdatedProjectDocsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -5454,8 +5561,9 @@ export type UserUpdateWithoutCreatedProjectDocsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5465,6 +5573,7 @@ export type UserUpdateWithoutCreatedProjectDocsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -5472,7 +5581,6 @@ export type UserUpdateWithoutCreatedProjectDocsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -5501,8 +5609,9 @@ export type UserUncheckedUpdateWithoutCreatedProjectDocsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5511,6 +5620,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectDocsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -5518,7 +5628,6 @@ export type UserUncheckedUpdateWithoutCreatedProjectDocsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -5557,8 +5666,9 @@ export type UserUpdateWithoutUpdatedProjectDocsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5568,6 +5678,7 @@ export type UserUpdateWithoutUpdatedProjectDocsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -5575,7 +5686,6 @@ export type UserUpdateWithoutUpdatedProjectDocsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -5604,8 +5714,9 @@ export type UserUncheckedUpdateWithoutUpdatedProjectDocsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5614,6 +5725,7 @@ export type UserUncheckedUpdateWithoutUpdatedProjectDocsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -5621,7 +5733,6 @@ export type UserUncheckedUpdateWithoutUpdatedProjectDocsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -5649,8 +5760,9 @@ export type UserCreateWithoutDocRevisionsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5660,6 +5772,7 @@ export type UserCreateWithoutDocRevisionsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -5667,7 +5780,6 @@ export type UserCreateWithoutDocRevisionsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -5696,8 +5808,9 @@ export type UserUncheckedCreateWithoutDocRevisionsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5706,6 +5819,7 @@ export type UserUncheckedCreateWithoutDocRevisionsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -5713,7 +5827,6 @@ export type UserUncheckedCreateWithoutDocRevisionsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -5757,8 +5870,9 @@ export type UserUpdateWithoutDocRevisionsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5768,6 +5882,7 @@ export type UserUpdateWithoutDocRevisionsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -5775,7 +5890,6 @@ export type UserUpdateWithoutDocRevisionsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -5804,8 +5918,9 @@ export type UserUncheckedUpdateWithoutDocRevisionsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -5814,6 +5929,7 @@ export type UserUncheckedUpdateWithoutDocRevisionsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -5821,7 +5937,6 @@ export type UserUncheckedUpdateWithoutDocRevisionsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -5849,8 +5964,9 @@ export type UserCreateWithoutAssignedRecurringRulesInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5860,6 +5976,7 @@ export type UserCreateWithoutAssignedRecurringRulesInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -5867,7 +5984,6 @@ export type UserCreateWithoutAssignedRecurringRulesInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -5896,8 +6012,9 @@ export type UserUncheckedCreateWithoutAssignedRecurringRulesInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5906,6 +6023,7 @@ export type UserUncheckedCreateWithoutAssignedRecurringRulesInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -5913,7 +6031,6 @@ export type UserUncheckedCreateWithoutAssignedRecurringRulesInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -5946,8 +6063,9 @@ export type UserCreateWithoutCreatedRecurringRulesInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -5957,6 +6075,7 @@ export type UserCreateWithoutCreatedRecurringRulesInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -5964,7 +6083,6 @@ export type UserCreateWithoutCreatedRecurringRulesInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -5993,8 +6111,9 @@ export type UserUncheckedCreateWithoutCreatedRecurringRulesInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -6003,6 +6122,7 @@ export type UserUncheckedCreateWithoutCreatedRecurringRulesInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -6010,7 +6130,6 @@ export type UserUncheckedCreateWithoutCreatedRecurringRulesInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -6054,8 +6173,9 @@ export type UserUpdateWithoutAssignedRecurringRulesInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6065,6 +6185,7 @@ export type UserUpdateWithoutAssignedRecurringRulesInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -6072,7 +6193,6 @@ export type UserUpdateWithoutAssignedRecurringRulesInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -6101,8 +6221,9 @@ export type UserUncheckedUpdateWithoutAssignedRecurringRulesInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6111,6 +6232,7 @@ export type UserUncheckedUpdateWithoutAssignedRecurringRulesInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -6118,7 +6240,6 @@ export type UserUncheckedUpdateWithoutAssignedRecurringRulesInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -6157,8 +6278,9 @@ export type UserUpdateWithoutCreatedRecurringRulesInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6168,6 +6290,7 @@ export type UserUpdateWithoutCreatedRecurringRulesInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -6175,7 +6298,6 @@ export type UserUpdateWithoutCreatedRecurringRulesInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -6204,8 +6326,9 @@ export type UserUncheckedUpdateWithoutCreatedRecurringRulesInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6214,6 +6337,7 @@ export type UserUncheckedUpdateWithoutCreatedRecurringRulesInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -6221,7 +6345,6 @@ export type UserUncheckedUpdateWithoutCreatedRecurringRulesInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -6249,8 +6372,9 @@ export type UserCreateWithoutUploadSessionsInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -6260,6 +6384,7 @@ export type UserCreateWithoutUploadSessionsInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -6267,7 +6392,6 @@ export type UserCreateWithoutUploadSessionsInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -6296,8 +6420,9 @@ export type UserUncheckedCreateWithoutUploadSessionsInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -6306,6 +6431,7 @@ export type UserUncheckedCreateWithoutUploadSessionsInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -6313,7 +6439,6 @@ export type UserUncheckedCreateWithoutUploadSessionsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -6357,8 +6482,9 @@ export type UserUpdateWithoutUploadSessionsInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6368,6 +6494,7 @@ export type UserUpdateWithoutUploadSessionsInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -6375,7 +6502,6 @@ export type UserUpdateWithoutUploadSessionsInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -6404,8 +6530,9 @@ export type UserUncheckedUpdateWithoutUploadSessionsInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6414,6 +6541,7 @@ export type UserUncheckedUpdateWithoutUploadSessionsInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -6421,7 +6549,6 @@ export type UserUncheckedUpdateWithoutUploadSessionsInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -6449,8 +6576,9 @@ export type UserCreateWithoutPublicKbArticlesInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -6460,6 +6588,7 @@ export type UserCreateWithoutPublicKbArticlesInput = {
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
@@ -6467,7 +6596,6 @@ export type UserCreateWithoutPublicKbArticlesInput = {
   receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
@@ -6496,8 +6624,9 @@ export type UserUncheckedCreateWithoutPublicKbArticlesInput = {
   role?: string
   teamId?: string | null
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -6506,6 +6635,7 @@ export type UserUncheckedCreateWithoutPublicKbArticlesInput = {
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
@@ -6513,7 +6643,6 @@ export type UserUncheckedCreateWithoutPublicKbArticlesInput = {
   receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedCreateNestedManyWithoutUserInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
   assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
@@ -6557,8 +6686,9 @@ export type UserUpdateWithoutPublicKbArticlesInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6568,6 +6698,7 @@ export type UserUpdateWithoutPublicKbArticlesInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -6575,7 +6706,6 @@ export type UserUpdateWithoutPublicKbArticlesInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -6604,8 +6734,9 @@ export type UserUncheckedUpdateWithoutPublicKbArticlesInput = {
   role?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6614,6 +6745,7 @@ export type UserUncheckedUpdateWithoutPublicKbArticlesInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -6621,7 +6753,6 @@ export type UserUncheckedUpdateWithoutPublicKbArticlesInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -6649,8 +6780,9 @@ export type UserCreateManyTeamInput = {
   title?: string | null
   role?: string
   phone?: string | null
-  zaloUserId?: string | null
-  zaloLinkedAt?: Date | string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
@@ -6669,8 +6801,9 @@ export type UserUpdateWithoutTeamInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6679,6 +6812,7 @@ export type UserUpdateWithoutTeamInput = {
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
@@ -6686,7 +6820,6 @@ export type UserUpdateWithoutTeamInput = {
   receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
@@ -6715,8 +6848,9 @@ export type UserUncheckedUpdateWithoutTeamInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6725,6 +6859,7 @@ export type UserUncheckedUpdateWithoutTeamInput = {
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
@@ -6732,7 +6867,6 @@ export type UserUncheckedUpdateWithoutTeamInput = {
   receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
   zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
-  zaloLinkCodes?: Prisma.ZaloLinkCodeUncheckedUpdateManyWithoutUserNestedInput
   discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
   notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
   assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
@@ -6761,8 +6895,9 @@ export type UserUncheckedUpdateManyWithoutTeamInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  zaloLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6779,6 +6914,7 @@ export type UserCountOutputType = {
   ownedProjects: number
   memberships: number
   assignedTasks: number
+  assignedTickets: number
   createdTasks: number
   comments: number
   activities: number
@@ -6786,7 +6922,6 @@ export type UserCountOutputType = {
   receivedNotifications: number
   triggeredNotifications: number
   zaloMessageLogs: number
-  zaloLinkCodes: number
   discordMessageLogs: number
   assignedSubtasks: number
   createdDependencies: number
@@ -6807,6 +6942,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   ownedProjects?: boolean | UserCountOutputTypeCountOwnedProjectsArgs
   memberships?: boolean | UserCountOutputTypeCountMembershipsArgs
   assignedTasks?: boolean | UserCountOutputTypeCountAssignedTasksArgs
+  assignedTickets?: boolean | UserCountOutputTypeCountAssignedTicketsArgs
   createdTasks?: boolean | UserCountOutputTypeCountCreatedTasksArgs
   comments?: boolean | UserCountOutputTypeCountCommentsArgs
   activities?: boolean | UserCountOutputTypeCountActivitiesArgs
@@ -6814,7 +6950,6 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   receivedNotifications?: boolean | UserCountOutputTypeCountReceivedNotificationsArgs
   triggeredNotifications?: boolean | UserCountOutputTypeCountTriggeredNotificationsArgs
   zaloMessageLogs?: boolean | UserCountOutputTypeCountZaloMessageLogsArgs
-  zaloLinkCodes?: boolean | UserCountOutputTypeCountZaloLinkCodesArgs
   discordMessageLogs?: boolean | UserCountOutputTypeCountDiscordMessageLogsArgs
   assignedSubtasks?: boolean | UserCountOutputTypeCountAssignedSubtasksArgs
   createdDependencies?: boolean | UserCountOutputTypeCountCreatedDependenciesArgs
@@ -6871,6 +7006,13 @@ export type UserCountOutputTypeCountAssignedTasksArgs<ExtArgs extends runtime.Ty
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountAssignedTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomerTicketWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountCreatedTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.TaskWhereInput
 }
@@ -6915,13 +7057,6 @@ export type UserCountOutputTypeCountTriggeredNotificationsArgs<ExtArgs extends r
  */
 export type UserCountOutputTypeCountZaloMessageLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ZaloMessageLogWhereInput
-}
-
-/**
- * UserCountOutputType without action
- */
-export type UserCountOutputTypeCountZaloLinkCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ZaloLinkCodeWhereInput
 }
 
 /**
@@ -7029,8 +7164,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   role?: boolean
   teamId?: boolean
   phone?: boolean
-  zaloUserId?: boolean
-  zaloLinkedAt?: boolean
+  messtieThreadId?: boolean
+  messtieLinkedAt?: boolean
+  messtieNoZaloPhone?: boolean
   discordUserId?: boolean
   discordUsername?: boolean
   discordLinkedAt?: boolean
@@ -7040,6 +7176,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   ownedProjects?: boolean | Prisma.User$ownedProjectsArgs<ExtArgs>
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
   assignedTasks?: boolean | Prisma.User$assignedTasksArgs<ExtArgs>
+  assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   createdTasks?: boolean | Prisma.User$createdTasksArgs<ExtArgs>
   comments?: boolean | Prisma.User$commentsArgs<ExtArgs>
   activities?: boolean | Prisma.User$activitiesArgs<ExtArgs>
@@ -7047,7 +7184,6 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   receivedNotifications?: boolean | Prisma.User$receivedNotificationsArgs<ExtArgs>
   triggeredNotifications?: boolean | Prisma.User$triggeredNotificationsArgs<ExtArgs>
   zaloMessageLogs?: boolean | Prisma.User$zaloMessageLogsArgs<ExtArgs>
-  zaloLinkCodes?: boolean | Prisma.User$zaloLinkCodesArgs<ExtArgs>
   discordMessageLogs?: boolean | Prisma.User$discordMessageLogsArgs<ExtArgs>
   notificationPreference?: boolean | Prisma.User$notificationPreferenceArgs<ExtArgs>
   assignedSubtasks?: boolean | Prisma.User$assignedSubtasksArgs<ExtArgs>
@@ -7078,8 +7214,9 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   teamId?: boolean
   phone?: boolean
-  zaloUserId?: boolean
-  zaloLinkedAt?: boolean
+  messtieThreadId?: boolean
+  messtieLinkedAt?: boolean
+  messtieNoZaloPhone?: boolean
   discordUserId?: boolean
   discordUsername?: boolean
   discordLinkedAt?: boolean
@@ -7100,8 +7237,9 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   role?: boolean
   teamId?: boolean
   phone?: boolean
-  zaloUserId?: boolean
-  zaloLinkedAt?: boolean
+  messtieThreadId?: boolean
+  messtieLinkedAt?: boolean
+  messtieNoZaloPhone?: boolean
   discordUserId?: boolean
   discordUsername?: boolean
   discordLinkedAt?: boolean
@@ -7122,21 +7260,23 @@ export type UserSelectScalar = {
   role?: boolean
   teamId?: boolean
   phone?: boolean
-  zaloUserId?: boolean
-  zaloLinkedAt?: boolean
+  messtieThreadId?: boolean
+  messtieLinkedAt?: boolean
+  messtieNoZaloPhone?: boolean
   discordUserId?: boolean
   discordUsername?: boolean
   discordLinkedAt?: boolean
   createdAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "mustChangePassword" | "isActive" | "tokenVersion" | "avatarColor" | "title" | "role" | "teamId" | "phone" | "zaloUserId" | "zaloLinkedAt" | "discordUserId" | "discordUsername" | "discordLinkedAt" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "mustChangePassword" | "isActive" | "tokenVersion" | "avatarColor" | "title" | "role" | "teamId" | "phone" | "messtieThreadId" | "messtieLinkedAt" | "messtieNoZaloPhone" | "discordUserId" | "discordUsername" | "discordLinkedAt" | "createdAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   team?: boolean | Prisma.User$teamArgs<ExtArgs>
   ledTeams?: boolean | Prisma.User$ledTeamsArgs<ExtArgs>
   ownedProjects?: boolean | Prisma.User$ownedProjectsArgs<ExtArgs>
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
   assignedTasks?: boolean | Prisma.User$assignedTasksArgs<ExtArgs>
+  assignedTickets?: boolean | Prisma.User$assignedTicketsArgs<ExtArgs>
   createdTasks?: boolean | Prisma.User$createdTasksArgs<ExtArgs>
   comments?: boolean | Prisma.User$commentsArgs<ExtArgs>
   activities?: boolean | Prisma.User$activitiesArgs<ExtArgs>
@@ -7144,7 +7284,6 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   receivedNotifications?: boolean | Prisma.User$receivedNotificationsArgs<ExtArgs>
   triggeredNotifications?: boolean | Prisma.User$triggeredNotificationsArgs<ExtArgs>
   zaloMessageLogs?: boolean | Prisma.User$zaloMessageLogsArgs<ExtArgs>
-  zaloLinkCodes?: boolean | Prisma.User$zaloLinkCodesArgs<ExtArgs>
   discordMessageLogs?: boolean | Prisma.User$discordMessageLogsArgs<ExtArgs>
   notificationPreference?: boolean | Prisma.User$notificationPreferenceArgs<ExtArgs>
   assignedSubtasks?: boolean | Prisma.User$assignedSubtasksArgs<ExtArgs>
@@ -7176,6 +7315,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     ownedProjects: Prisma.$ProjectPayload<ExtArgs>[]
     memberships: Prisma.$ProjectMemberPayload<ExtArgs>[]
     assignedTasks: Prisma.$TaskPayload<ExtArgs>[]
+    assignedTickets: Prisma.$CustomerTicketPayload<ExtArgs>[]
     createdTasks: Prisma.$TaskPayload<ExtArgs>[]
     comments: Prisma.$CommentPayload<ExtArgs>[]
     activities: Prisma.$ActivityPayload<ExtArgs>[]
@@ -7183,7 +7323,6 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     receivedNotifications: Prisma.$NotificationPayload<ExtArgs>[]
     triggeredNotifications: Prisma.$NotificationPayload<ExtArgs>[]
     zaloMessageLogs: Prisma.$ZaloMessageLogPayload<ExtArgs>[]
-    zaloLinkCodes: Prisma.$ZaloLinkCodePayload<ExtArgs>[]
     discordMessageLogs: Prisma.$DiscordMessageLogPayload<ExtArgs>[]
     notificationPreference: Prisma.$UserNotificationPreferencePayload<ExtArgs> | null
     assignedSubtasks: Prisma.$SubtaskPayload<ExtArgs>[]
@@ -7212,8 +7351,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     role: string
     teamId: string | null
     phone: string | null
-    zaloUserId: string | null
-    zaloLinkedAt: Date | null
+    messtieThreadId: string | null
+    messtieLinkedAt: Date | null
+    messtieNoZaloPhone: string | null
     discordUserId: string | null
     discordUsername: string | null
     discordLinkedAt: Date | null
@@ -7617,6 +7757,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   ownedProjects<T extends Prisma.User$ownedProjectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownedProjectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   memberships<T extends Prisma.User$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignedTasks<T extends Prisma.User$assignedTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignedTickets<T extends Prisma.User$assignedTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdTasks<T extends Prisma.User$createdTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.User$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activities<T extends Prisma.User$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -7624,7 +7765,6 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   receivedNotifications<T extends Prisma.User$receivedNotificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receivedNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   triggeredNotifications<T extends Prisma.User$triggeredNotificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$triggeredNotificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   zaloMessageLogs<T extends Prisma.User$zaloMessageLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$zaloMessageLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ZaloMessageLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  zaloLinkCodes<T extends Prisma.User$zaloLinkCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$zaloLinkCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ZaloLinkCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   discordMessageLogs<T extends Prisma.User$discordMessageLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$discordMessageLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DiscordMessageLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notificationPreference<T extends Prisma.User$notificationPreferenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationPreferenceArgs<ExtArgs>>): Prisma.Prisma__UserNotificationPreferenceClient<runtime.Types.Result.GetResult<Prisma.$UserNotificationPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignedSubtasks<T extends Prisma.User$assignedSubtasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedSubtasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubtaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -7680,8 +7820,9 @@ export interface UserFieldRefs {
   readonly role: Prisma.FieldRef<"User", 'String'>
   readonly teamId: Prisma.FieldRef<"User", 'String'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
-  readonly zaloUserId: Prisma.FieldRef<"User", 'String'>
-  readonly zaloLinkedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly messtieThreadId: Prisma.FieldRef<"User", 'String'>
+  readonly messtieLinkedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly messtieNoZaloPhone: Prisma.FieldRef<"User", 'String'>
   readonly discordUserId: Prisma.FieldRef<"User", 'String'>
   readonly discordUsername: Prisma.FieldRef<"User", 'String'>
   readonly discordLinkedAt: Prisma.FieldRef<"User", 'DateTime'>
@@ -8202,6 +8343,30 @@ export type User$assignedTasksArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * User.assignedTickets
+ */
+export type User$assignedTicketsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerTicket
+   */
+  select?: Prisma.CustomerTicketSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerTicket
+   */
+  omit?: Prisma.CustomerTicketOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerTicketInclude<ExtArgs> | null
+  where?: Prisma.CustomerTicketWhereInput
+  orderBy?: Prisma.CustomerTicketOrderByWithRelationInput | Prisma.CustomerTicketOrderByWithRelationInput[]
+  cursor?: Prisma.CustomerTicketWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomerTicketScalarFieldEnum | Prisma.CustomerTicketScalarFieldEnum[]
+}
+
+/**
  * User.createdTasks
  */
 export type User$createdTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -8367,30 +8532,6 @@ export type User$zaloMessageLogsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.ZaloMessageLogScalarFieldEnum | Prisma.ZaloMessageLogScalarFieldEnum[]
-}
-
-/**
- * User.zaloLinkCodes
- */
-export type User$zaloLinkCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the ZaloLinkCode
-   */
-  select?: Prisma.ZaloLinkCodeSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the ZaloLinkCode
-   */
-  omit?: Prisma.ZaloLinkCodeOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ZaloLinkCodeInclude<ExtArgs> | null
-  where?: Prisma.ZaloLinkCodeWhereInput
-  orderBy?: Prisma.ZaloLinkCodeOrderByWithRelationInput | Prisma.ZaloLinkCodeOrderByWithRelationInput[]
-  cursor?: Prisma.ZaloLinkCodeWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.ZaloLinkCodeScalarFieldEnum | Prisma.ZaloLinkCodeScalarFieldEnum[]
 }
 
 /**

@@ -4,7 +4,7 @@ export type SyncOrigin = "TASK" | "TICKET";
 
 export interface TaskToTicketPlan {
   shouldSync: boolean;
-  nextTicketStatus?: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+  nextTicketStatus?: "OPEN" | "IN_PROGRESS" | "CLOSED";
   setResolvedAt?: boolean;
   internalComment?: string;
 }
@@ -32,7 +32,7 @@ export function mapTaskStatusToTicketStatus(
   const cStatus = currentTicketStatus.toUpperCase();
 
   if (tStatus === "IN_PROGRESS" || tStatus === "IN_REVIEW") {
-    if (cStatus === "OPEN" || cStatus === "TRIAGED") {
+    if (cStatus === "OPEN" || cStatus === "ACKNOWLEDGED" || cStatus === "TRIAGED") {
       return {
         shouldSync: true,
         nextTicketStatus: "IN_PROGRESS",
@@ -42,10 +42,10 @@ export function mapTaskStatusToTicketStatus(
   }
 
   if (tStatus === "DONE") {
-    if (cStatus !== "RESOLVED" && cStatus !== "CLOSED" && cStatus !== "REJECTED") {
+    if (cStatus !== "RESOLVED" && cStatus !== "CLOSED" && cStatus !== "REJECTED" && cStatus !== "CANCELLED") {
       return {
         shouldSync: true,
-        nextTicketStatus: "RESOLVED",
+        nextTicketStatus: "CLOSED",
         setResolvedAt: true,
       };
     }
@@ -54,7 +54,7 @@ export function mapTaskStatusToTicketStatus(
 
   // EC-06: Khi Task bị hủy (CANCELLED) nhưng Ticket vẫn đang mở/xử lý → mở lại OPEN để điều phối lại, không để Ticket mồ côi
   if (tStatus === "CANCELLED") {
-    if (cStatus === "OPEN" || cStatus === "TRIAGED" || cStatus === "IN_PROGRESS") {
+    if (cStatus === "OPEN" || cStatus === "ACKNOWLEDGED" || cStatus === "TRIAGED" || cStatus === "IN_PROGRESS") {
       const reasonSuffix = cancelReason?.trim() ? ` (Lý do: ${cancelReason.trim()})` : "";
       return {
         shouldSync: true,
@@ -97,12 +97,12 @@ export function mapTicketStatusToTaskStatus(
     return { shouldSync: false };
   }
 
-  if (cStatus === "REJECTED") {
+  if (cStatus === "REJECTED" || cStatus === "CANCELLED") {
     if (tStatus !== "CANCELLED" && tStatus !== "DONE") {
       return {
         shouldSync: true,
         nextTaskStatus: "CANCELLED",
-        cancelReason: "Phiếu hỗ trợ khách hàng liên kết đã bị từ chối (REJECTED)",
+        cancelReason: `Phiếu hỗ trợ khách hàng liên kết đã bị hủy (${cStatus})`,
       };
     }
     return { shouldSync: false };
