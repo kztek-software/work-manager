@@ -14,6 +14,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
+import { Dropdown } from "primereact/dropdown";
 import { cn } from "@/lib/utils";
 import { useNormalizedStore } from "@/lib/store/normalized-store";
 import type { BoardFilterState } from "@/components/board/view/board-filters";
@@ -170,21 +171,20 @@ export function UnifiedViewSwitcher({
         </div>
 
         {viewMode === "kanban" && (
-          <div className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-2 h-8 text-xs">
-            <Layers className="h-3.5 w-3.5 text-accent shrink-0" />
-            <select
-              aria-label="Chia làn ngang Swimlanes"
-              value={swimlaneBy}
-              onChange={(e) => onChangeSwimlane(e.target.value as SwimlaneGroupBy)}
-              className="bg-transparent text-xs font-medium text-foreground focus:outline-none cursor-pointer"
-            >
-              {SWIMLANE_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id} className="bg-surface text-foreground">
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Dropdown
+            aria-label="Chia làn ngang Swimlanes"
+            appendTo={typeof document !== "undefined" ? document.body : undefined}
+            value={swimlaneBy}
+            options={SWIMLANE_OPTIONS.map((opt) => ({ label: opt.label, value: opt.id }))}
+            onChange={(e) => onChangeSwimlane(e.value as SwimlaneGroupBy)}
+            valueTemplate={(opt) => (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+                <Layers className="h-3.5 w-3.5 text-accent shrink-0" />
+                <span className="truncate">{opt?.label ?? "Không chia làn"}</span>
+              </span>
+            )}
+            className="p-inputtext-sm h-8 w-[162px] text-xs bg-surface border border-line rounded-xl"
+          />
         )}
 
         <div className="relative">

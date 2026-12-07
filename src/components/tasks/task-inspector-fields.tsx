@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import { AlertTriangle, Ban, RotateCcw, Send } from "lucide-react";
+import { Dropdown } from "primereact/dropdown";
 import { PRIORITIES, TASK_STATUSES } from "@/lib/constants";
+import { AssigneeQuickSelect } from "@/components/board/assignee-quick-select";
 import type { MemberDto, TaskDto } from "@/lib/types";
 
 export interface TaskInspectorFieldsProps {
@@ -88,13 +90,15 @@ export function TaskInspectorFields({
       )}
 
       <div className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-surface-2/40 p-3">
-        <label className="space-y-1">
-          <span className="text-[11px] font-semibold text-muted">Trạng thái (tự động lưu)</span>
-          <select
+        <div className="space-y-1">
+          <span className="block text-[11px] font-semibold text-muted">Trạng thái (tự động lưu)</span>
+          <Dropdown
             disabled={!canEdit}
+            appendTo={typeof document !== "undefined" ? document.body : undefined}
             value={task.status}
+            options={TASK_STATUSES.map((s) => ({ label: s.label, value: s.id }))}
             onChange={(e) => {
-              const next = e.target.value;
+              const next = String(e.value);
               if (next === "CANCELLED") {
                 setCancelOpen(true);
                 return;
@@ -102,45 +106,43 @@ export function TaskInspectorFields({
               setCancelOpen(false);
               onAutoSaveField("status", { status: next });
             }}
-            className="h-8 w-full rounded-lg border border-line bg-surface px-2 text-xs text-foreground"
-          >
-            {TASK_STATUSES.map((s) => (
-              <option key={s.id} value={s.id}>{s.label}</option>
-            ))}
-          </select>
-        </label>
+            className="p-inputtext-sm h-8 w-full text-xs bg-surface border border-line rounded-lg"
+          />
+        </div>
 
-        <label className="space-y-1">
-          <span className="text-[11px] font-semibold text-muted">Độ ưu tiên (tự động lưu)</span>
-          <select
+        <div className="space-y-1">
+          <span className="block text-[11px] font-semibold text-muted">Độ ưu tiên (tự động lưu)</span>
+          <Dropdown
             disabled={!canEdit}
+            appendTo={typeof document !== "undefined" ? document.body : undefined}
             value={task.priority}
-            onChange={(e) => onAutoSaveField("priority", { priority: e.target.value })}
-            className="h-8 w-full rounded-lg border border-line bg-surface px-2 text-xs text-foreground"
-          >
-            {PRIORITIES.map((p) => (
-              <option key={p.id} value={p.id}>{p.label}</option>
-            ))}
-          </select>
-        </label>
+            options={PRIORITIES.map((p) => ({ label: p.label, value: p.id }))}
+            onChange={(e) => onAutoSaveField("priority", { priority: e.value })}
+            className="p-inputtext-sm h-8 w-full text-xs bg-surface border border-line rounded-lg"
+          />
+        </div>
+
+        <div className="space-y-1">
+          <span className="block text-[11px] font-semibold text-muted">Người phụ trách</span>
+          {canEdit ? (
+            <AssigneeQuickSelect
+              taskId={task.id}
+              currentAssigneeId={task.assigneeId ?? null}
+              currentAssignee={task.assignee}
+              members={members}
+              variant="field"
+              className="h-8 bg-surface border-line rounded-lg"
+              onAssign={(_tid, userId) => onAutoSaveField("assigneeId", { assigneeId: userId || null })}
+            />
+          ) : (
+            <div className="flex h-8 items-center rounded-lg border border-line bg-surface px-2.5 text-xs text-muted">
+              {task.assignee?.name ?? "Chưa giao"}
+            </div>
+          )}
+        </div>
 
         <label className="space-y-1">
-          <span className="text-[11px] font-semibold text-muted">Người phụ trách</span>
-          <select
-            disabled={!canEdit}
-            value={task.assigneeId ?? ""}
-            onChange={(e) => onAutoSaveField("assigneeId", { assigneeId: e.target.value || null })}
-            className="h-8 w-full rounded-lg border border-line bg-surface px-2 text-xs text-foreground"
-          >
-            <option value="">Chưa giao</option>
-            {members.map((m) => (
-              <option key={m.user.id} value={m.user.id}>{m.user.name}</option>
-            ))}
-          </select>
-        </label>
-
-        <label className="space-y-1">
-          <span className="text-[11px] font-semibold text-muted">Hạn chót</span>
+          <span className="block text-[11px] font-semibold text-muted">Hạn chót</span>
           <input
             type="date"
             disabled={!canEdit}

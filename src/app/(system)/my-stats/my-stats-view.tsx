@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Dropdown } from "primereact/dropdown";
 import { boardHref } from "@/lib/board-link";
 import {
   ResponsiveContainer,
@@ -434,17 +435,18 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           {(canTeam || meta?.isAdmin) && (
-            <select
+            <Dropdown
               aria-label="Phạm vi thống kê"
-              title="Phạm vi"
+              appendTo={typeof document !== "undefined" ? document.body : undefined}
               value={viewScope}
-              onChange={(e) => handleScopeChange(e.target.value as ViewScope)}
-              className={`${selectCls} h-8 w-[148px]`}
-            >
-              <option value="ME">Cá nhân (của tôi)</option>
-              {canTeam && <option value="TEAM">Nhóm</option>}
-              {canAll && <option value="ALL">Toàn bộ nhân sự</option>}
-            </select>
+              options={[
+                { label: "Cá nhân (của tôi)", value: "ME" },
+                ...(canTeam ? [{ label: "Nhóm", value: "TEAM" }] : []),
+                ...(canAll ? [{ label: "Toàn bộ nhân sự", value: "ALL" }] : []),
+              ]}
+              onChange={(e) => handleScopeChange(e.value as ViewScope)}
+              className="p-inputtext-sm h-8 w-[156px] text-xs bg-surface border border-line rounded-xl"
+            />
           )}
 
           {canTeam && viewScope === "TEAM" && (
@@ -462,20 +464,19 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
           )}
 
           {(viewScope === "TEAM" || viewScope === "ALL") && memberOptions.length > 0 && (
-            <select
+            <Dropdown
               aria-label="Lọc theo thành viên"
-              title="Thành viên"
+              appendTo={typeof document !== "undefined" ? document.body : undefined}
               value={memberFilter}
-              onChange={(e) => setMemberFilter(e.target.value)}
-              className={`${selectCls} h-8 w-[144px]`}
-            >
-              <option value="ALL">{viewScope === "ALL" ? "Tất cả nhân sự" : "Tất cả thành viên"}</option>
-              {memberOptions.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { label: viewScope === "ALL" ? "Tất cả nhân sự" : "Tất cả thành viên", value: "ALL" },
+                ...memberOptions.map((m) => ({ label: m.name, value: m.id })),
+              ]}
+              onChange={(e) => setMemberFilter(e.value)}
+              filter={memberOptions.length > 5}
+              filterPlaceholder="Tìm nhân sự..."
+              className="p-inputtext-sm h-8 w-[156px] text-xs bg-surface border border-line rounded-xl"
+            />
           )}
 
           <div className="w-[152px] [&>div>div:first-child]:sr-only">

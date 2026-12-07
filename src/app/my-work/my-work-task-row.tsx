@@ -4,10 +4,12 @@ import React from "react";
 import { format, isBefore, isToday, startOfDay } from "date-fns";
 import { AlertTriangle, Ban, CheckSquare, Clock, Phone, Square } from "lucide-react";
 import { STATUSES } from "@/lib/constants";
+import { AssigneeQuickSelect } from "@/components/board/assignee-quick-select";
 import { PriorityIcon } from "@/components/board/priority-icon";
 import { TypeIcon } from "@/components/board/type-icon";
 import { SwipeableTaskCard } from "@/components/mobile/swipeable-task-card";
 import { cn } from "@/lib/utils";
+import type { MemberDto } from "@/lib/types";
 import type { MyWorkTask } from "./my-work-types";
 
 export interface MyWorkTaskRowProps {
@@ -19,7 +21,7 @@ export interface MyWorkTaskRowProps {
   onOpenReassign: () => void;
   onOpenDetail: () => void;
   isUnassignedMode?: boolean;
-  assignableMembers?: { id: string; name: string; avatarColor: string; title: string | null }[];
+  assignableMembers?: MemberDto[];
   onQuickAssign?: (memberId: string) => void;
 }
 
@@ -118,24 +120,18 @@ export function MyWorkTaskRow({
 
         <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5 sm:shrink-0 self-end sm:self-auto text-xs">
           {isUnassignedMode && onQuickAssign && assignableMembers.length > 0 && (
-            <div onClick={(e) => e.stopPropagation()} className="w-[140px] shrink-0 flex justify-end">
-              <select
-                defaultValue=""
-                onChange={(e) => {
-                  if (e.target.value) onQuickAssign(e.target.value);
+            <div onClick={(e) => e.stopPropagation()} className="w-[152px] shrink-0">
+              <AssigneeQuickSelect
+                taskId={task.id}
+                currentAssigneeId={task.assigneeId ?? null}
+                currentAssignee={task.assignee}
+                members={assignableMembers}
+                variant="field"
+                className="h-7 px-2 text-[11px] bg-accent/10 border-accent/35 hover:bg-accent/15 rounded-lg"
+                onAssign={(_tid, userId) => {
+                  if (userId) onQuickAssign(userId);
                 }}
-                className="w-full h-[26px] px-2 text-[10.5px] font-bold bg-accent/15 border border-accent/40 text-accent rounded-lg cursor-pointer hover:bg-accent/25 focus:outline-none truncate"
-                title="Phân công ngay"
-              >
-                <option value="" disabled>
-                  Phân công...
-                </option>
-                {assignableMembers.map((m) => (
-                  <option key={m.id} value={m.id} className="bg-surface text-foreground">
-                    {m.name}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
           )}
 

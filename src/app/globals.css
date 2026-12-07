@@ -179,7 +179,7 @@
     color: inherit;
   }
 
-  select {
+  :where(select) {
     color-scheme: dark;
     background-color: var(--bg-surface);
     color: var(--text-primary);
@@ -205,7 +205,7 @@
     color: var(--text-primary);
   }
 
-  [data-theme="light"] select {
+  :where([data-theme="light"] select) {
     color-scheme: light;
     background-color: var(--bg-surface);
     color: var(--text-primary);

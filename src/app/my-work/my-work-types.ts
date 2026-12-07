@@ -5,7 +5,15 @@ export type MyWorkTask = TaskDto & { project: ProjectDto };
 
 export interface MyWorkProjectMember {
   projectId: string;
-  user: { id: string; name: string; avatarColor: string; title: string | null };
+  role?: string;
+  user: {
+    id: string;
+    name: string;
+    email?: string;
+    avatarColor: string;
+    title: string | null;
+    team?: { id: string; name: string; color: string } | null;
+  };
 }
 
 export interface MyWorkStats {

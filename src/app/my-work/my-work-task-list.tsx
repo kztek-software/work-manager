@@ -4,7 +4,7 @@ import React from "react";
 import { AlertTriangle, ChevronDown, ExternalLink, Sparkles } from "lucide-react";
 import { projectStatusMeta } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import type { ProjectDto } from "@/lib/types";
+import type { MemberDto, ProjectDto } from "@/lib/types";
 import type { MyWorkTask } from "./my-work-types";
 import { MyWorkTaskRow } from "./my-work-task-row";
 
@@ -24,9 +24,7 @@ interface MyWorkTaskListProps {
   onOpenReschedule: (task: MyWorkTask) => void;
   onOpenReassign: (task: MyWorkTask) => void;
   onOpenDetail: (taskId: string) => void;
-  getMembersForProject: (
-    projectId: string
-  ) => { id: string; name: string; avatarColor: string; title: string | null }[];
+  getMembersForProject: (projectId: string) => MemberDto[];
   onQuickAssign: (task: MyWorkTask, memberId: string) => void;
 }
 

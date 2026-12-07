@@ -130,15 +130,21 @@ export function MyWorkView({ userId: _userId }: { userId: string }) {
   }, [data, workMode]);
 
   const getMembersForProject = (projectId: string) =>
-    data?.projectMembers?.filter((m) => m.projectId === projectId).map((m) => m.user) || [];
+    data?.projectMembers
+      ?.filter((m) => m.projectId === projectId)
+      .map((m) => ({
+        id: m.user.id,
+        role: m.role || "MEMBER",
+        user: m.user,
+      })) || [];
 
   const reassignOptions: MobilePickerOption<string>[] = useMemo(() => {
     if (!reassignTask) return [];
     return getMembersForProject(reassignTask.projectId).map((m) => ({
-      value: m.id,
-      label: m.name,
-      description: m.title ?? undefined,
-      color: m.avatarColor,
+      value: m.user.id,
+      label: m.user.name,
+      description: m.user.title ?? undefined,
+      color: m.user.avatarColor,
     }));
   }, [reassignTask, data?.projectMembers]);
 
@@ -226,7 +232,7 @@ export function MyWorkView({ userId: _userId }: { userId: string }) {
           projectName={activeOpenTask.project.name}
           taskId={activeOpenTask.id}
           tasks={[...(data?.tasks || []), ...(data?.unassignedTasks || [])]}
-          members={getMembersForProject(activeOpenTask.projectId).map((u) => ({ id: u.id, role: "MEMBER", user: u }))}
+          members={getMembersForProject(activeOpenTask.projectId)}
           labels={activeOpenTask.labels?.map((l) => l.label) || []}
           sprints={[]}
           onClose={() => setOpenTaskId(null)}

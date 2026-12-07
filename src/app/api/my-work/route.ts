@@ -80,12 +80,17 @@ export const GET = withApiAuth(async (_req: NextRequest, _ctx, user) => {
         where: { projectId: { in: accessibleProjectIds } },
         select: {
           projectId: true,
+          role: true,
           user: {
             select: {
               id: true,
               name: true,
+              email: true,
               avatarColor: true,
               title: true,
+              team: {
+                select: { id: true, name: true, color: true },
+              },
             },
           },
         },

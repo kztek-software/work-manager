@@ -12,6 +12,7 @@ import {
   RefreshCw,
   User,
 } from "lucide-react";
+import { Dropdown } from "primereact/dropdown";
 import { SearchInput } from "@/components/ui/search-input";
 import { PRIORITIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -97,13 +98,18 @@ export function MyWorkHeaderAndFilters(props: MyWorkHeaderAndFiltersProps) {
                 className={cn(
                   "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
                   workMode === "MY_TASKS"
-                    ? "bg-surface text-foreground shadow-xs border border-line"
+                    ? "bg-accent text-white shadow-sm shadow-accent/25"
                     : "text-muted hover:text-foreground"
                 )}
               >
-                <User className="h-3.5 w-3.5 text-accent" />
+                <User className={cn("h-3.5 w-3.5", workMode === "MY_TASKS" ? "text-white" : "text-accent")} />
                 <span>Việc của tôi</span>
-                <span className="rounded-full bg-surface-3 px-1.5 text-[10px] font-mono text-foreground font-bold">
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 text-[10px] font-mono font-bold",
+                    workMode === "MY_TASKS" ? "bg-white/20 text-white" : "bg-surface-3 text-foreground"
+                  )}
+                >
                   {myTasksCount}
                 </span>
               </button>
@@ -177,33 +183,31 @@ export function MyWorkHeaderAndFilters(props: MyWorkHeaderAndFiltersProps) {
             />
           </div>
 
-          <select
+          <Dropdown
             aria-label="Lọc theo dự án"
+            appendTo={typeof document !== "undefined" ? document.body : undefined}
             value={selectedProjectId}
-            onChange={(e) => onProjectChange(e.target.value)}
-            className="min-h-[44px] sm:min-h-0 h-11 sm:h-10 max-w-full rounded-xl border border-line bg-surface-2 px-3 text-xs sm:text-sm text-foreground focus:outline-none focus:border-accent font-semibold"
-          >
-            <option value="ALL">Tất cả dự án ({projects.length})</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name} ({p.key})
-              </option>
-            ))}
-          </select>
+            options={[
+              { label: `Tất cả dự án (${projects.length})`, value: "ALL" },
+              ...projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.id })),
+            ]}
+            onChange={(e) => onProjectChange(e.value)}
+            filter={projects.length > 5}
+            filterPlaceholder="Tìm dự án..."
+            className="p-inputtext-sm h-10 w-[200px] max-w-full text-xs bg-surface border border-line rounded-xl"
+          />
 
-          <select
+          <Dropdown
             aria-label="Lọc theo độ ưu tiên"
+            appendTo={typeof document !== "undefined" ? document.body : undefined}
             value={selectedPriorityFilter}
-            onChange={(e) => onPriorityFilterChange(e.target.value)}
-            className="min-h-[44px] sm:min-h-0 h-11 sm:h-10 max-w-full rounded-xl border border-line bg-surface-2 px-3 text-xs sm:text-sm text-foreground focus:outline-none focus:border-accent font-semibold"
-          >
-            <option value="ALL">Tất cả ưu tiên</option>
-            {PRIORITIES.map((pr) => (
-              <option key={pr.id} value={pr.id}>
-                {pr.label}
-              </option>
-            ))}
-          </select>
+            options={[
+              { label: "Tất cả ưu tiên", value: "ALL" },
+              ...PRIORITIES.map((pr) => ({ label: pr.label, value: pr.id })),
+            ]}
+            onChange={(e) => onPriorityFilterChange(e.value)}
+            className="p-inputtext-sm h-10 w-[148px] max-w-full text-xs bg-surface border border-line rounded-xl"
+          />
 
           <button
             type="button"
@@ -232,7 +236,7 @@ export function MyWorkHeaderAndFilters(props: MyWorkHeaderAndFiltersProps) {
               onClick={() => onGroupByChange("project")}
               className={cn(
                 "h-8 px-3 rounded-lg font-bold transition-all cursor-pointer inline-flex items-center",
-                groupBy === "project" ? "bg-surface text-accent shadow-xs" : "text-muted hover:text-foreground"
+                groupBy === "project" ? "bg-accent text-white shadow-xs" : "text-muted hover:text-foreground"
               )}
             >
               Theo Dự Án
@@ -242,7 +246,7 @@ export function MyWorkHeaderAndFilters(props: MyWorkHeaderAndFiltersProps) {
               onClick={() => onGroupByChange("none")}
               className={cn(
                 "h-8 px-3 rounded-lg font-bold transition-all cursor-pointer inline-flex items-center",
-                groupBy === "none" ? "bg-surface text-accent shadow-xs" : "text-muted hover:text-foreground"
+                groupBy === "none" ? "bg-accent text-white shadow-xs" : "text-muted hover:text-foreground"
               )}
             >
               Phẳng

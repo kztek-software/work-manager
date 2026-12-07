@@ -150,10 +150,10 @@ export function BoardHeader({
                 size="sm"
                 variant="outline"
                 onClick={onOpenNotion}
-                className="h-8.5 sm:h-9 px-2.5 sm:px-3 text-xs font-semibold border-neutral-700 bg-neutral-900 hover:bg-neutral-800 shadow-sm rounded-xl flex items-center gap-1.5 text-white"
+                className="h-8.5 sm:h-9 px-2.5 sm:px-3 text-xs font-semibold border-line bg-surface hover:bg-surface-2 shadow-sm rounded-xl flex items-center gap-1.5 text-foreground"
                 title="Notion Hub"
               >
-                <span className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded bg-neutral-800 text-[9px] sm:text-[10px] font-bold text-white border border-neutral-700">
+                <span className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded bg-foreground text-[9px] sm:text-[10px] font-bold text-background">
                   N
                 </span>
                 <span className="hidden sm:inline">Notion Hub</span>
