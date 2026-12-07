@@ -122,14 +122,22 @@ export function BoardToolbar({
                 <ArrowUpDown className="h-3.5 w-3.5" />
               </button>
             )}
-            <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.sortBy} options={SORT_OPTIONS} onChange={(e) => onChange("sortBy", e.value)} className="p-inputtext-sm h-8 w-[116px] text-xs bg-surface border border-line rounded-xl" />
+            <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.sortBy} options={SORT_OPTIONS} onChange={(e) => onChange("sortBy", e.value)} className="p-inputtext-sm h-8 w-[134px] text-xs bg-surface border border-line rounded-xl" />
           </div>
 
           {activeFilterCount > 0 && (
-            <Button size="sm" variant="ghost" onClick={onReset} className="h-8.5 sm:h-9 px-2 sm:px-2.5 text-xs text-amber-600 hover:text-amber-700 hover:bg-amber-500/15 flex items-center gap-1.5 font-semibold rounded-xl">
-              <RotateCcw className="h-3 w-3" />
-              <span className="hidden sm:inline">Xóa lọc ({activeFilterCount})</span>
-              <span className="sm:hidden">({activeFilterCount})</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={onReset}
+              title={`Xóa bộ lọc (${activeFilterCount})`}
+              aria-label={`Xóa bộ lọc (${activeFilterCount})`}
+              className="relative h-8 w-8 p-0 text-amber-600 hover:text-amber-700 hover:bg-amber-500/15 flex items-center justify-center rounded-xl shrink-0 border border-amber-500/30"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-amber-600 text-[9px] font-bold text-white flex items-center justify-center leading-none">
+                {activeFilterCount}
+              </span>
             </Button>
           )}
         </div>
