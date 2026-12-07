@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import type { BoardProjectDto, MemberDto, TaskDto, TaskProjectTag } from "@/lib/types";
-import { normalizedStore } from "@/lib/store/normalized-store";
+import { normalizedStore, useNormalizedStore } from "@/lib/store/normalized-store";
 import { KzToastProvider } from "@/components/ui/kz-toast";
 import type { BoardFilterState } from "./board-filters";
 import {
@@ -16,6 +17,11 @@ import { KanbanSwimlanes } from "@/components/views/kanban-swimlanes";
 import { ExcelIoModal } from "@/components/views/excel-io-modal";
 import { TaskInspectorDrawer } from "@/components/tasks/task-inspector-drawer";
 import { FloatingBulkActionBar } from "@/components/tasks/floating-bulk-action-bar";
+
+const GanttView = dynamic(() => import("@/components/gantt/gantt-view").then((m) => m.GanttView), { ssr: false });
+const CalendarView = dynamic(() => import("@/components/calendar/calendar-view").then((m) => m.CalendarView), { ssr: false });
+const WorkloadHeatmap = dynamic(() => import("@/components/workload/workload-heatmap").then((m) => m.WorkloadHeatmap), { ssr: false });
+const ConflictMergeDialog = dynamic(() => import("@/components/board/conflict-merge-dialog").then((m) => m.ConflictMergeDialog), { ssr: false });
 
 export interface BoardWorkspaceProps {
   projectScopeKey: string;
@@ -65,6 +71,7 @@ function BoardWorkspaceInner({
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(() => new Set());
   const [inspectTaskId, setInspectTaskId] = React.useState<string | null>(null);
   const [excelModalOpen, setExcelModalOpen] = React.useState(false);
+  const activeConflict = useNormalizedStore((s) => s.activeConflict);
 
   // Sync tasks into normalizedStore for < 50ms warm view switching
   React.useEffect(() => {
@@ -140,6 +147,44 @@ function BoardWorkspaceInner({
           onToggleSelect={toggleSelect}
           onToggleSelectAll={toggleSelectAll}
           onOpenTask={setInspectTaskId}
+        />
+      )}
+
+      {viewMode === "gantt" && (
+        <GanttView
+          projectId={singleProject?.id ?? null}
+          tasks={tasks}
+          projectById={projectById}
+          onOpenTask={setInspectTaskId}
+          onReload={onReload}
+        />
+      )}
+
+      {viewMode === "calendar" && (
+        <CalendarView
+          tasks={tasks}
+          projectById={projectById}
+          onOpenTask={setInspectTaskId}
+          onReload={onReload}
+        />
+      )}
+
+      {viewMode === "workload" && (
+        <WorkloadHeatmap
+          projectId={singleProject?.id ?? null}
+          tasks={tasks}
+          projectById={projectById}
+          onOpenTask={setInspectTaskId}
+          onReload={onReload}
+        />
+      )}
+
+      {activeConflict && (
+        <ConflictMergeDialog
+          conflict={activeConflict}
+          projectId={singleProject?.id ?? tasks.find((t) => t.id === activeConflict.taskId)?.projectId ?? null}
+          onClose={() => normalizedStore.clearConflict()}
+          onResolved={onReload}
         />
       )}
 

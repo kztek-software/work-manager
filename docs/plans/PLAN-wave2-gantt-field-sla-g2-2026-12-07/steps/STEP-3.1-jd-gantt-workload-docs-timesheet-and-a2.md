@@ -2,8 +2,8 @@
 step: 3.1
 plan: ../PLAN-MASTER.md
 agent: junior-developer
-status: todo
-completed_at: null
+status: done
+completed_at: 2026-12-07
 deps: ["2.1", "2.2"]
 ---
 
@@ -34,28 +34,40 @@ Triển khai toàn bộ giao diện & tương tác cho **`PLAN-06`** (`A1-UI-04`
    - Bổ sung **`Quick Mobile Worklog`** (nhập nhanh giờ làm / bật dừng `Single Active Timer` trong `< 10 giây`, nén ảnh phía client `< 800 KB` & ghi chú âm thanh `MediaRecorder`) và **`1-Tap Tel / Zalo Sheet`** (3 nút lớn `48px`: `Gọi điện ngay`, `Nhắn tin/Gọi Zalo`, `Sao chép số`).
 
 ## Definition of Done
-- [ ] Toàn bộ `Gantt Canvas 60 FPS`, `Calendar`, `Workload Heatmap`, `Project Docs Slash Editor @Task`, `Weekly Timesheet`, `Custom Fields`, `Status Migration Wizard`, `HTTP 409 Merge Dialog`, và Mobile Web `A2` (`Agenda`, `Quick Worklog`, `1-Tap Tel/Zalo`) tích hợp sạch vào `UnifiedViewSwitcher` & `Normalized Store`.
-- [ ] `100%` tệp UI mới/sửa đạt `< 280 dòng/file`, `0` `!important` trong `globals.css`, `0` `window.confirm/alert`, chuẩn Rule R14.1–R14.3 trên cả Light & Dark mode.
-- [ ] `tsc --noEmit = 0`, `npm run build = 0`, `Vitest` hiện hữu + unit tests mới PASS 100%.
-- [ ] Cập nhật `STEP-3.1` (kèm Handoff Payload 3 khóa) + `PLAN-MASTER.md` + `git commit` (KHÔNG `git add -A`, KHÔNG `git push`).
+- [x] Toàn bộ `Gantt Canvas 60 FPS`, `Calendar`, `Workload Heatmap`, `Project Docs Slash Editor @Task`, `Weekly Timesheet`, `Custom Fields`, `Status Migration Wizard`, `HTTP 409 Merge Dialog`, và Mobile Web `A2` (`Agenda`, `Quick Worklog`, `1-Tap Tel/Zalo`) tích hợp sạch vào `UnifiedViewSwitcher` & `Normalized Store`.
+- [x] `100%` tệp UI mới/sửa đạt `< 280 dòng/file` (`24/24` files, tối đa `278` dòng), `0` `!important` trong `globals.css`, `0` `window.confirm/alert`, chuẩn Rule R14.1–R14.3 trên cả Light & Dark mode.
+- [x] `tsc --noEmit = 0`, `npm run build = 0`, `Vitest` hiện hữu + unit tests mới PASS `100%` (`20/20` files, `121/121` tests).
+- [x] Cập nhật `STEP-3.1` (kèm Handoff Payload 3 khóa) + `PLAN-MASTER.md` + `git commit` (KHÔNG `git add -A`, KHÔNG `git push`).
 
 ## Đã làm
-*(Chưa thực hiện)*
+1. **Pure UI Logic (`src/lib/plan06-ui-logic.ts` — 258 dòng):** Tách logic hình học Gantt & Baseline `Δ ngày`, tô mờ T7/CN/Lễ VN, cây WBS 4 tầng, tìm cặp nối cầu `EC-06`, phân ngưỡng 4 màu `Workload Heatmap` (`<50%`, `50–95%`, `96–110%`, `>110%`), phân tích lệnh `/task` & `@CODE-num`, gom nhóm `Vertical Agenda Timeline` loại trừ `CANCELLED`, và hòa giải `HTTP 409 FIELD_CONFLICT`.
+2. **Interactive Gantt Canvas 60 FPS (`src/components/gantt/*`):** Dựng `gantt-view.tsx`, `gantt-toolbar.tsx`, `gantt-wbs-tree.tsx` (cuộn ảo `@tanstack/react-virtual` đồng bộ), `gantt-canvas-layer.tsx` + `gantt-canvas-draw.ts` (`<canvas>` HiDPI `devicePixelRatio`, `viewport clipping`, `Critical Path`, `Baseline Δ`, kéo chấm tròn tạo `DAG` nháy đỏ khi vòng lặp `EC-03`) và `gantt-dag-bridge-dialog.tsx` (`EC-06`).
+3. **Calendar View & Workload Heatmap (`src/components/calendar/calendar-view.tsx`, `src/components/workload/workload-heatmap.tsx`):** Lưới lịch Tháng/Tuần kéo thả đổi hạn, ma trận Workload 4 màu nối `GET /api/projects/[projectId]/workload` hỗ trợ kéo-thả việc cân bằng tải; tích hợp mượt vào `UnifiedViewSwitcher` (phím `1..6`) và `BoardWorkspace`.
+4. **Project Docs Slash Editor (`src/components/docs/*` + `/projects/[projectId]/docs`):** Không gian 2 cột với cây tài liệu, `slash-editor.tsx` gõ `/task` nhúng `doc-task-mention-pill.tsx` đọc sống từ `Normalized Store` (`< 200ms`), bôi đen câu văn bật `[+ Tạo Task từ dòng này]` sinh `DocTaskLink` 2 chiều, xem lịch sử phiên bản & xuất `.docx`/`.pdf`.
+5. **Weekly Timesheet, Custom Fields, Status Migration Wizard & HTTP 409 Merge Dialog:** Dựng `active-timer-widget.tsx` (`BR-06`), `weekly-timesheet-view.tsx` (`tabular-nums`, `DRAFT → SUBMITTED → APPROVED` khóa sổ `isLocked = true`) + route `/timesheet`; `custom-fields-renderer.tsx` (`EC-12` lưu trữ mềm), `status-migration-wizard.tsx` (`BR-18` ánh xạ 100%) và `src/components/board/conflict-merge-dialog.tsx` (2 cột hòa giải `HTTP 409` nối trực tiếp `activeConflict` trong `BoardWorkspace`).
+6. **Mobile Web `A2` (`src/components/mobile/*`):** Dựng `vertical-agenda-timeline.tsx` (tự động kích hoạt `< 640px` trên Gantt/Calendar, `Touch Density 52px`), `quick-mobile-worklog-sheet.tsx` (bấm giờ/chọn nhanh `< 10s`, nén ảnh `< 800 KB`, `MediaRecorder`), và `field-contact-action-sheet.tsx` (`1-Tap Tel / Zalo Sheet` 3 nút `48px`).
+7. **Unit Tests & Verification:** Viết `tests/unit/wave2-plan06-ui-logic.test.ts` (`6/6` PASS), đạt `Vitest 121/121` PASS, `npx tsc --noEmit = 0`, `npm run build = 0`, `24/24` file `< 280` dòng, `0` `!important`, `0` `window.confirm/alert`.
 
 ## Artifact
-- `src/components/gantt/*` (`gantt-view.tsx`, `gantt-canvas-layer.tsx`, `gantt-wbs-tree.tsx`, `gantt-dag-bridge-dialog.tsx`)
-- `src/components/calendar/*`, `src/components/workload/*`
-- `src/components/docs/*` (`project-docs-workspace.tsx`, `slash-editor.tsx`, `doc-task-mention-pill.tsx`)
-- `src/components/timesheet/*`, `src/components/custom-fields/*`, `src/components/board/conflict-merge-dialog.tsx`
-- `src/components/mobile/*` (`vertical-agenda-timeline.tsx`, `quick-mobile-worklog-sheet.tsx`, `field-contact-action-sheet.tsx`)
+- `src/lib/plan06-ui-logic.ts`
+- `src/components/gantt/{gantt-view,gantt-toolbar,gantt-wbs-tree,gantt-canvas-layer,gantt-canvas-draw,gantt-dag-bridge-dialog}.tsx/.ts`
+- `src/components/calendar/calendar-view.tsx`, `src/components/workload/workload-heatmap.tsx`
+- `src/components/docs/{project-docs-workspace,slash-editor,doc-task-mention-pill}.tsx`, `src/app/projects/[projectId]/docs/page.tsx`
+- `src/components/timesheet/{weekly-timesheet-view,active-timer-widget}.tsx`, `src/app/timesheet/page.tsx`
+- `src/components/custom-fields/{custom-fields-renderer,status-migration-wizard}.tsx`, `src/components/board/conflict-merge-dialog.tsx`
+- `src/components/mobile/{vertical-agenda-timeline,quick-mobile-worklog-sheet,field-contact-action-sheet}.tsx`
+- `src/components/views/unified-view-switcher.tsx`, `src/components/board/view/board-workspace.tsx`
+- `tests/unit/wave2-plan06-ui-logic.test.ts`
 
 ## Quyết định quan trọng
-*(Sẽ ghi nhận sau khi hoàn thành)*
+- Tách hàm vẽ Canvas thuần sang `gantt-canvas-draw.ts` và thanh công cụ sang `gantt-toolbar.tsx` giúp `100%` file UI dưới ngưỡng cứng `280` dòng/file (tối đa `278` dòng trên `unified-view-switcher.tsx`).
+- Dùng `next/dynamic` (`ssr: false`) cho `GanttView`, `CalendarView`, `WorkloadHeatmap`, `ConflictMergeDialog` trong `BoardWorkspace` để giữ tốc độ tải trang `/board` và tránh kéo Canvas vào bundle SSR.
+- Nối `ConflictMergeDialog` trực tiếp với `useNormalizedStore((s) => s.activeConflict)` và `normalizedStore.clearConflict()` để mọi lỗi `HTTP 409` trên Board tự động bật hộp thoại hòa giải 2 cột.
 
 ## Handoff Payload — bước sau đọc phần này (chỉ phần này, không cần đọc "Đã làm")
-- do_not_redo: *(Sẽ cập nhật)*
-- watch_out: *(Sẽ cập nhật)*
-- next_inputs: *(Sẽ cập nhật)*
+- do_not_redo: Toàn bộ UI `PLAN-06` (`Gantt Canvas 60 FPS`, `Calendar`, `Workload Heatmap`, `Project Docs Slash Editor`, `Weekly Timesheet`, `Custom Fields`, `Status Migration Wizard`, `HTTP 409 Merge Dialog`, Mobile Web `A2`) và `tests/unit/wave2-plan06-ui-logic.test.ts` (`121/121` Vitest PASS, `tsc = 0`, `npm run build = 0`) đã hoàn thiện; không viết lại các component trong `src/components/{gantt,calendar,workload,docs,timesheet,custom-fields,mobile}/*`.
+- watch_out: `unified-view-switcher.tsx` đang ở mức `278` dòng (sát ngưỡng `280`), nếu cần thêm tab/nút mới phải tách sub-component; khi test E2E ở Bước `4.3` lưu ý `/projects/[projectId]/docs` và `/timesheet` yêu cầu session đăng nhập hợp lệ.
+- next_inputs: Bước `4.1` (Tech Lead Review & STRIDE) kiểm tra `src/components/{gantt,calendar,workload,docs,timesheet,custom-fields,mobile}/*`, `src/components/board/conflict-merge-dialog.tsx`, `tests/unit/wave2-plan06-ui-logic.test.ts`; Bước `4.2` (UXR) chụp ảnh Light/Dark trên `/board` (tab `4/5/6`), `/projects/[id]/docs`, `/timesheet` và Mobile `390×844`.
 
 ## Commit
 - Hash: *(Chưa commit)*

@@ -3,19 +3,22 @@
 import * as React from "react";
 import {
   Bookmark,
+  CalendarDays,
   Columns3,
   FileSpreadsheet,
+  GanttChart,
   GitBranch,
   Layers,
   Plus,
   TableProperties,
   Trash2,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNormalizedStore } from "@/lib/store/normalized-store";
 import type { BoardFilterState } from "@/components/board/view/board-filters";
 
-export type ProjectViewMode = "kanban" | "grid" | "wbs";
+export type ProjectViewMode = "kanban" | "grid" | "wbs" | "gantt" | "calendar" | "workload";
 export type SwimlaneGroupBy = "NONE" | "EPIC" | "ASSIGNEE" | "PRIORITY";
 
 export interface SavedViewPreset {
@@ -31,6 +34,9 @@ const VIEW_TABS: Array<{ id: ProjectViewMode; label: string; shortcut: string; i
   { id: "kanban", label: "Kanban+", shortcut: "1", icon: Columns3 },
   { id: "grid", label: "List Grid", shortcut: "2", icon: TableProperties },
   { id: "wbs", label: "WBS Tree", shortcut: "3", icon: GitBranch },
+  { id: "gantt", label: "Gantt", shortcut: "4", icon: GanttChart },
+  { id: "calendar", label: "Lịch", shortcut: "5", icon: CalendarDays },
+  { id: "workload", label: "Tải nhân sự", shortcut: "6", icon: Users },
 ];
 
 const SWIMLANE_OPTIONS: Array<{ id: SwimlaneGroupBy; label: string }> = [
@@ -94,6 +100,9 @@ export function UnifiedViewSwitcher({
       if (e.key === "1") { e.preventDefault(); handleSelectView("kanban"); }
       else if (e.key === "2") { e.preventDefault(); handleSelectView("grid"); }
       else if (e.key === "3") { e.preventDefault(); handleSelectView("wbs"); }
+      else if (e.key === "4") { e.preventDefault(); handleSelectView("gantt"); }
+      else if (e.key === "5") { e.preventDefault(); handleSelectView("calendar"); }
+      else if (e.key === "6") { e.preventDefault(); handleSelectView("workload"); }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
