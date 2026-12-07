@@ -72,8 +72,17 @@ function getPrismaClient() {
     systemSetting?: unknown;
     taskDependency?: unknown;
     syncTombstone?: unknown;
+    aiDocumentChunk?: unknown;
+    securityAuditLog?: unknown;
   } | undefined;
-  if (globalForPrisma.prisma && cached?.systemSetting && cached?.taskDependency && cached?.syncTombstone) {
+  if (
+    globalForPrisma.prisma &&
+    cached?.systemSetting &&
+    cached?.taskDependency &&
+    cached?.syncTombstone &&
+    cached?.aiDocumentChunk &&
+    cached?.securityAuditLog
+  ) {
     return globalForPrisma.prisma;
   }
   const client = createClient();

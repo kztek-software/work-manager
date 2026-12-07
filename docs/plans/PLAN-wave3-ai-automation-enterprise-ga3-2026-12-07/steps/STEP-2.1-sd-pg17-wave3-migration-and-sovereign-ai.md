@@ -2,8 +2,8 @@
 step: 2.1
 plan: ../PLAN-MASTER.md
 agent: senior-developer
-status: todo
-completed_at: null
+status: done
+completed_at: 2026-12-07 23:59
 deps: [1.1]
 ---
 
@@ -39,29 +39,50 @@ deps: [1.1]
    - Viết unit test `Vitest` kiểm chứng `Sovereign Egress Guard (0-byte)`, `Hybrid RAG` tiền lọc `EC-05`, `CircuitBreaker 8s` (`EC-08`), `Zod Output Validator`, `AI Deflection/Triage` (`≥ 85%`) và khai báo fragment OpenAPI riêng của `PLAN-09` theo File Ownership Matrix.
 
 ## Definition of Done
-- [ ] Migration PG17 hợp nhất Wave 3 áp sạch lên `WorkingManager`, `npx prisma generate` thành công 1 lần duy nhất, tồn tại đủ `migration.sql` + `down.sql` đối xứng `1:1`.
-- [ ] `src/app/globals.css` đạt **`0` `!important`** (`QAL-NOTE-G2-01` đã đóng).
-- [ ] Toàn bộ engine & API `PLAN-09` hoạt động ổn định, tuân thủ `withApiAuth`, `BR-11` (`0-byte Egress`), `EC-05` (`0%` rò rỉ RAG), `EC-08` (`CircuitBreaker 8s`), `BR-16` (`0%` lộ nội bộ).
-- [ ] `npx tsc --noEmit = 0`, `npx vitest run` PASS 100%, `npm run build = 0`.
-- [ ] Cập nhật `STEP-2.1` (kèm Handoff Payload 3 khóa cho `2.2 ∥ 2.3`) + `PLAN-MASTER.md` + `git commit` (KHÔNG `git add -A`, KHÔNG `git push`).
+- [x] Migration PG17 hợp nhất Wave 3 áp sạch lên `WorkingManager` (`48` bảng, Trigger `kz_prevent_audit_log_mutation` chặn `DELETE/UPDATE` `42501`), `npx prisma generate` thành công 1 lần duy nhất (`Prisma 7.9.1`), tồn tại đủ `migration.sql` + `down.sql` đối xứng `1:1`.
+- [x] `src/app/globals.css` đạt **`0` `!important`** (`QAL-NOTE-G2-01` đã đóng).
+- [x] Toàn bộ engine & API `PLAN-09` hoạt động ổn định (`9` routes `/api/ai/*` bọc `withApiAuth` + `1` route công khai `/api/portal/ai-deflect` rate-limit `15/phút/IP`), tuân thủ `BR-11` (`0-byte Egress`), `EC-05` (`0%` rò rỉ RAG), `EC-08` (`CircuitBreaker 8s`), `BR-16` (`0%` lộ nội bộ).
+- [x] `npx tsc --noEmit = 0`, `npx vitest run tests/unit/wave3-sovereign-ai.test.ts` (`17/17 PASS`), `npm run build = 0`.
+- [x] Cập nhật `STEP-2.1` (kèm Handoff Payload 3 khóa cho `2.2 ∥ 2.3`) + `PLAN-MASTER.md` + `git commit` (KHÔNG `git add -A`, KHÔNG `git push`).
 
 ## Đã làm
-*(Chưa thực hiện)*
+1. **Migration PG17 Hợp Nhất Wave 3 & `npx prisma generate` (1 lần duy nhất):**
+   - Cập nhật `prisma/schema.prisma` thêm `11` bảng Wave 3 (`AiDocumentChunk`, `AutomationRule`, `AutomationExecutionLog`, `CompanyOkr`, `OkrKeyResult`, `OkrProjectLink`, `UserTwoFactor`, `SsoProviderConfig`, `SecurityAuditLog`, `CalendarSyncConnection`, `DeviceRemoteWipeToken`) + `5` cột mở rộng nullable (`Project.{budgetHours,costRate,targetEndDate,healthOverride}`, `User.hourlyCostRate`).
+   - Tạo `prisma/migrations/20261207_wave3_ai_automation_enterprise_ga3/{migration,down}.sql` đối xứng `1:1`, áp trực tiếp lên PG17 `WorkingManager` (`48` bảng, Trigger `trg_security_audit_no_update_delete` & `trg_security_audit_no_truncate` chặn `DELETE/UPDATE` với SQLSTATE `42501`), cập nhật `src/lib/pg17-bootstrap.ts` & `src/lib/prisma.ts`, và chạy `npx prisma generate` 1 lần duy nhất.
+2. **Dọn `QAL-NOTE-G2-01` (`src/app/globals.css:734`):**
+   - Xóa `!important` tại dòng `734` → toàn bộ `src/app/globals.css` đạt **`0` `!important`**.
+3. **Dựng `FieldPolicyGuard` dùng chung & Toàn bộ Backend `PLAN-09` (`Sovereign AI Copilot`):**
+   - `src/lib/security/field-policy-guard.ts`: `canViewFinancialFields`, `maskPhone` (`0904***889`), `maskTaskForRole`, `sanitizePortfolioItem`, `buildAiWhereClause(user, opts)`.
+   - `src/contracts/wave3-plan09-ai.ts` (+ alias `wave3-plan09.ts`): Hợp đồng Zod v4 đầy đủ cho `PLAN-09`.
+   - `src/lib/ai/egress-guard.ts`: `Sovereign Egress Guard` chặn cứng 100% URL ngoài LAN/RFC1918/localhost ở chế độ `LOCAL_ONLY` (`0-byte` Internet egress `BR-11`).
+   - `src/lib/ai/circuit-breaker.ts`: `AiCircuitBreaker` (`8s` timeout, `3` lỗi liên tiếp mở mạch `OPEN` `30s`, hạ cấp êm dịu `LocalHeuristicAdapter` `EC-08`).
+   - `src/lib/ai/providers.ts` & `src/lib/ai.ts`: `IAIProviderAdapter` (`OllamaVllmLocalAdapter`, `CloudLlmAdapter`, `LocalHeuristicAdapter`), `SovereignAiService` + `Zod Output Validator`, định tuyến `suggestTask()` tương thích ngược.
+   - `src/lib/ai/hybrid-rag.ts`: Tiền lọc SQL RBAC bắt buộc `FieldPolicyGuard.buildAiWhereClause(user)` (`EC-05`) + Reciprocal Rank Fusion (`tsvector` + cosine similarity).
+   - `src/lib/ai/skills.ts`: `decomposeWbs` (`previewOnly: true` `BR-12`), `summarizeComments`, `calculateSprintRiskMetrics`, `compileNlFilter` (`Ctrl+K` tiếng Việt `≥ 85%`), `voiceToTask` (`Faster-Whisper` LAN), `scorePublicDeflectionArticles` (`0%` lộ `isInternalOnly` `BR-16`), `detectDuplicateTicketsAndTriage` (`≥ 85%`).
+   - `10` API routes: `src/app/api/ai/{status,wbs-decompose,summarize-comments,sprint-risk,nl-filter,voice-to-task,triage-ticket,rag/query,rag/reindex}/route.ts` (bọc `withApiAuth`) + `src/app/api/portal/ai-deflect/route.ts` (public rate-limit `15/phút/IP`, khóa cứng `isPublished = true`).
+4. **Kiểm chứng thực tế (`/verify-pr`):**
+   - `npx tsc --noEmit`: **Exit 0**.
+   - `npx vitest run tests/unit/wave3-sovereign-ai.test.ts`: **17/17 PASS** (bao gồm kiểm chứng trực tiếp PG17 Trigger chặn `DELETE/UPDATE` trên `SecurityAuditLog` mã `42501`).
+   - `npm run build`: **Exit 0** (`65/65` static pages, 10 routes Wave 3 đăng ký sạch).
 
 ## Artifact
-- `prisma/schema.prisma`
-- `prisma/migrations/20261207_wave3_ai_automation_enterprise_ga3/migration.sql` & `down.sql`
+- `prisma/schema.prisma`, `prisma/migrations/20261207_wave3_ai_automation_enterprise_ga3/{migration,down}.sql`, `src/lib/pg17-bootstrap.ts`, `src/lib/prisma.ts`
 - `src/app/globals.css` (`0` `!important`)
-- `src/lib/ai/*` & `src/app/api/ai/*`, `src/app/api/portal/ai-deflection/route.ts`
+- `src/lib/security/field-policy-guard.ts`
+- `src/contracts/wave3-plan09-ai.ts`, `src/contracts/wave3-plan09.ts`
+- `src/lib/ai.ts`, `src/lib/ai/{egress-guard,circuit-breaker,providers,hybrid-rag,skills}.ts`
+- `src/app/api/ai/{status,wbs-decompose,summarize-comments,sprint-risk,nl-filter,voice-to-task,triage-ticket,rag/query,rag/reindex}/route.ts`
+- `src/app/api/portal/ai-deflect/route.ts`
 - `tests/unit/wave3-sovereign-ai.test.ts`
 
 ## Quyết định quan trọng
-*(Chờ ghi nhận khi thực thi)*
+- Chốt `src/lib/security/field-policy-guard.ts` làm nguồn sự thật duy nhất cho cả `Hybrid RAG` (`PLAN-09`) và `Portfolio/Task Masking` (`PLAN-11`), đảm bảo cặp `2.2 ∥ 2.3` không phải viết lại hay sửa chồng chéo.
+- Giữ nguyên chưa sửa `src/contracts/openapi-generator.ts`, `src/middleware.ts`, và `tests/unit/api-auth-coverage.test.ts` theo File Ownership Matrix §5 TDD để Bước `4.1` hợp nhất 1 lần sau khi `2.2 ∥ 2.3` hoàn tất.
 
 ## Handoff Payload — bước sau đọc phần này (chỉ phần này, không cần đọc "Đã làm")
-- do_not_redo: *(Điền sau khi hoàn tất Bước 2.1)*
-- watch_out: *(Điền sau khi hoàn tất Bước 2.1)*
-- next_inputs: *(Điền sau khi hoàn tất Bước 2.1)*
+- do_not_redo: Đã áp xong Migration PG17 hợp nhất Wave 3 (`48` bảng + Trigger `kz_prevent_audit_log_mutation` chặn `DELETE/UPDATE/TRUNCATE` trên `SecurityAuditLog` + `down.sql` `1:1`), đã chạy `npx prisma generate` (`Prisma 7.9.1`), đã dọn `0` `!important` tại `globals.css:734`, đã dựng xong `FieldPolicyGuard` (`src/lib/security/field-policy-guard.ts`) và toàn bộ Backend `PLAN-09` (`17/17` Vitest PASS, `tsc = 0`, `npm run build = 0`).
+- watch_out: Cặp song song **`2.2 ∥ 2.3`** TUYỆT ĐỐI KHÔNG sửa `prisma/schema.prisma`, KHÔNG chạy `npx prisma generate`, KHÔNG sửa `src/contracts/openapi-generator.ts` hay `tests/unit/api-auth-coverage.test.ts`. Bước `2.2` tái sử dụng trực tiếp `FieldPolicyGuard` (`sanitizePortfolioItem`, `maskTaskForRole`, `maskPhone`, `canViewFinancialFields`) từ `src/lib/security/field-policy-guard.ts` và không đụng `src/lib/automation/**`, `desktop/`, `windows-tools/`. Bước `2.3` không đụng `src/lib/security/**`, `src/lib/portfolio*`.
+- next_inputs: Bước `2.2` đọc `TDD-wave3-ai-automation-enterprise-ga3-2026-12-07.md` (§3, §5) + `steps/STEP-2.2-sd-portfolio-okrs-2fa-sso-auditlog.md`; Bước `2.3` đọc `TDD-wave3-ai-automation-enterprise-ga3-2026-12-07.md` (§4, §5) + `steps/STEP-2.3-sd-automation-engine-and-desktop-os-tools.md`.
 
 ## Commit
 - Hash: *(Chưa commit)*

@@ -30,6 +30,7 @@ model User {
   discordUserId   String?   @unique
   discordUsername String? // username Discord hiển thị, có được từ OAuth identify — chỉ để hiển thị UI
   discordLinkedAt DateTime?
+  hourlyCostRate  Float?
   createdAt       DateTime @default(now())
 
   team                   Team?              @relation("TeamMembers", fields: [teamId], references: [id], onDelete: SetNull, onUpdate: NoAction)
@@ -59,6 +60,13 @@ model User {
   assignedRecurringRules RecurringRule[]             @relation("RecurringRuleAssignee")
   uploadSessions         UploadSession[]
   publicKbArticles       PublicKbArticle[]
+  createdAutomationRules AutomationRule[]          @relation("AutomationRuleCreator")
+  ownedOkrs              CompanyOkr[]              @relation("OkrOwner")
+  twoFactor              UserTwoFactor?
+  securityAuditLogs      SecurityAuditLog[]        @relation("AuditLogActor")
+  calendarSyncs          CalendarSyncConnection[]
+  remoteWipeTokens       DeviceRemoteWipeToken[]   @relation("RemoteWipeUser")
+  issuedRemoteWipeTokens DeviceRemoteWipeToken[]   @relation("RemoteWipeIssuer")
 }
 
 // Tùy chọn kênh nhận thông báo CỦA RIÊNG TỪNG USER — lớp lọc thứ 2 sau công tắc tổng ở SystemSetting.
@@ -148,6 +156,10 @@ model Project {
   status             String   @default("PLANNING") // PLANNING | IN_PROGRESS | ON_HOLD | COMPLETED | CANCELLED
   ownerId            String
   workflowTemplateId String?
+  budgetHours        Float?
+  costRate           Float?
+  targetEndDate      DateTime?
+  healthOverride     String?  @db.VarChar(16)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @default(now()) @updatedAt
 
@@ -170,6 +182,10 @@ model Project {
   workflowTemplates      WorkflowTemplate[]      @relation("ProjectWorkflowTemplates")
   workingCalendars       WorkingCalendar[]
   uploadSessions         UploadSession[]
+  aiDocumentChunks       AiDocumentChunk[]
+  automationRules        AutomationRule[]
+  automationExecLogs     AutomationExecutionLog[]
+  okrLinks               OkrProjectLink[]
 }
 
 model ProjectMember {
@@ -891,5 +907,214 @@ model PublicKbArticle {
   author User? @relation(fields: [authorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
 
   @@index([category, isPublished])
+}
+
+// ============================================================================
+// WAVE 3 MODELS (PLAN-09 Sovereign AI, PLAN-10 Automation, PLAN-11 Enterprise)
+// ============================================================================
+
+model AiDocumentChunk {
+  id              String                    @id @default(cuid())
+  projectId       String?
+  sourceType      String                    @db.VarChar(32) // TASK | PROJECT_DOC | PUBLIC_KB | TICKET
+  sourceId        String
+  chunkIndex      Int                       @default(0)
+  title           String
+  content         String                    @db.Text
+  visibilityScope String                    @default("PROJECT") @db.VarChar(24) // PROJECT | PUBLIC_KB | ORG
+  isInternalOnly  Boolean                   @default(false)
+  embeddingJson   Json?
+  embeddingModel  String                    @default("bge-m3-local") @db.VarChar(64)
+  chunkHash       String                    @db.VarChar(64)
+  searchVector    Unsupported("tsvector")?
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([sourceType, sourceId, chunkIndex], map: "uq_ai_chunk_source_idx")
+  @@index([visibilityScope, projectId, isInternalOnly], map: "idx_ai_chunk_rbac_scope")
+}
+
+model AutomationRule {
+  id                String    @id @default(cuid())
+  projectId         String?
+  name              String    @db.VarChar(160)
+  description       String?   @db.Text
+  templateKey       String?   @db.VarChar(64)
+  triggerType       String    @db.VarChar(48)
+  triggerConfigJson Json      @default("{}")
+  conditionsJson    Json      @default("[]")
+  actionsJson       Json      @default("[]")
+  isActive          Boolean   @default(true)
+  maxHops           Int       @default(3)
+  executionCount    Int       @default(0)
+  lastExecutedAt    DateTime?
+  createdById       String
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  project       Project?                 @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  createdBy     User                     @relation("AutomationRuleCreator", fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  executionLogs AutomationExecutionLog[]
+
+  @@index([projectId, triggerType, isActive], map: "idx_automation_rule_active")
+}
+
+model AutomationExecutionLog {
+  id           String   @id @default(cuid())
+  ruleId       String
+  projectId    String?
+  triggerEvent String   @db.VarChar(48)
+  entityType   String   @db.VarChar(32)
+  entityId     String
+  hopCount     Int      @default(0)
+  status       String   @db.VarChar(24) // SUCCESS | SKIPPED | LOOP_ABORTED | FAILED
+  actionsRun   Json     @default("[]")
+  errorMessage String?  @db.Text
+  durationMs   Int      @default(0)
+  executedAt   DateTime @default(now())
+
+  rule    AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  project Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([ruleId, executedAt(sort: Desc)], map: "idx_automation_exec_rule_time")
+}
+
+model CompanyOkr {
+  id              String   @id @default(cuid())
+  title           String   @db.VarChar(200)
+  description     String?  @db.Text
+  quarter         String   @db.VarChar(8) // Q1 | Q2 | Q3 | Q4
+  year            Int
+  ownerId         String
+  progressPercent Float    @default(0)
+  status          String   @default("ON_TRACK") @db.VarChar(24) // ON_TRACK | AT_RISK | BEHIND | COMPLETED
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  owner      User           @relation("OkrOwner", fields: [ownerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  keyResults OkrKeyResult[]
+
+  @@index([year, quarter], map: "idx_company_okr_period")
+}
+
+model OkrKeyResult {
+  id           String   @id @default(cuid())
+  okrId        String
+  title        String   @db.VarChar(200)
+  metricType   String   @default("PERCENT") @db.VarChar(24) // PERCENT | NUMBER | CURRENCY | PROJECT_ROLLUP
+  startValue   Float    @default(0)
+  targetValue  Float    @default(100)
+  currentValue Float    @default(0)
+  unit         String   @default("%") @db.VarChar(24)
+  weight       Float    @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  okr          CompanyOkr       @relation(fields: [okrId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  projectLinks OkrProjectLink[]
+
+  @@index([okrId], map: "idx_okr_kr_okr")
+}
+
+model OkrProjectLink {
+  id          String   @id @default(cuid())
+  keyResultId String
+  projectId   String
+  weight      Float    @default(1)
+  createdAt   DateTime @default(now())
+
+  keyResult OkrKeyResult @relation(fields: [keyResultId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  project   Project      @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([keyResultId, projectId], map: "uq_okr_project_link")
+  @@index([projectId], map: "idx_okr_link_project")
+}
+
+model UserTwoFactor {
+  id                  String    @id @default(cuid())
+  userId              String    @unique
+  secretEncrypted     String    @db.Text
+  backupCodesHashJson Json      @default("[]")
+  isEnabled           Boolean   @default(false)
+  verifiedAt          DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model SsoProviderConfig {
+  id                    String   @id @default(cuid())
+  providerType          String   @db.VarChar(16) // OIDC | SAML | LDAP
+  name                  String   @db.VarChar(120)
+  slug                  String   @unique @db.VarChar(64)
+  issuerUrl             String   @db.Text
+  clientId              String?
+  clientSecretEncrypted String?  @db.Text
+  metadataJson          Json     @default("{}")
+  defaultRole           String   @default("MEMBER") @db.VarChar(24)
+  isEnabled             Boolean  @default(false)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model SecurityAuditLog {
+  id           String   @id @default(cuid())
+  sequenceNo   BigInt   @unique @default(autoincrement())
+  actorId      String?
+  actorEmail   String?  @db.VarChar(200)
+  actorRole    String?  @db.VarChar(32)
+  action       String   @db.VarChar(80)
+  resourceType String   @db.VarChar(48)
+  resourceId   String?
+  ipAddress    String?  @db.VarChar(64)
+  userAgent    String?  @db.VarChar(256)
+  payloadJson  Json     @default("{}")
+  prevHash     String   @db.VarChar(64)
+  entryHash    String   @unique @db.VarChar(64)
+  createdAt    DateTime @default(now())
+
+  actor User? @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([action, createdAt(sort: Desc)], map: "idx_security_audit_action_time")
+  @@index([actorId, createdAt(sort: Desc)], map: "idx_security_audit_actor_time")
+}
+
+model CalendarSyncConnection {
+  id                    String    @id @default(cuid())
+  userId                String
+  provider              String    @db.VarChar(24) // GOOGLE | OUTLOOK | ICAL
+  accountEmail          String?   @db.VarChar(200)
+  accessTokenEncrypted  String?   @db.Text
+  refreshTokenEncrypted String?   @db.Text
+  icalFeedTokenHash     String?   @unique @db.VarChar(64)
+  syncDirection         String    @default("TWO_WAY") @db.VarChar(16)
+  isEnabled             Boolean   @default(true)
+  lastSyncedAt          DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, provider], map: "uq_calendar_user_provider")
+}
+
+model DeviceRemoteWipeToken {
+  id         String    @id @default(cuid())
+  userId     String
+  deviceId   String    @db.VarChar(128)
+  platform   String    @db.VarChar(24) // ANDROID | IOS | WINDOWS
+  reason     String    @db.Text
+  status     String    @default("PENDING") @db.VarChar(24) // PENDING | EXECUTED | EXPIRED
+  issuedById String
+  issuedAt   DateTime  @default(now())
+  executedAt DateTime?
+
+  user     User @relation("RemoteWipeUser", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  issuedBy User @relation("RemoteWipeIssuer", fields: [issuedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([userId, status], map: "idx_remote_wipe_user_status")
 }
 

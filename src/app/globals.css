@@ -731,7 +731,7 @@
     overflow: hidden;
   }
   body .p-dropdown-panel .p-dropdown-items-wrapper {
-    max-height: 280px !important;
+    max-height: 280px;
   }
   body .p-dropdown-panel .p-dropdown-header,
   body .p-multiselect-panel .p-multiselect-header {

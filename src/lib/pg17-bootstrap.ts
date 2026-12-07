@@ -171,6 +171,43 @@ BEGIN
         (pg_catalog.lower(public.kz_immutable_unaccent(COALESCE("title", '')))) public.gin_trgm_ops
       );
   END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_name = 'AiDocumentChunk'
+  ) THEN
+    CREATE INDEX IF NOT EXISTS "idx_ai_chunk_search_gin"
+      ON "AiDocumentChunk" USING GIN ("searchVector");
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE table_schema = 'public' AND table_name = 'SecurityAuditLog'
+  ) THEN
+    CREATE OR REPLACE FUNCTION public.kz_prevent_audit_log_mutation()
+    RETURNS TRIGGER AS $fn$
+    BEGIN
+      RAISE EXCEPTION 'SecurityAuditLog is append-only and immutable (operation % blocked)', TG_OP
+        USING ERRCODE = '42501';
+    END;
+    $fn$ LANGUAGE plpgsql;
+
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_trigger WHERE tgname = 'trg_security_audit_no_update_delete'
+    ) THEN
+      CREATE TRIGGER "trg_security_audit_no_update_delete"
+        BEFORE UPDATE OR DELETE ON "SecurityAuditLog"
+        FOR EACH ROW EXECUTE FUNCTION public.kz_prevent_audit_log_mutation();
+    END IF;
+
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_trigger WHERE tgname = 'trg_security_audit_no_truncate'
+    ) THEN
+      CREATE TRIGGER "trg_security_audit_no_truncate"
+        BEFORE TRUNCATE ON "SecurityAuditLog"
+        FOR EACH STATEMENT EXECUTE FUNCTION public.kz_prevent_audit_log_mutation();
+    END IF;
+  END IF;
 END $$;
 `;
 
