@@ -1180,8 +1180,8 @@ export function AppShell({
         header="Khởi Tạo Dự Án Mới"
         visible={createProjectOpen}
         onHide={() => setCreateProjectOpen(false)}
-        className="w-full max-w-5xl border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden"
-        contentClassName="p-4 sm:p-5 max-h-[82vh] overflow-y-auto"
+        className="w-full max-w-6xl border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden"
+        contentClassName="p-3.5 sm:p-4 max-h-[88vh] overflow-y-auto"
       >
         <form
           onSubmit={handleCreateProject}
@@ -1191,25 +1191,25 @@ export function AppShell({
               handleCreateProject(e);
             }
           }}
-          className="space-y-4"
+          className="space-y-3"
         >
           {createProjectError && (
-            <div className="rounded-xl bg-accent-subtle border border-accent/30 p-2.5 text-xs text-accent font-medium">
+            <div className="rounded-xl bg-accent-subtle border border-accent/30 p-2 text-xs text-accent font-medium">
               {createProjectError}
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Cột trái: Thông tin dự án + Ô chat/trao đổi + Phòng ban & nhân sự */}
-            <div className="lg:col-span-7 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            {/* Cột trái: Thông tin dự án + Trạng thái + Mô tả + Ô chat */}
+            <div className="lg:col-span-6 space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">Tên dự án *</Label>
                   <Input
-                    placeholder="VD: Hệ Thống Bãi Xe Thông Minh KZ-2026"
+                    placeholder="VD: Hệ Thống Bãi Xe Thông Minh"
                     value={newProjectName}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    className="text-xs h-9 bg-surface-2"
+                    className="text-xs h-8.5 bg-surface-2"
                     required
                     minLength={2}
                   />
@@ -1217,14 +1217,14 @@ export function AppShell({
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs font-semibold">Mã dự án (Key in hoa) *</Label>
+                    <Label className="text-xs font-semibold">Mã dự án *</Label>
                     <span className="text-[10px] font-mono text-muted">VD: KZ, PARK_2026</span>
                   </div>
                   <Input
                     placeholder="VD: KZ_PARKING_2026"
                     value={newProjectKey}
                     onChange={(e) => setNewProjectKey(e.target.value.toUpperCase())}
-                    className="text-xs h-9 bg-surface-2 font-mono uppercase"
+                    className="text-xs h-8.5 bg-surface-2 font-mono uppercase"
                     required
                     minLength={2}
                   />
@@ -1234,19 +1234,20 @@ export function AppShell({
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs font-semibold">Phân hệ (Tùy chọn)</Label>
-                  <span className="text-[10px] text-muted">VD: Bãi xe thông minh, AI Camera, ERP, Mobile...</span>
+                  <span className="text-[10px] text-muted">Gợi ý phân hệ đang có khi nhập</span>
                 </div>
                 <SubsystemInput
-                  placeholder="Nhập hoặc chọn phân hệ để gom nhóm & lọc dự án (có thể bỏ trống)"
+                  placeholder="Nhập hoặc chọn phân hệ (có thể bỏ trống)"
                   value={newProjectSubsystem}
                   onChange={setNewProjectSubsystem}
+                  className="text-xs h-8.5 bg-surface-2"
                 />
               </div>
 
               {/* Trạng thái dự án ban đầu */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Trạng thái khởi tạo dự án</Label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Trạng thái khởi tạo</Label>
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
                   {PROJECT_STATUSES.map((st) => {
                     const isSelected = newProjectStatus === st.id;
                     return (
@@ -1255,9 +1256,9 @@ export function AppShell({
                         type="button"
                         onClick={() => setNewProjectStatus(st.id)}
                         className={cn(
-                          "flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all cursor-pointer font-bold",
+                          "flex items-center justify-center px-2 py-1.5 rounded-lg border text-center transition-all cursor-pointer font-bold",
                           isSelected
-                            ? "border-2 shadow-sm scale-[1.02]"
+                            ? "border-2 shadow-xs"
                             : "border-line bg-surface-2/60 hover:bg-surface-2 opacity-80 hover:opacity-100"
                         )}
                         style={{
@@ -1265,7 +1266,7 @@ export function AppShell({
                           backgroundColor: isSelected ? `${st.color}18` : undefined,
                         }}
                       >
-                        <span className="text-xs font-bold" style={{ color: isSelected ? st.color : "inherit" }}>
+                        <span className="text-[11px] font-bold whitespace-nowrap" style={{ color: isSelected ? st.color : "inherit" }}>
                           {st.label}
                         </span>
                       </button>
@@ -1280,7 +1281,7 @@ export function AppShell({
                   placeholder="Mô tả phạm vi, kế hoạch triển khai của dự án..."
                   value={newProjectDesc}
                   onChange={setNewProjectDesc}
-                  minHeight="110px"
+                  minHeight="84px"
                 />
               </div>
 
@@ -1291,14 +1292,24 @@ export function AppShell({
                   value={newProjectChatNote}
                   onChange={(e) => setNewProjectChatNote(e.target.value)}
                   rows={2}
-                  className="text-xs bg-surface-2"
+                  className="text-xs bg-surface-2 min-h-[52px]"
+                />
+              </div>
+            </div>
+
+            {/* Cột phải: Import tài liệu + Chọn Phòng ban & Nhân sự */}
+            <div className="lg:col-span-6 space-y-3">
+              <div className="rounded-xl border border-line bg-surface-2/40 p-3">
+                <FileUploadZone
+                  files={newProjectAttachments}
+                  onChange={setNewProjectAttachments}
+                  label="Import tài liệu, hình ảnh & video dự án"
+                  helperText="Hỗ trợ ảnh, video, PDF, Word, Excel, Zip... (tối đa 50MB/tệp)"
+                  maxFiles={10}
                 />
               </div>
 
-              {/* ========================================================================= */}
-              {/* CHỌN TEAM / PHÒNG BAN THAM GIA -> TỰ ĐỘNG CHỌN THÀNH VIÊN                 */}
-              {/* ========================================================================= */}
-              <div className="space-y-2.5 rounded-xl border border-line bg-surface-2/40 p-3.5">
+              <div className="space-y-2 rounded-xl border border-line bg-surface-2/40 p-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Building2 className="h-4 w-4 text-accent" />
@@ -1316,7 +1327,7 @@ export function AppShell({
                 <Loader2 className="h-4 w-4 animate-spin mr-2" /> Đang tải danh sách phòng ban...
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-36 overflow-y-auto pr-0.5">
                 {availableTeams.map((team) => {
                   const isChecked = selectedTeamIds.includes(team.id);
                   return (
@@ -1325,35 +1336,35 @@ export function AppShell({
                       key={team.id}
                       onClick={() => toggleTeam(team.id)}
                       className={cn(
-                        "flex items-center justify-between p-2.5 rounded-xl border text-left transition-all cursor-pointer",
+                        "flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left transition-all cursor-pointer",
                         isChecked
-                          ? "bg-accent/15 border-accent shadow-sm"
+                          ? "bg-accent/15 border-accent shadow-xs"
                           : "bg-surface border-line hover:border-line-strong hover:bg-surface-2"
                       )}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <div
-                          className="h-3 w-3 rounded-full shrink-0"
+                          className="h-2.5 w-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: team.color }}
                         />
                         <div className="min-w-0">
-                          <div className="text-xs font-bold truncate text-foreground">
+                          <div className="text-[11px] font-bold truncate text-foreground">
                             {team.name}
                           </div>
                           <div className="text-[10px] text-muted">
-                            {team.members.length} thành viên ({team.code})
+                            {team.members.length} TV ({team.code})
                           </div>
                         </div>
                       </div>
                       <div
                         className={cn(
-                          "h-5 w-5 rounded-md border flex items-center justify-center shrink-0 transition-colors",
+                          "h-4 w-4 rounded border flex items-center justify-center shrink-0 transition-colors",
                           isChecked
                             ? "bg-accent border-accent text-white"
                             : "border-line bg-surface-2 text-transparent"
                         )}
                       >
-                        <Check className="h-3 w-3 stroke-[3]" />
+                        <Check className="h-2.5 w-2.5 stroke-[3]" />
                       </div>
                     </button>
                   );
@@ -1373,7 +1384,7 @@ export function AppShell({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto p-1 bg-surface rounded-xl border border-line">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-28 overflow-y-auto p-1 bg-surface rounded-lg border border-line">
                 {availableUsers.map((u) => {
                   const isChecked = selectedMemberIds.includes(u.id) || u.id === user.id;
                   const isCreator = u.id === user.id;
@@ -1423,20 +1434,9 @@ export function AppShell({
             </div>
           </div>
           </div>
-
-          {/* Cột phải: Import / Đính kèm tài liệu dự án */}
-          <div className="lg:col-span-5 space-y-2 rounded-xl border border-line bg-surface-2/40 p-3.5">
-            <FileUploadZone
-              files={newProjectAttachments}
-              onChange={setNewProjectAttachments}
-              label="Import tài liệu, hình ảnh & video dự án"
-              helperText="Hỗ trợ đính kèm tài liệu đặc tả, bản vẽ sơ đồ hoặc video demo (PNG, JPG, WebP, MP4, WebM, MOV, PDF, Word, Excel, Zip... Tối đa dưới 50MB/tệp)"
-              maxFiles={10}
-            />
-          </div>
         </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-line">
+          <div className="flex justify-end gap-2 pt-2.5 border-t border-line">
             <Button
               type="button"
               variant="outline"
