@@ -80,16 +80,16 @@ export function BoardToolbar({
               placeholder="Tìm task... (/)"
               value={filters.search}
               onChange={(e) => onChange("search", e.target.value)}
-              className="h-8 w-36 xl:w-44 pl-8 text-xs bg-surface border-line focus:border-accent rounded-xl"
+              className="h-8 w-32 xl:w-40 pl-8 text-xs bg-surface border-line focus:border-accent rounded-xl"
             />
           </div>
 
-          <Dropdown value={filters.sprintFilter} options={sprintOptions} onChange={(e) => onChange("sprintFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8 w-[120px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.assigneeFilter} options={assigneeOptions} onChange={(e) => onChange("assigneeFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8 w-[120px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.statusFilter} options={STATUS_OPTIONS} onChange={(e) => onChange("statusFilter", e.value)} className="p-inputtext-sm h-8 w-[104px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.priorityFilter} options={PRIORITY_OPTIONS} onChange={(e) => onChange("priorityFilter", e.value)} className="p-inputtext-sm h-8 w-[96px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.timeFilter} options={TIME_OPTIONS} onChange={(e) => onChange("timeFilter", e.value)} className="p-inputtext-sm h-8 w-[96px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.typeFilter} options={TYPE_OPTIONS} onChange={(e) => onChange("typeFilter", e.value)} className="p-inputtext-sm h-8 w-[96px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.sprintFilter} options={sprintOptions} onChange={(e) => onChange("sprintFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8 w-[112px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.assigneeFilter} options={assigneeOptions} onChange={(e) => onChange("assigneeFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8 w-[112px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.statusFilter} options={STATUS_OPTIONS} onChange={(e) => onChange("statusFilter", e.value)} className="p-inputtext-sm h-8 w-[98px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.priorityFilter} options={PRIORITY_OPTIONS} onChange={(e) => onChange("priorityFilter", e.value)} className="p-inputtext-sm h-8 w-[92px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.timeFilter} options={TIME_OPTIONS} onChange={(e) => onChange("timeFilter", e.value)} className="p-inputtext-sm h-8 w-[92px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.typeFilter} options={TYPE_OPTIONS} onChange={(e) => onChange("typeFilter", e.value)} className="p-inputtext-sm h-8 w-[92px] text-xs bg-surface border border-line rounded-xl" />
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
@@ -98,7 +98,7 @@ export function BoardToolbar({
             onClick={toggleCancelled}
             title="Xem / Ẩn công việc đã hủy (Alt+H)"
             className={cn(
-              "hidden sm:inline-flex h-8 px-2.5 rounded-xl border text-xs font-semibold items-center gap-1.5 shrink-0 transition-all cursor-pointer whitespace-nowrap",
+              "hidden sm:inline-flex h-8 px-2 rounded-xl border text-xs font-semibold items-center gap-1 shrink-0 transition-all cursor-pointer whitespace-nowrap",
               filters.statusFilter === "CANCELLED"
                 ? "bg-slate-600 text-white border-slate-600 shadow-sm"
                 : "bg-surface border-line text-muted hover:text-foreground hover:border-line-strong"
@@ -112,7 +112,6 @@ export function BoardToolbar({
           </button>
 
           <div className="flex items-center gap-1 shrink-0" title="Sắp xếp thứ tự công việc trong mỗi cột (Thủ công = kéo thả tự do)">
-            <Dropdown value={filters.sortBy} options={SORT_OPTIONS} onChange={(e) => onChange("sortBy", e.value)} className="p-inputtext-sm h-8 w-[124px] text-xs bg-surface border border-line rounded-xl" />
             {filters.sortBy !== "MANUAL" && (
               <button
                 type="button"
@@ -123,6 +122,7 @@ export function BoardToolbar({
                 <ArrowUpDown className="h-3.5 w-3.5" />
               </button>
             )}
+            <Dropdown appendTo={typeof document !== "undefined" ? document.body : undefined} value={filters.sortBy} options={SORT_OPTIONS} onChange={(e) => onChange("sortBy", e.value)} className="p-inputtext-sm h-8 w-[116px] text-xs bg-surface border border-line rounded-xl" />
           </div>
 
           {activeFilterCount > 0 && (

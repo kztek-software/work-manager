@@ -722,7 +722,11 @@
     border-radius: 0.75rem;
     box-shadow: var(--pr-shadow-panel);
     min-width: max-content;
+    max-width: calc(100vw - 16px);
     overflow: hidden;
+  }
+  body .p-dropdown-panel .p-dropdown-items-wrapper {
+    max-height: 280px !important;
   }
   body .p-dropdown-panel .p-dropdown-items .p-dropdown-item,
   body .p-multiselect-panel .p-multiselect-items .p-multiselect-item {
