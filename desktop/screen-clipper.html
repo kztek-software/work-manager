@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
+  <title>KZTEK Screen-Clipping Annotator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.88);
+      font-family: "Segoe UI", Inter, sans-serif;
+      color: #F8FAFC;
+    }
+    .toolbar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: #0F172A;
+      border: 1.5px solid #334155;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .tool-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1E293B;
+      color: #E2E8F0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tool-btn.active {
+      background: #D94814;
+      border-color: #FB923C;
+      color: #FFFFFF;
+    }
+    .tool-btn.primary {
+      background: #DC2626;
+      border-color: #F87171;
+      color: #FFFFFF;
+    }
+    .title-input {
+      height: 32px;
+      width: 240px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1E293B;
+      color: #FFFFFF;
+      font-size: 12px;
+      outline: none;
+    }
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 68px 24px 24px;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 100%;
+      border: 2px solid #D94814;
+      border-radius: 8px;
+      cursor: crosshair;
+      background: #020617;
+    }
+    kbd {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" class="tool-btn active" data-tool="rect">Khung đỏ</button>
+    <button type="button" class="tool-btn" data-tool="arrow">Mũi tên</button>
+    <button type="button" class="tool-btn" data-tool="blur">Làm mờ Blur</button>
+    <button type="button" class="tool-btn" data-tool="text">Chữ ghi chú</button>
+    <button type="button" class="tool-btn" id="undoBtn">Hoàn tác</button>
+    <input id="bugTitle" class="title-input" type="text" placeholder="Tiêu đề lỗi BUG (Ctrl+Enter tạo ngay)..." />
+    <button type="button" class="tool-btn primary" id="submitBtn">Tạo BUG <kbd>Ctrl+Enter</kbd></button>
+    <button type="button" class="tool-btn" id="cancelBtn">Hủy <kbd>Esc</kbd></button>
+  </div>
+
+  <div class="stage">
+    <canvas id="clipCanvas" width="1280" height="720"></canvas>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("clipCanvas");
+      const ctx = canvas.getContext("2d");
+      const titleInput = document.getElementById("bugTitle");
+      const toolButtons = document.querySelectorAll("[data-tool]");
+      let activeTool = "rect";
+      let isDrawing = false;
+      let startX = 0;
+      let startY = 0;
+      let snapshots = [];
+      let captureMeta = {};
+
+      function pushSnapshot() {
+        if (snapshots.length > 20) snapshots.shift();
+        snapshots.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      }
+
+      function applyBlurRegion(x, y, w, h) {
+        const rx = Math.max(0, Math.floor(Math.min(x, x + w)));
+        const ry = Math.max(0, Math.floor(Math.min(y, y + h)));
+        const rw = Math.min(canvas.width - rx, Math.abs(Math.floor(w)));
+        const rh = Math.min(canvas.height - ry, Math.abs(Math.floor(h)));
+        if (rw < 4 || rh < 4) return;
+        const blockSize = 10;
+        const imgData = ctx.getImageData(rx, ry, rw, rh);
+        const data = imgData.data;
+        for (let by = 0; by < rh; by += blockSize) {
+          for (let bx = 0; bx < rw; bx += blockSize) {
+            const idx = (by * rw + bx) * 4;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+            for (let py = by; py < Math.min(rh, by + blockSize); py++) {
+              for (let px = bx; px < Math.min(rw, bx + blockSize); px++) {
+                const pIdx = (py * rw + px) * 4;
+                data[pIdx] = r; data[pIdx + 1] = g; data[pIdx + 2] = b; data[pIdx + 3] = a;
+              }
+            }
+          }
+        }
+        ctx.putImageData(imgData, rx, ry);
+      }
+
+      function drawArrow(fromX, fromY, toX, toY) {
+        const headLen = 14;
+        const angle = Math.atan2(toY - fromY, toX - fromX);
+        ctx.strokeStyle = "#DC2626";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(fromX, fromY);
+        ctx.lineTo(toX, toY);
+        ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.moveTo(toX, toY);
+        ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.stroke();
+      }
+
+      function getCanvasPoint(evt) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((evt.clientX - rect.left) / rect.width) * canvas.width,
+          y: ((evt.clientY - rect.top) / rect.height) * canvas.height,
+        };
+      }
+
+      toolButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeTool = btn.getAttribute("data-tool") || "rect";
+          toolButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+        });
+      });
+
+      canvas.addEventListener("mousedown", function (e) {
+        const pt = getCanvasPoint(e);
+        if (activeTool === "text") {
+          pushSnapshot();
+          const note = titleInput.value.trim() || "Ghi chú lỗi";
+          ctx.fillStyle = "#DC2626";
+          ctx.font = "bold 18px Segoe UI, sans-serif";
+          ctx.fillText(note, pt.x, pt.y);
+          return;
+        }
+        pushSnapshot();
+        isDrawing = true;
+        startX = pt.x;
+        startY = pt.y;
+      });
+
+      canvas.addEventListener("mouseup", function (e) {
+        if (!isDrawing) return;
+        isDrawing = false;
+        const pt = getCanvasPoint(e);
+        if (activeTool === "rect") {
+          ctx.strokeStyle = "#DC2626";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(startX, startY, pt.x - startX, pt.y - startY);
+        } else if (activeTool === "arrow") {
+          drawArrow(startX, startY, pt.x, pt.y);
+        } else if (activeTool === "blur") {
+          applyBlurRegion(startX, startY, pt.x - startX, pt.y - startY);
+        }
+      });
+
+      document.getElementById("undoBtn").addEventListener("click", function () {
+        const prev = snapshots.pop();
+        if (prev) ctx.putImageData(prev, 0, 0);
+      });
+
+      function submitBug() {
+        const dataUrl = canvas.toDataURL("image/png");
+        if (window.kztekDesktop && window.kztekDesktop.submitScreenClip) {
+          window.kztekDesktop.submitScreenClip({
+            title: titleInput.value.trim() || "Báo lỗi chụp màn hình nhanh",
+            imageDataUrl: dataUrl,
+            metadata: captureMeta,
+          });
+        }
+      }
+
+      function cancelClip() {
+        if (window.kztekDesktop && window.kztekDesktop.hideScreenClipper) {
+          window.kztekDesktop.hideScreenClipper();
+        }
+      }
+
+      document.getElementById("submitBtn").addEventListener("click", submitBug);
+      document.getElementById("cancelBtn").addEventListener("click", cancelClip);
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          cancelClip();
+        } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          submitBug();
+        }
+      });
+
+      if (window.kztekDesktop && window.kztekDesktop.onScreenClipperSource) {
+        window.kztekDesktop.onScreenClipperSource(function (payload) {
+          if (!payload || typeof payload.imageDataUrl !== "string") return;
+          captureMeta = payload.metadata || {};
+          snapshots = [];
+          const img = new Image();
+          img.onload = function () {
+            canvas.width = img.width || 1280;
+            canvas.height = img.height || 720;
+            ctx.drawImage(img, 0, 0);
+            titleInput.focus();
+          };
+          img.src = payload.imageDataUrl;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser, SessionUser } from "./auth";
 import { hasPermission } from "./permissions-server";
+import {
+  buildAccountDeactivatedResponse,
+  checkRemoteWipeOrDeactivated,
+} from "./security/remote-wipe";
 
 export type RouteParamsContext<P extends Record<string, string> = Record<string, string>> = {
   params: Promise<P>;
@@ -36,6 +40,16 @@ export function withApiAuth<P extends Record<string, string> = Record<string, st
     // 1. Kiểm tra session, isActive và tokenVersion hợp lệ từ DB
     const user = await getSessionUser(req);
     if (!user) {
+      // EC-11: Nếu token hợp lệ thuộc tài khoản bị vô hiệu hóa hoặc có lệnh Remote Wipe PENDING → trả 403 ACCOUNT_DEACTIVATED
+      const wipeCheck = await checkRemoteWipeOrDeactivated(req);
+      if (wipeCheck.shouldWipe) {
+        const reason = wipeCheck.reason ?? "Tài khoản đã bị vô hiệu hóa hoặc thu hồi thiết bị";
+        if (options.onAuthErrorRedirect) {
+          return options.onAuthErrorRedirect(req, reason, 403);
+        }
+        return buildAccountDeactivatedResponse(reason);
+      }
+
       const msg = "Chưa đăng nhập hoặc phiên làm việc đã hết hạn";
       if (options.onAuthErrorRedirect) {
         return options.onAuthErrorRedirect(req, msg, 401);
@@ -46,16 +60,22 @@ export function withApiAuth<P extends Record<string, string> = Record<string, st
       );
     }
 
-    // 2. Kiểm tra trạng thái kích hoạt của tài khoản
+    // 2. Kiểm tra trạng thái kích hoạt của tài khoản & lệnh Remote Wipe thiết bị (EC-11)
     if (user.isActive === false) {
-      const msg = "Tài khoản của bạn đã bị khóa hoặc vô hiệu hóa";
+      const msg = "Tài khoản đã bị vô hiệu hóa hoặc thu hồi thiết bị";
       if (options.onAuthErrorRedirect) {
         return options.onAuthErrorRedirect(req, msg, 403);
       }
-      return NextResponse.json(
-        { error: msg, code: "ACCOUNT_INACTIVE" },
-        { status: 403 }
-      );
+      return buildAccountDeactivatedResponse(msg);
+    }
+
+    const activeWipeCheck = await checkRemoteWipeOrDeactivated(req, user.id);
+    if (activeWipeCheck.shouldWipe) {
+      const reason = activeWipeCheck.reason ?? "Thiết bị đã bị thu hồi từ xa";
+      if (options.onAuthErrorRedirect) {
+        return options.onAuthErrorRedirect(req, reason, 403);
+      }
+      return buildAccountDeactivatedResponse(reason);
     }
 
     // 3. Cưỡng chế đổi mật khẩu khởi tạo (mustChangePassword)

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
+  <title>KZTEK Quick-Capture</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 680px;
+      height: 180px;
+      overflow: hidden;
+      background: transparent;
+      font-family: "Segoe UI", Inter, sans-serif;
+    }
+    .shell {
+      width: 680px;
+      height: 180px;
+      border-radius: 14px;
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 1.5px solid #334155;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94A3B8;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #D94814;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1E293B;
+      border: 1.5px solid #475569;
+      border-radius: 10px;
+      padding: 0 12px;
+      height: 46px;
+    }
+    .input-row:focus-within {
+      border-color: #D94814;
+    }
+    input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    input::placeholder { color: #64748B; }
+    .chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 24px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #1E293B;
+      color: #E2E8F0;
+      border: 1px solid #334155;
+      white-space: nowrap;
+    }
+    .chip.project { border-color: #38BDF8; color: #7DD3FC; }
+    .chip.assignee { border-color: #A78BFA; color: #DDD6FE; }
+    .chip.priority { border-color: #F97316; color: #FDBA74; }
+    .chip.due { border-color: #34D399; color: #6EE7B7; }
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #94A3B8;
+    }
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #1E293B;
+      border: 1px solid #475569;
+      color: #F8FAFC;
+      font-size: 10px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="header">
+      <span class="brand"><span class="dot"></span>KZTEK Quick-Capture</span>
+      <span>Cú pháp: #DựÁn @NgườiLàm !ƯuTiên ^HạnChót</span>
+    </div>
+
+    <div class="input-row">
+      <input
+        id="captureInput"
+        type="text"
+        autocomplete="off"
+        placeholder="VD: Kiểm tra camera cổng B #KZTEK @nam !urgent ^tomorrow"
+      />
+    </div>
+
+    <div id="tokenChips" class="chips">
+      <span class="chip">Gõ nhanh tiêu đề + Smart Tokens...</span>
+    </div>
+
+    <div class="footer">
+      <span><kbd>Enter</kbd> Lưu &amp; quay về cửa sổ cũ</span>
+      <span><kbd>Esc</kbd> Đóng</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const inputEl = document.getElementById("captureInput");
+      const chipsEl = document.getElementById("tokenChips");
+
+      function renderPreview(raw) {
+        const text = (raw || "").trim();
+        const tags = [];
+        const proj = /(?:^|\s)#([^\s]+)/u.exec(text);
+        const user = /(?:^|\s)@([^\s]+)/u.exec(text);
+        const prio = /(?:^|\s)!([^\s]+)/u.exec(text);
+        const due = /(?:^|\s)\^([^\s]+)/u.exec(text);
+
+        if (proj) tags.push('<span class="chip project">Dự án: #' + proj[1] + "</span>");
+        if (user) tags.push('<span class="chip assignee">Phụ trách: @' + user[1] + "</span>");
+        if (prio) tags.push('<span class="chip priority">Ưu tiên: !' + prio[1] + "</span>");
+        if (due) tags.push('<span class="chip due">Hạn: ^' + due[1] + "</span>");
+
+        chipsEl.innerHTML = tags.length
+          ? tags.join("")
+          : '<span class="chip">Gõ nhanh tiêu đề + Smart Tokens...</span>';
+      }
+
+      inputEl.addEventListener("input", function () {
+        renderPreview(inputEl.value);
+      });
+
+      inputEl.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          inputEl.value = "";
+          renderPreview("");
+          if (window.kztekDesktop && window.kztekDesktop.hideQuickCapture) {
+            window.kztekDesktop.hideQuickCapture();
+          }
+          return;
+        }
+        if (e.key === "Enter" && inputEl.value.trim()) {
+          e.preventDefault();
+          const raw = inputEl.value.trim();
+          inputEl.value = "";
+          renderPreview("");
+          if (window.kztekDesktop && window.kztekDesktop.submitQuickCapture) {
+            window.kztekDesktop.submitQuickCapture(raw);
+          }
+        }
+      });
+
+      if (window.kztekDesktop && window.kztekDesktop.onQuickCaptureOpen) {
+        window.kztekDesktop.onQuickCaptureOpen(function () {
+          inputEl.value = "";
+          renderPreview("");
+          setTimeout(function () { inputEl.focus(); }, 10);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

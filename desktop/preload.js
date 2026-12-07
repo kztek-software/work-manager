@@ -91,4 +91,63 @@ contextBridge.exposeInMainWorld("kztekDesktop", Object.freeze({
       }
     };
   },
+
+  // Global Quick-Capture (Ctrl+Alt+Space, 680x180px, Smart Tokens)
+  submitQuickCapture: (rawText) => {
+    if (typeof rawText !== "string" || !rawText.trim()) return;
+    ipcRenderer.send("quick-capture-submit", rawText.slice(0, 500));
+  },
+  hideQuickCapture: () => ipcRenderer.send("quick-capture-hide"),
+  onQuickCaptureOpen: (callback) => {
+    if (typeof callback !== "function" || typeof ipcRenderer.on !== "function") return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on("quick-capture-open", handler);
+    return () => {
+      if (typeof ipcRenderer.removeListener === "function") {
+        ipcRenderer.removeListener("quick-capture-open", handler);
+      }
+    };
+  },
+  onQuickCaptureResult: (callback) => {
+    if (typeof callback !== "function" || typeof ipcRenderer.on !== "function") return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on("quick-capture-result", handler);
+    return () => {
+      if (typeof ipcRenderer.removeListener === "function") {
+        ipcRenderer.removeListener("quick-capture-result", handler);
+      }
+    };
+  },
+
+  // Screen-Clipping Annotator (Ctrl+Alt+B, Blur redaction, BUG <= 3s)
+  submitScreenClip: (payload) => {
+    if (!payload || typeof payload !== "object") return;
+    if (typeof payload.imageDataUrl !== "string") return;
+    ipcRenderer.send("screen-clipper-submit", {
+      title: typeof payload.title === "string" ? payload.title.slice(0, 200) : "Báo lỗi chụp màn hình",
+      imageDataUrl: payload.imageDataUrl,
+      metadata: payload.metadata && typeof payload.metadata === "object" ? payload.metadata : {},
+    });
+  },
+  hideScreenClipper: () => ipcRenderer.send("screen-clipper-hide"),
+  onScreenClipperSource: (callback) => {
+    if (typeof callback !== "function" || typeof ipcRenderer.on !== "function") return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on("screen-clipper-source", handler);
+    return () => {
+      if (typeof ipcRenderer.removeListener === "function") {
+        ipcRenderer.removeListener("screen-clipper-source", handler);
+      }
+    };
+  },
+  onScreenClipperBugCreated: (callback) => {
+    if (typeof callback !== "function" || typeof ipcRenderer.on !== "function") return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on("screen-clipper-bug-created", handler);
+    return () => {
+      if (typeof ipcRenderer.removeListener === "function") {
+        ipcRenderer.removeListener("screen-clipper-bug-created", handler);
+      }
+    };
+  },
 }));

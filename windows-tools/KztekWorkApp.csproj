@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>KztekWorkLauncher</AssemblyName>
+    <RootNamespace>Kztek.WorkManagement</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Thư viện WinForms chuẩn nội bộ KZTEK (Rule R9 — GEMINI.md §20.1) -->
+    <PackageReference Include="KztekComponent" Version="1.*" />
+  </ItemGroup>
+</Project>
