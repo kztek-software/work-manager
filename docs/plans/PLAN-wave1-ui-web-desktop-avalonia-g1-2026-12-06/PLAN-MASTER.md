@@ -56,7 +56,7 @@ Triển khai trọn vẹn 3 gói giao diện và trải nghiệm đa bề mặt 
 ### Phase 3: Thực thi Song song `PLAN-04` (Desktop 3-Pane) `∥` `PLAN-05` (Avalonia R9 + Ticket Sync) (`130 MD`)
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
 |---|------|-------|--------|-----------|-----------------|
-| 3.1 | `PLAN-04` (`A3-FEAT-02`, `A3-UI-02`, `A3-UX-02`): Hợp nhất 100% `/desktop` vào `Normalized Store + SSE`, sửa 3 lỗi lệch dữ liệu (`IN_REVIEW` + `BACKLOG`, mã thật `projectKey-number`, `st.done`) & 9 trường thiếu, xây `3-Pane Multi-Tab Workstation` (`Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+W`, `Middle-Click`, kéo chia khung `65:35 ↔ 50:50 ↔ 35:65`) | `senior-developer` | ⬜ | `steps/STEP-3.1-sd-desktop-3pane-ide-sync.md` | — |
+| 3.1 | `PLAN-04` (`A3-FEAT-02`, `A3-UI-02`, `A3-UX-02`): Hợp nhất 100% `/desktop` vào `Normalized Store + SSE`, sửa 3 lỗi lệch dữ liệu (`IN_REVIEW` + `BACKLOG`, mã thật `projectKey-number`, `st.done`) & 9 trường thiếu, xây `3-Pane Multi-Tab Workstation` (`Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+W`, `Middle-Click`, kéo chia khung `65:35 ↔ 50:50 ↔ 35:65`) | `senior-developer` | ✅ | `steps/STEP-3.1-sd-desktop-3pane-ide-sync.md` | 2026-12-07 |
 | 3.2 | `PLAN-05` (`A4-FEAT/UI/UX-02` + `A5-FEAT/UI/UX-02` — chạy `∥` Bước 3.1): Tái cấu trúc `mobile/` C# `.NET 8` Avalonia 4 projects (`Mobile.Core/Android/iOS/Windows`, DTO từ `OpenAPI 3.1`), chuẩn hóa `100% KztekComponentAvalonia` (Rule R9) + 6 `UserControl` (`G012`, 5 `PathIcon` sạch Emoji, sạch HTML thô) + `KzSegmentedPills`; đồng bộ 2 chiều `CustomerTicket ↔ Task`, chống replay `± 300s` Zalo Webhook, nâng cấp `TicketSlideOverDrawer (620px)` + phím tắt `J/K`, `Alt+C/D/L`, cập nhật `code-graph/CODE-GRAPH.md` v2.8 (+ `.docx`, `.pdf`) | `senior-developer` | ⬜ | `steps/STEP-3.2-sd-avalonia-r9-and-ticket-sync.md` | — |
 
 ### Phase 4: Kiểm duyệt Chéo, Phản biện Trực quan `UX-UI Reflection`, E2E & Đóng Cổng `GATE G1`
@@ -74,7 +74,7 @@ Triển khai trọn vẹn 3 gói giao diện và trải nghiệm đa bề mặt 
 - [x] `src/components/ui/kz-*.tsx`, `src/lib/tab-cache.ts` (Normalized Store + IndexedDB), 5 cụm module đã tách `< 280 dòng/file` & `src/app/globals.css` sạch `!important`
 - [x] `KzVirtualTaskGrid`, `UnifiedViewSwitcher`, `Kanban+ Swimlanes`, `TaskInspectorDrawer (560px)`, `Floating Bulk Action Bar + Undo 8s`, API & UI `Excel/CSV Import-Export`
 - [x] `public/sw.js`, `POST /api/push/web-subscribe`, `Persistent Bottom Bar` 5 nút, `MobileFullSheet`, `Swipe Right/Left`
-- [ ] `src/app/desktop/*` & `src/components/desktop/*` (`3-Pane Multi-Tab Workstation`, `0%` lệch `/board ↔ /desktop`)
+- [x] `src/app/desktop/*` & `src/components/desktop/*` (`3-Pane Multi-Tab Workstation`, `0%` lệch `/board ↔ /desktop`)
 - [ ] `mobile/` Solution 4 projects `.NET 8` (`Mobile.Core/Android/iOS/Windows`, `100% KztekComponentAvalonia` R9, 6 `UserControl` §20.4, `G012`, `KzSegmentedPills`, `Avalonia.Headless` tests)
 - [ ] Đồng bộ 2 chiều `CustomerTicket ↔ Task`, chống replay `± 300s` Zalo Webhook, `TicketSlideOverDrawer (620px)` + phím tắt `J/K`, `Alt+C/D/L`
 - [ ] `code-graph/CODE-GRAPH.md` v2.8+ (+ `.docx`, `.pdf`) & `docs/tech/REVIEW-wave1-g1-stride-audit-2026-12-06.md` (+ `.docx`, `.pdf`)
@@ -97,6 +97,7 @@ Không có
 | 2026-12-07 | Hoàn thành Bước `2.1`: Xây 5 `KzUI Primitives`, gỡ `411 → 0` `!important` trong `globals.css`, dựng `Normalized Store + IndexedDB < 50ms + Delta Sync + SSE`, tách 5 God-Components (`9.262` dòng) thành 43 files `< 280` dòng (`tsc = 0`, `build = 0`, `70/70` Vitest PASS) | senior-developer |
 | 2026-12-07 | Hoàn thành Bước `2.2`: Xây `UnifiedViewSwitcher`, `KzVirtualTaskGrid Auto-Size *` (`@tanstack/react-virtual` WBS 4 tầng), `Kanban+ Swimlanes`, `TaskInspectorDrawer (560px)`, `Floating Bulk Action Bar + Undo 8s`, và `Excel/CSV I/O` chống Formula Injection (`17/17` files `< 280` dòng, `74/74` API routes, `76/76` Vitest PASS, `tsc = 0`, `build = 0`) | junior-developer |
 | 2026-12-07 | Hoàn thành Bước `2.3`: Xây `PWA Service Worker` (`public/sw.js`), `Web Push VAPID` (`POST/DELETE /api/push/web-subscribe` bọc `withApiAuth` chống SSRF + AES-256-GCM + `TransactionalOutbox`), `Persistent Bottom Bar` 5 nút vàng, `MobileFullSheet` + `MobileBottomSheetPicker`, cử chỉ `Swipe Right Complete / Swipe Left` (`< 25°`) và giải phẫu `/my-work` (`100%` files `< 280` dòng, `75/75` API routes, `82/82` Vitest PASS, `tsc = 0`, `build = 0`) | junior-developer |
+| 2026-12-07 | Hoàn thành Bước `3.1` (`PLAN-04`): Hợp nhất 100% `/desktop` vào `Normalized Store + SSE + BroadcastChannel + Delta Sync`, vá triệt để 3 lỗi lệch dữ liệu (`BACKLOG + IN_REVIEW`, `${projectKey}-${number}`, `st.done`) & bổ sung đủ 9 trường chi tiết; xây dựng `3-Pane Multi-Tab Workstation` (`Ctrl+Tab`, `Ctrl+Shift+Tab`, `Ctrl+W`, `Middle-Click`, kéo chia khung `65:35 ↔ 50:50 ↔ 35:65` lưu `localStorage`; `14/14` files `< 280` dòng, `90/90` Vitest PASS, `tsc = 0`, `build = 0`) | senior-developer |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped

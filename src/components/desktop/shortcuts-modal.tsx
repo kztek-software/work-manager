@@ -16,6 +16,10 @@ export function ShortcutsModal({ isOpen, onClose }: ShortcutsModalProps) {
       title: "Điều hướng & Tìm kiếm",
       shortcuts: [
         { keys: ["Ctrl", "K"], desc: "Mở Command Palette toàn hệ thống" },
+        { keys: ["Ctrl", "Tab"], desc: "Chuyển sang tab kế trong Trạm làm việc /desktop" },
+        { keys: ["Ctrl", "Shift", "Tab"], desc: "Chuyển về tab trước trong Trạm làm việc /desktop" },
+        { keys: ["Ctrl", "W"], desc: "Đóng tab đang mở trên Khung Phải /desktop" },
+        { keys: ["Middle-Click"], desc: "Mở công việc/phiếu ở tab nền mới hoặc đóng tab" },
         { keys: ["?"], desc: "Mở bảng trợ giúp phím tắt này" },
         { keys: ["Esc"], desc: "Đóng modal, bảng chọn hoặc hủy thao tác" },
       ],

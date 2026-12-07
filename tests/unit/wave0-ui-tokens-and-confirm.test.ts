@@ -231,11 +231,13 @@ describe("Wave 0 Step 2.2 — WCAG 2.1 AA Design Tokens, Zero Native Confirm/Ale
     expect(desktopPageSource).toContain("CANCEL_REASON_MIN_LENGTH");
     expect(desktopPageSource).toContain("cancelReason: trimmed");
 
-    const desktopSplitSource = fs.readFileSync(
-      path.resolve(ROOT, "src/components/desktop/desktop-split-view.tsx"),
+    const desktopTabManagerSource = fs.readFileSync(
+      path.resolve(ROOT, "src/components/desktop/desktop-tab-manager.ts"),
       "utf8"
     );
-    expect(desktopSplitSource).toContain('"IN_REVIEW"');
-    expect(desktopSplitSource).toContain("st.done ?? st.isCompleted");
+    expect(desktopTabManagerSource).toContain("BACKLOG:");
+    expect(desktopTabManagerSource).toContain("IN_REVIEW:");
+    expect(desktopTabManagerSource).toContain("st.done === true");
+    expect(desktopTabManagerSource).not.toContain("st.isCompleted");
   });
 });
