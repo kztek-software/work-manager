@@ -48,6 +48,16 @@ import {
   TimesheetApprovalSchema,
   WorkflowTemplateSchema,
 } from "./wave2-plan06";
+import {
+  B2bOrganizationSchema,
+  CreateUploadSessionRequestSchema,
+  CsatSubmitRequestSchema,
+  CsatSubmitResponseSchema,
+  GitWebhookResponseSchema,
+  PublicKbArticleSchema,
+  UploadSessionSchema,
+  WorkingCalendarSchema,
+} from "./wave2-plan07-08";
 
 export interface OpenApi31Document {
   openapi: "3.1.0";
@@ -124,6 +134,14 @@ export function buildOpenApi31Document(): OpenApi31Document {
     WorkflowTemplate: toCleanJsonSchema(WorkflowTemplateSchema),
     RecurringRule: toCleanJsonSchema(RecurringRuleSchema),
     ExternalMigrationRequest: toCleanJsonSchema(ExternalMigrationRequestSchema, "input"),
+    WorkingCalendar: toCleanJsonSchema(WorkingCalendarSchema),
+    CreateUploadSessionRequest: toCleanJsonSchema(CreateUploadSessionRequestSchema, "input"),
+    UploadSession: toCleanJsonSchema(UploadSessionSchema),
+    CsatSubmitRequest: toCleanJsonSchema(CsatSubmitRequestSchema, "input"),
+    CsatSubmitResponse: toCleanJsonSchema(CsatSubmitResponseSchema),
+    B2bOrganization: toCleanJsonSchema(B2bOrganizationSchema),
+    PublicKbArticle: toCleanJsonSchema(PublicKbArticleSchema),
+    GitWebhookResponse: toCleanJsonSchema(GitWebhookResponseSchema),
   };
 
   return {
@@ -131,7 +149,7 @@ export function buildOpenApi31Document(): OpenApi31Document {
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
     info: {
       title: "KZTEK Work Management — Multi-Surface Backbone API",
-      version: "2.7.0",
+      version: "2.8.0",
       description:
         "Hợp đồng dữ liệu chuẩn OpenAPI 3.1.0 cho Web 60fps Grid, Desktop Workstation (Electron) và C# .NET 8 Avalonia Mobile App: WBS 4 tầng (ltree), Đồ thị phụ thuộc DAG, Field-Level Merge (EC-02), Delta Sync, Tìm kiếm tiếng Việt không dấu và Transactional Outbox.",
     },
@@ -799,6 +817,156 @@ export function buildOpenApi31Document(): OpenApi31Document {
               content: {
                 "application/json": {
                   schema: { type: "object" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/working-calendars": {
+        get: {
+          operationId: "listWorkingCalendars",
+          summary: "Danh sách lịch làm việc & ngày nghỉ lễ Việt Nam phục vụ động cơ SLA (EC-04)",
+          tags: ["SLA & Customer Portal 2.0"],
+          responses: {
+            "200": {
+              description: "Danh sách WorkingCalendar",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      calendars: { type: "array", items: { $ref: "#/components/schemas/WorkingCalendar" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/uploads/sessions": {
+        post: {
+          operationId: "createChunkedUploadSession",
+          summary: "Khởi tạo phiên tải phân mảnh 1MB kèm Idempotency-Key 72h (EC-01)",
+          tags: ["Chunked Resumable Upload"],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/CreateUploadSessionRequest" },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Phiên tải lên đã sẵn sàng hoặc tái sử dụng theo Idempotency-Key",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/UploadSession" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/tickets/{ticketId}/acceptance-pdf": {
+        post: {
+          operationId: "generateAcceptancePdfAndSendZns",
+          summary: "Kết xuất Biên bản Nghiệm thu PDF và đẩy Zalo ZNS tuân thủ trần 15 phút (BR-08)",
+          tags: ["SLA & Customer Portal 2.0"],
+          parameters: [
+            { name: "ticketId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": {
+              description: "Đã xuất PDF và ghi nhận trạng thái Zalo ZNS",
+              content: { "application/json": { schema: { type: "object" } } },
+            },
+          },
+        },
+      },
+      "/api/tickets/track/{code}/csat": {
+        post: {
+          operationId: "submitTicketCsat",
+          summary: "Khách hàng chấm CSAT 1–5 sao (<= 2 sao tự REOPEN mức URGENT < 2s — BR-15)",
+          tags: ["SLA & Customer Portal 2.0"],
+          security: [],
+          parameters: [
+            { name: "code", in: "path", required: true, schema: { type: "string" } },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/CsatSubmitRequest" },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Kết quả đánh giá CSAT & tự động mở lại nếu <= 2 sao",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/CsatSubmitResponse" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/portal/b2b/tickets": {
+        get: {
+          operationId: "listB2bOrganizationTickets",
+          summary: "Cổng B2B tra cứu toàn bộ phiếu theo tổ chức (X-Portal-Api-Key, 0% internalNotes — BR-16)",
+          tags: ["SLA & Customer Portal 2.0"],
+          security: [],
+          responses: {
+            "200": {
+              description: "Danh sách phiếu thuộc tổ chức B2B đã cô lập tenant",
+              content: { "application/json": { schema: { type: "object" } } },
+            },
+          },
+        },
+      },
+      "/api/portal/faq": {
+        get: {
+          operationId: "listPublicFaqArticles",
+          summary: "Kho tri thức công khai FAQ (chỉ bài viết isPublished = true)",
+          tags: ["SLA & Customer Portal 2.0"],
+          security: [],
+          responses: {
+            "200": {
+              description: "Danh sách bài viết FAQ",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      articles: { type: "array", items: { $ref: "#/components/schemas/PublicKbArticle" } },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/webhooks/git/{provider}": {
+        post: {
+          operationId: "receiveGitPrWebhook",
+          summary: "Webhook GitHub/GitLab PR Merged (Fail-Closed HMAC-SHA256) tự đóng Task [Closes KEY-N] (< 3s)",
+          tags: ["Git DevOps Integration"],
+          security: [],
+          parameters: [
+            { name: "provider", in: "path", required: true, schema: { type: "string", enum: ["github", "gitlab"] } },
+          ],
+          responses: {
+            "200": {
+              description: "Kết quả xử lý PR merged webhook",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/GitWebhookResponse" },
                 },
               },
             },

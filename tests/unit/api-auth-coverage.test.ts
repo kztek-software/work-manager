@@ -55,9 +55,13 @@ const PUBLIC_API_ALLOWLIST = new Set([
   "auth/register/route.ts",
   "tickets/public/route.ts",
   "tickets/track/[code]/route.ts",
+  "tickets/track/[code]/csat/route.ts",
   "upload/public-token/route.ts",
   "upload/public/route.ts",
   "integrations/zalo/webhook/route.ts",
+  "portal/b2b/tickets/route.ts",
+  "portal/faq/route.ts",
+  "webhooks/git/[provider]/route.ts",
 ]);
 
 function collectAllRouteFiles(dir: string, baseDir = dir): string[] {
@@ -74,10 +78,10 @@ function collectAllRouteFiles(dir: string, baseDir = dir): string[] {
   return results.sort();
 }
 
-describe("KS-02 Zero-Trust API Auth Coverage (93/93 routes)", () => {
-  it("ensures 100% of src/app/api/**/route.ts are either in the 9-route public allowlist or wrapped with withApiAuth", () => {
+describe("KS-02 Zero-Trust API Auth Coverage (103/103 routes)", () => {
+  it("ensures 100% of src/app/api/**/route.ts are either in the 13-route public allowlist or wrapped with withApiAuth", () => {
     const allRoutes = collectAllRouteFiles(API_ROOT);
-    expect(allRoutes.length).toBe(93);
+    expect(allRoutes.length).toBe(103);
 
     const unguardedRoutes: string[] = [];
     const legacyGuardLeaks: string[] = [];
@@ -112,8 +116,8 @@ describe("KS-02 Zero-Trust API Auth Coverage (93/93 routes)", () => {
       }
     }
 
-    expect(publicCount).toBe(9);
-    expect(protectedCount).toBe(84);
+    expect(publicCount).toBe(13);
+    expect(protectedCount).toBe(90);
     expect(unguardedRoutes).toEqual([]);
     expect(legacyGuardLeaks).toEqual([]);
 

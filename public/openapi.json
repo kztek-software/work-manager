@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "KZTEK Work Management — Multi-Surface Backbone API",
-    "version": "2.7.0",
+    "version": "2.8.0",
     "description": "Hợp đồng dữ liệu chuẩn OpenAPI 3.1.0 cho Web 60fps Grid, Desktop Workstation (Electron) và C# .NET 8 Avalonia Mobile App: WBS 4 tầng (ltree), Đồ thị phụ thuộc DAG, Field-Level Merge (EC-02), Delta Sync, Tìm kiếm tiếng Việt không dấu và Transactional Outbox."
   },
   "servers": [
@@ -4254,6 +4254,543 @@
           "source",
           "payload"
         ]
+      },
+      "WorkingCalendar": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "projectId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "default": "Asia/Ho_Chi_Minh",
+            "type": "string"
+          },
+          "workDaysJson": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            }
+          },
+          "shiftsJson": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                },
+                "end": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "holidaysJson": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "slaTargetsJson": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "firstResponseMin": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "resolutionMin": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "firstResponseMin",
+                "resolutionMin"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "timezone",
+          "workDaysJson",
+          "shiftsJson",
+          "holidaysJson",
+          "slaTargetsJson"
+        ],
+        "additionalProperties": false
+      },
+      "CreateUploadSessionRequest": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "mimeType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "totalSizeBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 104857600
+          },
+          "chunkSizeBytes": {
+            "default": 1048576,
+            "type": "integer",
+            "minimum": 65536,
+            "maximum": 5242880
+          },
+          "projectId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taskId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticketId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadataJson": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fileName",
+          "mimeType",
+          "totalSizeBytes"
+        ]
+      },
+      "UploadSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "totalSizeBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "chunkSizeBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "totalChunks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "receivedChunks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "missingChunks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "progressPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UPLOADING",
+              "COMPLETED",
+              "EXPIRED",
+              "FAILED"
+            ]
+          },
+          "finalAttachmentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+          }
+        },
+        "required": [
+          "id",
+          "idempotencyKey",
+          "fileName",
+          "mimeType",
+          "totalSizeBytes",
+          "chunkSizeBytes",
+          "totalChunks",
+          "receivedChunks",
+          "missingChunks",
+          "progressPercent",
+          "status",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "CsatSubmitRequest": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "customerName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "magicToken": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "rating"
+        ]
+      },
+      "CsatSubmitResponse": {
+        "type": "object",
+        "properties": {
+          "reviewId": {
+            "type": "string"
+          },
+          "ticketId": {
+            "type": "string"
+          },
+          "trackingCode": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "autoReopened": {
+            "type": "boolean"
+          },
+          "reopenedTaskId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ticketStatus": {
+            "type": "string"
+          },
+          "ticketPriority": {
+            "type": "string"
+          },
+          "elapsedMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "reviewId",
+          "ticketId",
+          "trackingCode",
+          "rating",
+          "autoReopened",
+          "reopenedTaskId",
+          "ticketStatus",
+          "ticketPriority",
+          "elapsedMs"
+        ],
+        "additionalProperties": false
+      },
+      "B2bOrganization": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contactEmail": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "contactPhone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slaTier": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "GOLD",
+              "ENTERPRISE"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "contactEmail",
+          "slaTier",
+          "isActive"
+        ],
+        "additionalProperties": false
+      },
+      "PublicKbArticle": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contentMarkdown": {
+            "type": "string"
+          },
+          "tagsJson": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "viewCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "helpfulCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "isPublished": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "category",
+          "title",
+          "contentMarkdown",
+          "tagsJson",
+          "viewCount",
+          "helpfulCount",
+          "isPublished"
+        ],
+        "additionalProperties": false
+      },
+      "GitWebhookResponse": {
+        "type": "object",
+        "properties": {
+          "processed": {
+            "type": "boolean"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "github",
+              "gitlab"
+            ]
+          },
+          "prNumber": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "closedTaskKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "syncedTicketIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "elapsedMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "processed",
+          "provider",
+          "closedTaskKeys",
+          "syncedTicketIds",
+          "elapsedMs"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -5345,6 +5882,227 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/working-calendars": {
+      "get": {
+        "operationId": "listWorkingCalendars",
+        "summary": "Danh sách lịch làm việc & ngày nghỉ lễ Việt Nam phục vụ động cơ SLA (EC-04)",
+        "tags": [
+          "SLA & Customer Portal 2.0"
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách WorkingCalendar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "calendars": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WorkingCalendar"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/uploads/sessions": {
+      "post": {
+        "operationId": "createChunkedUploadSession",
+        "summary": "Khởi tạo phiên tải phân mảnh 1MB kèm Idempotency-Key 72h (EC-01)",
+        "tags": [
+          "Chunked Resumable Upload"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUploadSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Phiên tải lên đã sẵn sàng hoặc tái sử dụng theo Idempotency-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSession"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/{ticketId}/acceptance-pdf": {
+      "post": {
+        "operationId": "generateAcceptancePdfAndSendZns",
+        "summary": "Kết xuất Biên bản Nghiệm thu PDF và đẩy Zalo ZNS tuân thủ trần 15 phút (BR-08)",
+        "tags": [
+          "SLA & Customer Portal 2.0"
+        ],
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Đã xuất PDF và ghi nhận trạng thái Zalo ZNS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tickets/track/{code}/csat": {
+      "post": {
+        "operationId": "submitTicketCsat",
+        "summary": "Khách hàng chấm CSAT 1–5 sao (<= 2 sao tự REOPEN mức URGENT < 2s — BR-15)",
+        "tags": [
+          "SLA & Customer Portal 2.0"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsatSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Kết quả đánh giá CSAT & tự động mở lại nếu <= 2 sao",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsatSubmitResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portal/b2b/tickets": {
+      "get": {
+        "operationId": "listB2bOrganizationTickets",
+        "summary": "Cổng B2B tra cứu toàn bộ phiếu theo tổ chức (X-Portal-Api-Key, 0% internalNotes — BR-16)",
+        "tags": [
+          "SLA & Customer Portal 2.0"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Danh sách phiếu thuộc tổ chức B2B đã cô lập tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portal/faq": {
+      "get": {
+        "operationId": "listPublicFaqArticles",
+        "summary": "Kho tri thức công khai FAQ (chỉ bài viết isPublished = true)",
+        "tags": [
+          "SLA & Customer Portal 2.0"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Danh sách bài viết FAQ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "articles": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicKbArticle"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/webhooks/git/{provider}": {
+      "post": {
+        "operationId": "receiveGitPrWebhook",
+        "summary": "Webhook GitHub/GitLab PR Merged (Fail-Closed HMAC-SHA256) tự đóng Task [Closes KEY-N] (< 3s)",
+        "tags": [
+          "Git DevOps Integration"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "github",
+                "gitlab"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kết quả xử lý PR merged webhook",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitWebhookResponse"
                 }
               }
             }

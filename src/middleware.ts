@@ -15,11 +15,14 @@ export const PUBLIC_API_EXACT_PATHS = new Set([
   "/api/upload/public-token",
   "/api/upload/public",
   "/api/integrations/zalo/webhook",
+  "/api/portal/b2b/tickets",
+  "/api/portal/faq",
 ]);
 
 export function isPublicApiPath(pathname: string): boolean {
   if (PUBLIC_API_EXACT_PATHS.has(pathname)) return true;
   if (pathname.startsWith("/api/tickets/track/")) return true;
+  if (pathname.startsWith("/api/webhooks/git/")) return true;
   return false;
 }
 
