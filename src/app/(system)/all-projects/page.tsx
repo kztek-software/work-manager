@@ -47,6 +47,7 @@ import { MemberDialog } from "@/components/project/member-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ProjectAttachmentGallery } from "@/components/project/project-attachment-gallery";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { SubsystemInput } from "@/components/project/subsystem-input";
 import { descriptionToPlainText } from "@/lib/task-description";
 
 type AdminProjectItem = {
@@ -1111,19 +1112,12 @@ export default function AllProjectsManagementPage() {
                   <Label className="text-xs font-semibold">Phân hệ (Tùy chọn)</Label>
                   <span className="text-[10px] text-muted">Dùng để gom nhóm & lọc dự án</span>
                 </div>
-                <Input
-                  list="project-subsystems-list"
+                <SubsystemInput
                   value={editSubsystem}
-                  onChange={(e) => setEditSubsystem(e.target.value)}
-                  className="text-xs h-9 bg-surface-2"
+                  onChange={setEditSubsystem}
+                  suggestions={allAvailableSubsystems}
                   placeholder="VD: Bãi xe thông minh, AI Camera, ERP... (có thể bỏ trống)"
-                  maxLength={100}
                 />
-                <datalist id="project-subsystems-list">
-                  {allAvailableSubsystems.map((sub) => (
-                    <option key={sub} value={sub} />
-                  ))}
-                </datalist>
               </div>
 
               {/* Chuyển giao Chủ dự án */}

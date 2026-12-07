@@ -488,6 +488,7 @@
     border: 1px solid var(--pr-border-med);
     border-radius: 0.5rem;
     height: 2rem;
+    width: 4.5rem;
   }
   body .p-paginator .p-dropdown .p-dropdown-label {
     padding: 0.25rem 0.6rem;
@@ -662,9 +663,11 @@
     color: var(--text-muted);
   }
 
-  /* Dropdown & MultiSelect */
-  body .p-dropdown,
-  body .p-multiselect {
+  /* Dropdown & MultiSelect — cố định chiều rộng mặc định để không nhảy kích thước khi chọn option */
+  :where(body) .p-dropdown,
+  :where(body) .p-multiselect {
+    width: 11rem;
+    max-width: 100%;
     font-family: inherit;
     background: var(--bg-surface);
     border: 1px solid var(--pr-border-med);
@@ -672,7 +675,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
-    transition: all 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   }
   body .p-dropdown:hover,
   body .p-multiselect:hover {
@@ -696,9 +699,11 @@
     border: none;
     border-radius: 0;
     box-shadow: none;
-    display: flex;
-    align-items: center;
-    flex: 1 1 auto;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1 1 0%;
     min-width: 0;
   }
   body .p-dropdown .p-dropdown-trigger,
@@ -716,6 +721,7 @@
     border: 1px solid var(--pr-border-med);
     border-radius: 0.75rem;
     box-shadow: var(--pr-shadow-panel);
+    min-width: max-content;
     overflow: hidden;
   }
   body .p-dropdown-panel .p-dropdown-items .p-dropdown-item,

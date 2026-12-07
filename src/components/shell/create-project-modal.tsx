@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { SubsystemInput } from "@/components/project/subsystem-input";
 import { FileUploadZone, type UploadedFileItem } from "@/components/ui/file-upload-zone";
 import type { UserLite } from "@/lib/types";
 import type { TeamData, UserData } from "./shell-types";
@@ -111,7 +112,7 @@ export function CreateProjectModal({ open, user, onClose }: { open: boolean; use
             </div>
             <div className="space-y-1">
               <div className="flex items-center justify-between"><Label className="text-xs font-semibold">Phân hệ (Tùy chọn)</Label><span className="text-[10px] text-muted">VD: Bãi xe thông minh, AI Camera, ERP...</span></div>
-              <Input placeholder="Nhập phân hệ để gom nhóm & lọc dự án (có thể bỏ trống)" value={subsystem} onChange={(e) => setSubsystem(e.target.value)} className="text-xs h-9 bg-surface-2" maxLength={100} />
+              <SubsystemInput placeholder="Nhập phân hệ để gom nhóm & lọc dự án (có thể bỏ trống)" value={subsystem} onChange={setSubsystem} />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Trạng thái khởi tạo dự án</Label>
