@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, Send } from "lucide-react";
+import { AlertTriangle, Ban, RotateCcw, Send } from "lucide-react";
 import { PRIORITIES, TASK_STATUSES } from "@/lib/constants";
 import type { MemberDto, TaskDto } from "@/lib/types";
 
@@ -34,8 +34,52 @@ export function TaskInspectorFields({
   onSaveDescription,
   onSendComment,
 }: TaskInspectorFieldsProps) {
+  const [cancelOpen, setCancelOpen] = React.useState(false);
+  const [cancelReason, setCancelReason] = React.useState("");
+  const isCancelled = task.status === "CANCELLED";
+
+  React.useEffect(() => {
+    setCancelOpen(false);
+    setCancelReason("");
+  }, [task.id]);
+
+  const handleConfirmCancel = () => {
+    const reason = cancelReason.trim();
+    if (!reason) return;
+    onAutoSaveField("status", { status: "CANCELLED", cancelReason: reason });
+    setCancelOpen(false);
+    setCancelReason("");
+  };
+
   return (
     <div className="space-y-4 text-xs">
+      {isCancelled && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2.5 text-rose-700 dark:text-rose-300">
+          <div className="min-w-0">
+            <div className="font-bold flex items-center gap-1.5">
+              <Ban className="h-3.5 w-3.5 shrink-0" />
+              <span>Công việc đã bị hủy</span>
+            </div>
+            {task.cancelReason && (
+              <div className="text-[11px] opacity-90 mt-0.5 break-words">
+                Lý do: {task.cancelReason}
+              </div>
+            )}
+          </div>
+          {canEdit && (
+            <button
+              type="button"
+              disabled={savingField === "status"}
+              onClick={() => onAutoSaveField("status", { status: "TODO", cancelReason: null })}
+              className="inline-flex h-7 items-center gap-1 rounded-lg border border-rose-500/40 bg-surface px-2.5 text-[11px] font-bold text-foreground hover:bg-surface-2 cursor-pointer shrink-0"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Khôi phục</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {draftWarning && (
         <div className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-amber-700 dark:text-amber-300">
           <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -49,10 +93,18 @@ export function TaskInspectorFields({
           <select
             disabled={!canEdit}
             value={task.status}
-            onChange={(e) => onAutoSaveField("status", { status: e.target.value })}
+            onChange={(e) => {
+              const next = e.target.value;
+              if (next === "CANCELLED") {
+                setCancelOpen(true);
+                return;
+              }
+              setCancelOpen(false);
+              onAutoSaveField("status", { status: next });
+            }}
             className="h-8 w-full rounded-lg border border-line bg-surface px-2 text-xs text-foreground"
           >
-            {TASK_STATUSES.filter((s) => s.id !== "CANCELLED").map((s) => (
+            {TASK_STATUSES.map((s) => (
               <option key={s.id} value={s.id}>{s.label}</option>
             ))}
           </select>
@@ -99,6 +151,44 @@ export function TaskInspectorFields({
         </label>
       </div>
 
+      {cancelOpen && !isCancelled && canEdit && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/5 p-3 space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-rose-600 dark:text-rose-400">
+            <Ban className="h-3.5 w-3.5 shrink-0" />
+            <span>Xác nhận hủy công việc</span>
+          </div>
+          <textarea
+            rows={2}
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value)}
+            placeholder="Nhập lý do hủy công việc (bắt buộc)..."
+            className="w-full rounded-lg border border-rose-500/30 bg-surface p-2 text-xs text-foreground focus:border-rose-500 focus:outline-none"
+            autoFocus
+          />
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCancelOpen(false);
+                setCancelReason("");
+              }}
+              className="h-7 px-2.5 rounded-lg border border-line bg-surface text-[11px] font-semibold text-muted hover:text-foreground cursor-pointer"
+            >
+              Đóng
+            </button>
+            <button
+              type="button"
+              disabled={!cancelReason.trim() || savingField === "status"}
+              onClick={handleConfirmCancel}
+              className="h-7 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold disabled:opacity-40 cursor-pointer inline-flex items-center gap-1"
+            >
+              <Ban className="h-3 w-3" />
+              <span>Xác nhận hủy</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <span className="font-semibold text-foreground">Mô tả công việc</span>
@@ -143,6 +233,18 @@ export function TaskInspectorFields({
           </button>
         </div>
       </div>
+      {canEdit && !isCancelled && !cancelOpen && (
+        <div className="border-t border-line pt-3 flex items-center justify-end">
+          <button
+            type="button"
+            onClick={() => setCancelOpen(true)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer transition-colors"
+          >
+            <Ban className="h-3.5 w-3.5" />
+            <span>Hủy công việc</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

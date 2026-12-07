@@ -89,21 +89,21 @@ export function KzModal({
 
       <div
         className={cn(
-          "relative z-10 flex w-full max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl",
+          "relative z-10 flex w-full max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-foreground shadow-2xl",
           SIZE_CLASSES[size],
           className
         )}
       >
         {(title || headerActions || showCloseButton) && (
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4 shrink-0">
+          <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-4 shrink-0">
             <div className="min-w-0 flex-1">
               {title && (
-                <div className="flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
+                <div className="flex items-center gap-2 text-base font-bold text-foreground">
                   {title}
                 </div>
               )}
               {description && (
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                <p className="mt-1 text-xs text-muted">
                   {description}
                 </p>
               )}
@@ -116,11 +116,8 @@ export function KzModal({
                   onClick={onClose}
                   title="Đóng (Esc)"
                   aria-label="Đóng hộp thoại"
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-line bg-surface-2/60 text-muted hover:bg-surface-2 hover:border-line-strong hover:text-foreground transition-colors cursor-pointer"
                 >
-                  <kbd className="hidden sm:inline-flex items-center justify-center rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-mono leading-none text-[var(--text-muted)]">
-                    Esc
-                  </kbd>
                   <X className="h-4 w-4" />
                 </button>
               )}
@@ -128,12 +125,12 @@ export function KzModal({
           </div>
         )}
 
-        <div className={cn("flex-1 overflow-y-auto px-5 py-4", bodyClassName)}>
+        <div className={cn("flex-1 overflow-y-auto px-5 py-4 bg-surface", bodyClassName)}>
           {children}
         </div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-[var(--border)] bg-[var(--bg-subtle)]/50 px-5 py-3.5 shrink-0">
+          <div className="flex items-center justify-end gap-2 border-t border-line bg-surface-2/40 px-5 py-3.5 shrink-0">
             {footer}
           </div>
         )}

@@ -146,7 +146,7 @@ export function KzDrawer({
       <div
         style={panelStyle}
         className={cn(
-          "fixed z-10 flex flex-col bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border)] shadow-2xl transition-transform duration-200 ease-out",
+          "fixed z-10 flex flex-col bg-surface text-foreground border-line shadow-2xl transition-transform duration-200 ease-out",
           positionClass,
           className
         )}
@@ -169,15 +169,15 @@ export function KzDrawer({
         )}
 
         {(title || headerActions || showCloseButton) && (
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5 shrink-0">
+          <div className="flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3.5 shrink-0">
             <div className="min-w-0 flex-1">
               {title && (
-                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] truncate">
+                <div className="flex items-center gap-2 text-sm font-bold text-foreground truncate">
                   {title}
                 </div>
               )}
               {subtitle && (
-                <div className="mt-0.5 text-xs text-[var(--text-secondary)] truncate">
+                <div className="mt-0.5 text-xs text-muted truncate">
                   {subtitle}
                 </div>
               )}
@@ -190,11 +190,8 @@ export function KzDrawer({
                   onClick={onClose}
                   title="Đóng (Esc)"
                   aria-label="Đóng ngăn kéo"
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-transparent px-2 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-line bg-surface-2/60 text-muted hover:bg-surface-2 hover:border-line-strong hover:text-foreground transition-colors cursor-pointer"
                 >
-                  <kbd className="hidden sm:inline-flex items-center justify-center rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-mono leading-none text-[var(--text-muted)]">
-                    Esc
-                  </kbd>
                   <X className="h-4 w-4" />
                 </button>
               )}
@@ -202,12 +199,12 @@ export function KzDrawer({
           </div>
         )}
 
-        <div className={cn("flex-1 overflow-y-auto px-5 py-4", bodyClassName)}>
+        <div className={cn("flex-1 overflow-y-auto px-5 py-4 bg-surface", bodyClassName)}>
           {children}
         </div>
 
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-[var(--border)] bg-[var(--bg-subtle)]/50 px-5 py-3 shrink-0">
+          <div className="flex items-center justify-end gap-2 border-t border-line bg-surface-2/40 px-5 py-3 shrink-0">
             {footer}
           </div>
         )}

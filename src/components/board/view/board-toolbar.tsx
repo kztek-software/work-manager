@@ -71,8 +71,8 @@ export function BoardToolbar({
 
   return (
     <>
-      <div className="hidden sm:flex items-center justify-between border-b border-line bg-surface/50 px-3.5 sm:px-4 py-1.5 text-xs gap-2.5 overflow-x-auto no-scrollbar shrink-0">
-        <div className="flex items-center gap-2 flex-nowrap shrink-0">
+      <div className="hidden sm:flex items-center justify-between border-b border-line bg-surface/50 px-3.5 sm:px-4 py-1.5 text-xs gap-2 flex-wrap shrink-0">
+        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted pointer-events-none z-10" />
             <Input
@@ -80,16 +80,16 @@ export function BoardToolbar({
               placeholder="Tìm task... (bấm /)"
               value={filters.search}
               onChange={(e) => onChange("search", e.target.value)}
-              className="h-8.5 sm:h-9 w-36 sm:w-56 pl-8 text-xs bg-surface border-line focus:border-accent rounded-xl"
+              className="h-8.5 w-40 lg:w-48 pl-8 text-xs bg-surface border-line focus:border-accent rounded-xl"
             />
           </div>
 
-          <Dropdown value={filters.sprintFilter} options={sprintOptions} onChange={(e) => onChange("sprintFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8.5 sm:h-9 text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.assigneeFilter} options={assigneeOptions} onChange={(e) => onChange("assigneeFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8.5 sm:h-9 text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.statusFilter} options={STATUS_OPTIONS} onChange={(e) => onChange("statusFilter", e.value)} className="p-inputtext-sm h-8.5 sm:h-9 text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.priorityFilter} options={PRIORITY_OPTIONS} onChange={(e) => onChange("priorityFilter", e.value)} className="p-inputtext-sm h-8.5 sm:h-9 text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.timeFilter} options={TIME_OPTIONS} onChange={(e) => onChange("timeFilter", e.value)} className="p-inputtext-sm h-8.5 sm:h-9 text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.typeFilter} options={TYPE_OPTIONS} onChange={(e) => onChange("typeFilter", e.value)} className="p-inputtext-sm h-8.5 sm:h-9 text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.sprintFilter} options={sprintOptions} onChange={(e) => onChange("sprintFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8.5 w-[132px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.assigneeFilter} options={assigneeOptions} onChange={(e) => onChange("assigneeFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8.5 w-[132px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.statusFilter} options={STATUS_OPTIONS} onChange={(e) => onChange("statusFilter", e.value)} className="p-inputtext-sm h-8.5 w-[114px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.priorityFilter} options={PRIORITY_OPTIONS} onChange={(e) => onChange("priorityFilter", e.value)} className="p-inputtext-sm h-8.5 w-[110px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.timeFilter} options={TIME_OPTIONS} onChange={(e) => onChange("timeFilter", e.value)} className="p-inputtext-sm h-8.5 w-[108px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.typeFilter} options={TYPE_OPTIONS} onChange={(e) => onChange("typeFilter", e.value)} className="p-inputtext-sm h-8.5 w-[108px] text-xs bg-surface border border-line rounded-xl" />
         </div>
 
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -111,8 +111,8 @@ export function BoardToolbar({
             </span>
           </button>
 
-          <div className="flex items-center gap-1 rounded-lg border border-line bg-surface p-0.5">
-            <Dropdown value={filters.sortBy} options={SORT_OPTIONS} onChange={(e) => onChange("sortBy", e.value)} className="p-inputtext-sm h-6 sm:h-6.5 text-[11px] sm:text-xs bg-surface border-none rounded" />
+          <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-0.5 shrink-0">
+            <Dropdown value={filters.sortBy} options={SORT_OPTIONS} onChange={(e) => onChange("sortBy", e.value)} className="p-inputtext-sm h-7 w-[112px] text-xs bg-surface border-none rounded-lg" />
             {filters.sortBy !== "MANUAL" && (
               <button
                 onClick={() => onChange("sortOrder", filters.sortOrder === "asc" ? "desc" : "asc")}
