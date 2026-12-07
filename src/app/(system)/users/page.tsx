@@ -70,6 +70,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { PermissionCategory } from "@/lib/permissions";
+import { SendCredentialsDialog } from "@/components/users/send-credentials-dialog";
 
 type TeamItem = {
   id: string;
@@ -157,7 +158,7 @@ const AVATAR_COLORS = [
   "#EC4899",
   "#14B8A6",
   "#6366F1",
-  "#F05922",
+  "#251C53",
   "#06B6D4",
 ];
 
@@ -222,7 +223,7 @@ export default function UsersManagementPage() {
   const [editPhone, setEditPhone] = useState("");
   const [editDiscordUserId, setEditDiscordUserId] = useState("");
   const [updatingUser, setUpdatingUser] = useState(false);
-  const [sendingCredentialsId, setSendingCredentialsId] = useState<string | null>(null);
+  const [sendCredentialsUser, setSendCredentialsUser] = useState<UserItem | null>(null);
 
   // ==========================================
   // ROLES & PERMISSIONS STATE
@@ -602,40 +603,6 @@ export default function UsersManagementPage() {
       loadAllData();
     } finally {
       setUpdatingUser(false);
-    }
-  }
-
-  async function handleSendCredentials(u: UserItem) {
-    if (
-      !confirm(
-        `Gửi email tài khoản + mật khẩu mới đến ${u.email}?\nMật khẩu hiện tại của "${u.name}" sẽ bị thay thế và người dùng phải đổi mật khẩu ở lần đăng nhập đầu tiên.`
-      )
-    )
-      return;
-
-    setSendingCredentialsId(u.id);
-    try {
-      const res = await fetch(`/api/users/${u.id}/send-credentials`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) {
-        toast.current?.show({ severity: "error", summary: "Lỗi", detail: data.error ?? "Không gửi được email" });
-        return;
-      }
-      if (data.status === "SIMULATED") {
-        // Chưa cấu hình SMTP: email chỉ nằm trong Outbox giả lập -> hiển thị mật khẩu để Admin tự bàn giao
-        toast.current?.show({
-          severity: "warn",
-          summary: "Chưa cấu hình SMTP",
-          detail: `Email chưa thực sự được gửi. Mật khẩu tạm của ${u.name}: ${data.password}`,
-          sticky: true,
-        });
-      } else {
-        toast.current?.show({ severity: "success", summary: "Thành công", detail: `Đã gửi thông tin tài khoản đến ${u.email}` });
-      }
-    } catch {
-      toast.current?.show({ severity: "error", summary: "Lỗi", detail: "Lỗi kết nối máy chủ" });
-    } finally {
-      setSendingCredentialsId(null);
     }
   }
 
@@ -1019,12 +986,11 @@ export default function UsersManagementPage() {
 
       {rowData.id !== currentUserId && (
         <button
-          onClick={() => handleSendCredentials(rowData)}
-          disabled={sendingCredentialsId === rowData.id}
-          className="p-1.5 rounded-lg text-muted hover:text-accent hover:bg-accent-subtle transition-colors cursor-pointer disabled:opacity-50"
-          title="Gửi email tài khoản + mật khẩu khởi tạo"
+          onClick={() => setSendCredentialsUser(rowData)}
+          className="p-1.5 rounded-lg text-muted hover:text-accent hover:bg-accent-subtle transition-colors cursor-pointer"
+          title="Gửi thông tin đăng nhập (Email / Zalo)"
         >
-          {sendingCredentialsId === rowData.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          <Send className="h-4 w-4" />
         </button>
       )}
 
@@ -2389,6 +2355,15 @@ export default function UsersManagementPage() {
           </div>
         </div>
       </Dialog>
+
+      {/* ========================================================================= */}
+      {/* MODAL: GỬI THÔNG TIN ĐĂNG NHẬP (EMAIL / ZALO) */}
+      {/* ========================================================================= */}
+      <SendCredentialsDialog
+        user={sendCredentialsUser}
+        onClose={() => setSendCredentialsUser(null)}
+        onSent={({ message }) => toast.current?.show({ severity: "success", summary: "Thành công", detail: message })}
+      />
     </div>
   );
 }
