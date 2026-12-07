@@ -294,7 +294,7 @@ export function CommandPalette({
                       : "hover:bg-surface-2 text-foreground"
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
                         isSelected
@@ -304,20 +304,9 @@ export function CommandPalette({
                     >
                       <IconComp className="w-4 h-4" />
                     </div>
-                    <div className="truncate">
-                      <div className="text-xs font-semibold truncate flex items-center gap-2">
-                        <span>{item.title}</span>
-                        {item.category && (
-                          <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
-                              isSelected
-                                ? "bg-white/20 text-white"
-                                : "bg-surface-2 text-muted border border-line"
-                            }`}
-                          >
-                            {item.category}
-                          </span>
-                        )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold truncate">
+                        {item.title}
                       </div>
                       <div
                         className={`text-[11px] truncate ${
@@ -328,11 +317,24 @@ export function CommandPalette({
                       </div>
                     </div>
                   </div>
-                  <ArrowRight
-                    className={`w-4 h-4 flex-shrink-0 ml-2 transition-transform ${
-                      isSelected ? "translate-x-1 opacity-100 text-white" : "opacity-0"
-                    }`}
-                  />
+                  <div className="flex items-center gap-2 shrink-0 ml-3">
+                    {item.category && (
+                      <span
+                        className={`text-[10px] px-2 py-0.5 rounded-md font-medium whitespace-nowrap ${
+                          isSelected
+                            ? "bg-white/20 text-white"
+                            : "bg-surface-2 text-muted border border-line"
+                        }`}
+                      >
+                        {item.category}
+                      </span>
+                    )}
+                    <ArrowRight
+                      className={`w-4 h-4 flex-shrink-0 transition-transform ${
+                        isSelected ? "translate-x-1 opacity-100 text-white" : "opacity-0"
+                      }`}
+                    />
+                  </div>
                 </div>
               );
             })

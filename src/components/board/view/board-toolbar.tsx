@@ -18,12 +18,12 @@ const TIME_OPTIONS = [
 ];
 
 const SORT_OPTIONS = [
-  { label: "Kéo thả", value: "MANUAL" },
-  { label: "Ưu tiên", value: "PRIORITY" },
-  { label: "Hạn chót", value: "DUE_DATE" },
-  { label: "Mới nhất", value: "CREATED_AT" },
-  { label: "Points", value: "STORY_POINTS" },
-  { label: "Tên A-Z", value: "TITLE" },
+  { label: "SX: Thủ công", value: "MANUAL" },
+  { label: "SX: Ưu tiên", value: "PRIORITY" },
+  { label: "SX: Hạn chót", value: "DUE_DATE" },
+  { label: "SX: Mới nhất", value: "CREATED_AT" },
+  { label: "SX: Points", value: "STORY_POINTS" },
+  { label: "SX: Tên A-Z", value: "TITLE" },
 ];
 
 const STATUS_OPTIONS = [
@@ -71,34 +71,34 @@ export function BoardToolbar({
 
   return (
     <>
-      <div className="hidden sm:flex items-center justify-between border-b border-line bg-surface/50 px-3.5 sm:px-4 py-1.5 text-xs gap-2 flex-wrap shrink-0">
-        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+      <div className="hidden sm:flex items-center justify-between border-b border-line bg-surface/50 px-3 sm:px-4 py-1.5 text-xs gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center gap-1.5 flex-nowrap shrink-0">
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted pointer-events-none z-10" />
             <Input
               ref={searchInputRef}
-              placeholder="Tìm task... (bấm /)"
+              placeholder="Tìm task... (/)"
               value={filters.search}
               onChange={(e) => onChange("search", e.target.value)}
-              className="h-8.5 w-40 lg:w-48 pl-8 text-xs bg-surface border-line focus:border-accent rounded-xl"
+              className="h-8 w-36 xl:w-44 pl-8 text-xs bg-surface border-line focus:border-accent rounded-xl"
             />
           </div>
 
-          <Dropdown value={filters.sprintFilter} options={sprintOptions} onChange={(e) => onChange("sprintFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8.5 w-[132px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.assigneeFilter} options={assigneeOptions} onChange={(e) => onChange("assigneeFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8.5 w-[132px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.statusFilter} options={STATUS_OPTIONS} onChange={(e) => onChange("statusFilter", e.value)} className="p-inputtext-sm h-8.5 w-[114px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.priorityFilter} options={PRIORITY_OPTIONS} onChange={(e) => onChange("priorityFilter", e.value)} className="p-inputtext-sm h-8.5 w-[110px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.timeFilter} options={TIME_OPTIONS} onChange={(e) => onChange("timeFilter", e.value)} className="p-inputtext-sm h-8.5 w-[108px] text-xs bg-surface border border-line rounded-xl" />
-          <Dropdown value={filters.typeFilter} options={TYPE_OPTIONS} onChange={(e) => onChange("typeFilter", e.value)} className="p-inputtext-sm h-8.5 w-[108px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.sprintFilter} options={sprintOptions} onChange={(e) => onChange("sprintFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8 w-[120px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.assigneeFilter} options={assigneeOptions} onChange={(e) => onChange("assigneeFilter", e.value)} filter={isMulti} className="p-inputtext-sm h-8 w-[120px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.statusFilter} options={STATUS_OPTIONS} onChange={(e) => onChange("statusFilter", e.value)} className="p-inputtext-sm h-8 w-[104px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.priorityFilter} options={PRIORITY_OPTIONS} onChange={(e) => onChange("priorityFilter", e.value)} className="p-inputtext-sm h-8 w-[96px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.timeFilter} options={TIME_OPTIONS} onChange={(e) => onChange("timeFilter", e.value)} className="p-inputtext-sm h-8 w-[96px] text-xs bg-surface border border-line rounded-xl" />
+          <Dropdown value={filters.typeFilter} options={TYPE_OPTIONS} onChange={(e) => onChange("typeFilter", e.value)} className="p-inputtext-sm h-8 w-[96px] text-xs bg-surface border border-line rounded-xl" />
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={toggleCancelled}
             title="Xem / Ẩn công việc đã hủy (Alt+H)"
             className={cn(
-              "hidden sm:inline-flex h-8.5 sm:h-9 px-2.5 rounded-xl border text-xs font-semibold items-center gap-1.5 shrink-0 transition-all cursor-pointer",
+              "hidden sm:inline-flex h-8 px-2.5 rounded-xl border text-xs font-semibold items-center gap-1.5 shrink-0 transition-all cursor-pointer whitespace-nowrap",
               filters.statusFilter === "CANCELLED"
                 ? "bg-slate-600 text-white border-slate-600 shadow-sm"
                 : "bg-surface border-line text-muted hover:text-foreground hover:border-line-strong"
@@ -111,15 +111,16 @@ export function BoardToolbar({
             </span>
           </button>
 
-          <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-0.5 shrink-0">
-            <Dropdown value={filters.sortBy} options={SORT_OPTIONS} onChange={(e) => onChange("sortBy", e.value)} className="p-inputtext-sm h-7 w-[112px] text-xs bg-surface border-none rounded-lg" />
+          <div className="flex items-center gap-1 shrink-0" title="Sắp xếp thứ tự công việc trong mỗi cột (Thủ công = kéo thả tự do)">
+            <Dropdown value={filters.sortBy} options={SORT_OPTIONS} onChange={(e) => onChange("sortBy", e.value)} className="p-inputtext-sm h-8 w-[124px] text-xs bg-surface border border-line rounded-xl" />
             {filters.sortBy !== "MANUAL" && (
               <button
+                type="button"
                 onClick={() => onChange("sortOrder", filters.sortOrder === "asc" ? "desc" : "asc")}
-                className="h-6 sm:h-6.5 px-1 sm:px-1.5 rounded hover:bg-surface-2 text-muted hover:text-foreground cursor-pointer flex items-center text-[11px]"
-                title={filters.sortOrder === "asc" ? "Tăng dần" : "Giảm dần"}
+                className="h-8 w-8 rounded-xl border border-line bg-surface hover:bg-surface-2 text-muted hover:text-foreground cursor-pointer flex items-center justify-center shrink-0"
+                title={filters.sortOrder === "asc" ? "Đang xếp: Tăng dần (bấm để đảo)" : "Đang xếp: Giảm dần (bấm để đảo)"}
               >
-                <ArrowUpDown className="h-3 w-3" />
+                <ArrowUpDown className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
