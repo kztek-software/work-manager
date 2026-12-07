@@ -69,7 +69,7 @@ export const KzVirtualGridRow = React.memo(function KzVirtualGridRow({
           : "hover:bg-surface-2/50"
       )}
     >
-      <div className="w-9 shrink-0 flex items-center justify-center">
+      <div className="w-8 shrink-0 flex items-center justify-center">
         {row.kind === "task" && (
           <button
             type="button"
@@ -90,14 +90,14 @@ export const KzVirtualGridRow = React.memo(function KzVirtualGridRow({
         )}
       </div>
 
-      <div className="w-24 shrink-0 px-2 font-mono text-[11px] font-semibold text-muted tabular-nums truncate">
+      <div className="w-20 shrink-0 px-1.5 font-mono text-[11px] font-semibold text-muted tabular-nums truncate">
         {row.kind === "task" ? code : "↳ Sub"}
       </div>
 
       {/* Auto-Size * flexible Title column */}
       <div
-        className="flex-1 min-w-[260px] px-2 flex items-center gap-1.5 overflow-hidden"
-        style={{ paddingLeft: `${8 + indentPx}px` }}
+        className="flex-1 min-w-[140px] px-1.5 flex items-center gap-1.5 overflow-hidden"
+        style={{ paddingLeft: `${6 + indentPx}px` }}
       >
         {wbsMode && row.kind === "task" && row.hasChildren ? (
           <button
@@ -143,28 +143,28 @@ export const KzVirtualGridRow = React.memo(function KzVirtualGridRow({
         )}
       </div>
 
-      <div className="w-32 shrink-0 px-2 hidden sm:flex items-center">
+      <div className="w-28 shrink-0 px-1.5 hidden sm:flex items-center">
         <KzBadge size="xs" dot dotColor={status.color}>
           {status.label}
         </KzBadge>
       </div>
 
-      <div className="w-24 shrink-0 px-2 hidden md:flex items-center">
-        <span className="inline-flex items-center gap-1 text-[11px] font-medium" style={{ color: priority.color }}>
+      <div className="w-20 shrink-0 px-1.5 hidden md:flex items-center">
+        <span className="inline-flex items-center gap-1 text-[11px] font-medium truncate" style={{ color: priority.color }}>
           {priority.label}
         </span>
       </div>
 
-      <div className="w-36 shrink-0 px-2 hidden lg:block truncate text-[11px] text-foreground">
+      <div className="w-28 shrink-0 px-1.5 hidden lg:block truncate text-[11px] text-foreground">
         {task.assignee?.name ?? <span className="text-muted">Chưa giao</span>}
       </div>
 
-      <div className="w-28 shrink-0 px-2 hidden xl:block font-mono text-[11px] tabular-nums text-muted">
+      <div className="w-24 shrink-0 px-1.5 hidden xl:block font-mono text-[11px] tabular-nums text-muted whitespace-nowrap">
         {task.dueDate ? format(new Date(task.dueDate), "dd/MM/yyyy") : "—"}
       </div>
 
-      <div className="w-24 shrink-0 px-2 hidden md:flex items-center justify-end gap-1.5">
-        <div className="h-1.5 w-12 overflow-hidden rounded-full bg-surface-2">
+      <div className="w-20 shrink-0 px-1.5 hidden 2xl:flex items-center justify-end gap-1.5">
+        <div className="h-1.5 w-10 overflow-hidden rounded-full bg-surface-2">
           <div className="h-full bg-[#D94814]" style={{ width: `${row.progressPercent}%` }} />
         </div>
         <span className="w-7 text-right font-mono text-[10px] tabular-nums text-muted">

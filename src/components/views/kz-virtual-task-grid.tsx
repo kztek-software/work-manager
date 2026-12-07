@@ -144,8 +144,8 @@ export function KzVirtualTaskGrid({
       </div>
 
       {/* Header row — Rule R14.3 Auto-Size * flex column filling 100% width */}
-      <div className="flex w-full items-center border-b border-line bg-surface-2/70 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted h-9 shrink-0 select-none">
-        <div className="w-9 shrink-0 flex items-center justify-center">
+      <div className="flex w-full items-center border-b border-line bg-surface-2/70 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted h-9 shrink-0 select-none overflow-hidden">
+        <div className="w-8 shrink-0 flex items-center justify-center">
           <button
             type="button"
             role="checkbox"
@@ -160,13 +160,13 @@ export function KzVirtualTaskGrid({
             {allSelected ? <Check className="h-3 w-3" /> : someSelected ? <Minus className="h-3 w-3" /> : null}
           </button>
         </div>
-        <div className="w-24 shrink-0 px-2">Mã việc</div>
-        <div className="flex-1 min-w-[260px] px-2">Tiêu đề công việc (Auto-Size *)</div>
-        <div className="w-32 shrink-0 px-2 hidden sm:block">Trạng thái</div>
-        <div className="w-24 shrink-0 px-2 hidden md:block">Ưu tiên</div>
-        <div className="w-36 shrink-0 px-2 hidden lg:block">Phụ trách</div>
-        <div className="w-28 shrink-0 px-2 hidden xl:block">Hạn chót</div>
-        <div className="w-24 shrink-0 px-2 text-right hidden md:block">Tiến độ</div>
+        <div className="w-20 shrink-0 px-1.5 whitespace-nowrap">Mã việc</div>
+        <div className="flex-1 min-w-[140px] px-1.5 truncate whitespace-nowrap">Tiêu đề công việc (Auto-Size *)</div>
+        <div className="w-28 shrink-0 px-1.5 hidden sm:block whitespace-nowrap">Trạng thái</div>
+        <div className="w-20 shrink-0 px-1.5 hidden md:block whitespace-nowrap">Ưu tiên</div>
+        <div className="w-28 shrink-0 px-1.5 hidden lg:block whitespace-nowrap">Phụ trách</div>
+        <div className="w-24 shrink-0 px-1.5 hidden xl:block whitespace-nowrap">Hạn chót</div>
+        <div className="w-20 shrink-0 px-1.5 text-right hidden 2xl:block whitespace-nowrap">Tiến độ</div>
       </div>
 
       <div

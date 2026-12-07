@@ -1,7 +1,7 @@
 ---
 task: wave3-ai-automation-enterprise-ga3
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 status: in_progress
 workflow: WF-FEATURE
 priority: P1
@@ -72,8 +72,8 @@ Triển khai trọn vẹn 3 gói cuối cùng của **Làn sóng 3 (`Wave 3`: `P
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
 |---|------|-------|--------|-----------|-----------------|
 | 4.1 | Code Review toàn diện, hợp nhất `api-auth-coverage` + `OpenAPI 3.1.0` `0-drift`, `/verify-pr` & kiểm toán **`OWASP ASVS Level 2` / `STRIDE`** (`0-byte Egress`, `RAG RBAC`, `FieldPolicyGuard`, `SecurityAuditLog` bất biến, `2FA/SSO`, `Remote Wipe`) | `tech-lead-exec` | ✅ | `steps/STEP-4.1-tl-review-and-asvs-l2-stride-g3.md` | 2026-12-08 00:30 |
-| 4.2 | Chụp ảnh Light/Dark/Solar 5 bề mặt Wave 3 (`:3017`) + `Avalonia Headless`, phản biện trực quan 4 trục R1–R4 (`∥ 4.3`) | `ux-ui-reflection` | ⬜ | `steps/STEP-4.2-uxr-wave3-ga-visual-reflection.md` | — |
-| 4.3 | Viết & chạy `tests/e2e/wave3-gate-g3-ga.spec.ts` (`:3018`) + trọn bộ hồi quy `G0 + PLAN-02 + G1 + G2 + G3` + benchmark `100+` dự án `< 120ms`, `0-byte Egress`, `0%` rò rỉ `FieldPolicyGuard`/`RAG`, `SecurityAuditLog` chặn `DELETE`, `Remote Wipe`, `Vitest` + `dotnet test`, `COUNT([TEST]) = 0` (`∥ 4.2`) | `qa-engineer` | ⬜ | `steps/STEP-4.3-qae-wave3-e2e-security-and-load-g3.md` | — |
+| 4.2 | Chụp ảnh Light/Dark/Solar 5 bề mặt Wave 3 (`:3017`) + `Avalonia Headless`, phản biện trực quan 4 trục R1–R4 (`∥ 4.3`) | `ux-ui-reflection` | ✅ | `steps/STEP-4.2-uxr-wave3-ga-visual-reflection.md` | 2026-12-08 00:53 |
+| 4.3 | Viết & chạy `tests/e2e/wave3-gate-g3-ga.spec.ts` (`:3018`) + trọn bộ hồi quy `G0 + PLAN-02 + G1 + G2 + G3` + benchmark `100+` dự án `< 120ms`, `0-byte Egress`, `0%` rò rỉ `FieldPolicyGuard`/`RAG`, `SecurityAuditLog` chặn `DELETE`, `Remote Wipe`, `Vitest` + `dotnet test`, `COUNT([TEST]) = 0` (`∥ 4.2`) | `qa-engineer` | ✅ | `steps/STEP-4.3-qae-wave3-e2e-security-and-load-g3.md` | 2026-12-08 00:53 |
 | 4.4 | Thẩm định độc lập **`GATE G3 — GA 3.0`**, xác nhận `P0 = P1 = 0`, ký `docs/qa/QA-SIGNOFF-wave3-gate-g3-ga-2026-12-07.{md,docx,pdf}` | `qa-lead` | ⬜ | `steps/STEP-4.4-qal-wave3-g3-ga-signoff.md` | — |
 | 4.5 | Nâng cấp CI `GATE G3 GA`, xuất `docs/deploy/INFRA-wave3-gate-g3-ga-2026-12-07.{md,docx,pdf}` (kèm `down.sql` `1:1` + `Restore Drill`), đồng bộ đủ **17 tài liệu SDLC (`docs/SDLC-INDEX.md` v2.0)** & `code-graph/CODE-GRAPH.md` (`v3.3`) | `devops-engineer` | ⬜ | `steps/STEP-4.5-doe-ci-g3-sdlc17-and-restore-drill.md` | — |
 | 4.6 | Thẩm định `Two-Eyes` đối xứng Migration/Rollback PG17 Wave 3 & đóng Cổng **`GATE G3 — Work OS 3.0 GA`**, xuất `docs/deploy/DEPLOY-work-os-3.0-ga-2026-12-07.{md,docx,pdf}` & đóng `PLAN-MASTER.md` (`status: done`) | `devops-lead` | ⬜ | `steps/STEP-4.6-dol-work-os-30-ga-release-approval.md` | — |
@@ -86,8 +86,8 @@ Triển khai trọn vẹn 3 gói cuối cùng của **Làn sóng 3 (`Wave 3`: `P
 - [x] Backend `PLAN-10` + `A3` OS Tools: `No-Code Automation Engine` (`When – If – Then`, `hopCount ≤ 3`), Electron `Ctrl+Alt+Space < 100ms` & `Ctrl+Alt+B` `Screen-Clipping Annotator` + `Blur` (`≤ 3s`), cấu hình `NSIS/MSI`, `windows-tools/KztekWorkApp.cs` sạch `node_modules` chuẩn `KztekComponent` (Rule R9)
 - [x] UI Wave 3 (`A1`, `A2`, `A5` `< 280 dòng/file`, `0` `!important`): `Sovereign Shield Badge`, `AiPreviewDiffCard`, `Ctrl+K` NLP `Filter Chips`, `Visual Automation Builder` (`12` mẫu), `Executive Portfolio & OKR Command Center`, Báo cáo Giao ban 1 chạm (`DOCX/PDF/XLSX`), `Mobile Executive Digest`, `AI Smart Deflection Bar` (`CLS = 0.00`), `AI Triage`, bảng phím tắt (`?`)
 - [x] `A4` Native Mobile Avalonia Wave 3 + Web `/mobile` QR Hub: `AI Voice Sheet` (`10s`), `RemoteWipeService` (`EC-11`), `MobilePortfolioView` (R14 HotKeys), `QrServerOnboardingView`, `Mobile.HeadlessTests` PASS 100% + `/mobile` QR Hub
-- [x] `docs/tech/REVIEW-wave3-g3-asvs-l2-stride-2026-12-07.{md,docx,pdf}` (Bước 4.1) & [ ] `docs/qa/UX-REFLECTION-wave3-gate-g3-ga-2026-12-07.{md,docx,pdf}` (Bước 4.2)
-- [ ] `tests/e2e/wave3-gate-g3-ga.spec.ts`, `docs/qa/QA-REPORT-wave3-gate-g3-ga-2026-12-07.{md,docx,pdf}` & `docs/qa/QA-SIGNOFF-wave3-gate-g3-ga-2026-12-07.{md,docx,pdf}`
+- [x] `docs/tech/REVIEW-wave3-g3-asvs-l2-stride-2026-12-07.{md,docx,pdf}` (Bước 4.1) & `docs/qa/UX-REFLECTION-wave3-ga-2026-12-07.{md,docx,pdf}` (Bước 4.2)
+- [x] `tests/e2e/wave3-gate-g3-ga.spec.ts`, `docs/qa/QA-REPORT-wave3-gate-g3-ga-2026-12-07.{md,docx,pdf}` & [ ] `docs/qa/QA-SIGNOFF-wave3-gate-g3-ga-2026-12-07.{md,docx,pdf}`
 - [ ] `.github/workflows/ci-gate-g0.yml` (`GATE G3 GA`), `docs/deploy/INFRA-wave3-gate-g3-ga-2026-12-07.{md,docx,pdf}`, `docs/SDLC-INDEX.{md,docx,pdf}` (`v2.0` — đủ `17/17` tài liệu SDLC), `code-graph/CODE-GRAPH.{md,docx,pdf}` (`v3.3`) & `docs/deploy/DEPLOY-work-os-3.0-ga-2026-12-07.{md,docx,pdf}`
 
 ## Blockers
@@ -107,6 +107,7 @@ Không có
 | 2026-12-07 | Hoàn tất Bước `1.1`: Xuất bản `docs/tech/TDD-wave3-ai-automation-enterprise-ga3-2026-12-07.{md,docx,pdf}` + 2 sơ đồ `300 DPI`, chốt Migration PG17 hợp nhất Wave 3 (`11` bảng mới + Trigger bất biến `SecurityAuditLog` + `down.sql` `1:1`) & File Ownership Matrix không chồng chéo cho `2.2 ∥ 2.3`, `3.1 ∥ 3.2`, `4.2 ∥ 4.3` | tech-lead-exec |
 | 2026-12-07 | Hoàn tất Bước `2.1`: Áp Migration PG17 hợp nhất Wave 3 (`48` bảng + Trigger `kz_prevent_audit_log_mutation` + `down.sql` `1:1`), `npx prisma generate` 1 lần duy nhất, dọn `QAL-NOTE-G2-01` (`0` `!important`), dựng `FieldPolicyGuard` & toàn bộ Backend `PLAN-09` (`10` API routes, `17/17` Vitest PASS, `tsc = 0`, `npm run build = 0`) | senior-developer |
 | 2026-12-08 | Hoàn tất Bước `2.2 ∥ 2.3` (`433cba2`) & `3.1 ∥ 3.2` (`41a5e28`) và Bước `4.1`: Hợp nhất `OpenAPI 3.1.0` (`88` schemas / `45` paths `0-drift`), Zero-Trust `144/144` routes (`124` `withApiAuth` + `20` public), vá `TL-FIX-G3-01` (SSRF Cloud Metadata) & `TL-FIX-G3-02` (SSO SAML/LDAP Anti-CSRF + Rate Limit), `/verify-pr` `100% PASS` (`tsc=0`, `build=0`, `Vitest 27/27 — 183/183 PASS`, `.NET 8 Avalonia 21/21 PASS`, `0 !important`, `0` file UI ≥ 300 dòng), xuất `docs/tech/REVIEW-wave3-g3-asvs-l2-stride-2026-12-07.{md,docx,pdf}` & mở khóa `4.2 ∥ 4.3` | tech-lead-exec |
+| 2026-12-08 | Hoàn tất Bước `4.2 ∥ 4.3` + Vòng 2 Vá `5/5` Lỗi & Tái Kiểm Chứng (`UXR-BUG-G3-01..03`, `QA-BUG-G3-01..02`): đạt **`229/229` (`100%`) PASS** (`25/25` Playwright E2E gồm `G0 + PLAN-02 + G1 + G2 + G3`, `183/183` Vitest, `21/21` Avalonia Headless, Portfolio `103` dự án `P95 = 14.39ms < 120ms`), chụp lại & soi mắt thật `8` ảnh Light/Dark đạt `4/4` trục R1–R4 PASS (`P0 = P1 = P2 = P3 = 0`, `PORT_3018_ACTIVE = 0`, `COUNT([TEST]) = 0`), xuất bản đủ `.docx/.pdf` cho `UX-REFLECTION` & `QA-REPORT`, mở khóa QA Lead (`Bước 4.4`) | senior-developer |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped

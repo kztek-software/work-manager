@@ -53,16 +53,16 @@ export function PortfolioProjectsTable({ projects }: PortfolioProjectsTableProps
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-xs" style={{ tableLayout: "fixed" }}>
+        <table className="w-full min-w-[860px] text-xs" style={{ tableLayout: "fixed" }}>
           <thead className="border-b border-line bg-surface-2/70 text-left text-[11px] uppercase text-muted">
             <tr>
-              <th className="px-4 py-3">Dự án</th>
-              <th className="w-[140px] px-3 py-3">Đèn sức khỏe</th>
-              <th className="w-[100px] px-3 py-3 text-right">Điểm BR-17</th>
-              <th className="w-[130px] px-3 py-3">Tiến độ</th>
-              <th className="w-[95px] px-3 py-3 text-right">Quá hạn</th>
-              <th className="w-[95px] px-3 py-3 text-right">SLA lỗi</th>
-              <th className="w-[72px] px-3 py-3 text-right">Mở</th>
+              <th className="w-[260px] px-4 py-3 whitespace-nowrap">Dự án</th>
+              <th className="w-[132px] px-3 py-3 whitespace-nowrap">Đèn sức khỏe</th>
+              <th className="w-[96px] px-3 py-3 text-right whitespace-nowrap">Điểm BR-17</th>
+              <th className="w-[124px] px-3 py-3 whitespace-nowrap">Tiến độ</th>
+              <th className="w-[84px] px-3 py-3 text-right whitespace-nowrap">Quá hạn</th>
+              <th className="w-[80px] px-3 py-3 text-right whitespace-nowrap">SLA lỗi</th>
+              <th className="w-[64px] px-3 py-3 text-right whitespace-nowrap">Mở</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -78,26 +78,31 @@ export function PortfolioProjectsTable({ projects }: PortfolioProjectsTableProps
                 const formulaTooltip = computeBr17TooltipLines(p).join("\n");
                 return (
                   <tr key={p.id} className="hover:bg-surface-2/50">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2 min-w-0">
+                    <td className="px-4 py-3 overflow-hidden">
+                      <div className="flex items-center gap-2 min-w-0 overflow-hidden">
                         <span
                           className="h-2.5 w-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: p.color || "#D94814" }}
                         />
-                        <span className="font-mono text-[11px] font-bold text-muted shrink-0">
+                        <span className="font-mono text-[11px] font-bold text-muted shrink-0 whitespace-nowrap">
                           {p.key}
                         </span>
-                        <span className="font-bold text-foreground truncate">{p.name}</span>
+                        <span
+                          title={p.name}
+                          className="min-w-0 font-bold text-foreground overflow-hidden text-ellipsis whitespace-nowrap"
+                        >
+                          {p.name}
+                        </span>
                       </div>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3 overflow-hidden">
                       <span
                         title={formulaTooltip}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold cursor-help ${meta.badgeClass}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold cursor-help whitespace-nowrap ${meta.badgeClass}`}
                       >
-                        <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
+                        <span className={`h-2 w-2 rounded-full shrink-0 ${meta.dotClass}`} />
                         <span>{p.healthStatus}</span>
-                        <Info className="h-3 w-3 opacity-70" />
+                        <Info className="h-3 w-3 opacity-70 shrink-0" />
                       </span>
                     </td>
                     <td

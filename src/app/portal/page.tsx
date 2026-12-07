@@ -174,15 +174,15 @@ export default function CustomerPortalPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-accent selection:text-white">
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/portal" className="flex items-center gap-3 group">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-white shadow-lg shadow-accent/20 group-hover:scale-105 transition-transform">
-              <LifeBuoy className="w-5 h-5" />
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+          <Link href="/portal" className="flex items-center gap-2 sm:gap-3 min-w-0 group">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-xl bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-white shadow-lg shadow-accent/20 group-hover:scale-105 transition-transform">
+              <LifeBuoy className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <div className="font-bold text-sm sm:text-base text-foreground tracking-tight flex items-center gap-1.5">
-                <span>KZTEK Service Desk</span>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-accent/20 text-accent border border-accent/30">
+            <div className="min-w-0">
+              <div className="font-bold text-xs sm:text-base text-foreground tracking-tight flex items-center gap-1.5 min-w-0">
+                <span className="truncate whitespace-nowrap">KZTEK Service Desk</span>
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/30 whitespace-nowrap shrink-0">
                   Khách Hàng
                 </span>
               </div>
@@ -190,10 +190,10 @@ export default function CustomerPortalPage() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/login"
-              className="text-xs font-semibold text-muted hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-surface-2 transition-colors"
+              className="text-[11px] sm:text-xs font-semibold text-muted hover:text-foreground px-2 sm:px-3 py-1.5 rounded-lg hover:bg-surface-2 transition-colors whitespace-nowrap shrink-0"
             >
               Dành cho Nhân viên
             </Link>

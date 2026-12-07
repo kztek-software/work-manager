@@ -12,7 +12,6 @@ import {
   RefreshCw,
   User,
 } from "lucide-react";
-import { Dropdown } from "primereact/dropdown";
 import { SearchInput } from "@/components/ui/search-input";
 import { PRIORITIES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -183,31 +182,33 @@ export function MyWorkHeaderAndFilters(props: MyWorkHeaderAndFiltersProps) {
             />
           </div>
 
-          <Dropdown
+          <select
             aria-label="Lọc theo dự án"
-            appendTo={typeof document !== "undefined" ? document.body : undefined}
             value={selectedProjectId}
-            options={[
-              { label: `Tất cả dự án (${projects.length})`, value: "ALL" },
-              ...projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.id })),
-            ]}
-            onChange={(e) => onProjectChange(e.value)}
-            filter={projects.length > 5}
-            filterPlaceholder="Tìm dự án..."
-            className="p-inputtext-sm h-10 w-[200px] max-w-full text-xs bg-surface border border-line rounded-xl"
-          />
+            onChange={(e) => onProjectChange(e.target.value)}
+            className="min-h-[44px] sm:min-h-0 h-11 sm:h-10 w-full sm:w-[200px] max-w-full rounded-xl border border-line bg-surface px-3 text-xs text-foreground focus:outline-none focus:border-accent font-semibold cursor-pointer"
+          >
+            <option value="ALL">Tất cả dự án ({projects.length})</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} ({p.key})
+              </option>
+            ))}
+          </select>
 
-          <Dropdown
+          <select
             aria-label="Lọc theo độ ưu tiên"
-            appendTo={typeof document !== "undefined" ? document.body : undefined}
             value={selectedPriorityFilter}
-            options={[
-              { label: "Tất cả ưu tiên", value: "ALL" },
-              ...PRIORITIES.map((pr) => ({ label: pr.label, value: pr.id })),
-            ]}
-            onChange={(e) => onPriorityFilterChange(e.value)}
-            className="p-inputtext-sm h-10 w-[148px] max-w-full text-xs bg-surface border border-line rounded-xl"
-          />
+            onChange={(e) => onPriorityFilterChange(e.target.value)}
+            className="min-h-[44px] sm:min-h-0 h-11 sm:h-10 w-[160px] sm:w-[148px] max-w-full rounded-xl border border-line bg-surface px-3 text-xs text-foreground focus:outline-none focus:border-accent font-semibold cursor-pointer"
+          >
+            <option value="ALL">Tất cả ưu tiên</option>
+            {PRIORITIES.map((pr) => (
+              <option key={pr.id} value={pr.id}>
+                {pr.label}
+              </option>
+            ))}
+          </select>
 
           <button
             type="button"
