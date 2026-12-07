@@ -1,17 +1,19 @@
-name: CI Gate G0 & Wave 1 Backbone
+name: CI Gate G0 & Wave 1 Gate G1
 
 # =============================================================================
-# KZTEK Work Management — Automated 3-Tier Quality & Security Gate (G0 + PLAN-02)
-# Chốt chặn tự động trước mọi PR và commit vào nhánh chính:
-#   1. web-security-and-typecheck : Prisma 7 + OpenAPI 3.1.0 Drift Gate
+# KZTEK Work Management — Automated 3-Tier Quality & Security Gate (G0 + G1)
+# Chốt chặn tự động trước mọi PR và commit vào nhánh chính (125 tests):
+#   1. web-security-and-typecheck : Prisma 7 + OpenAPI 3.1.0 Drift Gate (29 schemas / 12 paths)
+#                                   + Wave 1 God-Component Guard (< 300 dòng/file, 5 cụm + ticket-drawer)
+#                                   + CSS Hygiene Guard (0 !important trong src/app/globals.css)
 #                                   + Docker Compose Dual-Mode Config Check
 #                                   + Next Typegen + tsc --noEmit (0 lỗi)
-#                                   + Vitest (66 Unit, DAG, Merge, Outbox & Security tests)
+#                                   + Vitest (98 Unit, DAG, Merge, Outbox, Parity, Push, Ticket & Security tests)
 #                                   + Next.js 16 Standalone Build
 #   2. playwright-e2e-gate-g0     : PostgreSQL 17 (ICU vi-VN + ltree + unaccent + pg_trgm)
 #                                   + PLAN-02 Unified SQL Migration & Catalog Audit
-#                                   + Playwright Chrome E2E (11 kịch bản: 5 Gate G0 + 6 PLAN-02)
-#   3. avalonia-mobile-headless   : .NET 8 SDK + Avalonia.Headless xUnit (5 tests)
+#                                   + Playwright Chrome E2E (16 kịch bản: 5 Gate G0 + 6 PLAN-02 + 5 Gate G1)
+#   3. avalonia-mobile-headless   : .NET 8 SDK + Avalonia.Headless xUnit (11 tests — Rule R9 & G012)
 # =============================================================================
 
 on:
@@ -34,18 +36,18 @@ concurrency:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Tầng 1: Hợp đồng OpenAPI 3.1.0, Dual-Mode Compose, TypeScript, Vitest & Build
+  # Tầng 1: OpenAPI 3.1, God-Component Guard, Compose Dual-Mode, Typecheck & Vitest
   # ---------------------------------------------------------------------------
   web-security-and-typecheck:
-    name: OpenAPI 3.1, Compose Dual-Mode, Typecheck & Vitest (66 tests)
+    name: OpenAPI 3.1, God-Component Guard, Compose, Typecheck & Vitest (98 tests)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      # Khóa kiểm thử tạm thời phục vụ CI (>= 32 ký tự theo chuẩn fail-fast Wave 0;
-      # KHÔNG phải khóa thật của bất kỳ môi trường staging/production nào).
-      AUTH_SECRET: "ci-ephemeral-auth-secret-wave0-gate-g0-min-32-chars!"
-      ENCRYPTION_KEY: "ci-ephemeral-encryption-key-wave0-gate-g0-32chars!"
+      # Khóa kiểm thử tạm thời phục vụ CI (AUTH_SECRET >= 32 ký tự, ENCRYPTION_KEY 64 hex
+      # chuẩn AES-256-GCM Fail-Closed; KHÔNG phải khóa thật của bất kỳ môi trường nào).
+      AUTH_SECRET: "ci-ephemeral-auth-secret-wave1-gate-g1-min-32-chars!"
+      ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
       DATABASE_URL: "postgresql://kztek_ci:kztek_ci_ephemeral@127.0.0.1:5432/WorkingManager?schema=public"
       POSTGRES_PASSWORD: "kztek_ci_ephemeral"
 
@@ -63,8 +65,8 @@ jobs:
         run: |
           cp .env.example .env
           sed -i 's|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD="kztek_ci_ephemeral"|' .env
-          sed -i 's|^AUTH_SECRET=.*|AUTH_SECRET="ci-ephemeral-auth-secret-wave0-gate-g0-min-32-chars!"|' .env
-          sed -i 's|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY="ci-ephemeral-encryption-key-wave0-gate-g0-32chars!"|' .env
+          sed -i 's|^AUTH_SECRET=.*|AUTH_SECRET="ci-ephemeral-auth-secret-wave1-gate-g1-min-32-chars!"|' .env
+          sed -i 's|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"|' .env
           docker compose config --quiet
           docker compose --profile cloud-ha config --quiet
           docker compose --profile cloud-redis config --quiet
@@ -76,7 +78,7 @@ jobs:
       - name: Generate Prisma 7 Client
         run: npx prisma generate
 
-      - name: Verify OpenAPI 3.1.0 Specification & Zero Contract Drift (RISK-P02-04)
+      - name: Verify OpenAPI 3.1.0 Specification & Zero Contract Drift (29 schemas / 12 paths)
         run: |
           npm run openapi:generate
           node -e '
@@ -88,30 +90,88 @@ jobs:
             }
             const pathCount = Object.keys(spec.paths || {}).length;
             const schemaCount = Object.keys((spec.components && spec.components.schemas) || {}).length;
-            if (pathCount < 8 || schemaCount < 20) {
-              console.error("Incomplete OpenAPI 3.1.0 spec:", { pathCount, schemaCount });
+            if (pathCount < 12 || schemaCount < 29) {
+              console.error("Incomplete OpenAPI 3.1.0 Gate G1 spec (expected >= 12 paths & >= 29 schemas):", { pathCount, schemaCount });
               process.exit(1);
             }
             console.log(`OpenAPI ${spec.openapi} verified: ${pathCount} paths, ${schemaCount} schemas.`);
           '
           git diff --exit-code public/openapi.json
 
+      - name: Enforce Wave 1 God-Component Guard (< 300 lines/file) & CSS Hygiene (0 !important)
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const MAX_LINES = 300;
+            const roots = [
+              "src/components/app-shell.tsx",
+              "src/components/shell",
+              "src/app/board/board-view.tsx",
+              "src/components/board/view",
+              "src/components/board/task-dialog.tsx",
+              "src/components/board/task-dialog",
+              "src/app/projects/[projectId]/settings/page.tsx",
+              "src/components/projects/settings",
+              "src/app/projects/[projectId]/users/page.tsx",
+              "src/components/projects/users",
+              "src/components/tickets/ticket-drawer.tsx",
+              "src/components/tickets/drawer"
+            ];
+            const files = [];
+            function walk(target) {
+              if (!fs.existsSync(target)) {
+                console.error("Missing guarded path:", target);
+                process.exit(1);
+              }
+              const st = fs.statSync(target);
+              if (st.isFile()) {
+                if (/\.(ts|tsx)$/.test(target)) files.push(target);
+              } else if (st.isDirectory()) {
+                for (const ent of fs.readdirSync(target)) {
+                  walk(path.join(target, ent));
+                }
+              }
+            }
+            for (const r of roots) walk(r);
+            files.sort();
+            const violations = [];
+            let maxLines = 0;
+            let maxFile = "";
+            for (const f of files) {
+              const lines = fs.readFileSync(f, "utf8").trimEnd().split(/\r?\n/).length;
+              if (lines > maxLines) { maxLines = lines; maxFile = f; }
+              if (lines >= MAX_LINES) violations.push({ file: f, lines });
+            }
+            if (violations.length > 0) {
+              console.error("God-Component Guard FAILED (>= 300 lines):", violations);
+              process.exit(1);
+            }
+            const css = fs.readFileSync("src/app/globals.css", "utf8");
+            const importantMatches = css.match(/!important/g) || [];
+            if (importantMatches.length > 0) {
+              console.error("CSS Hygiene Guard FAILED: found !important in src/app/globals.css:", importantMatches.length);
+              process.exit(1);
+            }
+            console.log(`God-Component & CSS Hygiene Guard PASSED: ${files.length} files audited (max ${maxLines} lines in ${maxFile}), 0 !important in globals.css.`);
+          '
+
       - name: Generate Next.js 16 Route Types & Strict Typecheck (tsc --noEmit)
         run: |
           npx next typegen
           npx tsc --noEmit
 
-      - name: Run Vitest Unit, Domain Engine, Contract & Security Suite (66 tests)
+      - name: Run Vitest Unit, Domain Engine, Contract & Security Suite (98 tests)
         run: npx vitest run
 
       - name: Build Next.js 16 Production Standalone Output
         run: npm run build
 
   # ---------------------------------------------------------------------------
-  # Tầng 2: Kiểm thử E2E Ứng dụng Thật trên PostgreSQL 17 (ICU vi-VN + PLAN-02)
+  # Tầng 2: Kiểm thử E2E Ứng dụng Thật trên PostgreSQL 17 (Gate G0 + PLAN-02 + Gate G1)
   # ---------------------------------------------------------------------------
   playwright-e2e-gate-g0:
-    name: Playwright Real-DB E2E (PG17 ltree/unaccent/pg_trgm — 11 specs)
+    name: "Playwright Real-DB E2E (PG17 — 16 specs: Gate G0 + PLAN-02 + Gate G1)"
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -134,8 +194,8 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       DATABASE_URL: "postgresql://kztek_ci:kztek_ci_ephemeral_pass@127.0.0.1:5432/WorkingManager?schema=public"
-      AUTH_SECRET: "ci-ephemeral-auth-secret-wave0-gate-g0-min-32-chars!"
-      ENCRYPTION_KEY: "ci-ephemeral-encryption-key-wave0-gate-g0-32chars!"
+      AUTH_SECRET: "ci-ephemeral-auth-secret-wave1-gate-g1-min-32-chars!"
+      ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
       INFRA_PROFILE: "ONPREM"
       REALTIME_ADAPTER: "postgres"
       OUTBOX_ADAPTER: "postgres"
@@ -206,8 +266,8 @@ jobs:
           mkdir -p data public/uploads/portal-quarantine
           npm run build
 
-      - name: Execute Playwright E2E Suites (Wave 0 Gate G0 + PLAN-02 Backbone — 11 tests)
-        run: npx playwright test tests/e2e/wave0-gate-g0.spec.ts tests/e2e/plan02-backbone.spec.ts
+      - name: Execute Playwright E2E Suites (Gate G0 + PLAN-02 + Wave 1 Gate G1 — 16 tests)
+        run: npx playwright test tests/e2e/wave0-gate-g0.spec.ts tests/e2e/plan02-backbone.spec.ts tests/e2e/wave1-gate-g1.spec.ts
 
       - name: Verify Docker Node Fetch Healthcheck One-Liner Syntax
         run: |
@@ -228,15 +288,15 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-gate-g0-plan02-traces
+          name: playwright-gate-g0-g1-traces
           path: test-results/
           retention-days: 7
 
   # ---------------------------------------------------------------------------
-  # Tầng 3: Biên dịch & Kiểm thử Tự động Mobile C# .NET 8 Avalonia Headless
+  # Tầng 3: Biên dịch & Kiểm thử Tự động Mobile C# .NET 8 Avalonia Headless (Rule R9)
   # ---------------------------------------------------------------------------
   avalonia-mobile-headless:
-    name: C# .NET 8 Avalonia Mobile Build & Headless xUnit (5 tests)
+    name: C# .NET 8 Avalonia Mobile Build & Headless xUnit (11 tests)
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -260,5 +320,5 @@ jobs:
       - name: Build Mobile Solution (Release, 0 Errors)
         run: dotnet build mobile/KztekWorkManagement.sln -c Release --no-restore
 
-      - name: Run Avalonia.Headless xUnit Suite (5 tests)
+      - name: Run Avalonia.Headless xUnit Suite (11 tests)
         run: dotnet test mobile/KztekWorkManagement.sln -c Release --no-build --verbosity normal
