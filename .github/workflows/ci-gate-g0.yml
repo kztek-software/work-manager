@@ -1,19 +1,20 @@
-name: CI Gate G0, Wave 1 Gate G1 & Wave 2 Gate G2
+name: CI Gate G0, G1, G2 & Wave 3 Gate G3 — Work OS 3.0 GA
 
 # =============================================================================
-# KZTEK Work Management — Automated 3-Tier Quality & Security Gate (G0 + G1 + G2)
-# Chốt chặn tự động trước mọi PR và commit vào nhánh chính (167 tests):
-#   1. web-security-and-typecheck : Prisma 7 + OpenAPI 3.1.0 Drift Gate (45 schemas / 26 paths)
-#                                   + Wave 1 & Wave 2 God-Component Guard (< 300 dòng/file, 83 files)
-#                                   + CSS Hygiene Guard (0 !important phát sinh mới; ghi nhận QAL-NOTE-G2-01 legacy)
+# KZTEK Work OS 3.0 GA — Automated 3-Tier Quality & Security Gate (G0..G3 GA)
+# Chốt chặn tự động trước mọi PR và commit vào nhánh chính (229 tests):
+#   1. web-security-and-typecheck : Prisma 7 + OpenAPI 3.1.0 Drift Gate (88 schemas / 45 paths)
+#                                   + Wave 1, 2 & 3 God-Component Guard (< 300 dòng/file, 101 files)
+#                                   + Strict CSS Hygiene Guard (0 !important trên globals.css)
 #                                   + Docker Compose Dual-Mode Config Check
 #                                   + Next Typegen + tsc --noEmit (0 lỗi)
-#                                   + Vitest (131 Unit, Concurrency, SLA, Upload, CSAT, Webhook & Security tests)
+#                                   + Vitest (183 Unit, Sovereign AI, Automation, Portfolio, ASVS L2 & Security tests)
 #                                   + Next.js 16 Standalone Build
 #   2. playwright-e2e-gate-g0     : PostgreSQL 17 (ICU vi-VN + ltree + unaccent + pg_trgm)
-#                                   + PLAN-02 + Wave 2 Unified SQL Migrations & Catalog Audit (14 bảng + 11 chỉ mục)
-#                                   + Playwright Chrome E2E (20 kịch bản: 5 G0 + 6 PLAN-02 + 5 G1 + 4 G2)
-#   3. avalonia-mobile-headless   : .NET 8 SDK + Avalonia.Headless xUnit (16 tests — B3 Offline, G008, G009, R9)
+#                                   + PLAN-02 + Wave 2 + Wave 3 Unified SQL Migrations & Catalog Audit
+#                                     (48 bảng PG17 + 2 Trigger bất biến SecurityAuditLog active 'O')
+#                                   + Playwright Chrome E2E (25 kịch bản: 5 G0 + 6 PLAN-02 + 5 G1 + 4 G2 + 5 G3 GA)
+#   3. avalonia-mobile-headless   : .NET 8 SDK + Avalonia.Headless xUnit (21 tests — B3 Offline, AI Voice, Remote Wipe EC-11, R9)
 # =============================================================================
 
 on:
@@ -39,16 +40,22 @@ jobs:
   # Tầng 1: OpenAPI 3.1, God-Component Guard, Compose Dual-Mode, Typecheck & Vitest
   # ---------------------------------------------------------------------------
   web-security-and-typecheck:
-    name: OpenAPI 3.1, God-Component Guard, Compose, Typecheck & Vitest (131 tests)
+    name: OpenAPI 3.1, God-Component Guard, Compose, Typecheck & Vitest (183 tests)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       # Khóa kiểm thử tạm thời phục vụ CI (AUTH_SECRET >= 32 ký tự, ENCRYPTION_KEY 64 hex
-      # chuẩn AES-256-GCM Fail-Closed; KHÔNG phải khóa thật của bất kỳ môi trường nào).
-      AUTH_SECRET: "ci-ephemeral-auth-secret-wave2-gate-g2-min-32-chars!"
+      # chuẩn AES-256-GCM Fail-Closed, Sovereign AI Local-Only; KHÔNG phải khóa thật của bất kỳ môi trường nào).
+      AUTH_SECRET: "ci-ephemeral-auth-secret-wave3-gate-g3-min-32-chars!"
       ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-      GIT_WEBHOOK_SECRET: "ci-ephemeral-git-webhook-secret-wave2-gate-g2"
+      SSO_STATE_SECRET: "ci-ephemeral-sso-state-secret-wave3-gate-g3-min-32-chars!"
+      GIT_WEBHOOK_SECRET: "ci-ephemeral-git-webhook-secret-wave3-gate-g3"
+      AI_PROVIDER_MODE: "LOCAL_ONLY"
+      AI_SOVEREIGN_MODE: "LOCAL_ONLY"
+      AI_ALLOW_CLOUD_EGRESS: "false"
+      OLLAMA_BASE_URL: "http://127.0.0.1:11434"
+      OLLAMA_MODEL: "qwen2.5:7b-instruct"
       DATABASE_URL: "postgresql://kztek_ci:kztek_ci_ephemeral@127.0.0.1:5432/WorkingManager?schema=public"
       POSTGRES_PASSWORD: "kztek_ci_ephemeral"
 
@@ -79,7 +86,7 @@ jobs:
       - name: Generate Prisma 7 Client
         run: npx prisma generate
 
-      - name: Verify OpenAPI 3.1.0 Specification & Zero Contract Drift (45 schemas / 26 paths)
+      - name: Verify OpenAPI 3.1.0 Specification & Zero Contract Drift (88 schemas / 45 paths)
         run: |
           npm run openapi:generate
           node -e '
@@ -91,15 +98,15 @@ jobs:
             }
             const pathCount = Object.keys(spec.paths || {}).length;
             const schemaCount = Object.keys((spec.components && spec.components.schemas) || {}).length;
-            if (pathCount < 26 || schemaCount < 45) {
-              console.error("Incomplete OpenAPI 3.1.0 Gate G2 spec (expected >= 26 paths & >= 45 schemas):", { pathCount, schemaCount });
+            if (pathCount < 45 || schemaCount < 88) {
+              console.error("Incomplete OpenAPI 3.1.0 Gate G3 GA spec (expected >= 45 paths & >= 88 schemas):", { pathCount, schemaCount });
               process.exit(1);
             }
             console.log(`OpenAPI ${spec.openapi} verified: ${pathCount} paths, ${schemaCount} schemas.`);
           '
           git diff --exit-code public/openapi.json
 
-      - name: Enforce Wave 1 & Wave 2 God-Component Guard (< 300 lines/file) & CSS Hygiene
+      - name: Enforce Wave 1, 2 & 3 God-Component Guard (< 300 lines/file) & Strict CSS Hygiene (0 !important)
         run: |
           node -e '
             const fs = require("node:fs");
@@ -123,7 +130,12 @@ jobs:
               "src/components/portal",
               "src/components/mobile",
               "src/components/desktop/desktop-sop-offline-panel.tsx",
-              "src/components/desktop/desktop-timer-bridge.tsx"
+              "src/components/desktop/desktop-timer-bridge.tsx",
+              "src/components/ai",
+              "src/components/automation",
+              "src/components/portfolio",
+              "src/components/security",
+              "src/components/mobile-hub"
             ];
             const files = [];
             function walk(target) {
@@ -158,17 +170,11 @@ jobs:
             const importantLines = cssLines
               .map((line, idx) => ({ line: idx + 1, text: line.trim() }))
               .filter((x) => x.text.includes("!important"));
-            const nonGrandfathered = importantLines.filter(
-              (x) => x.text !== "max-height: 280px !important;"
-            );
-            if (nonGrandfathered.length > 0 || importantLines.length > 1) {
-              console.error("CSS Hygiene Guard FAILED: unexpected !important in src/app/globals.css:", importantLines);
+            if (importantLines.length > 0) {
+              console.error("Strict CSS Hygiene Guard FAILED (expected 0 !important in src/app/globals.css):", importantLines);
               process.exit(1);
             }
-            if (importantLines.length === 1) {
-              console.warn("::warning file=src/app/globals.css,line=" + importantLines[0].line + "::QAL-NOTE-G2-01 grandfathered PrimeReact !important from origin/main (scheduled for Wave 3 cleanup via scrollHeight prop).");
-            }
-            console.log(`God-Component & CSS Hygiene Guard PASSED: ${files.length} files audited (max ${maxLines} lines in ${maxFile}), 0 new !important in globals.css.`);
+            console.log(`God-Component & Strict CSS Hygiene Guard PASSED: ${files.length} files audited (max ${maxLines} lines in ${maxFile}), 0 !important in globals.css.`);
           '
 
       - name: Generate Next.js 16 Route Types & Strict Typecheck (tsc --noEmit)
@@ -176,17 +182,17 @@ jobs:
           npx next typegen
           npx tsc --noEmit
 
-      - name: Run Vitest Unit, Concurrency, Contract & Security Suite (131 tests)
+      - name: Run Vitest Unit, Concurrency, Contract & Security Suite (183 tests)
         run: npx vitest run
 
       - name: Build Next.js 16 Production Standalone Output
         run: npm run build
 
   # ---------------------------------------------------------------------------
-  # Tầng 2: Kiểm thử E2E Ứng dụng Thật trên PostgreSQL 17 (Gate G0 + PLAN-02 + G1 + G2)
+  # Tầng 2: Kiểm thử E2E Ứng dụng Thật trên PostgreSQL 17 (Gate G0..G3 GA)
   # ---------------------------------------------------------------------------
   playwright-e2e-gate-g0:
-    name: "Playwright Real-DB E2E (PG17 — 20 specs: Gate G0 + PLAN-02 + Gate G1 + Gate G2)"
+    name: "Playwright Real-DB E2E (PG17 — 25 specs: Gate G0 + PLAN-02 + Gate G1 + Gate G2 + Gate G3 GA)"
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -209,9 +215,15 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       DATABASE_URL: "postgresql://kztek_ci:kztek_ci_ephemeral_pass@127.0.0.1:5432/WorkingManager?schema=public"
-      AUTH_SECRET: "ci-ephemeral-auth-secret-wave2-gate-g2-min-32-chars!"
+      AUTH_SECRET: "ci-ephemeral-auth-secret-wave3-gate-g3-min-32-chars!"
       ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-      GIT_WEBHOOK_SECRET: "ci-ephemeral-git-webhook-secret-wave2-gate-g2"
+      SSO_STATE_SECRET: "ci-ephemeral-sso-state-secret-wave3-gate-g3-min-32-chars!"
+      GIT_WEBHOOK_SECRET: "ci-ephemeral-git-webhook-secret-wave3-gate-g3"
+      AI_PROVIDER_MODE: "LOCAL_ONLY"
+      AI_SOVEREIGN_MODE: "LOCAL_ONLY"
+      AI_ALLOW_CLOUD_EGRESS: "false"
+      OLLAMA_BASE_URL: "http://127.0.0.1:11434"
+      OLLAMA_MODEL: "qwen2.5:7b-instruct"
       INFRA_PROFILE: "ONPREM"
       REALTIME_ADAPTER: "postgres"
       OUTBOX_ADAPTER: "postgres"
@@ -238,7 +250,7 @@ jobs:
           npm install --no-save @playwright/test@1.65.2
           npx playwright install --with-deps chrome chromium
 
-      - name: Sync PostgreSQL 17 Schema, Extensions & PLAN-02 + Wave 2 Migrations
+      - name: Sync PostgreSQL 17 Schema, Extensions & PLAN-02 + Wave 2 + Wave 3 Migrations
         run: |
           npx prisma generate
           npx prisma db push
@@ -254,11 +266,16 @@ jobs:
                 "prisma/migrations/20261207_wave2_gantt_field_sla_g2/migration.sql",
                 "utf8"
               );
+              const wave3Sql = fs.readFileSync(
+                "prisma/migrations/20261207_wave3_ai_automation_enterprise_ga3/migration.sql",
+                "utf8"
+              );
               const client = new Client({ connectionString: process.env.DATABASE_URL });
               await client.connect();
               try {
                 await client.query(plan02Sql);
                 await client.query(wave2Sql);
+                await client.query(wave3Sql);
                 const extRes = await client.query(
                   "SELECT extname FROM pg_extension WHERE extname IN (\x27ltree\x27, \x27unaccent\x27, \x27pg_trgm\x27) ORDER BY extname"
                 );
@@ -267,21 +284,35 @@ jobs:
                   throw new Error("Missing PG17 extensions: " + JSON.stringify(exts));
                 }
                 const idxRes = await client.query(
-                  "SELECT indexname FROM pg_indexes WHERE schemaname = \x27public\x27 AND indexname IN (\x27idx_task_hierarchy_path_gist\x27, \x27idx_task_fts_vi_gin\x27, \x27idx_task_title_unaccent_trgm_gin\x27, \x27idx_ticket_fts_vi_gin\x27, \x27idx_ticket_title_unaccent_trgm_gin\x27, \x27idx_ticket_tracking_code_lower\x27, \x27uq_timelog_single_active_per_user\x27, \x27idx_task_custom_fields_gin\x27, \x27idx_ticket_sla_active_due\x27, \x27uq_ticket_magic_token_hash\x27, \x27idx_public_kb_title_unaccent_trgm_gin\x27)"
+                  "SELECT indexname FROM pg_indexes WHERE schemaname = \x27public\x27 AND indexname IN (\x27idx_task_hierarchy_path_gist\x27, \x27idx_task_fts_vi_gin\x27, \x27idx_task_title_unaccent_trgm_gin\x27, \x27idx_ticket_fts_vi_gin\x27, \x27idx_ticket_title_unaccent_trgm_gin\x27, \x27idx_ticket_tracking_code_lower\x27, \x27uq_timelog_single_active_per_user\x27, \x27idx_task_custom_fields_gin\x27, \x27idx_ticket_sla_active_due\x27, \x27uq_ticket_magic_token_hash\x27, \x27idx_public_kb_title_unaccent_trgm_gin\x27, \x27idx_ai_chunk_rbac_scope\x27, \x27idx_ai_chunk_search_gin\x27, \x27idx_automation_rule_active\x27, \x27idx_automation_exec_rule_time\x27, \x27idx_company_okr_period\x27, \x27idx_okr_kr_okr\x27, \x27idx_okr_link_project\x27, \x27idx_security_audit_action_time\x27, \x27idx_security_audit_actor_time\x27, \x27idx_remote_wipe_user_status\x27)"
                 );
-                if (idxRes.rows.length !== 11) {
-                  throw new Error("Missing PG17 specialized indexes (expected 11): " + JSON.stringify(idxRes.rows));
+                if (idxRes.rows.length !== 21) {
+                  throw new Error("Missing PG17 specialized indexes (expected 21): " + JSON.stringify(idxRes.rows));
                 }
-                const tblRes = await client.query(
-                  "SELECT tablename FROM pg_tables WHERE schemaname = \x27public\x27 AND tablename IN (\x27WorkflowTemplate\x27, \x27WorkflowStatus\x27, \x27TimesheetApproval\x27, \x27TimeLog\x27, \x27ProjectDoc\x27, \x27ProjectDocRevision\x27, \x27DocTaskLink\x27, \x27RecurringRule\x27, \x27CustomFieldDefinition\x27, \x27WorkingCalendar\x27, \x27UploadSession\x27, \x27B2bOrganization\x27, \x27TicketCsatReview\x27, \x27PublicKbArticle\x27)"
+                const allTblRes = await client.query(
+                  "SELECT count(*)::int AS cnt FROM pg_tables WHERE schemaname = \x27public\x27"
                 );
-                if (tblRes.rows.length !== 14) {
-                  throw new Error("Missing Wave 2 PG17 tables (expected 14): " + JSON.stringify(tblRes.rows));
+                if (allTblRes.rows[0].cnt < 48) {
+                  throw new Error("Incomplete PG17 Gate G3 table count (expected >= 48): " + allTblRes.rows[0].cnt);
                 }
-                console.log("PG17 PLAN-02 + Wave 2 Migration & Catalog Audit PASSED:", {
+                const wave3TblRes = await client.query(
+                  "SELECT tablename FROM pg_tables WHERE schemaname = \x27public\x27 AND tablename IN (\x27AiDocumentChunk\x27, \x27AutomationRule\x27, \x27AutomationExecutionLog\x27, \x27CompanyOkr\x27, \x27OkrKeyResult\x27, \x27OkrProjectLink\x27, \x27UserTwoFactor\x27, \x27SsoProviderConfig\x27, \x27SecurityAuditLog\x27, \x27CalendarSyncConnection\x27, \x27DeviceRemoteWipeToken\x27)"
+                );
+                if (wave3TblRes.rows.length !== 11) {
+                  throw new Error("Missing Wave 3 PG17 tables (expected 11): " + JSON.stringify(wave3TblRes.rows));
+                }
+                const trgRes = await client.query(
+                  "SELECT tgname, tgenabled FROM pg_trigger WHERE NOT tgisinternal AND tgrelid = \x27\"SecurityAuditLog\"\x27::regclass AND tgname IN (\x27trg_security_audit_no_update_delete\x27, \x27trg_security_audit_no_truncate\x27) ORDER BY tgname"
+                );
+                if (trgRes.rows.length !== 2 || trgRes.rows.some((r) => r.tgenabled !== "O")) {
+                  throw new Error("Missing or disabled SecurityAuditLog immutability triggers: " + JSON.stringify(trgRes.rows));
+                }
+                console.log("PG17 PLAN-02 + Wave 2 + Wave 3 Migration & Catalog Audit PASSED:", {
                   extensions: exts,
+                  totalTables: allTblRes.rows[0].cnt,
+                  wave3Tables: wave3TblRes.rows.length,
                   specializedIndexes: idxRes.rows.length,
-                  wave2Tables: tblRes.rows.length
+                  auditTriggers: trgRes.rows
                 });
               } finally {
                 await client.end();
@@ -297,8 +328,8 @@ jobs:
           mkdir -p data public/uploads/portal-quarantine public/uploads/.chunk-sessions
           npm run build
 
-      - name: Execute Playwright E2E Suites (Gate G0 + PLAN-02 + Gate G1 + Gate G2 — 20 tests)
-        run: npx playwright test tests/e2e/wave0-gate-g0.spec.ts tests/e2e/plan02-backbone.spec.ts tests/e2e/wave1-gate-g1.spec.ts tests/e2e/wave2-gate-g2.spec.ts
+      - name: Execute Playwright E2E Suites (Gate G0 + PLAN-02 + Gate G1 + Gate G2 + Gate G3 GA — 25 tests)
+        run: npx playwright test tests/e2e/wave0-gate-g0.spec.ts tests/e2e/plan02-backbone.spec.ts tests/e2e/wave1-gate-g1.spec.ts tests/e2e/wave2-gate-g2.spec.ts tests/e2e/wave3-gate-g3-ga.spec.ts
 
       - name: Verify Docker Node Fetch Healthcheck One-Liner Syntax
         run: |
@@ -319,7 +350,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-gate-g0-g1-g2-traces
+          name: playwright-gate-g0-to-g3-ga-traces
           path: test-results/
           retention-days: 7
 
@@ -327,7 +358,7 @@ jobs:
   # Tầng 3: Biên dịch & Kiểm thử Tự động Mobile C# .NET 8 Avalonia Headless (Rule R9)
   # ---------------------------------------------------------------------------
   avalonia-mobile-headless:
-    name: C# .NET 8 Avalonia Mobile Build & Headless xUnit (16 tests — B3 Offline Drill)
+    name: C# .NET 8 Avalonia Mobile Build & Headless xUnit (21 tests — B3 Offline, Voice & Remote Wipe)
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -351,5 +382,5 @@ jobs:
       - name: Build Mobile Solution (Release, 0 Errors)
         run: dotnet build mobile/KztekWorkManagement.sln -c Release --no-restore
 
-      - name: Run Avalonia.Headless xUnit Suite (16 tests — B3 Offline, G008, G009, R9)
+      - name: Run Avalonia.Headless xUnit Suite (21 tests — B3 Offline, AI Voice, Remote Wipe EC-11, R9)
         run: dotnet test mobile/KztekWorkManagement.sln -c Release --no-build --verbosity normal
