@@ -385,31 +385,121 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
   const selectCls = `rounded-lg border border-line bg-surface px-2.5 h-8.5 text-xs text-foreground cursor-pointer hover:border-accent/60 ${FOCUS_RING}`;
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row min-h-14 shrink-0 sm:items-center justify-between border-b border-line px-3 sm:px-4 py-2 sm:py-0 gap-2">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-accent" />
-          <h1 className="text-sm font-bold">Thống kê công việc</h1>
+    <div className="flex flex-1 flex-col min-w-0 w-full overflow-hidden">
+      {/* Compact Unified Action & Filter Bar (không lặp tiêu đề đã có trên breadcrumb) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface/60 px-3 sm:px-4 py-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap">
+          <div className="flex max-w-full min-w-0 shrink items-center overflow-x-auto no-scrollbar rounded-lg border border-line bg-surface p-0.5">
+            {PRESETS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-pressed={preset === p.id}
+                onClick={() => setPreset(p.id)}
+                className={`px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${FOCUS_RING} ${
+                  preset === p.id ? "bg-accent text-white font-semibold shadow-sm" : "text-muted hover:text-foreground"
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+          {preset === "custom" && (
+            <div className="flex items-center gap-1.5 text-xs shrink-0">
+              <input
+                type="date"
+                aria-label="Từ ngày"
+                value={customFrom}
+                max={customTo}
+                onChange={(e) => setCustomFrom(e.target.value)}
+                className={`h-8 rounded-lg border border-line bg-surface px-2 text-xs text-foreground ${FOCUS_RING}`}
+              />
+              <span className="text-muted">→</span>
+              <input
+                type="date"
+                aria-label="Đến ngày"
+                value={customTo}
+                min={customFrom}
+                onChange={(e) => setCustomTo(e.target.value)}
+                className={`h-8 rounded-lg border border-line bg-surface px-2 text-xs text-foreground ${FOCUS_RING}`}
+              />
+            </div>
+          )}
           <UiTooltip content="Bấm thẻ chỉ số để xem task. Xuất Excel tải đúng dữ liệu đang lọc." side="bottom">
             <button type="button" aria-label="Hướng dẫn sử dụng" className={`rounded p-1 text-muted hover:text-foreground ${FOCUS_RING}`}>
               <Info className="h-3.5 w-3.5" aria-hidden />
             </button>
           </UiTooltip>
-          <span className="hidden md:inline text-xs text-muted">
-            —{" "}
-            {viewScope === "ALL"
-              ? memberFilter === "ALL"
-                ? "toàn bộ nhân sự trên hệ thống"
-                : `${memberOptions.find((u) => u.id === memberFilter)?.name ?? "thành viên"} • toàn hệ thống`
-              : viewScope === "TEAM"
-                ? memberFilter === "ALL"
-                  ? `${activeTeams.length === 1 ? `nhóm ${activeTeams[0].name}` : `${activeTeams.length} nhóm`} (${memberOptions.length} thành viên)`
-                  : `${memberOptions.find((m) => m.id === memberFilter)?.name ?? "thành viên"} • ${activeTeams.length === 1 ? `nhóm ${activeTeams[0].name}` : "nhóm"}`
-                : "task được giao cho bạn trên các dự án"}
-          </span>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {(canTeam || meta?.isAdmin) && (
+            <select
+              aria-label="Phạm vi thống kê"
+              title="Phạm vi"
+              value={viewScope}
+              onChange={(e) => handleScopeChange(e.target.value as ViewScope)}
+              className={`${selectCls} h-8 w-[148px]`}
+            >
+              <option value="ME">Cá nhân (của tôi)</option>
+              {canTeam && <option value="TEAM">Nhóm</option>}
+              {canAll && <option value="ALL">Toàn bộ nhân sự</option>}
+            </select>
+          )}
+
+          {canTeam && viewScope === "TEAM" && (
+            <div className="w-[150px] [&>div>div:first-child]:sr-only sm:[&_p]:hidden">
+              <MultiSelect
+                label="Nhóm"
+                options={teams.map((t) => ({ value: t.id, label: t.name, hint: `${t.members.length} người` }))}
+                value={maxScope === "one_team" && lockedTeamId ? [lockedTeamId] : teamIds}
+                onChange={handleTeamsChange}
+                placeholder={maxScope === "all" ? "Tất cả nhóm" : "Nhóm phụ trách"}
+                locked={maxScope === "one_team"}
+                lockedHint={LOCKED_HINT}
+              />
+            </div>
+          )}
+
+          {(viewScope === "TEAM" || viewScope === "ALL") && memberOptions.length > 0 && (
+            <select
+              aria-label="Lọc theo thành viên"
+              title="Thành viên"
+              value={memberFilter}
+              onChange={(e) => setMemberFilter(e.target.value)}
+              className={`${selectCls} h-8 w-[144px]`}
+            >
+              <option value="ALL">{viewScope === "ALL" ? "Tất cả nhân sự" : "Tất cả thành viên"}</option>
+              {memberOptions.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          )}
+
+          <div className="w-[152px] [&>div>div:first-child]:sr-only">
+            <MultiSelect
+              label="Dự án"
+              options={(meta?.projects ?? []).map((p) => ({ value: p.id, label: p.name, hint: p.key }))}
+              value={projectIds}
+              onChange={setProjectIds}
+              placeholder="Tất cả dự án"
+            />
+          </div>
+
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={handleReset}
+              aria-label="Đặt lại bộ lọc"
+              title="Đặt lại bộ lọc"
+              className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-accent hover:border-accent/60 hover:bg-accent-subtle ${FOCUS_RING}`}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          )}
+
           <ExportButton
             onClick={handleExport}
             disabled={!data}
@@ -419,15 +509,15 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
           <button
             type="button"
             onClick={handleRefresh}
-            className={`flex h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-foreground hover:bg-surface-2 cursor-pointer ${FOCUS_RING}`}
+            className={`flex h-8 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-foreground hover:bg-surface-2 cursor-pointer whitespace-nowrap ${FOCUS_RING}`}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isValidating ? "animate-spin" : ""}`} aria-hidden />
-            Làm mới
+            <span className="hidden xl:inline">Làm mới</span>
           </button>
         </div>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto p-3 sm:p-4">
+      <div className="flex-1 min-w-0 space-y-3 overflow-y-auto overflow-x-hidden p-3">
         {exportError && (
           <div role="alert" className="sticky top-0 z-20 flex items-center justify-between gap-2 rounded-xl border border-accent/40 bg-accent-subtle p-3 text-xs font-semibold text-foreground">
             <span className="flex items-center gap-1.5">
@@ -470,141 +560,28 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
           </div>
         )}
 
-        {/* Bộ lọc: kỳ bên trái; phạm vi / nhóm / thành viên / dự án nhỏ gọn bên phải cùng hàng */}
-        <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3">
-          <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
-            <CalendarRange className="h-4 w-4 shrink-0 text-muted" aria-hidden />
-            <div className="flex max-w-full min-w-0 shrink items-center overflow-x-auto no-scrollbar rounded-lg border border-line bg-surface p-1">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  aria-pressed={preset === p.id}
-                  onClick={() => setPreset(p.id)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${FOCUS_RING} ${
-                    preset === p.id ? "bg-accent text-white font-semibold shadow-sm" : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-            {preset === "custom" && (
-              <div className="flex w-full items-center gap-1.5 text-xs sm:w-auto lg:shrink-0">
-                <input
-                  type="date"
-                  aria-label="Từ ngày"
-                  value={customFrom}
-                  max={customTo}
-                  onChange={(e) => setCustomFrom(e.target.value)}
-                  className={`h-8.5 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 text-xs text-foreground sm:flex-none ${FOCUS_RING}`}
-                />
-                <span className="text-muted">→</span>
-                <input
-                  type="date"
-                  aria-label="Đến ngày"
-                  value={customTo}
-                  min={customFrom}
-                  onChange={(e) => setCustomTo(e.target.value)}
-                  className={`h-8.5 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 text-xs text-foreground sm:flex-none ${FOCUS_RING}`}
-                />
-              </div>
-            )}
-            <div className="flex w-full flex-wrap items-start gap-2 sm:ml-auto sm:w-auto sm:justify-end lg:min-w-0 lg:flex-1 lg:flex-nowrap">
-              {/* Phạm vi + nhóm + thành viên */}
-              {(canTeam || meta?.isAdmin) && (
-                <select
-                  aria-label="Phạm vi thống kê"
-                  title="Phạm vi"
-                  value={viewScope}
-                  onChange={(e) => handleScopeChange(e.target.value as ViewScope)}
-                  className={`${selectCls} min-w-[150px] max-w-[220px] flex-1 sm:flex-none lg:min-w-[110px] lg:max-w-[200px] lg:flex-1`}
-                >
-                  <option value="ME">Cá nhân (của tôi)</option>
-                  {canTeam && <option value="TEAM">Nhóm</option>}
-                  {canAll && <option value="ALL">Toàn bộ nhân sự (Hệ thống)</option>}
-                </select>
-              )}
-
-              {/* Nhóm: 1 nhóm -> khóa; nhiều nhóm -> chọn đơn/nhiều. Nhãn ẩn trực quan (vẫn đọc được qua aria-labelledby); hint khóa chỉ hiện trên mobile, desktop dùng tooltip */}
-              {canTeam && viewScope === "TEAM" && (
-                <div className="min-w-[150px] max-w-[220px] flex-1 sm:w-[190px] sm:flex-none lg:w-auto lg:min-w-[110px] lg:max-w-[200px] lg:flex-1 [&>div>div:first-child]:sr-only sm:[&_p]:hidden">
-                  <MultiSelect
-                    label="Nhóm"
-                    options={teams.map((t) => ({ value: t.id, label: t.name, hint: `${t.members.length} người` }))}
-                    value={maxScope === "one_team" && lockedTeamId ? [lockedTeamId] : teamIds}
-                    onChange={handleTeamsChange}
-                    placeholder={maxScope === "all" ? "Tất cả nhóm" : "Tất cả nhóm tôi phụ trách"}
-                    locked={maxScope === "one_team"}
-                    lockedHint={LOCKED_HINT}
-                  />
-                </div>
-              )}
-
-              {(viewScope === "TEAM" || viewScope === "ALL") && memberOptions.length > 0 && (
-                <select
-                  aria-label="Lọc theo thành viên"
-                  title="Thành viên"
-                  value={memberFilter}
-                  onChange={(e) => setMemberFilter(e.target.value)}
-                  className={`${selectCls} min-w-[150px] max-w-[220px] flex-1 sm:flex-none lg:min-w-[110px] lg:max-w-[200px] lg:flex-1`}
-                >
-                  <option value="ALL">{viewScope === "ALL" ? "Tất cả nhân sự" : "Tất cả thành viên"}</option>
-                  {memberOptions.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-
-              <div className="min-w-[150px] max-w-[220px] flex-1 sm:w-[190px] sm:flex-none lg:w-auto lg:min-w-[110px] lg:max-w-[200px] lg:flex-1 [&>div>div:first-child]:sr-only">
-                <MultiSelect
-                  label="Dự án"
-                  options={(meta?.projects ?? []).map((p) => ({ value: p.id, label: p.name, hint: p.key }))}
-                  value={projectIds}
-                  onChange={setProjectIds}
-                  placeholder="Tất cả dự án"
-                />
-              </div>
-
-              {hasFilters && (
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  aria-label="Đặt lại bộ lọc"
-                  title="Đặt lại bộ lọc"
-                  className={`flex h-8.5 w-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-accent hover:border-accent/60 hover:bg-accent-subtle ${FOCUS_RING}`}
-                >
-                  <RotateCcw className="h-4 w-4" aria-hidden />
-                </button>
-              )}
-            </div>
+        {/* Chip dự án đã chọn */}
+        {projectIds.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {projectIds.map((id) => {
+              const p = meta?.projects.find((x) => x.id === id);
+              if (!p) return null;
+              return (
+                <span key={id} className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-[11px] font-medium text-foreground">
+                  Dự án: {p.name}
+                  <button
+                    type="button"
+                    onClick={() => setProjectIds(projectIds.filter((x) => x !== id))}
+                    aria-label={`Bỏ lọc dự án ${p.name}`}
+                    className={`cursor-pointer rounded-full text-muted hover:text-foreground ${FOCUS_RING}`}
+                  >
+                    <X className="h-3 w-3" aria-hidden />
+                  </button>
+                </span>
+              );
+            })}
           </div>
-
-          {/* Chip dự án đã chọn */}
-          {projectIds.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {projectIds.map((id) => {
-                const p = meta?.projects.find((x) => x.id === id);
-                if (!p) return null;
-                return (
-                  <span key={id} className="inline-flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-[11px] font-medium text-foreground">
-                    Dự án: {p.name}
-                    <button
-                      type="button"
-                      onClick={() => setProjectIds(projectIds.filter((x) => x !== id))}
-                      aria-label={`Bỏ lọc dự án ${p.name}`}
-                      className={`cursor-pointer rounded-full text-muted hover:text-foreground ${FOCUS_RING}`}
-                    >
-                      <X className="h-3 w-3" aria-hidden />
-                    </button>
-                  </span>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        )}
 
         {!range && (
           <div role="alert" className="flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent-subtle p-3 text-xs font-semibold text-foreground">
@@ -643,7 +620,7 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
                 <div className="h-full w-full animate-pulse bg-accent" />
               </div>
             )}
-            <div aria-busy={isValidating} className={`space-y-4 transition-opacity ${isValidating ? "opacity-60" : ""}`}>
+            <div aria-busy={isValidating} className={`space-y-3 transition-opacity ${isValidating ? "opacity-60" : ""}`}>
             {error != null && (
               <div role="alert" className="flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent-subtle p-3 text-xs font-semibold text-foreground">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
@@ -701,8 +678,8 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
             </div>
 
             {/* Xu hướng */}
-            <div className="rounded-xl border border-line bg-surface p-4">
-              <div className="mb-3 flex items-center gap-2 flex-wrap">
+            <div className="rounded-xl border border-line bg-surface p-3.5">
+              <div className="mb-2 flex items-center gap-2 flex-wrap">
                 <TrendingUp className="h-4 w-4 text-accent" aria-hidden />
                 <h2 className="text-sm font-semibold">
                   Xu hướng theo {data.range.granularity === "day" ? "ngày" : "tuần"}
@@ -735,7 +712,7 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
               </div>
               {trendData.some((r) => r.completed > 0 || r.assigned > 0) ? (
                 <>
-                  <ResponsiveContainer width="100%" height={260}>
+                  <ResponsiveContainer width="100%" height={185}>
                     <LineChart
                       data={trendData}
                       style={{ cursor: "pointer" }}
@@ -828,7 +805,7 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
                   </div>
                 </>
               ) : (
-                <div className="flex h-60 items-center justify-center text-xs text-muted">
+                <div className="flex h-28 items-center justify-center text-xs text-muted">
                   Không có task được giao hoặc hoàn thành trong khoảng thời gian này
                 </div>
               )}

@@ -17,6 +17,8 @@ import {
   FolderKanban,
   AlertTriangle,
   Globe,
+  BarChart3,
+  List,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { TicketDrawer } from "./ticket-drawer";
+import { TicketReportView } from "./ticket-report-view";
 import type { CustomerTicketDto } from "@/lib/types";
 import type { TicketStats } from "@/lib/tickets";
 import { TICKET_STATUSES, TICKET_STATUS_META } from "@/lib/ticket-status";
@@ -62,6 +65,7 @@ export function TicketListView({
 }: TicketListViewProps) {
   const [tickets, setTickets] = useState<CustomerTicketDto[]>(initialTickets);
   const [stats, setStats] = useState<TicketStatsState>(initialStats);
+  const [activeView, setActiveView] = useState<"LIST" | "REPORT">("LIST");
   const [loading, setLoading] = useState(false);
 
   // Bộ lọc dự án: ALL | UNASSIGNED (chỉ người điều phối) | projectId
@@ -326,8 +330,37 @@ export function TicketListView({
             </div>
           </div>
 
-          {/* Action Buttons */}
+          {/* Action Buttons + View Toggle (Danh sách | Báo cáo) */}
           <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="inline-flex items-center rounded-xl border border-line bg-surface-2 p-0.5">
+              <button
+                type="button"
+                onClick={() => setActiveView("LIST")}
+                className={cn(
+                  "h-8 px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer",
+                  activeView === "LIST"
+                    ? "bg-accent text-white shadow-xs"
+                    : "text-muted hover:text-foreground"
+                )}
+              >
+                <List className="w-3.5 h-3.5" />
+                <span>Danh sách</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView("REPORT")}
+                className={cn(
+                  "h-8 px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer",
+                  activeView === "REPORT"
+                    ? "bg-accent text-white shadow-xs"
+                    : "text-muted hover:text-foreground"
+                )}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Báo cáo &amp; Thống kê</span>
+              </button>
+            </div>
+
             <Link
               href="/portal"
               target="_blank"
@@ -438,6 +471,16 @@ export function TicketListView({
         </div>
       </div>
 
+      {activeView === "REPORT" ? (
+        <div className="flex-1 overflow-y-auto">
+          <TicketReportView
+            projects={projectOptions}
+            canAssign={canAssign}
+            initialProjectId={projectFilter}
+          />
+        </div>
+      ) : (
+      <>
       {/* Bộ lọc dự án: Tất cả / Chưa gán (người điều phối) / từng dự án được xem */}
       <div className="flex items-center gap-1 border-b border-line bg-surface-2/40 px-3 sm:px-6 pt-2 overflow-x-auto no-scrollbar">
         <button
@@ -760,6 +803,8 @@ export function TicketListView({
           </div>
         )}
       </div>
+      </>
+      )}
 
       {/* Ticket Details Drawer */}
       <TicketDrawer
