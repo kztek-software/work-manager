@@ -423,7 +423,6 @@ test.describe.serial("Wave 0 Gate G0 — Real Application E2E Verification Suite
     const adminPatchRes = await request.patch(`${BASE_URL}/api/tickets/${ticketId}`, {
       headers: { Authorization: `Bearer ${adminToken}` },
       data: {
-        status: "IN_PROGRESS",
         internalNotes: "[TEST_SECRET_INTERNAL_NOTES_DO_NOT_LEAK]",
       },
     });

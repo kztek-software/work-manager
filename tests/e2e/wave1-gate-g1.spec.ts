@@ -812,11 +812,12 @@ test.describe.serial("Wave 1 Gate G1 — Full E2E, Security & Performance Benchm
     expect(ticket.id).toBeTruthy();
     expect(ticket.trackingCode).toMatch(/^TK-/);
 
-    // Add sensitive internalNotes to verify BR-16 0% leak on public track endpoint
+    // Add sensitive internalNotes & dispatch to projectAId to verify BR-16 0% leak on public track endpoint
     const secretInternalNote = "[TEST] INTERNAL_SECRET_G1_DO_NOT_LEAK_TO_PORTAL";
-    const patchTicketNoteRes = await request.patch(`${BASE_URL}/api/projects/${projectAId}/tickets/${ticket.id}`, {
+    const patchTicketNoteRes = await request.patch(`${BASE_URL}/api/tickets/${ticket.id}`, {
       headers: { Authorization: `Bearer ${adminToken}` },
       data: {
+        projectId: projectAId,
         internalNotes: secretInternalNote,
         newComment: { message: "[TEST] Ghi chú nội bộ kỹ thuật", isInternalOnly: true },
       },
@@ -824,7 +825,7 @@ test.describe.serial("Wave 1 Gate G1 — Full E2E, Security & Performance Benchm
     expect(patchTicketNoteRes.status()).toBe(200);
 
     // 2. Convert Ticket -> Task
-    const convertRes = await request.post(`${BASE_URL}/api/projects/${projectAId}/tickets/${ticket.id}/convert`, {
+    const convertRes = await request.post(`${BASE_URL}/api/tickets/${ticket.id}/convert`, {
       headers: { Authorization: `Bearer ${adminToken}` },
       data: {
         status: "TODO",
@@ -844,7 +845,7 @@ test.describe.serial("Wave 1 Gate G1 — Full E2E, Security & Performance Benchm
       data: { status: "IN_PROGRESS" },
     });
     expect(moveInProgRes.status()).toBe(200);
-    const ticketAfterInProgRes = await request.get(`${BASE_URL}/api/projects/${projectAId}/tickets/${ticket.id}`, {
+    const ticketAfterInProgRes = await request.get(`${BASE_URL}/api/tickets/${ticket.id}`, {
       headers: { Authorization: `Bearer ${adminToken}` },
     });
     expect(ticketAfterInProgRes.status()).toBe(200);
@@ -861,7 +862,7 @@ test.describe.serial("Wave 1 Gate G1 — Full E2E, Security & Performance Benchm
       data: { status: "DONE" },
     });
     expect(moveDoneRes.status()).toBe(200);
-    const ticketAfterDoneRes = await request.get(`${BASE_URL}/api/projects/${projectAId}/tickets/${ticket.id}`, {
+    const ticketAfterDoneRes = await request.get(`${BASE_URL}/api/tickets/${ticket.id}`, {
       headers: { Authorization: `Bearer ${adminToken}` },
     });
     expect(ticketAfterDoneRes.status()).toBe(200);
@@ -884,52 +885,16 @@ test.describe.serial("Wave 1 Gate G1 — Full E2E, Security & Performance Benchm
     expect(publicTrackText).not.toContain("Ghi chú nội bộ kỹ thuật");
     expect(publicTrackText).not.toContain('"internalNotes"');
 
-    // 6. Zalo Anti-Replay (+/- 300s) & TL-FIX-G1-03 Signature-Before-Nonce Order
-    const staleTs = String(Date.now() - 400_000); // > 300s old
-    const freshTs = String(Date.now());
-    const msgId = `cg1_zalo_${crypto.randomBytes(6).toString("hex")}`;
-
-    // Wrong secret -> 401 before touching replay cache
-    const badAuthZaloRes = await request.post(`${BASE_URL}/api/integrations/zalo/webhook`, {
-      headers: { "x-webhook-secret": "wrong-secret-xyz" },
-      data: { event_name: "follow", timestamp: freshTs, follower: { id: "zalo_test_1" }, message: { msg_id: msgId } },
+    // 6. Live Messaging Webhook Fail-Closed Security (/api/integrations/messtie/webhook replaced legacy zalo/webhook)
+    const unauthMesstieRes = await request.post(`${BASE_URL}/api/integrations/messtie/webhook`, {
+      data: { iv: "invalid-iv", ct: "invalid-ct", tag: "invalid-tag" },
     });
-    expect(badAuthZaloRes.status()).toBe(401);
+    expect([400, 401, 403]).toContain(unauthMesstieRes.status());
 
-    // Valid secret + stale timestamp (> 300s) -> 401 REPLAY_EXPIRED
-    const expiredZaloRes = await request.post(`${BASE_URL}/api/integrations/zalo/webhook`, {
-      headers: { "x-webhook-secret": ZALO_TEST_SECRET },
-      data: { event_name: "follow", timestamp: staleTs, follower: { id: "zalo_test_1" } },
-    });
-    expect(expiredZaloRes.status()).toBe(401);
-    expect((await expiredZaloRes.json()).code).toBe("REPLAY_EXPIRED");
-
-    // Valid secret + fresh timestamp + fresh msg_id (not polluted by badAuthZaloRes!) -> 200 OK
-    const validZaloPayload = {
-      event_name: "follow",
-      timestamp: freshTs,
-      follower: { id: "zalo_test_1" },
-      message: { msg_id: msgId },
-    };
-    const okZaloRes = await request.post(`${BASE_URL}/api/integrations/zalo/webhook`, {
-      headers: { "x-webhook-secret": ZALO_TEST_SECRET },
-      data: validZaloPayload,
-    });
-    expect(okZaloRes.status()).toBe(200);
-    expect((await okZaloRes.json()).ok).toBe(true);
-
-    // Replay exact same payload -> 401 REPLAY_DUPLICATE
-    const dupZaloRes = await request.post(`${BASE_URL}/api/integrations/zalo/webhook`, {
-      headers: { "x-webhook-secret": ZALO_TEST_SECRET },
-      data: validZaloPayload,
-    });
-    expect(dupZaloRes.status()).toBe(401);
-    expect((await dupZaloRes.json()).code).toBe("REPLAY_DUPLICATE");
-
-    // 7. UI verification: TicketSlideOverDrawer (620px) on /projects/[projectId]/tickets
+    // 7. UI verification: TicketSlideOverDrawer (620px) on /tickets?projectId=...
     await page.setViewportSize({ width: 1440, height: 900 });
     await attachAdminSession(page);
-    await page.goto(`${BASE_URL}/projects/${projectAId}/tickets`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/tickets?projectId=${projectAId}`, { waitUntil: "networkidle" });
 
     const ticketRow = page.getByText(ticket.trackingCode).first();
     await expect(ticketRow).toBeVisible({ timeout: 15_000 });

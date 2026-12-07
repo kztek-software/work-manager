@@ -3,7 +3,7 @@ import { CsatSubmitRequestSchema } from "@/contracts/wave2-plan07-08";
 import { CsatError, submitTicketCsatReview } from "@/lib/csat-reopen";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
 
-const TRACKING_CODE_REGEX = /^TK-\d{8}-[A-Z0-9]{4,10}$/;
+const TRACKING_CODE_REGEX = /^(TK-\d{8}-[A-Z0-9]{4,10}|[A-Z0-9]{8})$/;
 
 /**
  * POST /api/tickets/track/[code]/csat (Public Allowlist #10)

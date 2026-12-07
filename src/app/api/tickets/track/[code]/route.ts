@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getTicketByTrackingCode, addTicketComment } from "@/lib/tickets";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
 
-const TRACKING_CODE_REGEX = /^TK-\d{8}-[A-Z0-9]{4,10}$/;
+const TRACKING_CODE_REGEX = /^(TK-\d{8}-[A-Z0-9]{4,10}|[A-Z0-9]{8})$/;
 
 const publicReplySchema = z.object({
   authorName: z.string().trim().min(1, "Vui lòng nhập họ tên của bạn").max(100),

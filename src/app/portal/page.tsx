@@ -83,7 +83,7 @@ export default function CustomerPortalPage() {
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     if (!searchCode.trim()) {
-      setSearchError("Vui lòng nhập mã tra cứu (VD: 7KQ4M2XA)");
+      setSearchError("Vui lòng nhập mã tra cứu (VD: TK-20261207-ABCD)");
       return;
     }
     setSearchError("");
@@ -223,7 +223,7 @@ export default function CustomerPortalPage() {
                 <Input
                   value={searchCode}
                   onChange={(e) => setSearchCode(e.target.value)}
-                  placeholder="Nhập mã tra cứu 8 ký tự (VD: 7KQ4M2XA)..."
+                  placeholder="Nhập mã tra cứu (VD: TK-20261207-ABCD)..."
                   className="pl-10 h-11 bg-surface-3/90 border-line focus:border-accent font-mono text-xs sm:text-sm uppercase"
                 />
               </div>
@@ -463,9 +463,8 @@ export default function CustomerPortalPage() {
                   />
                 </div>
 
-                {/* Upload File / Ảnh / Video lỗi bên cạnh mô tả */}
+                {/* Upload File / Ảnh / Video lỗi bên cạnh mô tả — dùng Scoped Public Upload Token (/api/upload/public-token + /api/upload/public) */}
                 <FileUploadZone
-                  uploadUrl="/api/tickets/public/upload"
                   files={attachments}
                   onChange={setAttachments}
                   uploadMode="public-portal"

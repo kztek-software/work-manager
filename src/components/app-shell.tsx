@@ -47,6 +47,7 @@ import { NotificationPreferencesModal } from "@/components/account/notification-
 import { ShortcutsModal } from "@/components/desktop/shortcuts-modal";
 import { SmartWorkCalculator } from "@/components/desktop/smart-work-calculator";
 import { DesktopScratchpad } from "@/components/desktop/desktop-scratchpad";
+import { MobileBottomNav } from "@/components/mobile/mobile-bottom-nav";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -892,11 +893,12 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
-              className="lg:hidden h-8 w-8 rounded-lg flex items-center justify-center border border-line bg-surface hover:bg-surface-2 text-muted hover:text-foreground shrink-0 cursor-pointer"
+              aria-label="Mở menu điều hướng"
+              className="lg:hidden inline-flex h-11 w-11 min-h-[44px] min-w-[44px] rounded-xl items-center justify-center border border-line bg-surface hover:bg-surface-2 text-muted hover:text-foreground shrink-0 cursor-pointer"
               title="Mở menu điều hướng"
               suppressHydrationWarning
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-5 w-5" />
             </button>
 
             {isBoardPage ? (
@@ -1123,53 +1125,15 @@ export function AppShell({
         </div>
       </main>
 
-      {/* Mobile Thumb-Zone Bottom Navigation Bar (< lg) */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 border-t border-line bg-surface/95 backdrop-blur-xl px-2 flex items-center justify-around shadow-2xl safe-bottom">
-        <Link
-          href="/dashboard"
-          className={cn(
-            "flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold transition-all duration-150 active:scale-90 cursor-pointer",
-            pathname === "/dashboard" ? "text-accent font-bold" : "text-muted hover:text-foreground"
-          )}
-        >
-          <LayoutDashboard className={cn("h-5 w-5 mb-0.5", pathname === "/dashboard" && "text-accent")} />
-          <span>Tổng quan</span>
-        </Link>
-
-        <Link
-          href="/board"
-          className={cn(
-            "flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold transition-all duration-150 active:scale-90 cursor-pointer",
-            isBoardPage ? "text-accent font-bold" : "text-muted hover:text-foreground"
-          )}
-        >
-          <KanbanSquare className={cn("h-5 w-5 mb-0.5", isBoardPage && "text-accent")} />
-          <span>Board</span>
-        </Link>
-
-        <Link
-          href="/sprints"
-          className={cn(
-            "flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold transition-all duration-150 active:scale-90 cursor-pointer",
-            pathname === "/sprints" ? "text-accent font-bold" : "text-muted hover:text-foreground"
-          )}
-        >
-          <Rocket className={cn("h-5 w-5 mb-0.5", pathname === "/sprints" && "text-accent")} />
-          <span>Sprints</span>
-        </Link>
-
-        <button
-          type="button"
-          onClick={() => setMobileDrawerOpen(true)}
-          className={cn(
-            "flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold transition-all cursor-pointer",
-            mobileDrawerOpen ? "text-accent font-bold" : "text-muted hover:text-foreground"
-          )}
-        >
-          <Menu className="h-5 w-5 mb-0.5" />
-          <span>Menu</span>
-        </button>
-      </nav>
+      {/* Mobile Thumb-Zone Bottom Navigation Bar (< lg) — 5 nút vàng A2-UI-02 */}
+      <MobileBottomNav
+        projectId={project.id}
+        pathname={pathname}
+        isBoardPage={isBoardPage}
+        isMyWorkPage={isMyWorkPage}
+        mobileDrawerOpen={mobileDrawerOpen}
+        onOpenMenu={() => setMobileDrawerOpen(true)}
+      />
 
       {/* ========================================================================= */}
       {/* MODAL: TẠO DỰ ÁN MỚI — HỖ TRỢ CHỌN TEAM AUTO-SELECT THÀNH VIÊN VÀ STATUS */}
