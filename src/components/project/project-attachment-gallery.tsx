@@ -399,7 +399,7 @@ export function ProjectAttachmentGallery({
       {(filterType === "ALL" || filterType === "IMAGE" || filterType === "VIDEO") &&
         (images.length > 0 || videos.length > 0) && (
           <div className="space-y-2 pt-1">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+            <div className={compact ? "grid grid-cols-2 gap-2.5" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"}>
               {images.map((img) => (
                 <div
                   key={img.id}
@@ -411,9 +411,9 @@ export function ProjectAttachmentGallery({
                     alt={img.fileName}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2">
-                    <div className="flex justify-between items-start">
-                      <span className="text-[10px] text-white font-medium truncate max-w-[80%]" title={img.fileName}>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2">
+                    <div className="flex justify-between items-start gap-1.5 min-w-0">
+                      <span className="text-[10.5px] text-white font-semibold truncate flex-1 min-w-0" title={img.fileName}>
                         {img.fileName}
                       </span>
                       {canDelete && (
@@ -423,29 +423,29 @@ export function ProjectAttachmentGallery({
                             e.stopPropagation();
                             deleteAttachment(img.id);
                           }}
-                          className="p-1 rounded-lg bg-red-500/80 hover:bg-red-600 text-white cursor-pointer transition-colors"
+                          className="p-1 rounded-lg bg-red-500/85 hover:bg-red-600 text-white cursor-pointer transition-colors shrink-0"
                           title="Xóa tệp này"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
                       )}
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-mono text-white/80">
+                    <div className="flex items-center justify-between gap-1 min-w-0">
+                      <span className="text-[9.5px] font-mono text-white/85 whitespace-nowrap truncate">
                         {formatFileSize(img.fileSize)}
                       </span>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
                           onClick={() => setPreviewMedia(img)}
-                          className="px-2 py-0.5 rounded bg-white/25 hover:bg-white/40 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer backdrop-blur-sm"
+                          className="px-2 py-0.5 rounded bg-white/25 hover:bg-white/40 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer backdrop-blur-sm whitespace-nowrap"
                         >
-                          <Eye className="h-3 w-3" /> Xem
+                          <Eye className="h-3 w-3 shrink-0" /> Xem
                         </button>
                         <a
                           href={img.fileUrl}
                           download={img.fileName}
-                          className="p-1 rounded bg-white/25 hover:bg-white/40 text-white cursor-pointer backdrop-blur-sm"
+                          className="p-1 rounded bg-white/25 hover:bg-white/40 text-white cursor-pointer backdrop-blur-sm shrink-0"
                           title="Tải về"
                         >
                           <Download className="h-3 w-3" />

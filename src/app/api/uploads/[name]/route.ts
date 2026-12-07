@@ -51,11 +51,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ name
 
   const ext = path.extname(name).toLowerCase();
   const contentType = MIME[ext] || "application/octet-stream";
+  const isPdf = contentType === "application/pdf";
   const headers: Record<string, string> = {
     "Content-Type": contentType,
     "X-Content-Type-Options": "nosniff",
-    "Content-Security-Policy": "default-src 'none'; sandbox",
-    "X-Frame-Options": "DENY",
+    // PDF viewer tích hợp của trình duyệt không chạy được khi có directive `sandbox`, nên tách riêng CSP an toàn không script cho PDF
+    "Content-Security-Policy": isPdf
+      ? "default-src 'none'; frame-ancestors 'self'; object-src 'self'; style-src 'unsafe-inline'"
+      : "default-src 'none'; frame-ancestors 'self'; sandbox",
+    "X-Frame-Options": "SAMEORIGIN",
     "Cache-Control": "private, max-age=86400",
     "Accept-Ranges": "bytes",
     "Content-Disposition": INLINE_TYPES.test(contentType) ? "inline" : "attachment",

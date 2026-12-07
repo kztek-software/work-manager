@@ -34,14 +34,14 @@ const nextConfig: NextConfig = {
   },
 
   // Cấu hình security headers nghiêm ngặt cho tệp tĩnh tải lên chống thực thi mã / XSS / sniffing
+  // Cho phép SAMEORIGIN để nhúng xem trước PDF/tài liệu ngay trong ứng dụng; CSP chi tiết theo MIME được đặt tại /api/uploads/[name]
   async headers() {
     return [
       {
         source: "/uploads/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Content-Security-Policy", value: "default-src 'none'; sandbox" },
-          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
         ],
       },
     ];

@@ -210,7 +210,7 @@ export function KzConfirmDialogProvider({ children }: { children: React.ReactNod
             aria-modal="true"
             aria-labelledby="kz-confirm-dialog-title"
             aria-describedby="kz-confirm-dialog-desc"
-            className="fixed inset-0 z-[2200] flex items-center justify-center p-4"
+            className="fixed inset-0 z-[10050] flex items-center justify-center p-4"
           >
             <div
               className="absolute inset-0 bg-black/60 backdrop-blur-xs"
@@ -291,7 +291,7 @@ export function KzConfirmDialogProvider({ children }: { children: React.ReactNod
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-4 right-4 z-[2250] flex max-w-sm flex-col gap-2 pointer-events-none"
+            className="fixed bottom-4 right-4 z-[10060] flex max-w-sm flex-col gap-2 pointer-events-none"
           >
             {toasts.map((item) => {
               const Icon =
