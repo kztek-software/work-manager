@@ -26,6 +26,13 @@ import {
   SearchQuerySchema,
   SearchResponseSchema,
 } from "./search-outbox";
+import {
+  BulkTaskRequestSchema,
+  BulkTaskResponseSchema,
+  CsvTaskRowSchema,
+  ImportTasksRequestSchema,
+  ImportTasksResponseSchema,
+} from "./bulk-and-io";
 
 export interface OpenApi31Document {
   openapi: "3.1.0";
@@ -86,6 +93,11 @@ export function buildOpenApi31Document(): OpenApi31Document {
     SearchHit: toCleanJsonSchema(SearchHitDtoSchema),
     SearchResponse: toCleanJsonSchema(SearchResponseSchema),
     OutboxJob: toCleanJsonSchema(OutboxJobSchema),
+    BulkTaskRequest: toCleanJsonSchema(BulkTaskRequestSchema, "input"),
+    BulkTaskResponse: toCleanJsonSchema(BulkTaskResponseSchema),
+    CsvTaskRow: toCleanJsonSchema(CsvTaskRowSchema),
+    ImportTasksRequest: toCleanJsonSchema(ImportTasksRequestSchema, "input"),
+    ImportTasksResponse: toCleanJsonSchema(ImportTasksResponseSchema),
   };
 
   return {
@@ -452,6 +464,78 @@ export function buildOpenApi31Document(): OpenApi31Document {
               content: {
                 "application/json": {
                   schema: { $ref: "#/components/schemas/SearchResponse" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/tasks/bulk": {
+        post: {
+          operationId: "bulkMutateProjectTasks",
+          summary: "Cập nhật / Xóa / Hoàn tác hàng loạt công việc (Bulk Action + Undo 8s)",
+          tags: ["Tasks & WBS"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/BulkTaskRequest" },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Kết quả thao tác hàng loạt kèm snapshot trước sửa để Undo",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/BulkTaskResponse" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/tasks/export": {
+        get: {
+          operationId: "exportProjectTasks",
+          summary: "Xuất danh sách công việc CSV UTF-8 BOM streaming hoặc Excel .xlsx (chống Formula Injection)",
+          tags: ["Tasks & WBS"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+            { name: "format", in: "query", required: false, schema: { type: "string", enum: ["csv", "xlsx"] } },
+          ],
+          responses: {
+            "200": {
+              description: "Luồng tệp CSV/XLSX tải xuống",
+            },
+          },
+        },
+      },
+      "/api/projects/{projectId}/tasks/import": {
+        post: {
+          operationId: "importProjectTasks",
+          summary: "Nhập công việc từ CSV (hỗ trợ Dry-Run kiểm định Zod, tối đa 5.000 dòng / 5 MB)",
+          tags: ["Tasks & WBS"],
+          parameters: [
+            { name: "projectId", in: "path", required: true, schema: { type: "string" } },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ImportTasksRequest" },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Kết quả kiểm định Dry-Run hoặc nhập thành công",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/ImportTasksResponse" },
                 },
               },
             },

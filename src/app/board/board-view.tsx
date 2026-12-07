@@ -17,6 +17,7 @@ import { BoardHeader, BoardLoadingSkeleton } from "@/components/board/view/board
 import { BoardToolbar } from "@/components/board/view/board-toolbar";
 import { CancelledArchiveTable } from "@/components/board/view/cancelled-archive-table";
 import { BoardProjectChooser } from "@/components/board/view/board-project-chooser";
+import { BoardWorkspace } from "@/components/board/view/board-workspace";
 import { useBoardDnd } from "@/components/board/view/use-board-dnd";
 import { useBoardData } from "@/components/board/view/use-board-data";
 
@@ -208,26 +209,43 @@ export function BoardView({
       {filters.statusFilter === "CANCELLED" ? (
         <CancelledArchiveTable tasks={cancelledTasks} projectById={projectById} onOpenTask={setOpenTaskId} onBackToBoard={() => updateFilter("statusFilter", "ALL")} />
       ) : (
-        <>
-          <div className="lg:hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 border-b border-line bg-surface/70 backdrop-blur-md overflow-x-auto no-scrollbar shrink-0">
-            {BOARD_COLUMN_STATUSES.map((status) => (
-              <button key={status.id} type="button" onClick={() => { setActiveMobileColumn(status.id); const c = boardContainerRef.current; const el = document.getElementById(`board-col-${status.id}`); if (c && el) c.scrollTo({ left: el.offsetLeft - c.offsetLeft - 12, behavior: "smooth" }); }} className={cn("inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all border shrink-0 cursor-pointer", activeMobileColumn === status.id ? "bg-surface-3 border-accent text-accent shadow-sm ring-1 ring-accent/40" : "bg-surface-2/60 border-line text-muted hover:text-foreground")}>
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: status.color }} />
-                <span>{status.label}</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-surface text-muted border border-line/60">{(tasksByStatus[status.id] ?? []).length}</span>
-              </button>
-            ))}
-          </div>
-
-          <DndContext sensors={dnd.sensors} collisionDetection={dnd.collisionDetectionStrategy} onDragStart={dnd.handleDragStart} onDragOver={dnd.handleDragOver} onDragEnd={dnd.handleDragEnd}>
-            <div ref={boardContainerRef} className="flex flex-1 min-h-0 w-full gap-3 sm:gap-3.5 md:gap-4 overflow-x-auto p-2.5 sm:p-3 md:p-3.5 px-3 sm:px-4 snap-x snap-mandatory touch-pan-x no-scrollbar overflow-y-hidden select-none pb-3">
-              {BOARD_COLUMN_STATUSES.map((status) => (
-                <BoardColumn key={status.id} status={status} tasks={tasksByStatus[status.id] ?? []} onAddTask={() => openNewTask(status.id)} onTaskClick={setOpenTaskId} membersByProject={membersByProject} onAssign={quickAssign} projectTags={projectTags} readOnlyProjectIds={readOnlyProjectIds} />
-              ))}
-            </div>
-            {isClient && createPortal(<DragOverlay dropAnimation={dropAnimationConfig}>{dnd.activeTask ? <TaskCard task={dnd.activeTask} overlay projectTag={projectTags?.[dnd.activeTask.projectId]} /> : null}</DragOverlay>, document.body)}
-          </DndContext>
-        </>
+        <BoardWorkspace
+          projectScopeKey={projectsParam}
+          singleProject={singleProject}
+          tasks={BOARD_COLUMN_STATUSES.flatMap((s) => tasksByStatus[s.id] ?? [])}
+          projectById={projectById}
+          membersByProject={membersByProject}
+          projectTags={projectTags}
+          filters={filters}
+          onApplyFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
+          canEditProject={Boolean(singleProject && !readOnlyProjectIds.has(singleProject.id))}
+          isReadOnlyTask={isReadOnlyTask}
+          onAddTask={openNewTask}
+          onAssign={quickAssign}
+          onOpenFullTaskDialog={setOpenTaskId}
+          onReload={loadBoard}
+          renderDefaultKanban={(onInspectTask) => (
+            <>
+              <div className="lg:hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 border-b border-line bg-surface/70 backdrop-blur-md overflow-x-auto no-scrollbar shrink-0">
+                {BOARD_COLUMN_STATUSES.map((status) => (
+                  <button key={status.id} type="button" onClick={() => { setActiveMobileColumn(status.id); const c = boardContainerRef.current; const el = document.getElementById(`board-col-${status.id}`); if (c && el) c.scrollTo({ left: el.offsetLeft - c.offsetLeft - 12, behavior: "smooth" }); }} className={cn("inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all border shrink-0 cursor-pointer", activeMobileColumn === status.id ? "bg-surface-3 border-accent text-accent shadow-sm ring-1 ring-accent/40" : "bg-surface-2/60 border-line text-muted hover:text-foreground")}>
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: status.color }} />
+                    <span>{status.label}</span>
+                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-surface text-muted border border-line/60">{(tasksByStatus[status.id] ?? []).length}</span>
+                  </button>
+                ))}
+              </div>
+              <DndContext sensors={dnd.sensors} collisionDetection={dnd.collisionDetectionStrategy} onDragStart={dnd.handleDragStart} onDragOver={dnd.handleDragOver} onDragEnd={dnd.handleDragEnd}>
+                <div ref={boardContainerRef} className="flex flex-1 min-h-0 w-full gap-3 sm:gap-3.5 md:gap-4 overflow-x-auto p-2.5 sm:p-3 md:p-3.5 px-3 sm:px-4 snap-x snap-mandatory touch-pan-x no-scrollbar overflow-y-hidden select-none pb-3">
+                  {BOARD_COLUMN_STATUSES.map((status) => (
+                    <BoardColumn key={status.id} status={status} tasks={tasksByStatus[status.id] ?? []} onAddTask={() => openNewTask(status.id)} onTaskClick={onInspectTask} membersByProject={membersByProject} onAssign={quickAssign} projectTags={projectTags} readOnlyProjectIds={readOnlyProjectIds} />
+                  ))}
+                </div>
+                {isClient && createPortal(<DragOverlay dropAnimation={dropAnimationConfig}>{dnd.activeTask ? <TaskCard task={dnd.activeTask} overlay projectTag={projectTags?.[dnd.activeTask.projectId]} /> : null}</DragOverlay>, document.body)}
+              </DndContext>
+            </>
+          )}
+        />
       )}
 
       <BoardProjectChooser open={projectChooserOpen} projects={creatableProjects} onSelect={(pid) => { setNewTaskProjectId(pid); setProjectChooserOpen(false); setNewTaskOpen(true); }} onClose={() => setProjectChooserOpen(false)} />
