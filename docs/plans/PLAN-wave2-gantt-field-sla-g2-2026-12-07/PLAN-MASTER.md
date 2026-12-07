@@ -2,7 +2,7 @@
 task: wave2-gantt-field-sla-g2
 created: 2026-12-07
 updated: 2026-12-07
-status: in_progress
+status: done
 workflow: WF-FEATURE
 priority: P1
 ---
@@ -66,7 +66,7 @@ Triển khai trọn vẹn 3 gói tính năng khác biệt hóa và vận hành h
 | 4.3 | Viết & chạy `tests/e2e/wave2-gate-g2.spec.ts` + regression `G0`/`PLAN-02`/`G1` + `Vitest` + `dotnet test` (gồm cạnh tranh `50` requests `TimeLog` đơn phiên, tính `SLA` xuyên nghỉ lễ VN, `Chunked Upload` đứt mạng `60%`, `CSAT ≤ 2 sao` tự `REOPEN < 2s`, `Git PR Webhook` `< 3s`, diễn tập **mất mạng hầm B3 4 giờ** `20` updates + `10` ảnh GPS + `2` chữ ký trên Avalonia `SQLite WAL`), dọn sạch `COUNT([TEST]) = 0` | `qa-engineer` | ✅ | `steps/STEP-4.3-qae-wave2-e2e-and-b3-drill-g2.md` | 2026-12-07 |
 | 4.4 | Thẩm định độc lập toàn bộ tiêu chí **`GATE G2`**, xác nhận `P0 = P1 = 0`, ký `docs/qa/QA-SIGNOFF-wave2-gate-g2-2026-12-07.md` (+ `.docx`, `.pdf`) | `qa-lead` | ✅ | `steps/STEP-4.4-qal-wave2-g2-signoff.md` | 2026-12-07 |
 | 4.5 | Nâng cấp `.github/workflows/ci-gate-g0.yml` bổ sung `wave2-gate-g2.spec.ts` & migration PG17 Wave 2, xuất `docs/deploy/INFRA-wave2-gate-g2-2026-12-07.{md,docx,pdf}` (kèm SQL Rollback an toàn), cập nhật `docs/SDLC-INDEX.md` & `code-graph/CODE-GRAPH.md` (+ `.docx`, `.pdf`) | `devops-engineer` | ✅ | `steps/STEP-4.5-doe-ci-g2-infra-and-sdlc-index.md` | 2026-12-07 |
-| 4.6 | Thẩm định Two-Eyes đối xứng Migration/Rollback PG17 Wave 2 & toàn bộ cổng **`GATE G2`**, xuất `docs/deploy/DEPLOY-wave2-gate-g2-2026-12-07.{md,docx,pdf}` & đóng `PLAN-MASTER.md` (`status: done`), chính thức mở khóa **Wave 3 (`PLAN-09`, `PLAN-10`, `PLAN-11` → `GA 3.0`)** | `devops-lead` | ⬜ | `steps/STEP-4.6-dol-gate-g2-release-approval.md` | - |
+| 4.6 | Thẩm định Two-Eyes đối xứng Migration/Rollback PG17 Wave 2 & toàn bộ cổng **`GATE G2`**, xuất `docs/deploy/DEPLOY-wave2-gate-g2-2026-12-07.{md,docx,pdf}` & đóng `PLAN-MASTER.md` (`status: done`), chính thức mở khóa **Wave 3 (`PLAN-09`, `PLAN-10`, `PLAN-11` → `GA 3.0`)** | `devops-lead` | ✅ | `steps/STEP-4.6-dol-gate-g2-release-approval.md` | 2026-12-07 |
 
 ## Artifacts dự kiến (tổng)
 - [x] `docs/tech/TDD-wave2-gantt-field-sla-g2-2026-12-07.md` (+ `.docx`, `.pdf` + 2 sơ đồ `300 DPI`)
@@ -78,7 +78,7 @@ Triển khai trọn vẹn 3 gói tính năng khác biệt hóa và vận hành h
 - [x] UI `PLAN-08`: `/portal/tickets/[trackingCode]` (`Visual SLA Stepper 5 Bước`, đồng hồ `SLA` kép 4 màu, Biên bản PDF + Ảnh GPS, `5 Ngôi sao CSAT` `< 15s`), `/portal/b2b`, `/portal/faq` & `code-graph/CODE-GRAPH.md` v3.0 (+ `.docx`, `.pdf`)
 - [x] `docs/tech/REVIEW-wave2-g2-stride-audit-2026-12-07.{md,docx,pdf}` & `docs/qa/UX-REFLECTION-wave2-gate-g2-2026-12-07.{md,docx,pdf}`
 - [x] `tests/e2e/wave2-gate-g2.spec.ts`, `docs/qa/QA-REPORT-wave2-gate-g2-2026-12-07.{md,docx,pdf}` (✅) & `docs/qa/QA-SIGNOFF-wave2-gate-g2-2026-12-07.{md,docx,pdf}` (✅)
-- [ ] `.github/workflows/ci-gate-g0.yml`, `docs/deploy/INFRA-wave2-gate-g2-2026-12-07.{md,docx,pdf}`, `docs/SDLC-INDEX.{md,docx,pdf}` & `docs/deploy/DEPLOY-wave2-gate-g2-2026-12-07.{md,docx,pdf}`
+- [x] `.github/workflows/ci-gate-g0.yml`, `docs/deploy/INFRA-wave2-gate-g2-2026-12-07.{md,docx,pdf}`, `docs/SDLC-INDEX.{md,docx,pdf}` & `docs/deploy/DEPLOY-wave2-gate-g2-2026-12-07.{md,docx,pdf}`
 
 ## Blockers
 Không có
@@ -103,6 +103,7 @@ Không có
 | 2026-12-07 | Hoàn tất Bước `4.2 ∥ 4.3` & bản vá khẩn `BUG-G2-REG-01..03`: Xuất bản `UX-REFLECTION-wave2-gate-g2-2026-12-07.{md,docx,pdf}` (`4/4` trục R1–R4 PASS) và `QA-REPORT-wave2-gate-g2-2026-12-07.{md,docx,pdf}`; vá dứt điểm 3 lỗi hồi quy P1 hậu merge `origin/main` (`app-shell.tsx` `<MobileBottomNav />` 5 nút + Hamburger `44×44px`, `/portal` Scoped Public Upload Token `/api/upload/public`, `generateTrackingCode()` chuẩn `TK-YYYYMMDD-XXXXXX` + tương thích ngược 8 ký tự) và bọc `withApiAuth` (`111/111` Zero-Trust); tái kiểm chứng gộp **`20/20` Playwright E2E PASS (`48.3s`)** (`wave0-gate-g0 5/5`, `plan02-backbone 6/6`, `wave1-gate-g1 5/5`, `wave2-gate-g2 4/4`) + **`131/131` Vitest PASS** + **`16/16` Avalonia Hầm B3 PASS**, `PORT_3016_ACTIVE = 0`, `COUNT([TEST]) = 0`, `P0 = P1 = 0` — sẵn sàng cho QA Lead (Bước `4.4`) | ux-ui-reflection / qa-engineer / senior-developer |
 | 2026-12-07 | Hoàn tất Bước `4.4`: QA Lead thẩm định độc lập Two-Eyes (`npx vitest run` `22/22` suites / `131/131` PASS, `dotnet test --no-build` `16/16` PASS, `0/36` file UI Wave 2 ≥ 300 dòng, `24/24` ảnh thực địa, `ACTIVE_TEST_PORTS = 0`, SQL chỉ đọc PG17 `COUNT([TEST]) = 0` trên `14/14` bảng & `37/37` bảng đồng bộ), đối soát `10/10` tiêu chí Cổng **`GATE G2`** (`MASTER-PLAN §7.3`), xác nhận `P0 = P1 = P2 = 0`, KHÔNG kích hoạt VETO (`Rule R5`) và ký duyệt **`✅ GO / GATE G2 QA RELEASE SIGN-OFF APPROVED`** (`docs/qa/QA-SIGNOFF-wave2-gate-g2-2026-12-07.{md,docx,pdf}`) | qa-lead |
 | 2026-12-07 | Hoàn tất Bước `4.5`: Nâng cấp `.github/workflows/ci-gate-g0.yml` khóa cổng **`GATE G2`** (`167` tests: `131` Vitest + `20` Playwright PG17 + `16` Avalonia Hầm B3, kiểm toán PG17 `14` bảng + `11` chỉ mục, `OpenAPI 3.1.0` `45` schemas / `26` paths `0-drift`, God-Component Guard `83` files `< 300` dòng, `yaml.safe_load` Exit `0`); cập nhật `.env.example` đủ biến Fail-Closed Wave 2; xuất `docs/deploy/INFRA-wave2-gate-g2-2026-12-07.{md,docx,pdf}` (kèm `Safe Transactional DOWN Migration 1:1`), `docs/SDLC-INDEX.{md,docx,pdf}` `v1.5` & `code-graph/CODE-GRAPH.{md,docx,pdf}` `v3.1` | devops-engineer |
+| 2026-12-07 | Hoàn tất Bước `4.6` & Đóng sổ **`GATE G2` (`status: done`)**: DevOps Lead thẩm định độc lập `Two-Eyes` (dry-run giao dịch `BEGIN → DOWN → UP → ROLLBACK` trên PG17 xác nhận đối xứng `1:1`, `0` mất dữ liệu, `0` tồn dư; `yaml.safe_load` Exit `0`; `OpenAPI 3.1.0` `26` paths / `45` schemas `0-drift`; `83/83` files `< 300` dòng; `Dockerfile` non-root + healthcheck; `10/10` tiêu chí `GATE G2` PASS), xuất bản `docs/deploy/DEPLOY-wave2-gate-g2-2026-12-07.{md,docx,pdf}`, cập nhật `docs/SDLC-INDEX.{md,docx,pdf}` `v1.6` và chính thức mở khóa **Wave 3 (`PLAN-09: 124 MD`, `PLAN-10: 68 MD`, `PLAN-11: 118 MD` = `310 MD` → `GA 3.0`)** | devops-lead |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
