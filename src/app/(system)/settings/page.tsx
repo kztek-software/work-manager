@@ -17,8 +17,6 @@ import {
   Lock,
   ShieldCheck,
   RefreshCw,
-  Eye,
-  EyeOff,
   Server,
   ArrowLeft,
   Globe,
@@ -37,6 +35,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { MesstiePanel } from "@/components/settings/messtie-panel";
 import { boardHref } from "@/lib/board-link";
@@ -112,7 +111,6 @@ export default function AdminSettingsPage() {
   const [accessDenied, setAccessDenied] = useState(false);
   const [access, setAccess] = useState<SettingsAccess>(NO_ACCESS);
   const canEditAny = SETTINGS_SECTIONS.some((section) => access.canEdit[section]);
-  const [showPassword, setShowPassword] = useState(false);
 
   // Success / Error Alerts
   const [successMessage, setSuccessMessage] = useState("");
@@ -128,7 +126,6 @@ export default function AdminSettingsPage() {
   const [testDiscordUserId, setTestDiscordUserId] = useState("");
   const [sendingDiscordTest, setSendingDiscordTest] = useState<"DM" | "WEBHOOK" | null>(null);
   const [discordTestResult, setDiscordTestResult] = useState<{ success: boolean; message: string } | null>(null);
-  const [showDiscordSecret, setShowDiscordSecret] = useState(false);
 
   // Config State
   const [config, setConfig] = useState<SystemConfigState>({
@@ -602,26 +599,16 @@ export default function AdminSettingsPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">Mật khẩu / App Password *</Label>
-                  <div className="relative">
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Nhập mật khẩu ứng dụng..."
-                      value={config.smtp.pass || ""}
-                      onChange={(e) =>
-                        setConfig({ ...config, smtp: { ...config.smtp, pass: e.target.value } })
-                      }
-                      className="h-9 text-xs bg-surface-2 pr-9 font-mono"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-foreground cursor-pointer p-1"
-                      title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-accent" />}
-                    </button>
-                  </div>
+                  <Label htmlFor="smtpPass" className="text-xs font-semibold">Mật khẩu / App Password *</Label>
+                  <PasswordInput
+                    id="smtpPass"
+                    placeholder="Nhập mật khẩu ứng dụng..."
+                    value={config.smtp.pass || ""}
+                    onChange={(e) =>
+                      setConfig({ ...config, smtp: { ...config.smtp, pass: e.target.value } })
+                    }
+                    className="h-9 text-xs bg-surface-2 font-mono"
+                  />
                   <p className="text-[11px] text-muted">
                     Với Gmail/Office365, hãy sử dụng <strong>App Password (Mật khẩu ứng dụng 16 ký tự)</strong>.
                   </p>
@@ -1070,29 +1057,20 @@ export default function AdminSettingsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Client Secret (OAuth2)</Label>
-                <div className="relative">
-                  <Input
-                    type={showDiscordSecret ? "text" : "password"}
-                    placeholder="Client Secret từ tab OAuth2"
-                    value={config.discord.clientSecret}
-                    onChange={(e) => setConfig({ ...config, discord: { ...config.discord, clientSecret: e.target.value } })}
-                    className="h-9 text-xs bg-surface-2 pr-9 font-mono"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowDiscordSecret(!showDiscordSecret)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-foreground cursor-pointer p-1"
-                  >
-                    {showDiscordSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4 text-accent" />}
-                  </button>
-                </div>
+                <Label htmlFor="discordClientSecret" className="text-xs font-semibold">Client Secret (OAuth2)</Label>
+                <PasswordInput
+                  id="discordClientSecret"
+                  placeholder="Client Secret từ tab OAuth2"
+                  value={config.discord.clientSecret}
+                  onChange={(e) => setConfig({ ...config, discord: { ...config.discord, clientSecret: e.target.value } })}
+                  className="h-9 text-xs bg-surface-2 font-mono"
+                />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Bot Token</Label>
-                <Input
-                  type="password"
+                <Label htmlFor="discordBotToken" className="text-xs font-semibold">Bot Token</Label>
+                <PasswordInput
+                  id="discordBotToken"
                   placeholder="Bot Token từ tab Bot"
                   value={config.discord.botToken}
                   onChange={(e) => setConfig({ ...config, discord: { ...config.discord, botToken: e.target.value } })}

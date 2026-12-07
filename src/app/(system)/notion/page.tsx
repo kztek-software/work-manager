@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import type { NotionDatabaseInfo, NotionTaskItem } from "@/lib/notion";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { boardHref } from "@/lib/board-link";
 
@@ -310,13 +310,13 @@ export default function NotionMigrationPage() {
                 </div>
 
                 <div className="flex gap-2">
-                  <Input
+                  <PasswordInput
                     id="notionToken"
-                    type="password"
                     placeholder="secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
                     value={apiKey}
                     onChange={(e) => setApiKey(e.target.value)}
                     className="text-xs font-mono"
+                    containerClassName="flex-1 min-w-0"
                   />
                   <Button
                     onClick={handleTestConnection}

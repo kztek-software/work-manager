@@ -1111,6 +1111,143 @@ export async function sendAccountCredentialsEmail(payload: AccountCredentialsEma
 }
 
 
+export type PasswordResetEmailPayload = {
+  recipientName: string;
+  recipientEmail: string;
+  resetUrl: string;
+  expiresInMinutes: number;
+};
+
+/**
+ * Tạo mẫu HTML Email Đặt lại mật khẩu (Quên mật khẩu)
+ */
+export function generatePasswordResetEmailHtml(payload: PasswordResetEmailPayload): string {
+  const content = `
+    <div style="font-size: 18px; font-weight: 700; color: ${BRAND.primary}; margin-bottom: 12px;">
+      🔑 Đặt lại mật khẩu KZTEK Work
+    </div>
+    <div style="font-size: 14px; line-height: 1.6; color: ${BRAND.textMain};">
+      Xin chào <strong>${escapeHtml(payload.recipientName)}</strong>, hệ thống nhận được yêu cầu đặt lại mật khẩu cho tài khoản <strong style="font-family: monospace;">${escapeHtml(payload.recipientEmail)}</strong>.
+    </div>
+
+    <div style="text-align: center; margin: 24px 0;">
+      <a href="${escapeHtml(payload.resetUrl)}" class="btn" target="_blank">
+        Đặt Lại Mật Khẩu
+      </a>
+    </div>
+
+    <div class="card" style="font-size: 13px; line-height: 1.6; color: ${BRAND.textMuted};">
+      Link có hiệu lực trong <strong>${payload.expiresInMinutes} phút</strong> và chỉ dùng được <strong>một lần</strong>.
+      Nếu nút không hoạt động, sao chép đường dẫn sau vào trình duyệt:<br>
+      <span style="font-family: monospace; word-break: break-all; color: ${BRAND.primary};">${escapeHtml(payload.resetUrl)}</span>
+    </div>
+
+    <div style="font-size: 13px; line-height: 1.6; color: ${BRAND.textMuted};">
+      Nếu bạn <strong>không yêu cầu</strong> đặt lại mật khẩu, hãy bỏ qua email này và báo cho quản trị viên. Mật khẩu hiện tại của bạn vẫn giữ nguyên.
+    </div>
+  `;
+
+  return wrapBaseLayout(
+    `[KZTEK Work] Đặt lại mật khẩu`,
+    `Link đặt lại mật khẩu có hiệu lực ${payload.expiresInMinutes} phút`,
+    content
+  );
+}
+
+/**
+ * Gửi email chứa link đặt lại mật khẩu. Outbox Log chỉ lưu bản đã che link (token).
+ */
+export async function sendPasswordResetEmail(payload: PasswordResetEmailPayload): Promise<EmailLogEntry> {
+  const masked = { ...payload, resetUrl: `${getAppBaseUrl()}/reset-password#token=••••••••` };
+  const text = (url: string) =>
+    `Đặt lại mật khẩu KZTEK Work cho tài khoản ${payload.recipientEmail}: ${url} (hiệu lực ${payload.expiresInMinutes} phút, dùng 1 lần). Nếu bạn không yêu cầu, hãy bỏ qua email này và báo quản trị viên.`;
+
+  return sendMail({
+    to: payload.recipientEmail,
+    toName: payload.recipientName,
+    subject: `[KZTEK Work] Đặt lại mật khẩu`,
+    html: generatePasswordResetEmailHtml(payload),
+    text: text(payload.resetUrl),
+    logHtml: generatePasswordResetEmailHtml(masked),
+    logText: text(masked.resetUrl),
+    type: "SYSTEM",
+    metadata: { kind: "PASSWORD_RESET" },
+  });
+}
+
+
+export type PasswordChangedEmailPayload = {
+  recipientName: string;
+  recipientEmail: string;
+  changedAt: Date;
+  ip: string;
+};
+
+function formatVnDateTime(date: Date): string {
+  return date.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour12: false });
+}
+
+/**
+ * Tạo mẫu HTML Email Thông báo mật khẩu vừa được thay đổi (sau khi đặt lại qua Quên mật khẩu)
+ */
+export function generatePasswordChangedEmailHtml(payload: PasswordChangedEmailPayload): string {
+  const loginUrl = `${getAppBaseUrl()}/login`;
+
+  const content = `
+    <div style="font-size: 18px; font-weight: 700; color: ${BRAND.primary}; margin-bottom: 12px;">
+      🔐 Mật khẩu của bạn vừa được thay đổi
+    </div>
+    <div style="font-size: 14px; line-height: 1.6; color: ${BRAND.textMain};">
+      Xin chào <strong>${escapeHtml(payload.recipientName)}</strong>, mật khẩu tài khoản KZTEK Work <strong style="font-family: monospace;">${escapeHtml(payload.recipientEmail)}</strong> vừa được đặt lại. Mọi phiên đăng nhập cũ đã bị đăng xuất.
+    </div>
+
+    <div class="card">
+      <table class="meta-table">
+        <tr>
+          <td class="meta-label">Thời điểm:</td>
+          <td class="meta-val">${escapeHtml(formatVnDateTime(payload.changedAt))}</td>
+        </tr>
+        <tr>
+          <td class="meta-label">Địa chỉ IP:</td>
+          <td class="meta-val" style="font-family: monospace;">${escapeHtml(payload.ip)}</td>
+        </tr>
+      </table>
+    </div>
+
+    <div style="font-size: 13px; line-height: 1.6; color: ${BRAND.textMuted};">
+      Nếu <strong>không phải bạn</strong> thực hiện thay đổi này, hãy báo ngay cho quản trị viên để khoá tài khoản và kiểm tra.
+    </div>
+
+    <div style="text-align: center; margin: 24px 0;">
+      <a href="${loginUrl}" class="btn" target="_blank">
+        Đăng Nhập
+      </a>
+    </div>
+  `;
+
+  return wrapBaseLayout(
+    `[KZTEK Work] Mật khẩu của bạn vừa được thay đổi`,
+    `Mật khẩu tài khoản KZTEK Work vừa được đặt lại`,
+    content
+  );
+}
+
+/**
+ * Gửi email thông báo mật khẩu vừa được thay đổi. Không chứa link/token nên log giữ nguyên nội dung.
+ */
+export async function sendPasswordChangedEmail(payload: PasswordChangedEmailPayload): Promise<EmailLogEntry> {
+  return sendMail({
+    to: payload.recipientEmail,
+    toName: payload.recipientName,
+    subject: `[KZTEK Work] Mật khẩu của bạn vừa được thay đổi`,
+    html: generatePasswordChangedEmailHtml(payload),
+    text: `Mật khẩu tài khoản KZTEK Work ${payload.recipientEmail} vừa được đặt lại lúc ${formatVnDateTime(payload.changedAt)} từ IP ${payload.ip}. Nếu không phải bạn, hãy báo ngay cho quản trị viên.`,
+    type: "SYSTEM",
+    metadata: { kind: "PASSWORD_CHANGED" },
+  });
+}
+
+
 // ---------------------------------------------------------------------------
 // Email gửi KHÁCH HÀNG về ticket (kết quả xử lý / phản hồi từ kỹ thuật)
 // ---------------------------------------------------------------------------

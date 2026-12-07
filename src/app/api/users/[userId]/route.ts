@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
+import { invalidatePasswordResetTokens } from "@/lib/password-reset";
 
 const updateUserSchema = z.object({
   name: z.string().min(1).max(100).optional(),
@@ -90,34 +91,47 @@ export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
       updateData.discordLinkedAt = discordUserId ? new Date() : null;
     }
 
-    const updated = await prisma.user.update({
-      where: { id: userId },
-      data: updateData,
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        title: true,
-        avatarColor: true,
-        role: true,
-        isActive: true,
-        teamId: true,
-        phone: true,
-        messtieThreadId: true,
-        messtieLinkedAt: true,
-        discordUserId: true,
-        discordUsername: true,
-        discordLinkedAt: true,
-        team: {
-          select: {
-            id: true,
-            name: true,
-            code: true,
-            color: true,
+    // Khoá tài khoản, đổi email hoặc đổi SĐT (link đã gửi tới email/Zalo cũ) -> huỷ các link Quên mật khẩu đang chờ
+    const shouldInvalidateResetTokens =
+      isActive === false ||
+      (!!email && email !== target.email) ||
+      (phone !== undefined && (phone || null) !== (target.phone || null));
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const u = await tx.user.update({
+        where: { id: userId },
+        data: updateData,
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          title: true,
+          avatarColor: true,
+          role: true,
+          isActive: true,
+          teamId: true,
+          phone: true,
+          messtieThreadId: true,
+          messtieLinkedAt: true,
+          discordUserId: true,
+          discordUsername: true,
+          discordLinkedAt: true,
+          team: {
+            select: {
+              id: true,
+              name: true,
+              code: true,
+              color: true,
+            },
           },
+          createdAt: true,
         },
-        createdAt: true,
-      },
+      });
+      // Cùng transaction với cập nhật user
+      if (shouldInvalidateResetTokens) {
+        await invalidatePasswordResetTokens(userId, tx);
+      }
+      return u;
     });
 
     return NextResponse.json({ user: updated });

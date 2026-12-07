@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw, Save, Send, Waypoints } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 type PublicConfig = {
@@ -97,13 +98,13 @@ export function MesstiePanel({ canEdit }: { canEdit: boolean }) {
           <Input placeholder="https://messtie.example.com" value={form.baseUrl} onChange={set("baseUrl")} className="text-xs" /></div>
         <div className="space-y-1.5"><Label className="text-xs font-semibold">Client ID</Label>
           <Input placeholder="kzm_..." value={form.clientId} onChange={set("clientId")} className="text-xs font-mono" /></div>
-        <div className="space-y-1.5"><Label className="text-xs font-semibold">Client Secret {cfg?.hasSecret && <span className="text-muted font-normal">(đã lưu — để trống nếu giữ nguyên)</span>}</Label>
-          <Input type="password" autoComplete="new-password" placeholder="kzm_sk_..." value={form.clientSecret} onChange={set("clientSecret")} className="text-xs font-mono" /></div>
+        <div className="space-y-1.5"><Label htmlFor="messtieClientSecret" className="text-xs font-semibold">Client Secret {cfg?.hasSecret && <span className="text-muted font-normal">(đã lưu — để trống nếu giữ nguyên)</span>}</Label>
+          <PasswordInput id="messtieClientSecret" autoComplete="new-password" placeholder="kzm_sk_..." value={form.clientSecret} onChange={set("clientSecret")} className="text-xs font-mono" /></div>
         <div className="grid grid-cols-3 gap-3">
           <div className="space-y-1.5"><Label className="text-xs font-semibold">kid</Label>
             <Input placeholder="k1" value={form.kid} onChange={set("kid")} className="text-xs font-mono" /></div>
-          <div className="space-y-1.5 col-span-2"><Label className="text-xs font-semibold">Khóa mã hóa AES-256 (base64) {cfg && cfg.kids.length > 0 && <span className="text-muted font-normal">(đã có: {cfg.kids.join(", ")})</span>}</Label>
-            <Input type="password" autoComplete="new-password" placeholder="32 byte base64" value={form.encryptionKey} onChange={set("encryptionKey")} className="text-xs font-mono" /></div>
+          <div className="space-y-1.5 col-span-2"><Label htmlFor="messtieEncryptionKey" className="text-xs font-semibold">Khóa mã hóa AES-256 (base64) {cfg && cfg.kids.length > 0 && <span className="text-muted font-normal">(đã có: {cfg.kids.join(", ")})</span>}</Label>
+            <PasswordInput id="messtieEncryptionKey" autoComplete="new-password" placeholder="32 byte base64" value={form.encryptionKey} onChange={set("encryptionKey")} className="text-xs font-mono" /></div>
         </div>
         <div className="text-[11px] text-muted">Khi đổi khóa: nhập kid mới + khóa mới; khóa cũ vẫn được giữ để giải mã tin còn gửi bằng khóa cũ.</div>
 

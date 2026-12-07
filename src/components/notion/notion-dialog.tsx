@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import type { NotionDatabaseInfo, NotionTaskItem } from "@/lib/notion";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Dialog } from "primereact/dialog";
 
@@ -331,13 +331,13 @@ export function NotionDialog({
                   Notion Internal Integration Token (API Secret)
                 </Label>
                 <div className="flex gap-2">
-                  <Input
+                  <PasswordInput
                     id="notionToken"
-                    type="password"
                     placeholder="secret_... hoặc ntn_..."
                     value={apiKey}
                     onChange={(e) => setApiKey(e.target.value)}
                     className="text-xs font-mono"
+                    containerClassName="flex-1 min-w-0"
                   />
                   <Button
                     onClick={handleTestConnection}

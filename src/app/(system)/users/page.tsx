@@ -67,6 +67,7 @@ import { Toast } from "primereact/toast";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { PermissionCategory } from "@/lib/permissions";
@@ -1882,7 +1883,7 @@ export default function UsersManagementPage() {
             editResetPasswordOpen ? (
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-semibold">Mật khẩu mới *</Label>
+                  <Label htmlFor="editPassword" className="text-xs font-semibold">Mật khẩu mới *</Label>
                   <button
                     type="button"
                     onClick={() => {
@@ -1894,8 +1895,8 @@ export default function UsersManagementPage() {
                     Hủy
                   </button>
                 </div>
-                <Input
-                  type="password"
+                <PasswordInput
+                  id="editPassword"
                   autoComplete="new-password"
                   placeholder="Tối thiểu 6 ký tự..."
                   value={editPassword}
@@ -1928,9 +1929,9 @@ export default function UsersManagementPage() {
             )
           ) : (
             <div className="space-y-1">
-              <Label className="text-xs font-semibold">Mật khẩu khởi tạo *</Label>
-              <Input
-                type="password"
+              <Label htmlFor="createPassword" className="text-xs font-semibold">Mật khẩu khởi tạo *</Label>
+              <PasswordInput
+                id="createPassword"
                 autoComplete="new-password"
                 placeholder="Tối thiểu 6 ký tự..."
                 value={createPassword}

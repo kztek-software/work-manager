@@ -47,6 +47,23 @@ model User {
   zaloMessageLogs        ZaloMessageLog[]
   discordMessageLogs     DiscordMessageLog[]
   notificationPreference UserNotificationPreference?
+  passwordResetTokens    PasswordResetToken[]
+}
+
+// Token đặt lại mật khẩu (Quên mật khẩu). Chỉ lưu sha256 của token — token thô chỉ nằm trong link gửi cho user.
+// Hết hạn sau 30 phút, dùng 1 lần (usedAt). Mọi đường đổi mật khẩu/khoá tài khoản khác đều xoá token chưa dùng.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique // sha256 hex của token thô
+  expiresAt DateTime
+  usedAt    DateTime?
+  requestIp String?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 // Tùy chọn kênh nhận thông báo CỦA RIÊNG TỪNG USER — lớp lọc thứ 2 sau công tắc tổng ở SystemSetting.

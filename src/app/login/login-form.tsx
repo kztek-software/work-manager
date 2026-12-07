@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
-import { Shield, ArrowRight, AlertCircle, X } from "lucide-react";
+import { Shield, ArrowRight, AlertCircle, X, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useUrlParam } from "@/lib/client-store";
 
@@ -56,6 +58,19 @@ export default function LoginForm({ quickLoginAccounts }: { quickLoginAccounts: 
   // ở đây nên cần cờ riêng).
   const [urlErrorDismissed, setUrlErrorDismissed] = useState(false);
   const error = formError || (urlErrorDismissed ? "" : urlError);
+
+  // Banner thành công sau khi đặt lại mật khẩu (?reset=success) — ẩn khi có lỗi đăng nhập
+  const resetParam = useUrlParam("reset");
+  const [resetDismissed, setResetDismissed] = useState(false);
+  const showResetSuccess = resetParam === "success" && !resetDismissed && !error;
+
+  function dismissResetSuccess() {
+    setResetDismissed(true);
+    // Chỉ bỏ tham số `reset` khỏi URL (giữ `from`...) để tải lại trang không hiện lại banner
+    const url = new URL(window.location.href);
+    url.searchParams.delete("reset");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
 
   function clearError() {
     setFormError("");
@@ -130,7 +145,7 @@ export default function LoginForm({ quickLoginAccounts }: { quickLoginAccounts: 
           {/* Thông báo lỗi đăng nhập nổi bật */}
           {error && (
             <div
-              className="relative flex items-start gap-2.5 rounded-xl border border-accent/30 bg-accent-subtle p-3.5 text-xs text-foreground shadow-md animate-in fade-in slide-in-from-top-2 duration-200"
+              className="relative flex items-start gap-2.5 rounded-xl border border-kz-orange/30 bg-accent-subtle p-3.5 text-xs text-foreground shadow-md animate-in fade-in slide-in-from-top-2 duration-200"
               role="alert"
             >
               <AlertCircle className="h-4 w-4 shrink-0 text-accent mt-0.5" />
@@ -138,7 +153,7 @@ export default function LoginForm({ quickLoginAccounts }: { quickLoginAccounts: 
                 <div className="font-bold text-accent">Đăng nhập không thành công</div>
                 <div className="text-[11px] text-foreground/90 leading-relaxed">{error}</div>
                 <div className="text-[10px] text-accent/70 pt-0.5">
-                  💡 Gợi ý: Kiểm tra lại email/mật khẩu{quickLoginEnabled ? ", hoặc bấm nút đăng nhập 1-Click bên dưới" : ""}.
+                  Gợi ý: Kiểm tra lại email/mật khẩu{quickLoginEnabled ? ", hoặc bấm nút đăng nhập 1-Click bên dưới" : ""}.
                 </div>
               </div>
               <button
@@ -146,8 +161,34 @@ export default function LoginForm({ quickLoginAccounts }: { quickLoginAccounts: 
                 onClick={clearError}
                 className="text-accent hover:text-foreground transition-colors p-0.5 rounded cursor-pointer"
                 title="Đóng thông báo"
+                aria-label="Đóng thông báo"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            </div>
+          )}
+
+          {/* Thông báo đặt lại mật khẩu thành công */}
+          {showResetSuccess && (
+            <div
+              role="status"
+              className="relative flex items-start gap-2.5 rounded-xl border border-kz-lavender/40 bg-kz-navy-2/10 p-3.5 text-xs text-foreground animate-in fade-in slide-in-from-top-2 duration-200"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-kz-ink mt-0.5" aria-hidden />
+              <div className="flex-1 space-y-1">
+                <div className="font-bold text-kz-ink">Đặt lại mật khẩu thành công</div>
+                <div className="text-[11px] text-foreground/90 leading-relaxed">
+                  Đã đặt lại mật khẩu. Vui lòng đăng nhập bằng mật khẩu mới.
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={dismissResetSuccess}
+                aria-label="Đóng thông báo"
+                title="Đóng thông báo"
+                className="text-kz-ink hover:text-foreground transition-colors p-0.5 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden />
               </button>
             </div>
           )}
@@ -165,6 +206,8 @@ export default function LoginForm({ quickLoginAccounts }: { quickLoginAccounts: 
                 id="email"
                 name="email"
                 type="text"
+                autoComplete="username"
+                autoFocus={resetParam === "success"}
                 placeholder="admin hoặc email@kztek.net"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -176,11 +219,17 @@ export default function LoginForm({ quickLoginAccounts }: { quickLoginAccounts: 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password" className="text-xs font-semibold">Mật khẩu</Label>
+                <Link
+                  href="/forgot-password"
+                  className="text-[11px] font-medium text-muted hover:text-accent transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  Quên mật khẩu?
+                </Link>
               </div>
-              <Input
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
+                autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
