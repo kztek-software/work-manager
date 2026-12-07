@@ -608,9 +608,9 @@ export default function AllProjectsManagementPage() {
       {/* Main Content Area */}
       <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1700px] w-full mx-auto">
         {/* ========================================================================= */}
-        {/* ROW 1: 4 SYSTEM KPI METRIC CARDS                                         */}
+        {/* ROW 1: 5 SYSTEM KPI METRIC CARDS                                         */}
         {/* ========================================================================= */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
           <div className="rounded-2xl border border-line bg-surface p-4 flex flex-col justify-between shadow-sm">
             <div className="flex items-center justify-between text-xs text-muted">
               <span className="font-semibold uppercase tracking-wider text-[10px]">Tổng số dự án</span>
@@ -643,17 +643,33 @@ export default function AllProjectsManagementPage() {
 
           <div className="rounded-2xl border border-line bg-surface p-4 flex flex-col justify-between shadow-sm">
             <div className="flex items-center justify-between text-xs text-muted">
-              <span className="font-semibold uppercase tracking-wider text-[10px]">Lên kế hoạch / Tạm dừng</span>
-              <Clock className="h-4 w-4 text-amber-600" />
+              <span className="font-semibold uppercase tracking-wider text-[10px]">Lên kế hoạch</span>
+              <Clock className="h-4 w-4 text-blue-600" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-black text-amber-600">{stats.planning + stats.onHold}</span>
-              <span className="text-xs text-muted font-medium">
-                {stats.planning} chuẩn bị • {stats.onHold} dừng
+              <span className="text-2xl font-black text-blue-600">{stats.planning}</span>
+              <span className="text-xs text-blue-600/80 font-semibold">
+                {stats.total > 0 ? Math.round((stats.planning / stats.total) * 100) : 0}%
               </span>
             </div>
             <div className="mt-2 text-[10px] text-muted">
-              Cần phân bổ thêm nguồn lực hoặc chờ triển khai
+              Đang chuẩn bị và chờ triển khai
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-line bg-surface p-4 flex flex-col justify-between shadow-sm">
+            <div className="flex items-center justify-between text-xs text-muted">
+              <span className="font-semibold uppercase tracking-wider text-[10px]">Tạm dừng</span>
+              <AlertTriangle className="h-4 w-4 text-amber-600" />
+            </div>
+            <div className="mt-2 flex items-baseline justify-between">
+              <span className="text-2xl font-black text-amber-600">{stats.onHold}</span>
+              <span className="text-xs text-amber-600/80 font-semibold">
+                {stats.total > 0 ? Math.round((stats.onHold / stats.total) * 100) : 0}%
+              </span>
+            </div>
+            <div className="mt-2 text-[10px] text-muted">
+              Đang tạm ngưng hoặc chờ nguồn lực
             </div>
           </div>
 
