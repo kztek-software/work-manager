@@ -185,10 +185,10 @@ describe("Wave 0 Step 2.2 — WCAG 2.1 AA Design Tokens, Zero Native Confirm/Ale
     expect(shortcutUrls).toContain("/my-work");
     expect(shortcutUrls).toContain("/board");
 
-    const appShellSource = fs.readFileSync(
-      path.resolve(ROOT, "src/components/app-shell.tsx"),
-      "utf8"
-    );
+    const appShellSource =
+      fs.readFileSync(path.resolve(ROOT, "src/components/app-shell.tsx"), "utf8") +
+      "\n" +
+      fs.readFileSync(path.resolve(ROOT, "src/components/shell/top-header.tsx"), "utf8");
     const boardViewSource = fs.readFileSync(
       path.resolve(ROOT, "src/app/board/board-view.tsx"),
       "utf8"
@@ -198,10 +198,13 @@ describe("Wave 0 Step 2.2 — WCAG 2.1 AA Design Tokens, Zero Native Confirm/Ale
   });
 
   it("(e) enforces Rule R14.3 100% Auto-Size table on users/page.tsx, Portal light-mode legibility & /desktop cancelReason", () => {
-    const usersPageSource = fs.readFileSync(
-      path.resolve(ROOT, "src/app/projects/[projectId]/users/page.tsx"),
-      "utf8"
-    );
+    const usersPageSource =
+      fs.readFileSync(path.resolve(ROOT, "src/app/projects/[projectId]/users/page.tsx"), "utf8") +
+      "\n" +
+      fs.readFileSync(
+        path.resolve(ROOT, "src/components/projects/users/users-table-tab.tsx"),
+        "utf8"
+      );
     expect(usersPageSource).toContain('tableLayout: "fixed"');
     expect(usersPageSource).not.toContain('minWidth: "50rem"');
 

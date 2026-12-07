@@ -375,3 +375,14 @@ export function useTabCache<T>(
     revalidate,
   };
 }
+
+export {
+  normalizedStore,
+  useNormalizedStore,
+  type NormalizedStoreState,
+  type DeltaSyncPayload,
+  type FieldConflictState,
+  type UndoEntry,
+} from "./store/normalized-store";
+export { syncProjectDelta, connectBoardSse } from "./store/delta-sync";
+export { idbGet, idbSet, idbDelete, idbClear, isIndexedDbAvailable } from "./store/idb-persistence";
