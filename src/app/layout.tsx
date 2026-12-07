@@ -7,6 +7,7 @@ import { NativeNotificationBridge } from "@/components/desktop/native-notificati
 import { LegacyPolyfills } from "@/components/legacy-polyfills";
 import { ThemeProvider } from "@/lib/theme-context";
 import { KzConfirmDialogProvider } from "@/components/ui/kz-confirm-dialog";
+import { KzToastProvider } from "@/components/ui/kz-toast";
 import { TopProgressBar } from "@/components/top-progress-bar";
 import "./globals.css";
 
@@ -61,10 +62,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <ThemeProvider>
           <KzConfirmDialogProvider>
-            <TopProgressBar />
-            <LegacyPolyfills />
-            <NativeNotificationBridge />
-            {children}
+            <KzToastProvider>
+              <TopProgressBar />
+              <LegacyPolyfills />
+              <NativeNotificationBridge />
+              {children}
+            </KzToastProvider>
           </KzConfirmDialogProvider>
         </ThemeProvider>
       </body>

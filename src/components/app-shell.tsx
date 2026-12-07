@@ -38,7 +38,8 @@ import {
 import { useShellShortcuts, useSidebarWidth } from "@/components/shell/use-shell-shortcuts";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
 import { TopHeader } from "@/components/shell/top-header";
-import { MobileBottomNav } from "@/components/shell/mobile-bottom-nav";
+import { MobileBottomNav } from "@/components/mobile/mobile-bottom-nav";
+import { PwaRegisterClient } from "@/components/mobile/pwa-register-client";
 import { CreateProjectModal } from "@/components/shell/create-project-modal";
 
 export function AppShell({
@@ -261,7 +262,8 @@ export function AppShell({
         </div>
       </main>
 
-      <MobileBottomNav projectId={project.id} pathname={pathname} isBoardPage={isBoardPage} mobileDrawerOpen={mobileDrawerOpen} onOpenMenu={() => setMobileDrawerOpen(true)} />
+      <PwaRegisterClient />
+      <MobileBottomNav projectId={project.id} pathname={pathname} isBoardPage={isBoardPage} isMyWorkPage={isMyWorkPage} mobileDrawerOpen={mobileDrawerOpen} onOpenMenu={() => setMobileDrawerOpen(true)} />
       <CreateProjectModal open={createProjectOpen} user={user} onClose={() => setCreateProjectOpen(false)} />
       <CommandPalette isOpen={isCommandPaletteOpen} onClose={() => setIsCommandPaletteOpen(false)} onOpenCalculator={() => setIsCalculatorOpen(true)} onOpenScratchpad={() => setIsScratchpadOpen(true)} onOpenShortcuts={() => setIsShortcutsOpen(true)} projects={projects} />
       <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />

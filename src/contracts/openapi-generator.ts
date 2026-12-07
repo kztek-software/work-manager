@@ -33,6 +33,11 @@ import {
   ImportTasksRequestSchema,
   ImportTasksResponseSchema,
 } from "./bulk-and-io";
+import {
+  WebPushSubscribeRequestSchema,
+  WebPushSubscribeResponseSchema,
+  WebPushUnsubscribeRequestSchema,
+} from "./web-push";
 
 export interface OpenApi31Document {
   openapi: "3.1.0";
@@ -98,6 +103,9 @@ export function buildOpenApi31Document(): OpenApi31Document {
     CsvTaskRow: toCleanJsonSchema(CsvTaskRowSchema),
     ImportTasksRequest: toCleanJsonSchema(ImportTasksRequestSchema, "input"),
     ImportTasksResponse: toCleanJsonSchema(ImportTasksResponseSchema),
+    WebPushSubscribeRequest: toCleanJsonSchema(WebPushSubscribeRequestSchema, "input"),
+    WebPushUnsubscribeRequest: toCleanJsonSchema(WebPushUnsubscribeRequestSchema, "input"),
+    WebPushSubscribeResponse: toCleanJsonSchema(WebPushSubscribeResponseSchema),
   };
 
   return {
@@ -536,6 +544,54 @@ export function buildOpenApi31Document(): OpenApi31Document {
               content: {
                 "application/json": {
                   schema: { $ref: "#/components/schemas/ImportTasksResponse" },
+                },
+              },
+            },
+          },
+        },
+      },
+      "/api/push/web-subscribe": {
+        post: {
+          operationId: "subscribeWebPush",
+          summary: "Đăng ký thiết bị nhận Web Push VAPID (kiểm định SSRF + TransactionalOutbox)",
+          tags: ["Mobile PWA & Push"],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/WebPushSubscribeRequest" },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Đã đăng ký thành công thiết bị nhận Web Push",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/WebPushSubscribeResponse" },
+                },
+              },
+            },
+          },
+        },
+        delete: {
+          operationId: "unsubscribeWebPush",
+          summary: "Hủy đăng ký thiết bị nhận Web Push VAPID",
+          tags: ["Mobile PWA & Push"],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/WebPushUnsubscribeRequest" },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Đã hủy đăng ký Web Push",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/WebPushSubscribeResponse" },
                 },
               },
             },

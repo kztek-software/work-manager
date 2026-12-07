@@ -3691,6 +3691,98 @@
           "errors"
         ],
         "additionalProperties": false
+      },
+      "WebPushSubscribeRequest": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 2048
+          },
+          "expirationTime": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "keys": {
+            "type": "object",
+            "properties": {
+              "p256dh": {
+                "type": "string",
+                "minLength": 16,
+                "maxLength": 512
+              },
+              "auth": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "p256dh",
+              "auth"
+            ]
+          },
+          "userAgent": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "endpoint",
+          "keys"
+        ]
+      },
+      "WebPushUnsubscribeRequest": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "endpoint"
+        ]
+      },
+      "WebPushSubscribeResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "subscribed": {
+            "type": "boolean"
+          },
+          "subscriptionId": {
+            "type": "string"
+          },
+          "outboxId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vapidPublicKeyConfigured": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "subscribed"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -4444,6 +4536,66 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ImportTasksResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push/web-subscribe": {
+      "post": {
+        "operationId": "subscribeWebPush",
+        "summary": "Đăng ký thiết bị nhận Web Push VAPID (kiểm định SSRF + TransactionalOutbox)",
+        "tags": [
+          "Mobile PWA & Push"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebPushSubscribeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đã đăng ký thành công thiết bị nhận Web Push",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebPushSubscribeResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unsubscribeWebPush",
+        "summary": "Hủy đăng ký thiết bị nhận Web Push VAPID",
+        "tags": [
+          "Mobile PWA & Push"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebPushUnsubscribeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã hủy đăng ký Web Push",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebPushSubscribeResponse"
                 }
               }
             }

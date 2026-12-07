@@ -51,7 +51,7 @@ Triển khai trọn vẹn 3 gói giao diện và trải nghiệm đa bề mặt 
 |---|------|-------|--------|-----------|-----------------|
 | 2.1 | `A1-UI-02` + `A1-UX-02` (Lõi): Xây `KzUI Primitives` (`KzDrawer`, `KzModal`, `KzCombobox`, `KzToast`, `KzBadge`), gỡ `825+` dòng `!important` trong `globals.css`, nâng cấp `src/lib/tab-cache.ts` thành `Normalized Store + IndexedDB < 50ms` nối `GET /api/sync/delta` & SSE, giải phẫu 5 God-Components (`app-shell.tsx`, `board-view.tsx`, `task-dialog.tsx`, `settings/page.tsx`, `users/page.tsx`) thành các module con `< 280 dòng/file` | `senior-developer` | ✅ | `steps/STEP-2.1-sd-kzui-store-and-god-split.md` | 2026-12-07 |
 | 2.2 | `A1-UI-03` + `A1-UX-02` (UI) + `A1-FEAT-04` (Excel 10 MD): Xây `UnifiedViewSwitcher`, bảng lưới ảo hóa `KzVirtualTaskGrid Auto-Size *` (`@tanstack/react-virtual`, cây WBS 4 tầng, `60 FPS`, 3 mật độ `Compact/Standard/Touch`), `Kanban+ Swimlanes` + huy hiệu đỏ `isBlocked`, ngăn kéo trượt `TaskInspectorDrawer (560px)` + phím `J/K`, `Floating Bulk Action Bar + Undo Ctrl+Z 8s`, và luồng `Excel/CSV Import-Export` streaming | `junior-developer` | ✅ | `steps/STEP-2.2-jd-virtual-grid-drawer-excel.md` | 2026-12-07 |
-| 2.3 | `A2-FEAT-02` + `A2-UI-02` + `A2-UX-02` (có thể chạy `∥` Bước 2.2): Xây `PWA Service Worker` + `POST /api/push/web-subscribe` (`Web Push VAPID` bọc `withApiAuth` nối `TransactionalOutbox`), tái cấu trúc `Persistent Bottom Bar` 5 nút vàng (`Việc của tôi • Bảng việc • (+) Cam • Thông báo • Menu`), `MobileFullSheet` & `Bottom Sheet Picker`, và cử chỉ vuốt thẻ `Swipe Right Complete / Swipe Left Reschedule` | `junior-developer` | ⬜ | `steps/STEP-2.3-jd-mobile-web-pwa-bottombar-swipe.md` | — |
+| 2.3 | `A2-FEAT-02` + `A2-UI-02` + `A2-UX-02` (có thể chạy `∥` Bước 2.2): Xây `PWA Service Worker` + `POST /api/push/web-subscribe` (`Web Push VAPID` bọc `withApiAuth` nối `TransactionalOutbox`), tái cấu trúc `Persistent Bottom Bar` 5 nút vàng (`Việc của tôi • Bảng việc • (+) Cam • Thông báo • Menu`), `MobileFullSheet` & `Bottom Sheet Picker`, và cử chỉ vuốt thẻ `Swipe Right Complete / Swipe Left Reschedule` | `junior-developer` | ✅ | `steps/STEP-2.3-jd-mobile-web-pwa-bottombar-swipe.md` | 2026-12-07 |
 
 ### Phase 3: Thực thi Song song `PLAN-04` (Desktop 3-Pane) `∥` `PLAN-05` (Avalonia R9 + Ticket Sync) (`130 MD`)
 | # | Bước | Agent | Status | Step file | Hoàn thành lúc |
@@ -73,7 +73,7 @@ Triển khai trọn vẹn 3 gói giao diện và trải nghiệm đa bề mặt 
 - [x] `docs/tech/TDD-wave1-ui-web-desktop-avalonia-2026-12-06.md` (+ `.docx`, `.pdf`)
 - [x] `src/components/ui/kz-*.tsx`, `src/lib/tab-cache.ts` (Normalized Store + IndexedDB), 5 cụm module đã tách `< 280 dòng/file` & `src/app/globals.css` sạch `!important`
 - [x] `KzVirtualTaskGrid`, `UnifiedViewSwitcher`, `Kanban+ Swimlanes`, `TaskInspectorDrawer (560px)`, `Floating Bulk Action Bar + Undo 8s`, API & UI `Excel/CSV Import-Export`
-- [ ] `public/sw.js`, `POST /api/push/web-subscribe`, `Persistent Bottom Bar` 5 nút, `MobileFullSheet`, `Swipe Right/Left`
+- [x] `public/sw.js`, `POST /api/push/web-subscribe`, `Persistent Bottom Bar` 5 nút, `MobileFullSheet`, `Swipe Right/Left`
 - [ ] `src/app/desktop/*` & `src/components/desktop/*` (`3-Pane Multi-Tab Workstation`, `0%` lệch `/board ↔ /desktop`)
 - [ ] `mobile/` Solution 4 projects `.NET 8` (`Mobile.Core/Android/iOS/Windows`, `100% KztekComponentAvalonia` R9, 6 `UserControl` §20.4, `G012`, `KzSegmentedPills`, `Avalonia.Headless` tests)
 - [ ] Đồng bộ 2 chiều `CustomerTicket ↔ Task`, chống replay `± 300s` Zalo Webhook, `TicketSlideOverDrawer (620px)` + phím tắt `J/K`, `Alt+C/D/L`
@@ -96,6 +96,7 @@ Không có
 | 2026-12-07 | Hoàn thành Bước `1.1`: Ban hành `TDD-wave1-ui-web-desktop-avalonia-2026-12-06` (+ `.docx`, `.pdf`, 2 sơ đồ `300 DPI`) phủ đủ `A1..A5` và File Ownership Matrix cho Wave 1 | tech-lead-exec |
 | 2026-12-07 | Hoàn thành Bước `2.1`: Xây 5 `KzUI Primitives`, gỡ `411 → 0` `!important` trong `globals.css`, dựng `Normalized Store + IndexedDB < 50ms + Delta Sync + SSE`, tách 5 God-Components (`9.262` dòng) thành 43 files `< 280` dòng (`tsc = 0`, `build = 0`, `70/70` Vitest PASS) | senior-developer |
 | 2026-12-07 | Hoàn thành Bước `2.2`: Xây `UnifiedViewSwitcher`, `KzVirtualTaskGrid Auto-Size *` (`@tanstack/react-virtual` WBS 4 tầng), `Kanban+ Swimlanes`, `TaskInspectorDrawer (560px)`, `Floating Bulk Action Bar + Undo 8s`, và `Excel/CSV I/O` chống Formula Injection (`17/17` files `< 280` dòng, `74/74` API routes, `76/76` Vitest PASS, `tsc = 0`, `build = 0`) | junior-developer |
+| 2026-12-07 | Hoàn thành Bước `2.3`: Xây `PWA Service Worker` (`public/sw.js`), `Web Push VAPID` (`POST/DELETE /api/push/web-subscribe` bọc `withApiAuth` chống SSRF + AES-256-GCM + `TransactionalOutbox`), `Persistent Bottom Bar` 5 nút vàng, `MobileFullSheet` + `MobileBottomSheetPicker`, cử chỉ `Swipe Right Complete / Swipe Left` (`< 25°`) và giải phẫu `/my-work` (`100%` files `< 280` dòng, `75/75` API routes, `82/82` Vitest PASS, `tsc = 0`, `build = 0`) | junior-developer |
 
 ---
 **Status icons:** ⬜ Todo | 🔄 In Progress | ✅ Done | 🛑 Blocked | ⏭️ Skipped
