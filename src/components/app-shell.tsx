@@ -123,6 +123,7 @@ export function AppShell({
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectKey, setNewProjectKey] = useState("");
+  const [newProjectSubsystem, setNewProjectSubsystem] = useState("");
   const [newProjectDesc, setNewProjectDesc] = useState("");
   const [newProjectChatNote, setNewProjectChatNote] = useState("");
   const [newProjectStatus, setNewProjectStatus] = useState<string>("PLANNING");
@@ -467,6 +468,7 @@ export function AppShell({
         body: JSON.stringify({
           name: newProjectName.trim(),
           key: newProjectKey.trim().toUpperCase(),
+          subsystem: newProjectSubsystem.trim() || null,
           description: combinedDescription || undefined,
           status: newProjectStatus,
           teamIds: selectedTeamIds,
@@ -490,6 +492,7 @@ export function AppShell({
       setCreateProjectOpen(false);
       setNewProjectName("");
       setNewProjectKey("");
+      setNewProjectSubsystem("");
       setNewProjectDesc("");
       setNewProjectChatNote("");
       setNewProjectStatus("PLANNING");
@@ -1201,6 +1204,20 @@ export function AppShell({
                     minLength={2}
                   />
                 </div>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold">Phân hệ (Tùy chọn)</Label>
+                  <span className="text-[10px] text-muted">VD: Bãi xe thông minh, AI Camera, ERP, Mobile...</span>
+                </div>
+                <Input
+                  placeholder="Nhập hoặc chọn phân hệ để gom nhóm & lọc dự án (có thể bỏ trống)"
+                  value={newProjectSubsystem}
+                  onChange={(e) => setNewProjectSubsystem(e.target.value)}
+                  className="text-xs h-9 bg-surface-2"
+                  maxLength={100}
+                />
               </div>
 
               {/* Trạng thái dự án ban đầu */}

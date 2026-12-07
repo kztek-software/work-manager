@@ -28,6 +28,7 @@ export type ProjectMinAggregateOutputType = {
   id: string | null
   name: string | null
   key: string | null
+  subsystem: string | null
   description: string | null
   status: string | null
   ownerId: string | null
@@ -40,6 +41,7 @@ export type ProjectMaxAggregateOutputType = {
   id: string | null
   name: string | null
   key: string | null
+  subsystem: string | null
   description: string | null
   status: string | null
   ownerId: string | null
@@ -52,6 +54,7 @@ export type ProjectCountAggregateOutputType = {
   id: number
   name: number
   key: number
+  subsystem: number
   description: number
   status: number
   ownerId: number
@@ -66,6 +69,7 @@ export type ProjectMinAggregateInputType = {
   id?: true
   name?: true
   key?: true
+  subsystem?: true
   description?: true
   status?: true
   ownerId?: true
@@ -78,6 +82,7 @@ export type ProjectMaxAggregateInputType = {
   id?: true
   name?: true
   key?: true
+  subsystem?: true
   description?: true
   status?: true
   ownerId?: true
@@ -90,6 +95,7 @@ export type ProjectCountAggregateInputType = {
   id?: true
   name?: true
   key?: true
+  subsystem?: true
   description?: true
   status?: true
   ownerId?: true
@@ -175,6 +181,7 @@ export type ProjectGroupByOutputType = {
   id: string
   name: string
   key: string
+  subsystem: string | null
   description: string | null
   status: string
   ownerId: string
@@ -208,6 +215,7 @@ export type ProjectWhereInput = {
   id?: Prisma.StringFilter<"Project"> | string
   name?: Prisma.StringFilter<"Project"> | string
   key?: Prisma.StringFilter<"Project"> | string
+  subsystem?: Prisma.StringNullableFilter<"Project"> | string | null
   description?: Prisma.StringNullableFilter<"Project"> | string | null
   status?: Prisma.StringFilter<"Project"> | string
   ownerId?: Prisma.StringFilter<"Project"> | string
@@ -239,6 +247,7 @@ export type ProjectOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   key?: Prisma.SortOrder
+  subsystem?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
@@ -273,6 +282,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ProjectWhereInput[]
   NOT?: Prisma.ProjectWhereInput | Prisma.ProjectWhereInput[]
   name?: Prisma.StringFilter<"Project"> | string
+  subsystem?: Prisma.StringNullableFilter<"Project"> | string | null
   description?: Prisma.StringNullableFilter<"Project"> | string | null
   status?: Prisma.StringFilter<"Project"> | string
   ownerId?: Prisma.StringFilter<"Project"> | string
@@ -304,6 +314,7 @@ export type ProjectOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   key?: Prisma.SortOrder
+  subsystem?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
@@ -322,6 +333,7 @@ export type ProjectScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Project"> | string
   name?: Prisma.StringWithAggregatesFilter<"Project"> | string
   key?: Prisma.StringWithAggregatesFilter<"Project"> | string
+  subsystem?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Project"> | string
   ownerId?: Prisma.StringWithAggregatesFilter<"Project"> | string
@@ -334,6 +346,7 @@ export type ProjectCreateInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -363,6 +376,7 @@ export type ProjectUncheckedCreateInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -392,6 +406,7 @@ export type ProjectUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -421,6 +436,7 @@ export type ProjectUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -450,6 +466,7 @@ export type ProjectCreateManyInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -462,6 +479,7 @@ export type ProjectUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -472,6 +490,7 @@ export type ProjectUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -494,6 +513,7 @@ export type ProjectCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   key?: Prisma.SortOrder
+  subsystem?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
@@ -506,6 +526,7 @@ export type ProjectMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   key?: Prisma.SortOrder
+  subsystem?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
@@ -518,6 +539,7 @@ export type ProjectMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   key?: Prisma.SortOrder
+  subsystem?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
@@ -874,6 +896,7 @@ export type ProjectCreateWithoutOwnerInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -902,6 +925,7 @@ export type ProjectUncheckedCreateWithoutOwnerInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   workflowTemplateId?: string | null
@@ -959,6 +983,7 @@ export type ProjectScalarWhereInput = {
   id?: Prisma.StringFilter<"Project"> | string
   name?: Prisma.StringFilter<"Project"> | string
   key?: Prisma.StringFilter<"Project"> | string
+  subsystem?: Prisma.StringNullableFilter<"Project"> | string | null
   description?: Prisma.StringNullableFilter<"Project"> | string | null
   status?: Prisma.StringFilter<"Project"> | string
   ownerId?: Prisma.StringFilter<"Project"> | string
@@ -971,6 +996,7 @@ export type ProjectCreateWithoutMembersInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -999,6 +1025,7 @@ export type ProjectUncheckedCreateWithoutMembersInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -1043,6 +1070,7 @@ export type ProjectUpdateWithoutMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1071,6 +1099,7 @@ export type ProjectUncheckedUpdateWithoutMembersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1099,6 +1128,7 @@ export type ProjectCreateWithoutSprintsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -1127,6 +1157,7 @@ export type ProjectUncheckedCreateWithoutSprintsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -1171,6 +1202,7 @@ export type ProjectUpdateWithoutSprintsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1199,6 +1231,7 @@ export type ProjectUncheckedUpdateWithoutSprintsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1227,6 +1260,7 @@ export type ProjectCreateWithoutTasksInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -1255,6 +1289,7 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -1299,6 +1334,7 @@ export type ProjectUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1327,6 +1363,7 @@ export type ProjectUncheckedUpdateWithoutTasksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1355,6 +1392,7 @@ export type ProjectCreateWithoutLabelsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -1383,6 +1421,7 @@ export type ProjectUncheckedCreateWithoutLabelsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -1427,6 +1466,7 @@ export type ProjectUpdateWithoutLabelsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1455,6 +1495,7 @@ export type ProjectUncheckedUpdateWithoutLabelsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1483,6 +1524,7 @@ export type ProjectCreateWithoutTaskDependenciesInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -1511,6 +1553,7 @@ export type ProjectUncheckedCreateWithoutTaskDependenciesInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -1555,6 +1598,7 @@ export type ProjectUpdateWithoutTaskDependenciesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1583,6 +1627,7 @@ export type ProjectUncheckedUpdateWithoutTaskDependenciesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1611,6 +1656,7 @@ export type ProjectCreateWithoutSyncTombstonesInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -1639,6 +1685,7 @@ export type ProjectUncheckedCreateWithoutSyncTombstonesInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -1683,6 +1730,7 @@ export type ProjectUpdateWithoutSyncTombstonesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1711,6 +1759,7 @@ export type ProjectUncheckedUpdateWithoutSyncTombstonesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1739,6 +1788,7 @@ export type ProjectCreateWithoutCustomerTicketsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -1767,6 +1817,7 @@ export type ProjectUncheckedCreateWithoutCustomerTicketsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -1811,6 +1862,7 @@ export type ProjectUpdateWithoutCustomerTicketsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1839,6 +1891,7 @@ export type ProjectUncheckedUpdateWithoutCustomerTicketsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1867,6 +1920,7 @@ export type ProjectCreateWithoutAttachmentsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -1895,6 +1949,7 @@ export type ProjectUncheckedCreateWithoutAttachmentsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -1939,6 +1994,7 @@ export type ProjectUpdateWithoutAttachmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1967,6 +2023,7 @@ export type ProjectUncheckedUpdateWithoutAttachmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1995,6 +2052,7 @@ export type ProjectCreateWithoutTimesheetApprovalsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -2023,6 +2081,7 @@ export type ProjectUncheckedCreateWithoutTimesheetApprovalsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -2067,6 +2126,7 @@ export type ProjectUpdateWithoutTimesheetApprovalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2095,6 +2155,7 @@ export type ProjectUncheckedUpdateWithoutTimesheetApprovalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2123,6 +2184,7 @@ export type ProjectCreateWithoutTimeLogsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -2151,6 +2213,7 @@ export type ProjectUncheckedCreateWithoutTimeLogsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -2195,6 +2258,7 @@ export type ProjectUpdateWithoutTimeLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2223,6 +2287,7 @@ export type ProjectUncheckedUpdateWithoutTimeLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2251,6 +2316,7 @@ export type ProjectCreateWithoutDocsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -2279,6 +2345,7 @@ export type ProjectUncheckedCreateWithoutDocsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -2323,6 +2390,7 @@ export type ProjectUpdateWithoutDocsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2351,6 +2419,7 @@ export type ProjectUncheckedUpdateWithoutDocsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2379,6 +2448,7 @@ export type ProjectCreateWithoutDocTaskLinksInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -2407,6 +2477,7 @@ export type ProjectUncheckedCreateWithoutDocTaskLinksInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -2451,6 +2522,7 @@ export type ProjectUpdateWithoutDocTaskLinksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2479,6 +2551,7 @@ export type ProjectUncheckedUpdateWithoutDocTaskLinksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2507,6 +2580,7 @@ export type ProjectCreateWithoutRecurringRulesInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -2535,6 +2609,7 @@ export type ProjectUncheckedCreateWithoutRecurringRulesInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -2579,6 +2654,7 @@ export type ProjectUpdateWithoutRecurringRulesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2607,6 +2683,7 @@ export type ProjectUncheckedUpdateWithoutRecurringRulesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2635,6 +2712,7 @@ export type ProjectCreateWithoutCustomFieldDefinitionsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -2663,6 +2741,7 @@ export type ProjectUncheckedCreateWithoutCustomFieldDefinitionsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -2707,6 +2786,7 @@ export type ProjectUpdateWithoutCustomFieldDefinitionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2735,6 +2815,7 @@ export type ProjectUncheckedUpdateWithoutCustomFieldDefinitionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2763,6 +2844,7 @@ export type ProjectCreateWithoutWorkflowTemplatesInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -2791,6 +2873,7 @@ export type ProjectUncheckedCreateWithoutWorkflowTemplatesInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -2824,6 +2907,7 @@ export type ProjectCreateWithoutWorkflowTemplateInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -2852,6 +2936,7 @@ export type ProjectUncheckedCreateWithoutWorkflowTemplateInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -2901,6 +2986,7 @@ export type ProjectUpdateWithoutWorkflowTemplatesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2929,6 +3015,7 @@ export type ProjectUncheckedUpdateWithoutWorkflowTemplatesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2973,6 +3060,7 @@ export type ProjectCreateWithoutWorkingCalendarsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -3001,6 +3089,7 @@ export type ProjectUncheckedCreateWithoutWorkingCalendarsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -3045,6 +3134,7 @@ export type ProjectUpdateWithoutWorkingCalendarsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3073,6 +3163,7 @@ export type ProjectUncheckedUpdateWithoutWorkingCalendarsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3101,6 +3192,7 @@ export type ProjectCreateWithoutUploadSessionsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   createdAt?: Date | string
@@ -3129,6 +3221,7 @@ export type ProjectUncheckedCreateWithoutUploadSessionsInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -3173,6 +3266,7 @@ export type ProjectUpdateWithoutUploadSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3201,6 +3295,7 @@ export type ProjectUncheckedUpdateWithoutUploadSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3229,6 +3324,7 @@ export type ProjectCreateManyOwnerInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   workflowTemplateId?: string | null
@@ -3240,6 +3336,7 @@ export type ProjectUpdateWithoutOwnerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3268,6 +3365,7 @@ export type ProjectUncheckedUpdateWithoutOwnerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3296,6 +3394,7 @@ export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3307,6 +3406,7 @@ export type ProjectCreateManyWorkflowTemplateInput = {
   id?: string
   name: string
   key: string
+  subsystem?: string | null
   description?: string | null
   status?: string
   ownerId: string
@@ -3318,6 +3418,7 @@ export type ProjectUpdateWithoutWorkflowTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3346,6 +3447,7 @@ export type ProjectUncheckedUpdateWithoutWorkflowTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3374,6 +3476,7 @@ export type ProjectUncheckedUpdateManyWithoutWorkflowTemplateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -3560,6 +3663,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   name?: boolean
   key?: boolean
+  subsystem?: boolean
   description?: boolean
   status?: boolean
   ownerId?: boolean
@@ -3592,6 +3696,7 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   name?: boolean
   key?: boolean
+  subsystem?: boolean
   description?: boolean
   status?: boolean
   ownerId?: boolean
@@ -3606,6 +3711,7 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   name?: boolean
   key?: boolean
+  subsystem?: boolean
   description?: boolean
   status?: boolean
   ownerId?: boolean
@@ -3620,6 +3726,7 @@ export type ProjectSelectScalar = {
   id?: boolean
   name?: boolean
   key?: boolean
+  subsystem?: boolean
   description?: boolean
   status?: boolean
   ownerId?: boolean
@@ -3628,7 +3735,7 @@ export type ProjectSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "key" | "description" | "status" | "ownerId" | "workflowTemplateId" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "key" | "subsystem" | "description" | "status" | "ownerId" | "workflowTemplateId" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   workflowTemplate?: boolean | Prisma.Project$workflowTemplateArgs<ExtArgs>
@@ -3687,6 +3794,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: string
     name: string
     key: string
+    subsystem: string | null
     description: string | null
     status: string
     ownerId: string
@@ -4138,6 +4246,7 @@ export interface ProjectFieldRefs {
   readonly id: Prisma.FieldRef<"Project", 'String'>
   readonly name: Prisma.FieldRef<"Project", 'String'>
   readonly key: Prisma.FieldRef<"Project", 'String'>
+  readonly subsystem: Prisma.FieldRef<"Project", 'String'>
   readonly description: Prisma.FieldRef<"Project", 'String'>
   readonly status: Prisma.FieldRef<"Project", 'String'>
   readonly ownerId: Prisma.FieldRef<"Project", 'String'>

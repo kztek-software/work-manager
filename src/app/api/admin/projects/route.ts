@@ -104,6 +104,7 @@ export const GET = withApiAuth(
           id: p.id,
           name: p.name,
           key: p.key,
+          subsystem: p.subsystem ?? null,
           description: p.description,
           status: p.status || "PLANNING",
           ownerId: p.ownerId,

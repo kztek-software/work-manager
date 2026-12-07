@@ -3328,6 +3328,7 @@ export const ProjectScalarFieldEnum = {
   id: 'id',
   name: 'name',
   key: 'key',
+  subsystem: 'subsystem',
   description: 'description',
   status: 'status',
   ownerId: 'ownerId',

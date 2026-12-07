@@ -51,6 +51,7 @@ type AdminProjectItem = {
   id: string;
   name: string;
   key: string;
+  subsystem?: string | null;
   description: string | null;
   status: string;
   ownerId: string;
@@ -141,6 +142,7 @@ export default function AllProjectsManagementPage() {
   // Filter & Search State
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [subsystemFilter, setSubsystemFilter] = useState<string>("ALL");
   const [teamFilter, setTeamFilter] = useState<string>("ALL");
   const [sortBy, setSortBy] = useState<"createdAt_desc" | "createdAt_asc" | "name_asc" | "tasks_desc">("createdAt_desc");
 
@@ -152,6 +154,7 @@ export default function AllProjectsManagementPage() {
   const [editingProject, setEditingProject] = useState<AdminProjectItem | null>(null);
   const [editName, setEditName] = useState("");
   const [editKey, setEditKey] = useState("");
+  const [editSubsystem, setEditSubsystem] = useState("");
   const [editDesc, setEditDesc] = useState("");
   const [editStatus, setEditStatus] = useState("PLANNING");
   const [editOwnerId, setEditOwnerId] = useState("");
@@ -260,6 +263,7 @@ export default function AllProjectsManagementPage() {
     setEditingProject(project);
     setEditName(project.name);
     setEditKey(project.key);
+    setEditSubsystem(project.subsystem || "");
     setEditDesc(project.description || "");
     setEditStatus(project.status || "PLANNING");
     setEditOwnerId(project.ownerId);
@@ -277,6 +281,7 @@ export default function AllProjectsManagementPage() {
       ...editingProject,
       name: editName.trim(),
       key: editKey.trim().toUpperCase(),
+      subsystem: editSubsystem.trim() || null,
       description: editDesc.trim() || null,
       status: editStatus,
       ownerId: editOwnerId,
@@ -300,6 +305,7 @@ export default function AllProjectsManagementPage() {
         body: JSON.stringify({
           name: editName.trim(),
           key: editKey.trim().toUpperCase(),
+          subsystem: editSubsystem.trim() || null,
           description: editDesc.trim() || null,
           status: editStatus,
           ownerId: editOwnerId,
@@ -386,6 +392,14 @@ export default function AllProjectsManagementPage() {
   }, [projects]);
 
   // Lọc và sắp xếp projects
+  const allAvailableSubsystems = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of projects) {
+      if (p.subsystem && p.subsystem.trim()) set.add(p.subsystem.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "vi"));
+  }, [projects]);
+
   const filteredProjects = useMemo(() => {
     return projects
       .filter((p) => {
@@ -394,13 +408,21 @@ export default function AllProjectsManagementPage() {
           const q = searchQuery.toLowerCase();
           const matchName = p.name.toLowerCase().includes(q);
           const matchKey = p.key.toLowerCase().includes(q);
+          const matchSubsystem = p.subsystem?.toLowerCase().includes(q) || false;
           const matchDesc = p.description?.toLowerCase().includes(q) || false;
           const matchOwner = p.owner?.name.toLowerCase().includes(q) || false;
-          if (!matchName && !matchKey && !matchDesc && !matchOwner) return false;
+          if (!matchName && !matchKey && !matchSubsystem && !matchDesc && !matchOwner) return false;
         }
 
         // Lọc trạng thái
         if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
+
+        // Lọc phân hệ
+        if (subsystemFilter === "NONE") {
+          if (p.subsystem && p.subsystem.trim()) return false;
+        } else if (subsystemFilter !== "ALL") {
+          if ((p.subsystem || "").trim() !== subsystemFilter) return false;
+        }
 
         // Lọc phòng ban
         if (teamFilter !== "ALL") {
@@ -417,7 +439,7 @@ export default function AllProjectsManagementPage() {
         if (sortBy === "tasks_desc") return b.metrics.totalTasks - a.metrics.totalTasks;
         return 0;
       });
-  }, [projects, searchQuery, statusFilter, teamFilter, sortBy]);
+  }, [projects, searchQuery, statusFilter, subsystemFilter, teamFilter, sortBy]);
 
   // Thống kê số liệu hệ thống
   const stats = useMemo(() => {
@@ -658,6 +680,19 @@ export default function AllProjectsManagementPage() {
                 className="p-inputtext-sm h-8 text-xs font-semibold bg-surface-2 border border-line rounded-xl"
               />
 
+              {/* Subsystem Filter */}
+              <Dropdown
+                value={subsystemFilter}
+                options={[
+                  { label: "Tất cả phân hệ", value: "ALL" },
+                  ...allAvailableSubsystems.map((sub) => ({ label: sub, value: sub })),
+                  { label: "Chưa gán phân hệ", value: "NONE" },
+                ]}
+                onChange={(e) => setSubsystemFilter(e.value)}
+                placeholder="Phân hệ"
+                className="p-inputtext-sm h-8 text-xs font-semibold bg-surface-2 border border-line rounded-xl"
+              />
+
               {/* Department Filter */}
               <Dropdown
                 value={teamFilter}
@@ -730,11 +765,16 @@ export default function AllProjectsManagementPage() {
                             {p.key.slice(0, 3)}
                           </div>
                           <div className="min-w-0 max-w-xs">
-                            <div className="font-bold text-foreground text-xs truncate flex items-center gap-1.5">
-                              <span>{p.name}</span>
-                              <span className="font-mono text-[10px] text-accent bg-accent/15 px-1.5 py-0.1 rounded border border-accent/30 font-bold">
+                            <div className="font-bold text-foreground text-xs truncate flex items-center gap-1.5 flex-wrap">
+                              <span className="truncate">{p.name}</span>
+                              <span className="font-mono text-[10px] text-accent bg-accent/15 px-1.5 py-0.1 rounded border border-accent/30 font-bold shrink-0">
                                 {p.key}
                               </span>
+                              {p.subsystem && (
+                                <span className="text-[10px] text-blue-700 dark:text-blue-300 bg-blue-500/12 px-1.5 py-0.1 rounded border border-blue-500/30 font-semibold shrink-0">
+                                  {p.subsystem}
+                                </span>
+                              )}
                             </div>
                             <div className="text-[11px] text-muted truncate mt-0.5">
                               {p.description || "Chưa có mô tả mục tiêu"}
@@ -993,6 +1033,26 @@ export default function AllProjectsManagementPage() {
                     className="w-full h-9 text-xs bg-surface-2 border border-line rounded-xl"
                   />
                 </div>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold">Phân hệ (Tùy chọn)</Label>
+                  <span className="text-[10px] text-muted">Dùng để gom nhóm & lọc dự án</span>
+                </div>
+                <Input
+                  list="project-subsystems-list"
+                  value={editSubsystem}
+                  onChange={(e) => setEditSubsystem(e.target.value)}
+                  className="text-xs h-9 bg-surface-2"
+                  placeholder="VD: Bãi xe thông minh, AI Camera, ERP... (có thể bỏ trống)"
+                  maxLength={100}
+                />
+                <datalist id="project-subsystems-list">
+                  {allAvailableSubsystems.map((sub) => (
+                    <option key={sub} value={sub} />
+                  ))}
+                </datalist>
               </div>
 
               {/* Chuyển giao Chủ dự án */}

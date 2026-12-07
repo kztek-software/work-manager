@@ -143,6 +143,7 @@ model Project {
   id                 String   @id @default(cuid())
   name               String
   key                String   @unique
+  subsystem          String?  @db.VarChar(100) // Phân hệ dự án (tùy chọn — dùng để gom nhóm & lọc)
   description        String?  @db.Text
   status             String   @default("PLANNING") // PLANNING | IN_PROGRESS | ON_HOLD | COMPLETED | CANCELLED
   ownerId            String

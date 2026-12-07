@@ -72,6 +72,7 @@ export const GET = withApiAuth<{ projectId: string }>(
 const updateProjectSchema = z.object({
   name: z.string().min(2).max(100).optional(),
   key: z.string().min(2, "Mã dự án phải có ít nhất 2 ký tự").regex(/^[A-Z][A-Z0-9_-]*$/, "Mã dự án viết hoa, bắt đầu bằng chữ (chỉ gồm chữ, số, -, _)").optional(),
+  subsystem: z.string().trim().max(100).optional().nullable(),
   description: z.string().max(1000).optional().nullable(),
   status: z.enum(["PLANNING", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CANCELLED"]).optional(),
   ownerId: z.string().optional(),
@@ -105,7 +106,7 @@ export const PATCH = withApiAuth<{ projectId: string }>(
       );
     }
 
-    const { name, key, description, status, ownerId } = parsed.data;
+    const { name, key, subsystem, description, status, ownerId } = parsed.data;
 
     // Kiểm tra trùng Key nếu có thay đổi key
     if (key) {
@@ -137,6 +138,7 @@ export const PATCH = withApiAuth<{ projectId: string }>(
       data: {
         ...(name ? { name: name.trim() } : {}),
         ...(key ? { key: key.trim().toUpperCase() } : {}),
+        ...(subsystem !== undefined ? { subsystem: subsystem?.trim() || null } : {}),
         ...(description !== undefined ? { description: description?.trim() || null } : {}),
         ...(status ? { status } : {}),
         ...(ownerId ? { ownerId } : {}),

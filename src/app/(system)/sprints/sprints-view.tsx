@@ -262,25 +262,6 @@ export function SprintsView() {
                       <h3 className="text-base font-bold text-foreground group-hover:text-accent transition-colors flex items-center gap-1.5">
                         <span>{sprint.name}</span>
                       </h3>
-
-                      {sprint.status === "ACTIVE" && (
-                        <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600">
-                          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                          Đang hoạt động
-                        </span>
-                      )}
-
-                      {sprint.status === "COMPLETED" && (
-                        <span className="flex items-center gap-1 rounded-full bg-surface-2 border border-line px-2.5 py-0.5 text-[11px] font-semibold text-muted">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Đã hoàn thành
-                        </span>
-                      )}
-
-                      {sprint.status === "PLANNING" && (
-                        <span className="flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-amber-600">
-                          <Clock className="h-3.5 w-3.5" /> Lên kế hoạch
-                        </span>
-                      )}
                     </div>
 
                     {sprint.goal && (
@@ -309,8 +290,29 @@ export function SprintsView() {
                     </div>
                   </div>
 
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                  {/* Status Column (fixed width aligned across all cards) + Actions */}
+                  <div className="flex items-center gap-2.5 shrink-0 flex-wrap sm:flex-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <div className="w-[132px] shrink-0 flex justify-start sm:justify-center">
+                      {sprint.status === "ACTIVE" && (
+                        <span className="w-full justify-center flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-bold text-emerald-600 whitespace-nowrap">
+                          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                          Đang hoạt động
+                        </span>
+                      )}
+
+                      {sprint.status === "COMPLETED" && (
+                        <span className="w-full justify-center flex items-center gap-1 rounded-full bg-surface-2 border border-line px-2.5 py-1 text-[11px] font-semibold text-muted whitespace-nowrap">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Đã hoàn thành
+                        </span>
+                      )}
+
+                      {sprint.status === "PLANNING" && (
+                        <span className="w-full justify-center flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 text-[11px] font-semibold text-amber-600 whitespace-nowrap">
+                          <Clock className="h-3.5 w-3.5 shrink-0" /> Lên kế hoạch
+                        </span>
+                      )}
+                    </div>
+
                     {/* View Details Button */}
                     <Button
                       size="sm"

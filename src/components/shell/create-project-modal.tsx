@@ -19,6 +19,7 @@ export function CreateProjectModal({ open, user, onClose }: { open: boolean; use
   const router = useRouter();
   const [name, setName] = useState("");
   const [key, setKey] = useState("");
+  const [subsystem, setSubsystem] = useState("");
   const [desc, setDesc] = useState("");
   const [chatNote, setChatNote] = useState("");
   const [status, setStatus] = useState("PLANNING");
@@ -77,6 +78,7 @@ export function CreateProjectModal({ open, user, onClose }: { open: boolean; use
         body: JSON.stringify({
           name: name.trim(),
           key: key.trim().toUpperCase(),
+          subsystem: subsystem.trim() || null,
           description: combinedDescription || undefined,
           status,
           teamIds: selectedTeamIds,
@@ -86,7 +88,7 @@ export function CreateProjectModal({ open, user, onClose }: { open: boolean; use
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Không tạo được dự án"); return; }
-      onClose(); setName(""); setKey(""); setDesc(""); setChatNote(""); setStatus("PLANNING"); setSelectedTeamIds([]); setSelectedMemberIds([]); setAttachments([]);
+      onClose(); setName(""); setKey(""); setSubsystem(""); setDesc(""); setChatNote(""); setStatus("PLANNING"); setSelectedTeamIds([]); setSelectedMemberIds([]); setAttachments([]);
       document.cookie = `flowboard_active_project=${data.project.id}; path=/; max-age=2592000; SameSite=Lax`;
       router.push(`/dashboard?projectId=${data.project.id}`);
       router.refresh();
@@ -105,6 +107,10 @@ export function CreateProjectModal({ open, user, onClose }: { open: boolean; use
                 <div className="flex items-center justify-between"><Label className="text-xs font-semibold">Mã dự án *</Label><span className="text-[10px] font-mono text-muted">VD: KZ, PARK_2026</span></div>
                 <Input placeholder="VD: KZ_PARKING" value={key} onChange={(e) => setKey(e.target.value.toUpperCase())} className="text-xs h-9 bg-surface-2 font-mono uppercase" required minLength={2} />
               </div>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between"><Label className="text-xs font-semibold">Phân hệ (Tùy chọn)</Label><span className="text-[10px] text-muted">VD: Bãi xe thông minh, AI Camera, ERP...</span></div>
+              <Input placeholder="Nhập phân hệ để gom nhóm & lọc dự án (có thể bỏ trống)" value={subsystem} onChange={(e) => setSubsystem(e.target.value)} className="text-xs h-9 bg-surface-2" maxLength={100} />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Trạng thái khởi tạo dự án</Label>
