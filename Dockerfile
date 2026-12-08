@@ -28,6 +28,8 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/prisma ./prisma
 COPY . .
+# Prisma client không commit (gitignore) — lấy bản `npm ci` đã generate ở stage deps
+COPY --from=deps /app/src/generated ./src/generated
 
 ENV NEXT_TELEMETRY_DISABLED=1
 

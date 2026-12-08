@@ -64,3 +64,6 @@ docker-compose.dev.yml
 # database backups (du lieu sao luu CSDL, khong commit dump)
 /backups/*
 !/backups/.gitkeep
+
+# Prisma client tự sinh (npm install/ci chạy `prisma generate` qua postinstall)
+/src/generated/
