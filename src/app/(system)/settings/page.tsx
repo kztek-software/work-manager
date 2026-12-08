@@ -40,6 +40,7 @@ import { Label } from "@/components/ui/label";
 import { MesstiePanel } from "@/components/settings/messtie-panel";
 import { boardHref } from "@/lib/board-link";
 import { SETTINGS_SECTIONS, type SettingsSection } from "@/lib/permissions";
+import { APP_VERSION } from "@/lib/app-version";
 
 type SettingsAccess = { canView: boolean; canEdit: Record<SettingsSection, boolean> };
 
@@ -1243,7 +1244,7 @@ export default function AdminSettingsPage() {
             <div className="space-y-2 text-xs">
               <div className="flex justify-between py-2.5 border-b border-line/50">
                 <span className="text-muted font-medium">Phiên bản hệ thống:</span>
-                <span className="font-bold font-mono text-foreground">v2.4.0-enterprise (Build 2026.08)</span>
+                <span className="font-bold font-mono text-foreground">v{APP_VERSION}</span>
               </div>
               <div className="flex justify-between py-2.5 border-b border-line/50">
                 <span className="text-muted font-medium">Framework & Engine:</span>

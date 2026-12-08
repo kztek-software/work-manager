@@ -64,6 +64,7 @@ import { prefetchTab } from "@/lib/tab-cache";
 import { useLocalStorageRaw, writeLocalStorage } from "@/lib/client-store";
 import { MobilePortal } from "@/components/ui/mobile-portal";
 import { SETTINGS_PERMISSION_KEYS } from "@/lib/permissions";
+import { APP_VERSION } from "@/lib/app-version";
 
 type ProjectInfo = {
   id: string;
@@ -796,7 +797,7 @@ export function AppShell({
           <span className="text-foreground/80 font-semibold">KZTEK Work</span>
         </div>
         <span className="font-mono text-[10px] text-muted/70 bg-surface-2 px-1.5 py-0.5 rounded border border-line">
-          v2.4
+          v{APP_VERSION}
         </span>
       </div>
     </>

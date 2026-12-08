@@ -1,4 +1,13 @@
 import type { NextConfig } from "next";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+// Phiên bản hiển thị trên UI: <version trong package.json>-build<yyMMdd ngày build, giờ VN>.
+// Nguồn duy nhất — khi nâng version chỉ cần sửa package.json.
+const pkgVersion: string = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8")).version;
+const buildDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Ho_Chi_Minh", year: "2-digit", month: "2-digit", day: "2-digit",
+}).format(new Date()).replaceAll("-", "");
 
 const nextConfig: NextConfig = {
   // Bắt buộc cho Docker image: sinh ra .next/standalone (server.js + node_modules
@@ -7,6 +16,10 @@ const nextConfig: NextConfig = {
 
   // Ẩn dev indicator badge (nút tròn N) để không che khuất bottom navigation trên mobile
   devIndicators: false,
+
+  env: {
+    NEXT_PUBLIC_APP_VERSION: `${pkgVersion}-build${buildDate}`,
+  },
 
   typescript: {
     ignoreBuildErrors: true,

@@ -30,6 +30,7 @@ import {
   plainTextToHtml,
   ticketStatusLabel,
 } from "@/lib/ticket-status";
+import { APP_VERSION } from "@/lib/app-version";
 
 // Ghi cookie + chuyển trang nằm ngoài component: react-hooks/immutability không
 // cho gán biến toàn cục (document/window) bên trong component.
@@ -878,7 +879,7 @@ export default function MobileSimulatorPage() {
                     <h4 className="text-xs font-bold text-slate-400 uppercase">Hệ thống</h4>
                     <div className="flex items-center justify-between text-xs py-1">
                       <span className="text-slate-600">Phiên bản Web Mobile</span>
-                      <span className="font-bold text-[#251C53]">v2.4.0-prime</span>
+                      <span className="font-bold text-[#251C53]">v{APP_VERSION}</span>
                     </div>
                     <div className="flex items-center justify-between text-xs py-1">
                       <span className="text-slate-600">API Status</span>
