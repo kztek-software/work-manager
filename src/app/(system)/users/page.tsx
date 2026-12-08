@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { getTabCache, setTabCache } from "@/lib/tab-cache";
+import { useKzConfirm } from "@/components/ui/kz-confirm-popover";
 import {
   Users,
   UserPlus,
@@ -164,6 +165,7 @@ const AVATAR_COLORS = [
 
 export default function UsersManagementPage() {
   const toast = useRef<Toast>(null);
+  const confirmAction = useKzConfirm();
   const cached = getTabCache<UsersCacheData>(USERS_CACHE_KEY);
 
   const [users, setUsers] = useState<UserItem[]>(cached?.users || []);
@@ -432,7 +434,13 @@ export default function UsersManagementPage() {
   }
 
   async function handleDeleteTeam(t: TeamItem) {
-    if (!confirm(`Bạn có chắc muốn xóa nhóm "${t.name}"? Các thành viên sẽ tự động được gỡ khỏi nhóm.`)) return;
+    const ok = await confirmAction({
+      title: "Xóa nhóm",
+      message: `Bạn có chắc muốn xóa nhóm "${t.name}"? Các thành viên sẽ tự động được gỡ khỏi nhóm.`,
+      confirmLabel: "Xóa nhóm",
+      tone: "danger",
+    });
+    if (!ok) return;
 
     // Optimistic delete tức thì trên UI
     setTeams((prev) => prev.filter((item) => item.id !== t.id));
@@ -611,7 +619,13 @@ export default function UsersManagementPage() {
       toast.current?.show({ severity: "warn", summary: "Cảnh báo", detail: "Không thể tự xóa tài khoản của chính bạn!" });
       return;
     }
-    if (!confirm(`Bạn có chắc muốn xóa tài khoản "${u.name}"?`)) return;
+    const ok = await confirmAction({
+      title: "Xóa tài khoản",
+      message: `Bạn có chắc muốn xóa tài khoản "${u.name}"?`,
+      confirmLabel: "Xóa tài khoản",
+      tone: "danger",
+    });
+    if (!ok) return;
 
     // Optimistic delete tức thì trên UI
     setUsers((prev) => prev.filter((item) => item.id !== u.id));
@@ -1213,7 +1227,7 @@ export default function UsersManagementPage() {
               globalFilter={globalFilter}
               emptyMessage="Không tìm thấy nhân sự nào phù hợp"
               className="w-full text-xs"
-              tableStyle={{ minWidth: "50rem" }}
+              tableStyle={{ width: "100%", tableLayout: "fixed" }}
             >
               <Column field="name" header="Nhân sự" body={userBodyTemplate} sortable style={{ width: "26%" }} />
               <Column field="title" header="Chức danh" body={titleBodyTemplate} sortable style={{ width: "18%" }} />

@@ -5,10 +5,18 @@ import { createTicket } from "@/lib/tickets";
 import { notifyTicketCoordinators } from "@/lib/ticket-access";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
 import { UPLOADED_FILE_URL_PATTERN } from "@/lib/upload-handler";
+import {
+  PORTAL_QUARANTINE_URL_PREFIX,
+  triggerOrphanedQuarantineCleanup,
+} from "@/lib/public-upload-token";
 
 const MAX_PUBLIC_ATTACHMENTS = 10;
-// Khớp URL do /api/upload trả về (không có "/" hay "\" sau tiền tố -> không thể trỏ ra ngoài thư mục uploads)
-const PUBLIC_UPLOAD_URL_PATTERN = UPLOADED_FILE_URL_PATTERN;
+const SAFE_QUARANTINE_URL_REGEX = /^\/uploads\/portal-quarantine\/[a-zA-Z0-9._-]+$/;
+// Chấp nhận cả URL từ /api/tickets/public/upload lẫn /api/upload/public (portal-quarantine)
+const isAllowedPublicUploadUrl = (url: string) =>
+  !url.includes("..") &&
+  (UPLOADED_FILE_URL_PATTERN.test(url) ||
+    (url.startsWith(PORTAL_QUARANTINE_URL_PREFIX) && SAFE_QUARANTINE_URL_REGEX.test(url)));
 
 // Khách hàng KHÔNG chọn dự án: mọi ticket từ portal được tạo với projectId = null,
 // người có quyền tickets.assign sẽ điều phối tới dự án phù hợp.
@@ -30,8 +38,7 @@ const publicTicketSchema = z.object({
     .array(
       z.object({
         fileName: z.string().max(255),
-        // Chỉ nhận file đã tải lên qua /api/upload: `/uploads/<timestamp>-<16 hex>-<tên đã làm sạch><ext>`
-        fileUrl: z.string().regex(PUBLIC_UPLOAD_URL_PATTERN, "Đường dẫn tệp đính kèm không hợp lệ"),
+        fileUrl: z.string().refine(isAllowedPublicUploadUrl, "Đường dẫn tệp đính kèm không hợp lệ"),
         fileType: z.string().optional(),
         fileSize: z.number().optional().nullable(),
         mimeType: z.string().optional().nullable(),
@@ -85,6 +92,8 @@ export async function POST(req: NextRequest) {
       environment: d.environment,
       attachments: d.attachments,
     });
+
+    triggerOrphanedQuarantineCleanup();
 
     // Thông báo tới người có quyền điều phối (tickets.assign); realtime đã phát trong createTicket
     try {

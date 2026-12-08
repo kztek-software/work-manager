@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
 import { checkUserPermission } from "@/lib/permissions-server";
 import { notifyTasksAssignedBulk, sendNotification } from "@/lib/notifications";
@@ -130,12 +130,8 @@ async function loadImportContext(
  * - dryRun=false: server kiểm tra lại từ đầu rồi ghi trong 1 transaction: nhãn -> sprint -> task -> Activity.
  *   Dòng lỗi / trùng bị bỏ qua; KHÔNG cập nhật task đã có.
  */
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const POST = withApiAuth<{ projectId: string }>(async (req, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { projectId } = await params;
 
     const project = await prisma.project.findUnique({
@@ -250,7 +246,7 @@ export async function POST(
     // Không khẳng định "chưa ghi gì": kết nối DB có thể đứt đúng lúc commit. Client nhắc kiểm tra Board trước khi thử lại.
     return NextResponse.json({ error: "Lỗi hệ thống khi xử lý file." }, { status: 500 });
   }
-}
+});
 
 // PostgreSQL giới hạn 32.767 tham số / câu lệnh
 function chunks<T>(list: T[], size = 5000): T[][] {

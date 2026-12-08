@@ -31,6 +31,7 @@ import { FileUploadZone, type UploadedFileItem } from "@/components/ui/file-uplo
 import { RichMarkdown } from "@/components/ui/rich-markdown";
 import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-text-toolbar";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { AiSmartDeflectionBar } from "@/components/portal/ai-smart-deflection-bar";
 
 const typeOptions = [
   { id: "BUG", label: "Lỗi phần mềm", icon: Bug, color: "text-accent bg-accent-subtle border-accent/30" },
@@ -83,7 +84,7 @@ export default function CustomerPortalPage() {
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     if (!searchCode.trim()) {
-      setSearchError("Vui lòng nhập mã tra cứu (VD: 7KQ4M2XA)");
+      setSearchError("Vui lòng nhập mã tra cứu (VD: TK-20261207-ABCD)");
       return;
     }
     setSearchError("");
@@ -173,15 +174,15 @@ export default function CustomerPortalPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-accent selection:text-white">
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-line bg-surface/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/portal" className="flex items-center gap-3 group">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-white shadow-lg shadow-accent/20 group-hover:scale-105 transition-transform">
-              <LifeBuoy className="w-5 h-5" />
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+          <Link href="/portal" className="flex items-center gap-2 sm:gap-3 min-w-0 group">
+            <div className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 rounded-xl bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-white shadow-lg shadow-accent/20 group-hover:scale-105 transition-transform">
+              <LifeBuoy className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <div className="font-bold text-sm sm:text-base text-foreground tracking-tight flex items-center gap-1.5">
-                <span>KZTEK Service Desk</span>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-accent/20 text-accent border border-accent/30">
+            <div className="min-w-0">
+              <div className="font-bold text-xs sm:text-base text-foreground tracking-tight flex items-center gap-1.5 min-w-0">
+                <span className="truncate whitespace-nowrap">KZTEK Service Desk</span>
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/30 whitespace-nowrap shrink-0">
                   Khách Hàng
                 </span>
               </div>
@@ -189,10 +190,10 @@ export default function CustomerPortalPage() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/login"
-              className="text-xs font-semibold text-muted hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-surface-2 transition-colors"
+              className="text-[11px] sm:text-xs font-semibold text-muted hover:text-foreground px-2 sm:px-3 py-1.5 rounded-lg hover:bg-surface-2 transition-colors whitespace-nowrap shrink-0"
             >
               Dành cho Nhân viên
             </Link>
@@ -223,7 +224,7 @@ export default function CustomerPortalPage() {
                 <Input
                   value={searchCode}
                   onChange={(e) => setSearchCode(e.target.value)}
-                  placeholder="Nhập mã tra cứu 8 ký tự (VD: 7KQ4M2XA)..."
+                  placeholder="Nhập mã tra cứu (VD: TK-20261207-ABCD)..."
                   className="pl-10 h-11 bg-surface-3/90 border-line focus:border-accent font-mono text-xs sm:text-sm uppercase"
                 />
               </div>
@@ -443,6 +444,14 @@ export default function CustomerPortalPage() {
                     className="h-10 bg-surface-2 border-line text-xs font-semibold"
                     required
                   />
+                  <AiSmartDeflectionBar
+                    title={title}
+                    description={description}
+                    onResolved={() => {
+                      setTitle("");
+                      setDescription("");
+                    }}
+                  />
                 </div>
 
                 <div className="space-y-1.5">
@@ -463,14 +472,14 @@ export default function CustomerPortalPage() {
                   />
                 </div>
 
-                {/* Upload File / Ảnh / Video lỗi bên cạnh mô tả */}
+                {/* Upload File / Ảnh / Video lỗi bên cạnh mô tả — dùng Scoped Public Upload Token (/api/upload/public-token + /api/upload/public) */}
                 <FileUploadZone
-                  uploadUrl="/api/tickets/public/upload"
                   files={attachments}
                   onChange={setAttachments}
-                  maxFiles={8}
+                  uploadMode="public-portal"
+                  maxFiles={5}
                   label="Đính kèm hình ảnh, video quay lỗi hoặc tài liệu (Khuyên dùng)"
-                  helperText="Kéo thả hoặc tải lên ảnh chụp màn hình, video quay lỗi hoặc file log để kỹ thuật xử lý nhanh nhất"
+                  helperText="Hỗ trợ PNG, JPG, GIF, WebP, PDF (tối đa 15MB) và video MP4, WebM (tối đa 50MB) — tối đa 5 tệp"
                 />
 
                 <div className="space-y-1.5">

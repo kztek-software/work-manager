@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework Condition="'$(EnableMobileWorkloads)' == 'true'">net8.0-ios</TargetFramework>
+    <TargetFramework Condition="'$(EnableMobileWorkloads)' != 'true'">net8.0</TargetFramework>
+    <OutputType Condition="'$(EnableMobileWorkloads)' == 'true'">Exe</OutputType>
+    <OutputType Condition="'$(EnableMobileWorkloads)' != 'true'">Library</OutputType>
+    <Nullable>enable</Nullable>
+    <ApplicationId>vn.kztek.workmanagement</ApplicationId>
+    <SupportedOSPlatformVersion Condition="'$(EnableMobileWorkloads)' == 'true'">15.0</SupportedOSPlatformVersion>
+    <RootNamespace>KztekWorkManagement.Mobile.iOS</RootNamespace>
+    <AssemblyName>KztekWorkManagement.Mobile.iOS</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(EnableMobileWorkloads)' == 'true'">
+    <PackageReference Include="Avalonia.iOS" Version="11.0.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KztekWorkManagement.Mobile.Core\KztekWorkManagement.Mobile.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { getTicketById } from "@/lib/tickets";
 import { findAccessibleTicket, getTicketAccess, getTicketCapabilities, ticketRouteError } from "@/lib/ticket-access";
 import { performTicketAction, TicketWorkflowError } from "@/lib/ticket-workflow";
+import { syncTaskFromTicketChange } from "@/lib/ticket-task-sync";
 import {
   TICKET_CANCEL_REASONS,
   TICKET_CLOSE_REASONS,
@@ -42,12 +43,8 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reopen"), note: z.string().max(2000).optional() }),
 ]);
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ ticketId: string }> }
-) {
+export const POST = withApiAuth<{ ticketId: string }>(async (req, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { ticketId } = await params;
 
     const access = await getTicketAccess(user);
@@ -75,6 +72,18 @@ export async function POST(
     }
 
     const ticket = await getTicketById(row.id, true);
+    if (ticket?.convertedTaskId) {
+      await syncTaskFromTicketChange({
+        ticketId: ticket.id,
+        convertedTaskId: ticket.convertedTaskId,
+        projectId: ticket.projectId,
+        nextStatus: ticket.status,
+        actorId: user.id,
+        syncOrigin: "TICKET",
+      }).catch((err) => {
+        console.error("[ticket-task-sync] Lỗi đồng bộ Ticket -> Task:", err);
+      });
+    }
     return NextResponse.json({
       success: true,
       ticket: ticket && { ...ticket, capabilities: getTicketCapabilities(access, ticket) },
@@ -82,4 +91,4 @@ export async function POST(
   } catch (error) {
     return ticketRouteError(error, "Lỗi thực hiện hành động ticket:");
   }
-}
+});

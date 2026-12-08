@@ -1,10 +1,11 @@
 {
-  "name": "KZTEK Work Management — Desktop Workstation",
+  "name": "KZTEK Work — Nền tảng Điều hành & Quản lý Công việc",
   "short_name": "KZTEK Work",
   "description": "Nền tảng Điều hành & Quản lý Công việc Toàn diện KZTEK",
-  "start_url": "/",
+  "start_url": "/my-work",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#251C53",
+  "background_color": "#090B10",
   "theme_color": "#251C53",
   "orientation": "any",
   "icons": [
@@ -23,23 +24,30 @@
   ],
   "shortcuts": [
     {
-      "name": "Trang Làm Việc Máy Tính",
-      "short_name": "Desktop Workstation",
+      "name": "Việc của tôi",
+      "short_name": "My Work",
+      "description": "Mở nhanh danh sách công việc cá nhân trên mọi dự án",
+      "url": "/my-work",
+      "icons": [{ "src": "/Kztek_Logo.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Bảng công việc",
+      "short_name": "Kanban Board",
+      "description": "Xem và kéo thả bảng Kanban dự án",
+      "url": "/board",
+      "icons": [{ "src": "/Kztek_Logo.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Desktop Workstation",
+      "short_name": "Workstation",
       "description": "Mở trung tâm làm việc đa nhiệm chia màn hình trên máy tính",
       "url": "/desktop",
       "icons": [{ "src": "/Kztek_Logo.png", "sizes": "96x96" }]
     },
     {
-      "name": "Bảng Kanban Dự Án",
-      "short_name": "Kanban Board",
-      "description": "Xem và chuyển đổi trạng thái công việc nhanh",
-      "url": "/",
-      "icons": [{ "src": "/Kztek_Logo.png", "sizes": "96x96" }]
-    },
-    {
-      "name": "Báo Lỗi Khách Hàng",
-      "short_name": "Customer Tickets",
-      "description": "Quản lý và điều phối sự cố khách hàng",
+      "name": "Cổng Báo Lỗi Khách Hàng",
+      "short_name": "Portal",
+      "description": "Gửi và tra cứu tiến độ phiếu hỗ trợ kỹ thuật (#D94814)",
       "url": "/portal",
       "icons": [{ "src": "/Kztek_Logo.png", "sizes": "96x96" }]
     }

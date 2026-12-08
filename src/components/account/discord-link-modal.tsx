@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
 import { Bot, Check, RefreshCw, Unlink, ShieldOff, ExternalLink } from "lucide-react";
+import { useConfirm } from "@/components/ui/kz-confirm-dialog";
 
 interface DiscordLinkModalProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ type DiscordStatus = {
  * xác thực (OAuth2 identify), quay lại tự động gắn discordUserId vào tài khoản đang đăng nhập.
  */
 export function DiscordLinkModal({ isOpen, onClose }: DiscordLinkModalProps) {
+  const confirmAction = useConfirm();
   const [status, setStatus] = useState<DiscordStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -47,7 +49,13 @@ export function DiscordLinkModal({ isOpen, onClose }: DiscordLinkModalProps) {
   }
 
   async function handleUnlink() {
-    if (!confirm("Hủy liên kết Discord hiện tại? Bạn sẽ không nhận thông báo qua Discord cho đến khi liên kết lại.")) return;
+    const ok = await confirmAction({
+      title: "Hủy liên kết Discord",
+      message: "Hủy liên kết Discord hiện tại? Bạn sẽ không nhận thông báo qua Discord cho đến khi liên kết lại.",
+      confirmLabel: "Hủy liên kết",
+      tone: "danger",
+    });
+    if (!ok) return;
     await fetch("/api/account/discord", { method: "DELETE" });
     fetchStatus();
   }

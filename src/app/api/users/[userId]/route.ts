@@ -20,7 +20,7 @@ const updateUserSchema = z.object({
  * KHÔNG nhận `password` (zod tự bỏ key lạ) — đặt lại mật khẩu dùng POST ./reset-password,
  * tránh việc trình duyệt tự điền mật khẩu vào form sửa làm đổi mật khẩu ngoài ý muốn.
  */
-export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
+export const PATCH = withApiAuth<{ userId: string }>(
   async (req: NextRequest, { params }) => {
     const { userId } = await params;
 
@@ -128,7 +128,7 @@ export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
 /**
  * Chỉ Quản trị viên (ADMIN) mới có quyền xóa người dùng
  */
-export const DELETE = withApiAuth<{ params: Promise<{ userId: string }> }>(
+export const DELETE = withApiAuth<{ userId: string }>(
   async (_req: NextRequest, { params }, currentUser) => {
     const { userId } = await params;
 

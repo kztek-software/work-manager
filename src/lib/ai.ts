@@ -1,4 +1,8 @@
-// AI engine: local heuristic hoạt động ngay, tuỳ chọn OpenAI khi có API key.
+import { z } from "zod";
+import { sovereignAi } from "./ai/providers";
+
+// AI engine: định tuyến 100% qua Sovereign AI Service (Sovereign Egress Guard + CircuitBreaker 8s + Zod Validator).
+// Giữ nguyên hợp đồng tương thích ngược của suggestTask().
 
 export type AiSuggestion = {
   description: string;
@@ -6,7 +10,7 @@ export type AiSuggestion = {
   labels: string[];
   subtasks: string[];
   priority: string;
-  source: "local" | "openai";
+  source: "local" | "openai" | "ollama";
 };
 
 const KEYWORD_RULES: {
@@ -59,7 +63,15 @@ const KEYWORD_RULES: {
   },
 ];
 
-function localSuggest(title: string, existingLabels: string[]): AiSuggestion {
+const AiSuggestionSchema = z.object({
+  description: z.string().min(1),
+  storyPoints: z.number().int().min(1).max(21),
+  labels: z.array(z.string()),
+  subtasks: z.array(z.string()),
+  priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]),
+});
+
+function localSuggest(title: string, existingLabels: string[]): Omit<AiSuggestion, "source"> {
   const matched = KEYWORD_RULES.filter((r) => r.pattern.test(title));
 
   const labels = Array.from(
@@ -67,7 +79,6 @@ function localSuggest(title: string, existingLabels: string[]): AiSuggestion {
   ).slice(0, 3);
 
   const points = matched.length ? Math.max(...matched.map((m) => m.points)) : 3;
-
   const words = title.trim().split(/\s+/).length;
   const adjustedPoints = words > 12 ? Math.min(points + 2, 13) : points;
 
@@ -96,63 +107,30 @@ function localSuggest(title: string, existingLabels: string[]): AiSuggestion {
     labels,
     subtasks,
     priority: isUrgent ? "URGENT" : isBug ? "HIGH" : "MEDIUM",
-    source: "local",
   };
-}
-
-async function openAiSuggest(
-  title: string,
-  existingLabels: string[],
-  apiKey: string
-): Promise<AiSuggestion | null> {
-  try {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
-        temperature: 0.4,
-        response_format: { type: "json_object" },
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a project management assistant. Given a task title, return JSON with keys: description (markdown with goal + acceptance criteria), storyPoints (1,2,3,5,8,13), labels (subset of available labels), subtasks (3-4 short strings), priority (LOW|MEDIUM|HIGH|URGENT).",
-          },
-          {
-            role: "user",
-            content: `Task title: "${title}"\nAvailable labels: ${existingLabels.join(", ") || "(none)"}`,
-          },
-        ],
-      }),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const parsed = JSON.parse(data.choices[0].message.content);
-    return {
-      description: String(parsed.description ?? ""),
-      storyPoints: Number(parsed.storyPoints ?? 3),
-      labels: Array.isArray(parsed.labels) ? parsed.labels : [],
-      subtasks: Array.isArray(parsed.subtasks) ? parsed.subtasks : [],
-      priority: String(parsed.priority ?? "MEDIUM"),
-      source: "openai",
-    };
-  } catch {
-    return null;
-  }
 }
 
 export async function suggestTask(
   title: string,
   existingLabels: string[]
 ): Promise<AiSuggestion> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (apiKey) {
-    const result = await openAiSuggest(title, existingLabels, apiKey);
-    if (result) return result;
-  }
-  return localSuggest(title, existingLabels);
+  const result = await sovereignAi.completeJson({
+    systemPrompt:
+      "You are a project management assistant. Given a task title, return JSON with keys: description (markdown with goal + acceptance criteria), storyPoints (1,2,3,5,8,13), labels (subset of available labels), subtasks (3-4 short strings), priority (LOW|MEDIUM|HIGH|URGENT).",
+    userPrompt: `Task title: "${title}"\nAvailable labels: ${existingLabels.join(", ") || "(none)"}`,
+    schema: AiSuggestionSchema,
+    fallbackData: () => localSuggest(title, existingLabels),
+  });
+
+  const source: AiSuggestion["source"] =
+    result.provider === "cloud-llm"
+      ? "openai"
+      : result.provider === "ollama-local"
+        ? "ollama"
+        : "local";
+
+  return {
+    ...result.data,
+    source,
+  };
 }

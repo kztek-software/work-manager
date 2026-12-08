@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { subscribe, TICKETS_ROOM } from "@/lib/bus";
 import { canUseTicketModule, canViewTicketInProject, getTicketAccess } from "@/lib/ticket-access";
 
@@ -11,10 +11,7 @@ export const dynamic = "force-dynamic";
  * chưa gán dự án) và CHỈ chuyển tiếp sự kiện của ticket user được xem — trước hoặc sau khi điều phối.
  * Phạm vi xem được tính 1 lần lúc kết nối; client tải lại danh sách qua /api/tickets (kiểm quyền đầy đủ).
  */
-export async function GET(req: NextRequest) {
-  const user = await getSessionUser(req);
-  if (!user) return new Response("Unauthorized", { status: 401 });
-
+export const GET = withApiAuth(async (req, _ctx, user) => {
   const access = await getTicketAccess(user);
   if (!canUseTicketModule(access)) return new Response("Forbidden", { status: 403 });
 
@@ -71,4 +68,4 @@ export async function GET(req: NextRequest) {
       Connection: "keep-alive",
     },
   });
-}
+});

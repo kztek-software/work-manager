@@ -1,0 +1,43 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KztekWorkManagement.Mobile.Core", "KztekWorkManagement.Mobile.Core\KztekWorkManagement.Mobile.Core.csproj", "{C39D7E40-AF64-4D10-C409-30AF7D96B003}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KztekWorkManagement.Mobile", "KztekWorkManagement.Mobile\KztekWorkManagement.Mobile.csproj", "{A17B5C2E-8D42-4B9E-A2E7-1E8D5B749001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KztekWorkManagement.Mobile.Android", "KztekWorkManagement.Mobile.Android\KztekWorkManagement.Mobile.Android.csproj", "{D4AE8F51-B075-4E21-D51A-41B08EA7C004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KztekWorkManagement.Mobile.iOS", "KztekWorkManagement.Mobile.iOS\KztekWorkManagement.Mobile.iOS.csproj", "{E5BF9062-C186-4F32-E62B-52C19FB8D005}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KztekWorkManagement.Mobile.HeadlessTests", "KztekWorkManagement.Mobile.HeadlessTests\KztekWorkManagement.Mobile.HeadlessTests.csproj", "{B28C6D3F-9E53-4C0F-B3F8-2F9E6C85A002}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C39D7E40-AF64-4D10-C409-30AF7D96B003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C39D7E40-AF64-4D10-C409-30AF7D96B003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C39D7E40-AF64-4D10-C409-30AF7D96B003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C39D7E40-AF64-4D10-C409-30AF7D96B003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A17B5C2E-8D42-4B9E-A2E7-1E8D5B749001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A17B5C2E-8D42-4B9E-A2E7-1E8D5B749001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A17B5C2E-8D42-4B9E-A2E7-1E8D5B749001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A17B5C2E-8D42-4B9E-A2E7-1E8D5B749001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D4AE8F51-B075-4E21-D51A-41B08EA7C004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D4AE8F51-B075-4E21-D51A-41B08EA7C004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D4AE8F51-B075-4E21-D51A-41B08EA7C004}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D4AE8F51-B075-4E21-D51A-41B08EA7C004}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5BF9062-C186-4F32-E62B-52C19FB8D005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5BF9062-C186-4F32-E62B-52C19FB8D005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5BF9062-C186-4F32-E62B-52C19FB8D005}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5BF9062-C186-4F32-E62B-52C19FB8D005}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B28C6D3F-9E53-4C0F-B3F8-2F9E6C85A002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B28C6D3F-9E53-4C0F-B3F8-2F9E6C85A002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B28C6D3F-9E53-4C0F-B3F8-2F9E6C85A002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B28C6D3F-9E53-4C0F-B3F8-2F9E6C85A002}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

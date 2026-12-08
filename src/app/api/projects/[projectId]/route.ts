@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
-import { canManageMembers } from "@/lib/permissions";
+import { withApiAuth } from "@/lib/api-guard";
 import { checkUserPermission } from "@/lib/permissions-server";
 import { publishTicketEvent } from "@/lib/tickets";
 import { computeAutoStatus } from "@/lib/ticket-status";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const GET = withApiAuth<{ projectId: string }>(
+  async (_req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { projectId } = await params;
 
     const project = await prisma.project.findFirst({
@@ -67,29 +63,24 @@ export async function GET(
       project,
       currentRole: currentMember?.role || (user.role === "ADMIN" ? "ADMIN" : "VIEWER"),
     });
-  } catch (err: any) {
-    if (err instanceof Response && err.status === 401) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  } catch (err) {
     console.error("GET /api/projects/[projectId] error:", err);
     return NextResponse.json({ error: "Lỗi tải thông tin dự án" }, { status: 500 });
   }
-}
+});
 
 const updateProjectSchema = z.object({
   name: z.string().min(2).max(100).optional(),
-  key: z.string().min(2).max(6).regex(/^[A-Z][A-Z0-9]*$/, "Key phải viết hoa, bắt đầu bằng chữ").optional(),
-  description: z.string().max(1000).optional().nullable(),
+  key: z.string().min(2, "Mã dự án phải có ít nhất 2 ký tự").regex(/^[A-Z][A-Z0-9_-]*$/, "Mã dự án viết hoa, bắt đầu bằng chữ (chỉ gồm chữ, số, -, _)").optional(),
+  subsystem: z.string().trim().max(100).optional().nullable(),
+  description: z.string().max(20000).optional().nullable(),
   status: z.enum(["PLANNING", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CANCELLED"]).optional(),
   ownerId: z.string().optional(),
 });
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const PATCH = withApiAuth<{ projectId: string }>(
+  async (req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { projectId } = await params;
 
     // Tìm dự án theo ID hoặc Key
@@ -115,7 +106,7 @@ export async function PATCH(
       );
     }
 
-    const { name, key, description, status, ownerId } = parsed.data;
+    const { name, key, subsystem, description, status, ownerId } = parsed.data;
 
     // Kiểm tra trùng Key nếu có thay đổi key
     if (key) {
@@ -147,6 +138,7 @@ export async function PATCH(
       data: {
         ...(name ? { name: name.trim() } : {}),
         ...(key ? { key: key.trim().toUpperCase() } : {}),
+        ...(subsystem !== undefined ? { subsystem: subsystem?.trim() || null } : {}),
         ...(description !== undefined ? { description: description?.trim() || null } : {}),
         ...(status ? { status } : {}),
         ...(ownerId ? { ownerId } : {}),
@@ -158,21 +150,15 @@ export async function PATCH(
     });
 
     return NextResponse.json({ project: updatedProject });
-  } catch (err: any) {
-    if (err instanceof Response && err.status === 401) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  } catch (err) {
     console.error("PATCH /api/projects/[projectId] error:", err);
-    return NextResponse.json({ error: err.message || "Lỗi cập nhật dự án" }, { status: 500 });
+    return NextResponse.json({ error: "Lỗi cập nhật dự án" }, { status: 500 });
   }
-}
+});
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const DELETE = withApiAuth<{ projectId: string }>(
+  async (_req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const { projectId } = await params;
 
     const project = await prisma.project.findFirst({
@@ -274,12 +260,9 @@ export async function DELETE(
     }
 
     return NextResponse.json({ ok: true, message: `Đã xóa vĩnh viễn dự án ${project.name}` });
-  } catch (err: any) {
-    if (err instanceof Response && err.status === 401) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  } catch (err) {
     console.error("DELETE /api/projects/[projectId] error:", err);
-    return NextResponse.json({ error: err.message || "Lỗi xóa dự án" }, { status: 500 });
+    return NextResponse.json({ error: "Lỗi xóa dự án" }, { status: 500 });
   }
-}
+});
 

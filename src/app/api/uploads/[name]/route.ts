@@ -51,12 +51,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ name
 
   const ext = path.extname(name).toLowerCase();
   const contentType = MIME[ext] || "application/octet-stream";
+  const isPdf = contentType === "application/pdf";
   const headers: Record<string, string> = {
     "Content-Type": contentType,
     "X-Content-Type-Options": "nosniff",
-    "Content-Security-Policy": "default-src 'none'; sandbox",
-    "X-Frame-Options": "DENY",
-    "Cache-Control": "private, max-age=86400",
+    // PDF có X-Content-Type-Options: nosniff nên không thực thi HTML/JS; chỉ cần frame-ancestors 'self' để PDF viewer trình duyệt render được trong iframe
+    "Content-Security-Policy": isPdf
+      ? "frame-ancestors 'self'"
+      : "default-src 'none'; frame-ancestors 'self'; sandbox",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": isPdf ? "private, no-cache" : "private, max-age=86400",
     "Accept-Ranges": "bytes",
     "Content-Disposition": INLINE_TYPES.test(contentType) ? "inline" : "attachment",
   };

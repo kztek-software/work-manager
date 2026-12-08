@@ -1,0 +1,53 @@
+# Electron-Builder Enterprise Packaging Configuration (Wave 3 — A3 Desktop)
+# Hỗ trợ đóng gói độc lập (.exe NSIS & .msi GPO Silent Install), KHÔNG yêu cầu Node.js trên máy trạm.
+# Ký số doanh nghiệp (SignTool): cấu hình biến môi trường CSC_LINK & CSC_KEY_PASSWORD trên CI/CD.
+
+appId: net.kztek.workmanagement
+productName: KZTEK Work
+copyright: Copyright © 2026 KZTEK Corporation
+asar: true
+
+directories:
+  output: dist
+
+files:
+  - main.js
+  - preload.js
+  - tray-manager.js
+  - security-policy.js
+  - timer-pill.js
+  - floating-timer.html
+  - quick-capture.js
+  - quick-capture.html
+  - screen-clipper.js
+  - screen-clipper.html
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: msi
+      arch:
+        - x64
+  signAndEditExecutable: true
+  verifyUpdateCodeSignature: true
+  rfc3161TimeStampServer: http://timestamp.digicert.com
+
+nsis:
+  oneClick: false
+  perMachine: true
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: KZTEK Work
+  artifactName: KZTEK-Work-Setup-${version}-${arch}.exe
+
+msi:
+  oneClick: false
+  perMachine: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: KZTEK Work
+  artifactName: KZTEK-Work-Enterprise-${version}-${arch}.msi

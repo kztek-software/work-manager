@@ -87,7 +87,7 @@ export function ProjectFilter({ className }: { className?: string }) {
         filter={projects.length > 5}
         filterPlaceholder="Tìm tên hoặc mã dự án..."
         aria-label="Lọc theo dự án"
-        className="p-inputtext-sm h-8.5 sm:h-9 text-xs bg-surface border border-line rounded-xl min-w-0 max-w-[220px] sm:max-w-[320px]"
+        className="p-inputtext-sm h-8.5 sm:h-9 text-xs bg-surface border border-line rounded-xl w-[220px] sm:w-[300px]"
       />
     </div>
   );

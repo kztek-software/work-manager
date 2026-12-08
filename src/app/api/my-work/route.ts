@@ -1,14 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
+export const GET = withApiAuth(async (_req: NextRequest, _ctx, user) => {
 
   // Lấy các dự án user có quyền truy cập
   const projects = await prisma.project.findMany({
@@ -84,12 +80,17 @@ export async function GET() {
         where: { projectId: { in: accessibleProjectIds } },
         select: {
           projectId: true,
+          role: true,
           user: {
             select: {
               id: true,
               name: true,
+              email: true,
               avatarColor: true,
               title: true,
+              team: {
+                select: { id: true, name: true, color: true },
+              },
             },
           },
         },
@@ -104,12 +105,15 @@ export async function GET() {
   let inProgressCount = 0;
   let inReviewCount = 0;
   let doneCount = 0;
+  let cancelledCount = 0;
   let overdueCount = 0;
   let dueTodayCount = 0;
 
   for (const t of tasks) {
     if (t.status === "DONE") {
       doneCount++;
+    } else if (t.status === "CANCELLED") {
+      cancelledCount++;
     } else {
       if (t.status === "IN_PROGRESS") inProgressCount++;
       else if (t.status === "IN_REVIEW") inReviewCount++;
@@ -130,7 +134,8 @@ export async function GET() {
     isAdmin,
     projects,
     stats: {
-      total: tasks.length,
+      total: tasks.length - cancelledCount,
+      cancelled: cancelledCount,
       todo: todoCount,
       inProgress: inProgressCount,
       inReview: inReviewCount,
@@ -140,4 +145,4 @@ export async function GET() {
       unassigned: unassignedTasks.length,
     },
   });
-}
+});

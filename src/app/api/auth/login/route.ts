@@ -1,33 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword, createSession } from "@/lib/auth";
+import { verifyPassword, createSession, SESSION_COOKIE_NAME } from "@/lib/auth";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
-
-const schema = z.object({
-  email: z.string().min(1),
-  password: z.string().min(1),
-});
-
-function getClientBaseUrl(req: NextRequest): string {
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
-  const proto = req.headers.get("x-forwarded-proto") || "http";
-  return `${proto}://${host}`;
-}
 
 export async function POST(req: NextRequest) {
   try {
-    // Rate limit: 10 requests / phút / IP
+    // Khóa 1 — Rate limit: 10 requests / phút / IP
     const clientIp = getClientIp(req);
-    const rl = checkRateLimit(`login:${clientIp}`, { maxRequests: 10, windowMs: 60 * 1000 });
-    if (!rl.success) {
+    const rlIp = checkRateLimit(`login:${clientIp}`, { maxRequests: 10, windowMs: 60 * 1000 });
+    if (!rlIp.success) {
       return createRateLimitResponse(
         "Quá nhiều lần đăng nhập không thành công, vui lòng thử lại sau 1 phút",
-        rl
+        rlIp
       );
     }
 
-    const baseUrl = getClientBaseUrl(req);
     let email = "";
     let password = "";
     const contentType = req.headers.get("content-type") || "";
@@ -58,7 +45,18 @@ export async function POST(req: NextRequest) {
 
     const input = email.toLowerCase().trim();
 
-    // Hỗ trợ đăng nhập bằng username ("admin") hoặc email ("admin@kztek.net", v.v.)
+    // Khóa 2 — Rate limit: 5 requests / phút / cặp (IP + email)
+    const rlAccount = checkRateLimit(`login_acct:${clientIp}:${input}`, {
+      maxRequests: 5,
+      windowMs: 60 * 1000,
+    });
+    if (!rlAccount.success) {
+      return createRateLimitResponse(
+        "Tài khoản này tạm thời bị giới hạn thử đăng nhập, vui lòng đợi 1 phút",
+        rlAccount
+      );
+    }
+
     const user = await prisma.user.findFirst({
       where: {
         OR: [
@@ -84,19 +82,26 @@ export async function POST(req: NextRequest) {
     }
 
     if (user.isActive === false) {
-      return NextResponse.json({ error: "Tài khoản của bạn đã bị khóa hoặc vô hiệu hóa" }, { status: 403 });
+      return NextResponse.json(
+        { error: "Tài khoản của bạn đã bị khóa hoặc vô hiệu hóa", code: "ACCOUNT_INACTIVE" },
+        { status: 403 }
+      );
     }
 
-    const token = await createSession(user.id, user.tokenVersion, user.role);
+    const token = await createSession(
+      user.id,
+      user.tokenVersion,
+      user.role,
+      user.mustChangePassword
+    );
 
-    // Nếu gửi bằng form HTML thông thường (legacy fallback)
     if (!contentType.includes("application/json")) {
       const secureAttr = process.env.COOKIE_SECURE === "true" ? "; Secure" : "";
       return new Response(null, {
         status: 303,
         headers: {
           Location: user.mustChangePassword ? "/change-password" : "/",
-          "Set-Cookie": `flowboard_session=${token}; Path=/; Max-Age=604800; SameSite=Lax; HttpOnly${secureAttr}`,
+          "Set-Cookie": `${SESSION_COOKIE_NAME}=${token}; Path=/; Max-Age=604800; SameSite=Lax; HttpOnly${secureAttr}`,
         },
       });
     }
@@ -114,7 +119,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    res.cookies.set("flowboard_session", token, {
+    res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.COOKIE_SECURE === "true",
@@ -123,8 +128,8 @@ export async function POST(req: NextRequest) {
     });
 
     return res;
-  } catch (err: any) {
+  } catch (err) {
     console.error("POST /api/auth/login error:", err);
-    return NextResponse.json({ error: err.message || "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: "Lỗi máy chủ khi xử lý đăng nhập" }, { status: 500 });
   }
 }

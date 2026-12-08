@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { withApiAuth } from "@/lib/api-guard";
 import { getSessionUser } from "@/lib/auth";
+import { OPEN_STATUSES, TASK_STATUSES } from "@/lib/constants";
 import { getUserPermissionContext } from "@/lib/permissions-server";
 
 const DAY_MS = 86400000;
-const OPEN_STATUSES = ["BACKLOG", "TODO", "IN_PROGRESS", "IN_REVIEW"];
+const OPEN_STATUS_LIST: readonly string[] = OPEN_STATUSES;
 const MAX_RANGE_DAYS = 366;
 // Khoảng ≤ 45 ngày vẽ xu hướng theo ngày, dài hơn thì gom theo tuần
 const DAILY_BUCKET_MAX_DAYS = 45;
@@ -86,10 +88,7 @@ function completionTime(t: { status: string; completedAt: Date | null; updatedAt
  *   trend:assigned:<bucket> | trend:completed:<bucket>      (bucket = khóa điểm trên biểu đồ xu hướng)
  *   -> { metric, label, period, total, truncated, points, tasks: TaskDetail[] }  (tối đa 2000 task)
  */
-export async function GET(req: NextRequest) {
-  const user = await getSessionUser(req);
-  if (!user) return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-
+export const GET = withApiAuth(async (req: NextRequest, _ctx, user) => {
   const sp = new URL(req.url).searchParams;
   const now = new Date();
 
@@ -292,7 +291,7 @@ export async function GET(req: NextRequest) {
   const completedPoints = completedInPeriod.reduce((s, t) => s + (t.storyPoints ?? 0), 0);
 
   // ---- Ảnh chụp hiện tại (không phụ thuộc khoảng thời gian) ----
-  const openTasks = tasks.filter((t) => OPEN_STATUSES.includes(t.status));
+  const openTasks = tasks.filter((t) => OPEN_STATUS_LIST.includes(t.status));
   const inProgress = tasks.filter((t) => t.status === "IN_PROGRESS" || t.status === "IN_REVIEW");
   const overdue = openTasks
     .filter((t) => t.dueDate && dueEnd(t.dueDate) < nowMs)
@@ -344,24 +343,26 @@ export async function GET(req: NextRequest) {
     return !done || done.getTime() >= fromMs;
   });
 
-  const statusDist = ["BACKLOG", "TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"].map((s) => ({
-    status: s,
-    count: scoped.filter((t) => t.status === s).length,
+  const activeScoped = scoped.filter((t) => t.status !== "CANCELLED");
+
+  const statusDist = TASK_STATUSES.map((s) => ({
+    status: s.id,
+    count: scoped.filter((t) => t.status === s.id).length,
   }));
   const priorityDist = ["URGENT", "HIGH", "MEDIUM", "LOW"].map((p) => ({
     priority: p,
-    count: scoped.filter((t) => t.priority === p).length,
+    count: activeScoped.filter((t) => t.priority === p).length,
   }));
   const projectDist = projects
     .map((p) => {
-      const mine = scoped.filter((t) => t.project.id === p.id);
+      const mine = activeScoped.filter((t) => t.project.id === p.id);
       return {
         projectId: p.id,
         name: p.name,
         key: p.key,
         total: mine.length,
         done: mine.filter((t) => t.status === "DONE").length,
-        open: mine.filter((t) => t.status !== "DONE").length,
+        open: mine.filter((t) => (OPEN_STATUSES as readonly string[]).includes(t.status)).length,
       };
     })
     .filter((p) => p.total > 0)
@@ -499,7 +500,7 @@ export async function GET(req: NextRequest) {
         completed: done.length,
         completedPoints: done.reduce((s, t) => s + (t.storyPoints ?? 0), 0),
         inProgress: own.filter((t) => t.status === "IN_PROGRESS" || t.status === "IN_REVIEW").length,
-        open: own.filter((t) => OPEN_STATUSES.includes(t.status)).length,
+        open: own.filter((t) => OPEN_STATUS_LIST.includes(t.status)).length,
         overdue: overdue.filter((t) => t.assigneeId === m.id).length,
         onTimeRate: doneWithDue.length > 0 ? Math.round((onTime.length / doneWithDue.length) * 100) : null,
       };
@@ -524,7 +525,7 @@ export async function GET(req: NextRequest) {
         completed: done.length,
         completedPoints: done.reduce((s, t) => s + (t.storyPoints ?? 0), 0),
         inProgress: rest.filter((t) => t.status === "IN_PROGRESS" || t.status === "IN_REVIEW").length,
-        open: rest.filter((t) => OPEN_STATUSES.includes(t.status)).length,
+        open: rest.filter((t) => OPEN_STATUS_LIST.includes(t.status)).length,
         overdue: overdue.filter(isRest).length,
         onTimeRate: doneWithDue.length > 0 ? Math.round((onTime.length / doneWithDue.length) * 100) : null,
       });
@@ -573,7 +574,8 @@ export async function GET(req: NextRequest) {
       open: openTasks.length,
       overdue: overdue.length,
       upcoming: upcoming.length,
-      scopedTotal: scoped.length,
+      scopedTotal: activeScoped.length,
+      scopedCancelled: scoped.length - activeScoped.length,
     },
     trend: [...trendMap.values()],
     statusDist,
@@ -582,4 +584,4 @@ export async function GET(req: NextRequest) {
     overdueTasks: overdue.slice(0, 50).map(toItem),
     upcomingTasks: upcoming.slice(0, 50).map(toItem),
   });
-}
+});

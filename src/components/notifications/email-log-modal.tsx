@@ -21,6 +21,7 @@ import { Dialog } from "primereact/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useConfirm } from "@/components/ui/kz-confirm-dialog";
 
 export type EmailLog = {
   id: string;
@@ -45,6 +46,7 @@ export function EmailLogModal({
   onHide: () => void;
   currentUserEmail?: string;
 }) {
+  const confirmAction = useConfirm();
   const [logs, setLogs] = useState<EmailLog[]>([]);
   const [loading, setLoading] = useState(false);
   const [smtpConfigured, setSmtpConfigured] = useState(false);
@@ -148,7 +150,13 @@ export function EmailLogModal({
   }
 
   async function handleClearLogs() {
-    if (!confirm("Bạn có chắc chắn muốn xóa toàn bộ lịch sử Outbox không?")) return;
+    const ok = await confirmAction({
+      title: "Xóa lịch sử Outbox",
+      message: "Bạn có chắc chắn muốn xóa toàn bộ lịch sử Outbox không?",
+      confirmLabel: "Xóa toàn bộ",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       await fetch("/api/notifications/email-logs", { method: "DELETE" });
       setLogs([]);

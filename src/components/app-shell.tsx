@@ -38,7 +38,12 @@ import {
   Bot,
   TrendingUp,
   CheckSquare,
+  Briefcase,
+  Workflow,
+  ShieldCheck,
+  Smartphone,
 } from "lucide-react";
+import { SovereignShieldBadge } from "@/components/ai/sovereign-shield-badge";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { CommandPalette } from "@/components/desktop/command-palette";
@@ -47,11 +52,14 @@ import { NotificationPreferencesModal } from "@/components/account/notification-
 import { ShortcutsModal } from "@/components/desktop/shortcuts-modal";
 import { SmartWorkCalculator } from "@/components/desktop/smart-work-calculator";
 import { DesktopScratchpad } from "@/components/desktop/desktop-scratchpad";
+import { MobileBottomNav } from "@/components/mobile/mobile-bottom-nav";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { SubsystemInput } from "@/components/project/subsystem-input";
 import { Dialog } from "primereact/dialog";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { FileUploadZone, type UploadedFileItem } from "@/components/ui/file-upload-zone";
@@ -60,6 +68,7 @@ import type { UserLite } from "@/lib/types";
 
 import { usePermissions } from "@/lib/permissions-context";
 import { useTheme } from "@/lib/theme-context";
+import { useKzNotify } from "@/components/ui/kz-confirm-popover";
 import { prefetchTab } from "@/lib/tab-cache";
 import { useLocalStorageRaw, writeLocalStorage } from "@/lib/client-store";
 import { SETTINGS_PERMISSION_KEYS } from "@/lib/permissions";
@@ -118,12 +127,15 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const notify = useKzNotify();
 
   // Create Project Modal State
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectKey, setNewProjectKey] = useState("");
+  const [newProjectSubsystem, setNewProjectSubsystem] = useState("");
   const [newProjectDesc, setNewProjectDesc] = useState("");
+  const [newProjectChatNote, setNewProjectChatNote] = useState("");
   const [newProjectStatus, setNewProjectStatus] = useState<string>("PLANNING");
   const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>([]);
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
@@ -174,6 +186,23 @@ export function AppShell({
       return next;
     });
   };
+
+  // Cho phép bấm vào bất kỳ vùng nào trên ô nhập ngày/giờ để mở lịch ngay lập tức
+  useEffect(() => {
+    const PICKER_TYPES = new Set(["date", "datetime-local", "time", "month", "week"]);
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (!PICKER_TYPES.has(target.type) || target.disabled || target.readOnly) return;
+      try {
+        (target as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
+      } catch {
+        // Ignore if browser rejects showPicker
+      }
+    };
+    document.addEventListener("click", onDocClick);
+    return () => document.removeEventListener("click", onDocClick);
+  }, []);
 
   useEffect(() => {
     try {
@@ -309,7 +338,11 @@ export function AppShell({
     if (!discordOauthStatus) return;
 
     if (discordOauthStatus === "error") {
-      alert(searchParams.get("discord_oauth_message") || "Kết nối Discord thất bại");
+      notify({
+        title: "Kết nối Discord thất bại",
+        message: searchParams.get("discord_oauth_message") || "Kết nối Discord thất bại",
+        variant: "error",
+      });
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mở modal một lần theo kết quả redirect OAuth trên URL; URL bị xoá ngay sau đó nên không thể derive trong render
     setIsDiscordLinkOpen(true);
@@ -330,6 +363,13 @@ export function AppShell({
     };
   }, []);
 
+  // Cho phép các trang con (VD: /all-projects) mở chung modal Khởi Tạo Dự Án Mới
+  useEffect(() => {
+    const onOpenCreate = () => setCreateProjectOpen(true);
+    window.addEventListener("kztek:open-create-project", onOpenCreate);
+    return () => window.removeEventListener("kztek:open-create-project", onOpenCreate);
+  }, []);
+
   // Load teams and users when create modal is opened
   useEffect(() => {
     if (createProjectOpen && availableTeams.length === 0) {
@@ -348,20 +388,27 @@ export function AppShell({
     }
   }, [createProjectOpen, availableTeams.length]);
 
-  const { can, canCreateProject, isAdmin, isOwner } = usePermissions();
+  const { can, canAny, canCreateProject, isAdmin, isOwner } = usePermissions();
   const { theme, toggleTheme } = useTheme();
 
   const mainNav = [
     { href: "/dashboard", label: "Dashboard Dự Án", icon: LayoutDashboard },
     { href: "/sprints", label: "Sprints & Kế Hoạch", icon: Rocket },
     { href: "/reports", label: "Báo Cáo & KPI", icon: BarChart3 },
+    ...(project?.id && (isAdmin || can("docs.view"))
+      ? [{ href: `/projects/${project.id}/docs`, label: "Tài Liệu Dự Án (Docs)", icon: FileText }]
+      : []),
   ];
 
-  // Mục không gắn với dự án đang chọn: Board xem 1 hoặc nhiều dự án (/board), Việc Của Tôi (/my-work) và số liệu tổng hợp
+  // Mục không gắn với dự án đang chọn: Board xem 1 hoặc nhiều dự án (/board), Việc Của Tôi (/my-work), Giờ Công (/timesheet), Mobile Hub (/mobile)
   const workspaceNav = [
     { href: "/board", label: "Board Công Việc", icon: KanbanSquare },
     { href: "/my-work", label: "Việc Của Tôi", icon: CheckSquare },
+    ...(isAdmin || canAny("timesheet.log", "timesheet.approve")
+      ? [{ href: "/timesheet", label: "Bảng Giờ Công (Timesheet)", icon: Clock }]
+      : []),
     { href: "/my-stats", label: "Thống Kê Công Việc", icon: TrendingUp },
+    { href: "/mobile", label: "Mobile & QR Hub", icon: Smartphone },
   ];
 
   // Nhóm riêng "Hỗ trợ khách hàng": Ticket Khách Hàng (/tickets — module riêng, dự án chỉ là thuộc tính/bộ lọc)
@@ -381,6 +428,26 @@ export function AppShell({
       label: "Người Dùng & Phân Quyền",
       icon: Users,
       visible: isAdmin || isOwner || can("users.manage") || can("roles.manage"),
+    },
+    {
+      href: "/portfolio",
+      label: "Tổng Quan Dự Án & Mục Tiêu",
+      icon: Briefcase,
+      visible: isAdmin || can("portfolio.view"),
+    },
+    {
+      href: "/automations",
+      label: "Tự Động Hóa (Automation)",
+      icon: Workflow,
+      visible: isAdmin || canAny("automations.view", "automations.manage"),
+    },
+    {
+      href: "/security",
+      label: "Bảo Mật Doanh Nghiệp",
+      icon: ShieldCheck,
+      // Mọi tài khoản đăng nhập đều vào được /security để tự bật/tắt 2FA cá nhân;
+      // các tab quản trị SSO, AuditLog và Remote Wipe tự ẩn/khóa theo quyền bên trong trang.
+      visible: true,
     },
     {
       href: "/settings",
@@ -453,13 +520,21 @@ export function AppShell({
     setCreatingProject(true);
 
     try {
+      const combinedDescription = [
+        newProjectDesc.trim(),
+        newProjectChatNote.trim() ? `💬 Trao đổi / Kênh chat: ${newProjectChatNote.trim()}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+
       const res = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: newProjectName.trim(),
           key: newProjectKey.trim().toUpperCase(),
-          description: newProjectDesc.trim() || undefined,
+          subsystem: newProjectSubsystem.trim() || null,
+          description: combinedDescription || undefined,
           status: newProjectStatus,
           teamIds: selectedTeamIds,
           memberIds: selectedMemberIds,
@@ -482,15 +557,25 @@ export function AppShell({
       setCreateProjectOpen(false);
       setNewProjectName("");
       setNewProjectKey("");
+      setNewProjectSubsystem("");
       setNewProjectDesc("");
+      setNewProjectChatNote("");
       setNewProjectStatus("PLANNING");
       setSelectedTeamIds([]);
       setSelectedMemberIds([]);
       setNewProjectAttachments([]);
 
-      // Redirect directly to the new project dashboard
-      router.push(`/dashboard?projectId=${data.project.id}`);
-      router.refresh();
+      // Cập nhật cookie dự án đang hoạt động & chuyển thẳng sang Dashboard dự án vừa tạo (riêng từ /all-projects thì giữ tại trang và reload danh sách)
+      document.cookie = `flowboard_active_project=${data.project.id}; path=/; max-age=2592000; SameSite=Lax`;
+      window.dispatchEvent(new CustomEvent("kztek:project-created", { detail: data.project }));
+      if (pathname === "/all-projects") {
+        router.refresh();
+      } else if (pathname === "/dashboard") {
+        window.location.href = `/dashboard?projectId=${data.project.id}`;
+      } else {
+        router.push(`/dashboard?projectId=${data.project.id}`);
+        router.refresh();
+      }
     } catch {
       setCreateProjectError("Lỗi kết nối máy chủ");
     } finally {
@@ -508,6 +593,12 @@ export function AppShell({
   const currentPageLabel =
     pathname.startsWith("/my-work") ? "Việc Của Tôi" :
     (pathname === "/board" || pathname.startsWith("/board")) ? "Board Công Việc" :
+    pathname === "/timesheet" ? "Bảng Giờ Công (Timesheet)" :
+    pathname === "/mobile" ? "Mobile & QR Hub" :
+    pathname.endsWith("/docs") ? "Tài Liệu Dự Án (Docs)" :
+    pathname === "/portfolio" ? "Tổng Quan Dự Án & Mục Tiêu" :
+    pathname === "/automations" ? "Tự Động Hóa (Automation)" :
+    pathname === "/security" ? "Bảo Mật Doanh Nghiệp" :
     pathname === "/sprints" ? "Sprints & Kế Hoạch" :
     pathname === "/reports" ? "Báo Cáo & KPI" :
     pathname === "/my-stats" ? "Thống Kê Công Việc" :
@@ -526,7 +617,8 @@ export function AppShell({
   const isMyWorkPage = pathname === "/my-work" || pathname.startsWith("/my-work");
   // Trang thuộc nhóm "Công việc" / "Hỗ trợ khách hàng" -> breadcrumb không hiển thị như trang con của dự án
   const isTicketsPage = pathname === "/tickets" || pathname.startsWith("/tickets/");
-  const isWorkspacePage = isBoardPage || isMyWorkPage || isTicketsPage || pathname === "/my-stats";
+  const isWorkspacePage =
+    isBoardPage || isMyWorkPage || isTicketsPage || pathname === "/my-stats" || pathname === "/timesheet" || pathname === "/mobile";
   const isProjectPage = mainNav.some((item) => pathname === item.href);
   const pinnedNavItems = pinnedHrefs
     .map((href) => allVisibleNavItems.find((item) => pinKeyOf(item.href) === href))
@@ -850,11 +942,12 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
-              className="lg:hidden h-8 w-8 rounded-lg flex items-center justify-center border border-line bg-surface hover:bg-surface-2 text-muted hover:text-foreground shrink-0 cursor-pointer"
+              aria-label="Mở menu điều hướng"
+              className="lg:hidden inline-flex h-11 w-11 min-h-[44px] min-w-[44px] rounded-xl items-center justify-center border border-line bg-surface hover:bg-surface-2 text-muted hover:text-foreground shrink-0 cursor-pointer"
               title="Mở menu điều hướng"
               suppressHydrationWarning
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-5 w-5" />
             </button>
 
             {isBoardPage ? (
@@ -900,6 +993,7 @@ export function AppShell({
 
           {/* Right Top-Bar: Desktop Tools, Notifications & User Account Profile Card */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0" suppressHydrationWarning>
+            <SovereignShieldBadge compact className="hidden md:inline-flex" />
             {/* Quick Command Palette Button */}
             <button
               type="button"
@@ -1081,53 +1175,15 @@ export function AppShell({
         </div>
       </main>
 
-      {/* Mobile Thumb-Zone Bottom Navigation Bar (< lg) */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 border-t border-line bg-surface/95 backdrop-blur-xl px-2 flex items-center justify-around shadow-2xl safe-bottom">
-        <Link
-          href="/dashboard"
-          className={cn(
-            "flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold transition-all duration-150 active:scale-90 cursor-pointer",
-            pathname === "/dashboard" ? "text-accent font-bold" : "text-muted hover:text-foreground"
-          )}
-        >
-          <LayoutDashboard className={cn("h-5 w-5 mb-0.5", pathname === "/dashboard" && "text-accent")} />
-          <span>Tổng quan</span>
-        </Link>
-
-        <Link
-          href="/board"
-          className={cn(
-            "flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold transition-all duration-150 active:scale-90 cursor-pointer",
-            isBoardPage ? "text-accent font-bold" : "text-muted hover:text-foreground"
-          )}
-        >
-          <KanbanSquare className={cn("h-5 w-5 mb-0.5", isBoardPage && "text-accent")} />
-          <span>Board</span>
-        </Link>
-
-        <Link
-          href="/sprints"
-          className={cn(
-            "flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold transition-all duration-150 active:scale-90 cursor-pointer",
-            pathname === "/sprints" ? "text-accent font-bold" : "text-muted hover:text-foreground"
-          )}
-        >
-          <Rocket className={cn("h-5 w-5 mb-0.5", pathname === "/sprints" && "text-accent")} />
-          <span>Sprints</span>
-        </Link>
-
-        <button
-          type="button"
-          onClick={() => setMobileDrawerOpen(true)}
-          className={cn(
-            "flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold transition-all cursor-pointer",
-            mobileDrawerOpen ? "text-accent font-bold" : "text-muted hover:text-foreground"
-          )}
-        >
-          <Menu className="h-5 w-5 mb-0.5" />
-          <span>Menu</span>
-        </button>
-      </nav>
+      {/* Mobile Thumb-Zone Bottom Navigation Bar (< lg) — 5 nút vàng A2-UI-02 */}
+      <MobileBottomNav
+        projectId={project.id}
+        pathname={pathname}
+        isBoardPage={isBoardPage}
+        isMyWorkPage={isMyWorkPage}
+        mobileDrawerOpen={mobileDrawerOpen}
+        onOpenMenu={() => setMobileDrawerOpen(true)}
+      />
 
       {/* ========================================================================= */}
       {/* MODAL: TẠO DỰ ÁN MỚI — HỖ TRỢ CHỌN TEAM AUTO-SELECT THÀNH VIÊN VÀ STATUS */}
@@ -1138,8 +1194,8 @@ export function AppShell({
         header="Khởi Tạo Dự Án Mới"
         visible={createProjectOpen}
         onHide={() => setCreateProjectOpen(false)}
-        className="w-full max-w-2xl border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden"
-        contentClassName="p-4 sm:p-5 max-h-[82vh] overflow-y-auto"
+        className="w-full max-w-6xl border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden"
+        contentClassName="p-3.5 sm:p-4 max-h-[88vh] overflow-y-auto"
       >
         <form
           onSubmit={handleCreateProject}
@@ -1149,103 +1205,125 @@ export function AppShell({
               handleCreateProject(e);
             }
           }}
-          className="space-y-4"
+          className="space-y-3"
         >
           {createProjectError && (
-            <div className="rounded-xl bg-accent-subtle border border-accent/30 p-2.5 text-xs text-accent font-medium">
+            <div className="rounded-xl bg-accent-subtle border border-accent/30 p-2 text-xs text-accent font-medium">
               {createProjectError}
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Tên dự án *</Label>
-              <Input
-                placeholder="VD: Hệ Thống Bãi Xe Thông Minh KZ-2026"
-                value={newProjectName}
-                onChange={(e) => handleNameChange(e.target.value)}
-                className="text-xs h-9 bg-surface-2"
-                required
-                minLength={2}
-              />
-            </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            {/* Cột trái: Thông tin dự án + Trạng thái + Mô tả + Ô chat */}
+            <div className="lg:col-span-6 space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">Tên dự án *</Label>
+                  <Input
+                    placeholder="VD: Hệ Thống Bãi Xe Thông Minh"
+                    value={newProjectName}
+                    onChange={(e) => handleNameChange(e.target.value)}
+                    className="text-xs h-8.5 bg-surface-2"
+                    required
+                    minLength={2}
+                  />
+                </div>
 
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold">Mã dự án (Key: 2-6 ký tự in hoa) *</Label>
-                <span className="text-[10px] font-mono text-muted">VD: KZ, PARK</span>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-semibold">Mã dự án *</Label>
+                    <span className="text-[10px] font-mono text-muted">VD: KZ, PARK_2026</span>
+                  </div>
+                  <Input
+                    placeholder="VD: KZ_PARKING_2026"
+                    value={newProjectKey}
+                    onChange={(e) => setNewProjectKey(e.target.value.toUpperCase())}
+                    className="text-xs h-8.5 bg-surface-2 font-mono uppercase"
+                    required
+                    minLength={2}
+                  />
+                </div>
               </div>
-              <Input
-                placeholder="VD: KZ"
-                value={newProjectKey}
-                onChange={(e) => setNewProjectKey(e.target.value.toUpperCase())}
-                className="text-xs h-9 bg-surface-2 font-mono uppercase"
-                required
-                minLength={2}
-                maxLength={6}
-              />
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold">Phân hệ (Tùy chọn)</Label>
+                  <span className="text-[10px] text-muted">Gợi ý phân hệ đang có khi nhập</span>
+                </div>
+                <SubsystemInput
+                  placeholder="Nhập hoặc chọn phân hệ (có thể bỏ trống)"
+                  value={newProjectSubsystem}
+                  onChange={setNewProjectSubsystem}
+                  className="text-xs h-8.5 bg-surface-2"
+                />
+              </div>
+
+              {/* Trạng thái dự án ban đầu */}
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Trạng thái khởi tạo</Label>
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                  {PROJECT_STATUSES.map((st) => {
+                    const isSelected = newProjectStatus === st.id;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => setNewProjectStatus(st.id)}
+                        className={cn(
+                          "flex items-center justify-center px-2 py-1.5 rounded-lg border text-center transition-all cursor-pointer font-bold",
+                          isSelected
+                            ? "border-2 shadow-xs"
+                            : "border-line bg-surface-2/60 hover:bg-surface-2 opacity-80 hover:opacity-100"
+                        )}
+                        style={{
+                          borderColor: isSelected ? st.color : undefined,
+                          backgroundColor: isSelected ? `${st.color}18` : undefined,
+                        }}
+                      >
+                        <span className="text-[11px] font-bold whitespace-nowrap" style={{ color: isSelected ? st.color : "inherit" }}>
+                          {st.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Mô tả mục tiêu dự án (Tùy chọn)</Label>
+                <WysiwygEditor
+                  placeholder="Mô tả phạm vi, kế hoạch triển khai của dự án..."
+                  value={newProjectDesc}
+                  onChange={setNewProjectDesc}
+                  minHeight="84px"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Ô chat / Ghi chú trao đổi ban đầu (Tùy chọn)</Label>
+                <Textarea
+                  placeholder="Nhập nội dung trao đổi, link nhóm chat Zalo/Discord hoặc lưu ý cho thành viên..."
+                  value={newProjectChatNote}
+                  onChange={(e) => setNewProjectChatNote(e.target.value)}
+                  rows={2}
+                  className="text-xs bg-surface-2 min-h-[52px]"
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Trạng thái dự án ban đầu */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold">Trạng thái khởi tạo dự án</Label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-              {PROJECT_STATUSES.map((st) => {
-                const isSelected = newProjectStatus === st.id;
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => setNewProjectStatus(st.id)}
-                    className={cn(
-                      "flex flex-col items-center justify-center p-2 rounded-xl border text-center transition-all cursor-pointer font-bold",
-                      isSelected
-                        ? "border-2 shadow-sm scale-[1.02]"
-                        : "border-line bg-surface-2/60 hover:bg-surface-2 opacity-80 hover:opacity-100"
-                    )}
-                    style={{
-                      borderColor: isSelected ? st.color : undefined,
-                      backgroundColor: isSelected ? `${st.color}18` : undefined,
-                    }}
-                  >
-                    <span className="text-xs font-bold" style={{ color: isSelected ? st.color : "inherit" }}>
-                      {st.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+            {/* Cột phải: Import tài liệu + Chọn Phòng ban & Nhân sự */}
+            <div className="lg:col-span-6 space-y-3">
+              <div className="rounded-xl border border-line bg-surface-2/40 p-3">
+                <FileUploadZone
+                  files={newProjectAttachments}
+                  onChange={setNewProjectAttachments}
+                  label="Import tài liệu, hình ảnh & video dự án"
+                  helperText="Hỗ trợ ảnh, video, PDF, Word, Excel, Zip... (tối đa 50MB/tệp)"
+                  maxFiles={10}
+                />
+              </div>
 
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold">Mô tả mục tiêu dự án (Tùy chọn)</Label>
-            <Textarea
-              placeholder="Mô tả phạm vi, kế hoạch triển khai của dự án..."
-              value={newProjectDesc}
-              onChange={(e) => setNewProjectDesc(e.target.value)}
-              rows={2}
-              className="text-xs bg-surface-2"
-            />
-          </div>
-
-          {/* ========================================================================= */}
-          {/* ĐÍNH KÈM TÀI LIỆU DỰ ÁN (FILE, ẢNH, VIDEO)                               */}
-          {/* ========================================================================= */}
-          <div className="space-y-2 rounded-xl border border-line bg-surface-2/40 p-3.5">
-            <FileUploadZone
-              files={newProjectAttachments}
-              onChange={setNewProjectAttachments}
-              label="Tài liệu, hình ảnh & video dự án (Tùy chọn)"
-              helperText="Hỗ trợ đính kèm tài liệu đặc tả, bản vẽ sơ đồ hoặc video demo (PNG, JPG, WebP, MP4, WebM, MOV, PDF, Word, Excel, Zip... Tối đa dưới 50MB/tệp)"
-              maxFiles={10}
-            />
-          </div>
-
-          {/* ========================================================================= */}
-          {/* CHỌN TEAM / PHÒNG BAN THAM GIA -> TỰ ĐỘNG CHỌN THÀNH VIÊN                 */}
-          {/* ========================================================================= */}
-          <div className="space-y-2.5 rounded-xl border border-line bg-surface-2/40 p-3.5">
+              <div className="space-y-2 rounded-xl border border-line bg-surface-2/40 p-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Building2 className="h-4 w-4 text-accent" />
@@ -1263,7 +1341,7 @@ export function AppShell({
                 <Loader2 className="h-4 w-4 animate-spin mr-2" /> Đang tải danh sách phòng ban...
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-36 overflow-y-auto pr-0.5">
                 {availableTeams.map((team) => {
                   const isChecked = selectedTeamIds.includes(team.id);
                   return (
@@ -1272,35 +1350,35 @@ export function AppShell({
                       key={team.id}
                       onClick={() => toggleTeam(team.id)}
                       className={cn(
-                        "flex items-center justify-between p-2.5 rounded-xl border text-left transition-all cursor-pointer",
+                        "flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-left transition-all cursor-pointer",
                         isChecked
-                          ? "bg-accent/15 border-accent shadow-sm"
+                          ? "bg-accent/15 border-accent shadow-xs"
                           : "bg-surface border-line hover:border-line-strong hover:bg-surface-2"
                       )}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <div
-                          className="h-3 w-3 rounded-full shrink-0"
+                          className="h-2.5 w-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: team.color }}
                         />
                         <div className="min-w-0">
-                          <div className="text-xs font-bold truncate text-foreground">
+                          <div className="text-[11px] font-bold truncate text-foreground">
                             {team.name}
                           </div>
                           <div className="text-[10px] text-muted">
-                            {team.members.length} thành viên ({team.code})
+                            {team.members.length} TV ({team.code})
                           </div>
                         </div>
                       </div>
                       <div
                         className={cn(
-                          "h-5 w-5 rounded-md border flex items-center justify-center shrink-0 transition-colors",
+                          "h-4 w-4 rounded border flex items-center justify-center shrink-0 transition-colors",
                           isChecked
                             ? "bg-accent border-accent text-white"
                             : "border-line bg-surface-2 text-transparent"
                         )}
                       >
-                        <Check className="h-3 w-3 stroke-[3]" />
+                        <Check className="h-2.5 w-2.5 stroke-[3]" />
                       </div>
                     </button>
                   );
@@ -1320,7 +1398,7 @@ export function AppShell({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto p-1 bg-surface rounded-xl border border-line">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-28 overflow-y-auto p-1 bg-surface rounded-lg border border-line">
                 {availableUsers.map((u) => {
                   const isChecked = selectedMemberIds.includes(u.id) || u.id === user.id;
                   const isCreator = u.id === user.id;
@@ -1369,8 +1447,10 @@ export function AppShell({
               </div>
             </div>
           </div>
+          </div>
+        </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-line">
+          <div className="flex justify-end gap-2 pt-2.5 border-t border-line">
             <Button
               type="button"
               variant="outline"

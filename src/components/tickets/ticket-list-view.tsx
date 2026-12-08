@@ -17,6 +17,8 @@ import {
   FolderKanban,
   AlertTriangle,
   Globe,
+  BarChart3,
+  List,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { TicketDrawer } from "./ticket-drawer";
+import { TicketReportView } from "./ticket-report-view";
 import type { CustomerTicketDto } from "@/lib/types";
 import type { TicketStats } from "@/lib/tickets";
 import { TICKET_STATUSES, TICKET_STATUS_META } from "@/lib/ticket-status";
@@ -62,6 +65,7 @@ export function TicketListView({
 }: TicketListViewProps) {
   const [tickets, setTickets] = useState<CustomerTicketDto[]>(initialTickets);
   const [stats, setStats] = useState<TicketStatsState>(initialStats);
+  const [activeView, setActiveView] = useState<"LIST" | "REPORT">("LIST");
   const [loading, setLoading] = useState(false);
 
   // Bộ lọc dự án: ALL | UNASSIGNED (chỉ người điều phối) | projectId
@@ -302,36 +306,50 @@ export function TicketListView({
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-background">
-      {/* Header Bar */}
-      <div className="p-4 sm:p-6 border-b border-line bg-surface/80 backdrop-blur-md shrink-0">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F05922]/15 text-accent border border-[#F05922]/30 shadow-md">
-              <LifeBuoy className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight">
-                  Ticket & Báo Lỗi Khách Hàng
-                </h1>
-                {selectedProject && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F05922]/20 text-accent border border-[#F05922]/30">
-                    {selectedProject.key}
-                  </span>
+      {/* Compact Action Bar — tránh lặp tiêu đề với TopBar */}
+      <div className="px-3 py-2 border-b border-line bg-surface/80 backdrop-blur-md shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="inline-flex items-center rounded-xl border border-line bg-surface-2 p-0.5">
+              <button
+                type="button"
+                onClick={() => setActiveView("LIST")}
+                className={cn(
+                  "h-7.5 px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer",
+                  activeView === "LIST"
+                    ? "bg-accent text-white shadow-xs"
+                    : "text-muted hover:text-foreground"
                 )}
-              </div>
-              <p className="text-xs text-muted">
-                Tiếp nhận sự cố từ portal công khai, phân loại và chuyển đổi trực tiếp sang Kanban Board.
-              </p>
+              >
+                <List className="w-3.5 h-3.5" />
+                <span>Danh sách</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveView("REPORT")}
+                className={cn(
+                  "h-7.5 px-3 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer",
+                  activeView === "REPORT"
+                    ? "bg-accent text-white shadow-xs"
+                    : "text-muted hover:text-foreground"
+                )}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Báo cáo &amp; Thống kê</span>
+              </button>
             </div>
+            {selectedProject && (
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F05922]/15 text-accent border border-[#F05922]/30">
+                {selectedProject.key}
+              </span>
+            )}
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <Link
               href="/portal"
               target="_blank"
-              className="h-9 px-3.5 rounded-xl border border-line bg-surface-2 hover:bg-surface-3 text-muted hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3 rounded-xl border border-line bg-surface-2 hover:bg-surface-3 text-muted hover:text-foreground text-xs font-semibold flex items-center gap-1.5 transition-colors"
             >
               <span>Cổng Portal Khách Hàng</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -344,18 +362,18 @@ export function TicketListView({
                 setCreateNotice("");
                 setCreateModalOpen(true);
               }}
-              className="h-9 px-4 bg-accent hover:bg-accent-hover text-white font-bold text-xs rounded-xl shadow-md shadow-[#F05922]/25 cursor-pointer flex items-center gap-1.5"
+              className="h-8 px-3.5 bg-accent hover:bg-accent-hover text-white font-bold text-xs rounded-xl shadow-sm shadow-[#F05922]/25 cursor-pointer flex items-center gap-1.5"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Ghi Nhận Ticket Mới</span>
             </Button>
             )}
           </div>
         </div>
 
-        {/* KPI Summary Cards — bấm để lọc */}
-        {/* Các thẻ trạng thái cộng lại bằng Tổng; "Của tôi" là bộ lọc người xử lý riêng */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3 mt-5">
+        {/* KPI Summary Cards — chỉ hiển thị ở tab Danh sách để bấm lọc nhanh */}
+        {activeView === "LIST" && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5 mt-2.5">
           {[
             { key: "ALL", label: "Tổng số ticket", value: stats.total, tone: "text-foreground" },
             {
@@ -436,8 +454,19 @@ export function TicketListView({
             <div className="text-xl font-black mt-1 text-[#B8B3D6] [[data-theme=light]_&]:text-[#4A3F8C]">{stats.mine}</div>
           </button>
         </div>
+        )}
       </div>
 
+      {activeView === "REPORT" ? (
+        <div className="flex-1 overflow-y-auto">
+          <TicketReportView
+            projects={projectOptions}
+            canAssign={canAssign}
+            initialProjectId={projectFilter}
+          />
+        </div>
+      ) : (
+      <>
       {/* Bộ lọc dự án: Tất cả / Chưa gán (người điều phối) / từng dự án được xem */}
       <div className="flex items-center gap-1 border-b border-line bg-surface-2/40 px-3 sm:px-6 pt-2 overflow-x-auto no-scrollbar">
         <button
@@ -760,6 +789,8 @@ export function TicketListView({
           </div>
         )}
       </div>
+      </>
+      )}
 
       {/* Ticket Details Drawer */}
       <TicketDrawer
@@ -804,6 +835,7 @@ export function TicketListView({
                   ...projectOptions.map((p) => ({ label: `${p.name} (${p.key})`, value: p.id })),
                 ]}
                 onChange={(e) => setNewProjectId(e.value)}
+                placeholder="-- Chưa gán (chờ điều phối) --"
                 filter
                 filterPlaceholder="Tìm dự án..."
                 className="w-full h-8 text-xs font-medium bg-surface-2 border border-line rounded-lg"

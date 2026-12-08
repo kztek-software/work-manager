@@ -12,7 +12,7 @@ const resetPasswordSchema = z.object({
  * Chỉ Quản trị viên (ADMIN) mới có quyền đặt lại mật khẩu cho người dùng.
  * Tách riêng khỏi PATCH /api/users/[userId] để việc sửa thông tin không bao giờ đổi mật khẩu.
  */
-export const POST = withApiAuth<{ params: Promise<{ userId: string }> }>(
+export const POST = withApiAuth<{ userId: string }>(
   async (req: NextRequest, { params }, currentUser) => {
     const { userId } = await params;
 

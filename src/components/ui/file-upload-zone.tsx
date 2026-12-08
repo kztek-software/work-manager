@@ -8,7 +8,6 @@ import {
   Video,
   X,
   Loader2,
-  File,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
@@ -32,6 +31,7 @@ interface FileUploadZoneProps {
   label?: string;
   helperText?: string;
   disabled?: boolean;
+  uploadMode?: "authenticated" | "public-portal";
   /** Endpoint upload — portal khách hàng dùng /api/tickets/public/upload */
   uploadUrl?: string;
 }
@@ -44,12 +44,40 @@ export function FileUploadZone({
   label = "Đính kèm ảnh, video quay màn hình hoặc tài liệu lỗi",
   helperText = "Hỗ trợ PNG, JPG, GIF, WebP, MP4, WebM, MOV, PDF, DOCX, XLSX, LOG (Tối đa dưới 50MB/tệp)",
   disabled = false,
+  uploadMode = "authenticated",
   uploadUrl = "/api/upload",
 }: FileUploadZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const publicTokenRef = useRef<{ token: string; expiresAt: number } | null>(null);
+
+  async function ensurePublicUploadToken(forceRefresh = false): Promise<string> {
+    const now = Date.now();
+    if (
+      !forceRefresh &&
+      publicTokenRef.current &&
+      publicTokenRef.current.expiresAt - now > 60_000
+    ) {
+      return publicTokenRef.current.token;
+    }
+
+    const res = await fetch("/api/upload/public-token", {
+      method: "POST",
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.token) {
+      throw new Error(data.error || "Không thể khởi tạo phiên tải tệp an toàn");
+    }
+
+    const ttlMs = (typeof data.expiresInSeconds === "number" ? data.expiresInSeconds : 900) * 1000;
+    publicTokenRef.current = {
+      token: data.token,
+      expiresAt: now + ttlMs,
+    };
+    return data.token;
+  }
 
   async function handleFilesUpload(selectedFiles: FileList | File[]) {
     if (!selectedFiles || selectedFiles.length === 0 || disabled) return;
@@ -70,15 +98,37 @@ export function FileUploadZone({
     setUploading(true);
 
     try {
-      const formData = new FormData();
-      for (let i = 0; i < selectedFiles.length; i++) {
-        formData.append("files", selectedFiles[i]);
-      }
+      const buildFormData = () => {
+        const fd = new FormData();
+        for (let i = 0; i < selectedFiles.length; i++) {
+          fd.append("files", selectedFiles[i]);
+        }
+        return fd;
+      };
 
-      const res = await fetch(uploadUrl, {
-        method: "POST",
-        body: formData,
-      });
+      let res: Response;
+      if (uploadMode === "public-portal" && uploadUrl === "/api/upload") {
+        const token = await ensurePublicUploadToken(false);
+        res = await fetch("/api/upload/public", {
+          method: "POST",
+          headers: { "X-Public-Upload-Token": token },
+          body: buildFormData(),
+        });
+
+        if (res.status === 401) {
+          const freshToken = await ensurePublicUploadToken(true);
+          res = await fetch("/api/upload/public", {
+            method: "POST",
+            headers: { "X-Public-Upload-Token": freshToken },
+            body: buildFormData(),
+          });
+        }
+      } else {
+        res = await fetch(uploadUrl, {
+          method: "POST",
+          body: buildFormData(),
+        });
+      }
 
       const data = await res.json();
       if (!res.ok) {
@@ -88,7 +138,11 @@ export function FileUploadZone({
       }
     } catch (err) {
       console.error("Upload failed:", err);
-      setUploadError("Lỗi kết nối khi tải lên tệp tin");
+      setUploadError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Lỗi kết nối khi tải lên tệp tin"
+      );
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -158,7 +212,11 @@ export function FileUploadZone({
           multiple
           disabled={disabled || uploading}
           onChange={(e) => e.target.files && handleFilesUpload(e.target.files)}
-          accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.log,.csv,.zip,.rar"
+          accept={
+            uploadMode === "public-portal"
+              ? "image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm,.pdf"
+              : "image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.log,.csv,.zip,.rar"
+          }
           className="hidden"
         />
 

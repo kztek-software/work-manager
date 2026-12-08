@@ -9,6 +9,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { useConfirm } from "@/components/ui/kz-confirm-dialog";
 import { useLocalStorageRaw, writeLocalStorage } from "@/lib/client-store";
 
 const SCRATCHPAD_KEY = "kztek_desktop_scratchpad";
@@ -18,6 +19,7 @@ interface DesktopScratchpadProps {
 }
 
 export function DesktopScratchpad({ onClose }: DesktopScratchpadProps) {
+  const confirmAction = useConfirm();
   const [isCopied, setIsCopied] = useState(false);
   const [lastSaved, setLastSaved] = useState<string>("");
 
@@ -49,8 +51,14 @@ export function DesktopScratchpad({ onClose }: DesktopScratchpadProps) {
     }
   };
 
-  const handleClear = () => {
-    if (window.confirm("Bạn có chắc chắn muốn xóa toàn bộ ghi chú nhanh này?")) {
+  const handleClear = async () => {
+    const ok = await confirmAction({
+      title: "Xóa ghi chú nhanh",
+      message: "Bạn có chắc chắn muốn xóa toàn bộ ghi chú nhanh này?",
+      confirmLabel: "Xóa ghi chú",
+      tone: "danger",
+    });
+    if (ok) {
       handleChange("");
     }
   };

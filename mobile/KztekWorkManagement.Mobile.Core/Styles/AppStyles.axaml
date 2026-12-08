@@ -1,0 +1,133 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Global TextBlock defaults -->
+  <Style Selector="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI, Inter, Arial, sans-serif" />
+    <Setter Property="Foreground" Value="{DynamicResource KzTextPrimary}" />
+  </Style>
+
+  <!-- Primary Action Button (Rule R14.1: Vertical & Horizontal Center) -->
+  <Style Selector="Button.kz-btn-primary">
+    <Setter Property="Background" Value="{DynamicResource KzPrimary}" />
+    <Setter Property="Foreground" Value="{DynamicResource KzTextOnPrimary}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KzRadiusMd}" />
+    <Setter Property="MinHeight" Value="46" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.kz-btn-primary:pointerover">
+    <Setter Property="Background" Value="{DynamicResource KzPrimaryLight}" />
+  </Style>
+
+  <!-- Accent Button (WCAG AA #D94814 + #FFFFFF = 4.62:1) -->
+  <Style Selector="Button.kz-btn-accent">
+    <Setter Property="Background" Value="{DynamicResource KzAccent}" />
+    <Setter Property="Foreground" Value="{DynamicResource KzOnAccentForeground}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KzRadiusMd}" />
+    <Setter Property="MinHeight" Value="46" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.kz-btn-accent:pointerover">
+    <Setter Property="Background" Value="{DynamicResource KzAccentHover}" />
+  </Style>
+
+  <!-- Outline Button -->
+  <Style Selector="Button.kz-btn-outline">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KzBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource KzTextPrimary}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KzRadiusMd}" />
+    <Setter Property="MinHeight" Value="42" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.kz-btn-outline:pointerover">
+    <Setter Property="Background" Value="{DynamicResource KzSurfaceHover}" />
+  </Style>
+
+  <!-- Danger Button -->
+  <Style Selector="Button.kz-btn-danger-outline">
+    <Setter Property="Background" Value="{DynamicResource KzDangerBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KzDangerBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource KzDangerForeground}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KzRadiusMd}" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- Mobile Input TextBox -->
+  <Style Selector="TextBox.kz-input">
+    <Setter Property="Background" Value="{DynamicResource KzInputBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource KzTextPrimary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KzBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KzRadiusMd}" />
+    <Setter Property="Padding" Value="14,12" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="46" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- Mobile Card Container -->
+  <Style Selector="Border.kz-card">
+    <Setter Property="Background" Value="{DynamicResource KzCardBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KzBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KzRadiusMd}" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="Margin" Value="0,0,0,12" />
+  </Style>
+
+  <!-- Subtle Inline Container (Comments / Alert Notes) -->
+  <Style Selector="Border.kz-subtle-box">
+    <Setter Property="Background" Value="{DynamicResource KzSubtleSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KzBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KzRadiusSm}" />
+    <Setter Property="Padding" Value="10" />
+  </Style>
+
+  <!-- Error Alert Banner -->
+  <Style Selector="Border.kz-alert-danger">
+    <Setter Property="Background" Value="{DynamicResource KzDangerBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KzDangerBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+
+  <!-- Bottom Navigation Tab Button -->
+  <Style Selector="Button.kz-nav-tab">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="4,8" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="MinWidth" Value="44" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+</Styles>

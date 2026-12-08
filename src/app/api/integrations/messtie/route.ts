@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
+import type { SessionUser } from "@/lib/auth";
 import { getSettingsAccess } from "@/lib/settings-access";
 import { getMesstiePublicConfig, updateMesstieConfig } from "@/lib/messtie/config";
 import { messtieLookupPhone, messtieSend, messtieStatus, MesstieError } from "@/lib/messtie/client";
@@ -8,9 +9,7 @@ import { runOverdueReminders } from "@/lib/messtie/overdue";
 import { normalizeVnPhone } from "@/lib/messtie/phone";
 import { prisma } from "@/lib/prisma";
 
-async function guard(write: boolean) {
-  const user = await getSessionUser();
-  if (!user) return { error: NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 }) };
+async function guard(user: SessionUser, write: boolean) {
   const access = await getSettingsAccess(user);
   if (write ? !access.canEdit.zalo : !access.canView) {
     return { error: NextResponse.json({ error: "Bạn chưa được cấp quyền Tích hợp Zalo" }, { status: 403 }) };
@@ -19,8 +18,8 @@ async function guard(write: boolean) {
 }
 
 /** GET: cấu hình công khai (không lộ secret/key) + trạng thái kết nối KZ-Messtie. */
-export async function GET() {
-  const g = await guard(false);
+export const GET = withApiAuth(async (_req, _ctx, user) => {
+  const g = await guard(user, false);
   if (g.error) return g.error;
   const config = await getMesstiePublicConfig();
   let connection: { ok: boolean; message: string } | null = null;
@@ -33,7 +32,7 @@ export async function GET() {
     }
   }
   return NextResponse.json({ config, connection });
-}
+});
 
 const updateSchema = z.object({
   enabled: z.boolean().optional(),
@@ -49,8 +48,8 @@ const updateSchema = z.object({
   overdueHour: z.number().int().min(0).max(23).optional(),
 });
 
-export async function PUT(req: NextRequest) {
-  const g = await guard(true);
+export const PUT = withApiAuth(async (req, _ctx, user) => {
+  const g = await guard(user, true);
   if (g.error) return g.error;
   const parsed = updateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Dữ liệu không hợp lệ" }, { status: 400 });
@@ -60,13 +59,13 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Không lưu được" }, { status: 400 });
   }
   return NextResponse.json({ success: true, config: await getMesstiePublicConfig() });
-}
+});
 
 const testSchema = z.object({ phone: z.string().max(30).optional(), lookupOnly: z.boolean().optional(), runOverdue: z.boolean().optional() });
 
 /** POST: gửi thử (hoặc chỉ tra số) theo SĐT nhập vào; để trống thì dùng SĐT trong hồ sơ của người đang đăng nhập. */
-export async function POST(req: NextRequest) {
-  const g = await guard(true);
+export const POST = withApiAuth(async (req, _ctx, user) => {
+  const g = await guard(user, true);
   if (g.error) return g.error;
   const parsed = testSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Dữ liệu không hợp lệ" }, { status: 400 });
@@ -94,4 +93,4 @@ export async function POST(req: NextRequest) {
     const status = e instanceof MesstieError && e.status && e.status >= 400 && e.status < 600 ? e.status : 502;
     return NextResponse.json({ success: false, error: e instanceof Error ? e.message : "Thất bại" }, { status });
   }
-}
+});

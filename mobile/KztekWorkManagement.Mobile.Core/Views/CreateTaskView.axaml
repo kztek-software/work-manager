@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kz="using:KztekComponentAvalonia.Controls"
+             xmlns:vm="using:KztekWorkManagement.Mobile.ViewModels"
+             x:Class="KztekWorkManagement.Mobile.Views.CreateTaskView"
+             x:DataType="vm:CreateTaskViewModel">
+
+  <Grid RowDefinitions="Auto,*" Background="{DynamicResource KzBackground}">
+
+    <!-- Sticky Header Bar OUTSIDE ScrollViewer (GOTCHAS G012) -->
+    <kz:KzHeaderBar Grid.Row="0">
+      <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+        <kz:KzButton Grid.Column="0" KzVariant="Outline" Command="{Binding CancelCommand}"
+                     HotKey="Escape" ToolTip.Tip="Hủy bỏ (Esc)" Padding="12,8" MinHeight="38">
+          <TextBlock Text="Hủy bỏ (Esc)" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </kz:KzButton>
+        <TextBlock Grid.Column="1" Text="Tạo công việc mới" FontSize="15" FontWeight="Bold"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <kz:KzButton Grid.Column="2" KzVariant="Accent" Command="{Binding SubmitCommand}" IsEnabled="{Binding !IsBusy}"
+                     HotKey="Ctrl+S" ToolTip.Tip="Lưu công việc (Ctrl+S)" Padding="12,8" MinHeight="38">
+          <TextBlock Text="Lưu (Ctrl+S)" Foreground="{DynamicResource KzOnAccentForeground}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+        </kz:KzButton>
+      </Grid>
+    </kz:KzHeaderBar>
+
+    <ScrollViewer Grid.Row="1" Background="{DynamicResource KzBackground}">
+      <StackPanel Margin="16" Spacing="14">
+
+        <kz:KzCard Padding="18">
+          <StackPanel Spacing="14">
+
+            <!-- Title Input -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="Tiêu đề công việc *" FontSize="13" FontWeight="SemiBold" />
+              <kz:KzTextBox x:Name="PART_TitleInput" Text="{Binding Title, Mode=TwoWay}"
+                            Watermark="Nhập tóm tắt công việc cần làm..." />
+            </StackPanel>
+
+            <!-- Description Input -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="Mô tả chi tiết" FontSize="13" FontWeight="SemiBold" />
+              <kz:KzTextBox x:Name="PART_DescriptionInput" Height="96" AcceptsReturn="True" TextWrapping="Wrap"
+                            VerticalContentAlignment="Top" Text="{Binding Description, Mode=TwoWay}"
+                            Watermark="Mô tả các bước, yêu cầu và tiêu chí nghiệm thu..." />
+            </StackPanel>
+
+            <!-- Priority Selector: KzSegmentedPills (0 raw enum TextBox) -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="Mức độ ưu tiên" FontSize="13" FontWeight="SemiBold" />
+              <kz:KzSegmentedPills x:Name="PART_PriorityPills"
+                                   ItemsSource="{Binding PriorityOptions}"
+                                   SelectedValue="{Binding Priority, Mode=TwoWay}" />
+            </StackPanel>
+
+            <!-- Type Selector: KzSegmentedPills (0 raw enum TextBox) -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="Loại công việc" FontSize="13" FontWeight="SemiBold" />
+              <kz:KzSegmentedPills x:Name="PART_TypePills"
+                                   ItemsSource="{Binding TypeOptions}"
+                                   SelectedValue="{Binding Type, Mode=TwoWay}" />
+            </StackPanel>
+
+            <!-- Project Picker: KzBottomSheetPicker -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="Dự án" FontSize="13" FontWeight="SemiBold" />
+              <kz:KzBottomSheetPicker x:Name="PART_ProjectPicker"
+                                      Placeholder="Chọn dự án..."
+                                      ItemsSource="{Binding ProjectOptions}"
+                                      SelectedValue="{Binding SelectedProjectId, Mode=TwoWay}" />
+            </StackPanel>
+
+            <!-- Assignee Picker: KzBottomSheetPicker -->
+            <StackPanel Spacing="6">
+              <TextBlock Text="Người thực hiện" FontSize="13" FontWeight="SemiBold" />
+              <kz:KzBottomSheetPicker x:Name="PART_AssigneePicker"
+                                      Placeholder="Chọn người thực hiện..."
+                                      ItemsSource="{Binding AssigneeOptions}"
+                                      SelectedValue="{Binding SelectedAssigneeId, Mode=TwoWay}" />
+            </StackPanel>
+
+            <!-- Error Alert -->
+            <Border Classes="kz-alert-danger"
+                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+              <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource KzDangerForeground}" FontSize="13" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Actions -->
+            <Grid ColumnDefinitions="*,*" Margin="0,8,0,0">
+              <kz:KzButton Grid.Column="0" KzVariant="Outline" Command="{Binding CancelCommand}" Margin="0,0,6,0" HorizontalAlignment="Stretch">
+                <TextBlock Text="Hủy bỏ" VerticalAlignment="Center" />
+              </kz:KzButton>
+              <kz:KzButton Grid.Column="1" KzVariant="Accent" Command="{Binding SubmitCommand}" Margin="6,0,0,0" IsEnabled="{Binding !IsBusy}" HorizontalAlignment="Stretch">
+                <TextBlock Text="Lưu công việc" Foreground="{DynamicResource KzOnAccentForeground}" FontWeight="Bold" VerticalAlignment="Center" />
+              </kz:KzButton>
+            </Grid>
+
+          </StackPanel>
+        </kz:KzCard>
+
+      </StackPanel>
+    </ScrollViewer>
+
+  </Grid>
+</UserControl>

@@ -8,10 +8,6 @@ const nextConfig: NextConfig = {
   // Ẩn dev indicator badge (nút tròn N) để không che khuất bottom navigation trên mobile
   devIndicators: false,
 
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-
   // Cho phép kết nối WebSocket HMR và truy cập từ mọi máy trong mạng nội bộ (LAN / Wi-Fi)
   allowedDevOrigins: [
     "localhost",
@@ -38,14 +34,23 @@ const nextConfig: NextConfig = {
   },
 
   // Cấu hình security headers nghiêm ngặt cho tệp tĩnh tải lên chống thực thi mã / XSS / sniffing
+  // Cho phép SAMEORIGIN để nhúng xem trước PDF/tài liệu ngay trong ứng dụng; CSP chi tiết theo MIME được đặt tại /api/uploads/[name]
+  // Vùng cách ly cổng khách hàng công khai (/uploads/portal-quarantine/*) bắt buộc khóa cứng CSP sandbox + DENY iframe
   async headers() {
     return [
       {
         source: "/uploads/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+      {
+        source: "/uploads/portal-quarantine/:path*",
+        headers: [
           { key: "Content-Security-Policy", value: "default-src 'none'; sandbox" },
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
         ],
       },
     ];

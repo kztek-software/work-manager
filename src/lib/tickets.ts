@@ -13,18 +13,20 @@ const TICKET_INCLUDE = {
   assignee: { select: { id: true, name: true, avatarColor: true, title: true } },
 };
 
-// Mã tra cứu: 8 ký tự ngẫu nhiên (bỏ ký tự dễ nhầm 0/O, 1/I) — 32^8 ≈ 1,1 nghìn tỷ tổ hợp, không lộ ngày tạo.
-// Dùng crypto.randomInt (CSPRNG) thay cho Math.random để không đoán được mã.
-// Mã cũ dạng TK-YYYYMMDD-XXXX vẫn tra cứu bình thường.
+// Mã tra cứu chuẩn TK-YYYYMMDD-XXXXXX (CSPRNG randomInt, bỏ ký tự dễ nhầm 0/O, 1/I)
+// Khớp regex /^TK-\d{8}-[A-Z0-9]{4,10}$/ của CSAT & Track API; mã lịch sử 8 ký tự vẫn được hỗ trợ tra cứu.
 const TRACKING_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const TRACKING_CODE_LENGTH = 8;
+export const TRACKING_CODE_LENGTH = 6;
 
-export function generateTrackingCode(): string {
-  let code = "";
+export function generateTrackingCode(date = new Date()): string {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  let suffix = "";
   for (let i = 0; i < TRACKING_CODE_LENGTH; i++) {
-    code += TRACKING_CODE_ALPHABET.charAt(randomInt(TRACKING_CODE_ALPHABET.length));
+    suffix += TRACKING_CODE_ALPHABET.charAt(randomInt(TRACKING_CODE_ALPHABET.length));
   }
-  return code;
+  return `TK-${yyyy}${mm}${dd}-${suffix}`;
 }
 
 /**
@@ -488,6 +490,16 @@ function formatPrismaTicket(row: any, includeInternal: boolean): CustomerTicketD
     internalNotes: includeInternal ? row.internalNotes : undefined,
     resolutionNotes: row.resolutionNotes,
     resolvedAt: toIso(row.resolvedAt),
+    slaFirstResponseDueAt: toIso(row.slaFirstResponseDueAt),
+    slaResolutionDueAt: toIso(row.slaResolutionDueAt),
+    slaFirstRespondedAt: toIso(row.slaFirstRespondedAt),
+    slaPausedAt: toIso(row.slaPausedAt),
+    slaAccumulatedPauseSec:
+      typeof row.slaAccumulatedPauseSec === "number" ? row.slaAccumulatedPauseSec : 0,
+    acceptancePdfUrl: row.acceptancePdfUrl ?? null,
+    acceptanceSignedAt: toIso(row.acceptanceSignedAt),
+    csatRating: typeof row.csatRating === "number" ? row.csatRating : null,
+    csatComment: row.csatComment ?? null,
     // Luồng trạng thái mới (src/lib/ticket-status.ts)
     closeReason: row.closeReason ?? null,
     closedAt: toIso(row.resolvedAt),

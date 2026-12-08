@@ -22,7 +22,11 @@ import {
   Layers,
   TrendingUp,
   CheckSquare,
+  Briefcase,
+  Workflow,
+  ShieldCheck,
 } from "lucide-react";
+import { NlpFilterBar } from "@/components/ai/nlp-filter-bar";
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -172,6 +176,39 @@ export function CommandPalette({
       },
     },
     {
+      id: "act-open-portfolio",
+      category: "🧭 Điều Hướng",
+      title: "Tổng Quan Dự Án & Mục Tiêu",
+      subtitle: "Sức khỏe 100+ dự án BR-17, OKRs công ty & xuất báo cáo giao ban",
+      icon: Briefcase,
+      action: () => {
+        onClose();
+        router.push("/portfolio");
+      },
+    },
+    {
+      id: "act-open-automations",
+      category: "🧭 Điều Hướng",
+      title: "No-Code Visual Automation Builder",
+      subtitle: "Thiết lập quy tắc KHI → NẾU → THỰC HIỆN & 12 mẫu 1 chạm",
+      icon: Workflow,
+      action: () => {
+        onClose();
+        router.push("/automations");
+      },
+    },
+    {
+      id: "act-open-security",
+      category: "🧭 Điều Hướng",
+      title: "Trung tâm Bảo mật Doanh nghiệp (ASVS L2)",
+      subtitle: "TOTP 2FA, SSO Providers, SecurityAuditLog SHA-256 & Lịch",
+      icon: ShieldCheck,
+      action: () => {
+        onClose();
+        router.push("/security");
+      },
+    },
+    {
       id: "act-open-shortcuts",
       category: "⚡ Trợ Giúp",
       title: "Bảng Tra Cứu Phím Tắt (Shortcuts Cheat-sheet)",
@@ -272,6 +309,18 @@ export function CommandPalette({
           </kbd>
         </div>
 
+        <NlpFilterBar
+          query={query}
+          onApplyChips={(chips) => {
+            const params = new URLSearchParams();
+            for (const c of chips) {
+              params.set(c.field, c.value);
+            }
+            onClose();
+            router.push(`/board?${params.toString()}`);
+          }}
+        />
+
         {/* Results List */}
         <div className="overflow-y-auto p-2 space-y-1 max-h-[60vh]">
           {filteredItems.length === 0 ? (
@@ -294,7 +343,7 @@ export function CommandPalette({
                       : "hover:bg-surface-2 text-foreground"
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
                         isSelected
@@ -304,20 +353,9 @@ export function CommandPalette({
                     >
                       <IconComp className="w-4 h-4" />
                     </div>
-                    <div className="truncate">
-                      <div className="text-xs font-semibold truncate flex items-center gap-2">
-                        <span>{item.title}</span>
-                        {item.category && (
-                          <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
-                              isSelected
-                                ? "bg-white/20 text-white"
-                                : "bg-surface-2 text-muted border border-line"
-                            }`}
-                          >
-                            {item.category}
-                          </span>
-                        )}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold truncate">
+                        {item.title}
                       </div>
                       <div
                         className={`text-[11px] truncate ${
@@ -328,11 +366,24 @@ export function CommandPalette({
                       </div>
                     </div>
                   </div>
-                  <ArrowRight
-                    className={`w-4 h-4 flex-shrink-0 ml-2 transition-transform ${
-                      isSelected ? "translate-x-1 opacity-100 text-white" : "opacity-0"
-                    }`}
-                  />
+                  <div className="flex items-center gap-2 shrink-0 ml-3">
+                    {item.category && (
+                      <span
+                        className={`text-[10px] px-2 py-0.5 rounded-md font-medium whitespace-nowrap ${
+                          isSelected
+                            ? "bg-white/20 text-white"
+                            : "bg-surface-2 text-muted border border-line"
+                        }`}
+                      >
+                        {item.category}
+                      </span>
+                    )}
+                    <ArrowRight
+                      className={`w-4 h-4 flex-shrink-0 transition-transform ${
+                        isSelected ? "translate-x-1 opacity-100 text-white" : "opacity-0"
+                      }`}
+                    />
+                  </div>
                 </div>
               );
             })

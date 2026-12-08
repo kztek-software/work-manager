@@ -1,22 +1,19 @@
-import { NextRequest } from "next/server";
-import { getSessionUser } from "@/lib/auth";
+import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/api-guard";
 import { subscribe } from "@/lib/bus";
 import { parseBoardProjectsParam, resolveBoardProjects } from "@/lib/board-access";
 
 export const dynamic = "force-dynamic";
 
-/**
- * GET /api/board/stream?projects=all|id1,id2,...
- * Realtime SSE cho Board đa dự án: 1 kết nối duy nhất lắng nghe sự kiện của mọi dự án
- * được chọn (thay vì mở N EventSource — trình duyệt giới hạn số kết nối HTTP/1.1).
- */
-export async function GET(req: NextRequest) {
-  const user = await getSessionUser(req);
-  if (!user) return new Response("Unauthorized", { status: 401 });
-
+export const GET = withApiAuth(async (req: NextRequest, _ctx, user) => {
   const requested = parseBoardProjectsParam(req.nextUrl.searchParams.get("projects"));
   const access = await resolveBoardProjects(user, requested);
-  if (access.length === 0) return new Response("Forbidden", { status: 403 });
+  if (access.length === 0) {
+    return NextResponse.json(
+      { error: "Không có quyền truy cập kênh sự kiện dự án", code: "FORBIDDEN" },
+      { status: 403 }
+    );
+  }
 
   const encoder = new TextEncoder();
   let unsubscribers: (() => void)[] = [];
@@ -65,4 +62,4 @@ export async function GET(req: NextRequest) {
       Connection: "keep-alive",
     },
   });
-}
+});

@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kz="using:KztekComponentAvalonia.Controls"
+             x:Class="KztekWorkManagement.Mobile.Views.FieldToolkitBarView">
+
+  <kz:KzCard x:Name="PART_ToolkitCard"
+             ClipToBounds="True"
+             BorderThickness="1.5"
+             Padding="10">
+    <Grid ColumnDefinitions="*,*,*,*">
+      <kz:KzButton x:Name="PART_QrButton"
+                   Grid.Column="0"
+                   Margin="0,0,4,0"
+                   KzVariant="Outline"
+                   Classes="kz-solar-action"
+                   MinHeight="52"
+                   Content="Quét QR"
+                   Click="OnQrClicked" />
+      <kz:KzButton x:Name="PART_CameraButton"
+                   Grid.Column="1"
+                   Margin="2,0,2,0"
+                   KzVariant="Primary"
+                   Classes="kz-solar-action"
+                   MinHeight="52"
+                   Content="Ảnh GPS"
+                   Click="OnCameraClicked" />
+      <kz:KzButton x:Name="PART_SignatureButton"
+                   Grid.Column="2"
+                   Margin="2,0,2,0"
+                   KzVariant="Accent"
+                   Classes="kz-solar-action"
+                   MinHeight="52"
+                   Content="Ký tên"
+                   Click="OnSignatureClicked" />
+      <kz:KzButton x:Name="PART_SolarToggleButton"
+                   Grid.Column="3"
+                   Margin="4,0,0,0"
+                   KzVariant="Outline"
+                   Classes="kz-solar-action"
+                   MinHeight="52"
+                   Content="Solar"
+                   Click="OnSolarToggleClicked" />
+    </Grid>
+  </kz:KzCard>
+</UserControl>

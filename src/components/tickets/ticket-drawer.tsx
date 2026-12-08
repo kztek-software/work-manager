@@ -42,6 +42,7 @@ import { FileUploadZone, type UploadedFileItem } from "@/components/ui/file-uplo
 import { RichMarkdown } from "@/components/ui/rich-markdown";
 import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-text-toolbar";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { useKzConfirm } from "@/components/ui/kz-confirm-popover";
 import type { CustomerTicketDto, SprintDto, MemberDto } from "@/lib/types";
 import {
   TICKET_CANCEL_REASONS,
@@ -51,6 +52,7 @@ import {
   isTicketFinal,
 } from "@/lib/ticket-status";
 import { TicketStatusBadge, TicketStatusStepper } from "./ticket-status-ui";
+import { AiTriageBanner } from "./ai-triage-banner";
 
 type TicketHandlerOption = { id: string; name: string; avatarColor: string; title: string | null };
 
@@ -82,6 +84,7 @@ export function TicketDrawer({
   onClose,
   onTicketUpdated,
 }: TicketDrawerProps) {
+  const confirmAction = useKzConfirm();
   // Mức ưu tiên đang chọn (chỉ lưu khi bấm "Xác nhận ưu tiên")
   const [priority, setPriority] = useState(ticket?.priority || "MEDIUM");
   const [internalNotes, setInternalNotes] = useState(ticket?.internalNotes || "");
@@ -293,7 +296,13 @@ export function TicketDrawer({
   }
 
   async function handleReopen() {
-    if (!confirm("Mở lại ticket này? Lý do và mô tả kết quả cũ sẽ được lưu vào bình luận nội bộ.")) return;
+    const ok = await confirmAction({
+      title: "Mở lại ticket",
+      message: "Mở lại ticket này? Lý do và mô tả kết quả cũ sẽ được lưu vào bình luận nội bộ.",
+      confirmLabel: "Mở lại",
+      tone: "warning",
+    });
+    if (!ok) return;
     await postAction({ action: "reopen" });
   }
 
@@ -370,7 +379,13 @@ export function TicketDrawer({
   }
 
   async function handleDeleteAttachment(attachmentId: string) {
-    if (!confirm("Bạn có chắc chắn muốn xóa tệp đính kèm này?")) return;
+    const ok = await confirmAction({
+      title: "Xóa tệp đính kèm",
+      message: "Bạn có chắc chắn muốn xóa tệp đính kèm này?",
+      confirmLabel: "Xóa tệp",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/attachments/${attachmentId}`, { method: "DELETE" });
       if (res.ok) onTicketUpdated();
@@ -524,6 +539,12 @@ export function TicketDrawer({
         className="w-full max-w-4xl border border-line bg-surface rounded-2xl shadow-2xl"
       >
         <div className="space-y-6 pt-2 max-h-[80vh] overflow-y-auto pr-1">
+          <AiTriageBanner
+            ticketId={ticket.id}
+            title={ticket.title}
+            description={ticket.description}
+            projectId={ticket.projectId}
+          />
           {(actionError || !canWrite) && (
             <div className="p-3 rounded-xl bg-[#F05922]/10 border border-[#F05922]/30 text-accent text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-accent shrink-0" />

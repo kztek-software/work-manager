@@ -46,11 +46,15 @@ import { PROJECT_STATUSES, projectStatusMeta } from "@/lib/constants";
 import { MemberDialog } from "@/components/project/member-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ProjectAttachmentGallery } from "@/components/project/project-attachment-gallery";
+import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { SubsystemInput } from "@/components/project/subsystem-input";
+import { descriptionToPlainText } from "@/lib/task-description";
 
 type AdminProjectItem = {
   id: string;
   name: string;
   key: string;
+  subsystem?: string | null;
   description: string | null;
   status: string;
   ownerId: string;
@@ -141,7 +145,11 @@ export default function AllProjectsManagementPage() {
   // Filter & Search State
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [subsystemFilter, setSubsystemFilter] = useState<string>("ALL");
   const [teamFilter, setTeamFilter] = useState<string>("ALL");
+  const [timeFilter, setTimeFilter] = useState<string>("ALL");
+  const [dateFrom, setDateFrom] = useState<string>("");
+  const [dateTo, setDateTo] = useState<string>("");
   const [sortBy, setSortBy] = useState<"createdAt_desc" | "createdAt_asc" | "name_asc" | "tasks_desc">("createdAt_desc");
 
   // Status changing state per project
@@ -152,6 +160,7 @@ export default function AllProjectsManagementPage() {
   const [editingProject, setEditingProject] = useState<AdminProjectItem | null>(null);
   const [editName, setEditName] = useState("");
   const [editKey, setEditKey] = useState("");
+  const [editSubsystem, setEditSubsystem] = useState("");
   const [editDesc, setEditDesc] = useState("");
   const [editStatus, setEditStatus] = useState("PLANNING");
   const [editOwnerId, setEditOwnerId] = useState("");
@@ -214,6 +223,15 @@ export default function AllProjectsManagementPage() {
     loadProjectsData();
   }, []);
 
+  useEffect(() => {
+    const onCreated = () => {
+      loadProjectsData();
+    };
+    window.addEventListener("kztek:project-created", onCreated);
+    return () => window.removeEventListener("kztek:project-created", onCreated);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Thay đổi trạng thái nhanh trực tiếp
   async function handleQuickStatusChange(projectId: string, newStatus: string) {
     if (!newStatus) return;
@@ -260,6 +278,7 @@ export default function AllProjectsManagementPage() {
     setEditingProject(project);
     setEditName(project.name);
     setEditKey(project.key);
+    setEditSubsystem(project.subsystem || "");
     setEditDesc(project.description || "");
     setEditStatus(project.status || "PLANNING");
     setEditOwnerId(project.ownerId);
@@ -277,6 +296,7 @@ export default function AllProjectsManagementPage() {
       ...editingProject,
       name: editName.trim(),
       key: editKey.trim().toUpperCase(),
+      subsystem: editSubsystem.trim() || null,
       description: editDesc.trim() || null,
       status: editStatus,
       ownerId: editOwnerId,
@@ -300,6 +320,7 @@ export default function AllProjectsManagementPage() {
         body: JSON.stringify({
           name: editName.trim(),
           key: editKey.trim().toUpperCase(),
+          subsystem: editSubsystem.trim() || null,
           description: editDesc.trim() || null,
           status: editStatus,
           ownerId: editOwnerId,
@@ -386,6 +407,14 @@ export default function AllProjectsManagementPage() {
   }, [projects]);
 
   // Lọc và sắp xếp projects
+  const allAvailableSubsystems = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of projects) {
+      if (p.subsystem && p.subsystem.trim()) set.add(p.subsystem.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "vi"));
+  }, [projects]);
+
   const filteredProjects = useMemo(() => {
     return projects
       .filter((p) => {
@@ -394,18 +423,55 @@ export default function AllProjectsManagementPage() {
           const q = searchQuery.toLowerCase();
           const matchName = p.name.toLowerCase().includes(q);
           const matchKey = p.key.toLowerCase().includes(q);
+          const matchSubsystem = p.subsystem?.toLowerCase().includes(q) || false;
           const matchDesc = p.description?.toLowerCase().includes(q) || false;
           const matchOwner = p.owner?.name.toLowerCase().includes(q) || false;
-          if (!matchName && !matchKey && !matchDesc && !matchOwner) return false;
+          if (!matchName && !matchKey && !matchSubsystem && !matchDesc && !matchOwner) return false;
         }
 
         // Lọc trạng thái
         if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
 
+        // Lọc phân hệ
+        if (subsystemFilter === "NONE") {
+          if (p.subsystem && p.subsystem.trim()) return false;
+        } else if (subsystemFilter !== "ALL") {
+          if ((p.subsystem || "").trim() !== subsystemFilter) return false;
+        }
+
         // Lọc phòng ban
         if (teamFilter !== "ALL") {
           const hasTeam = p.teams.some((t) => t.id === teamFilter);
           if (!hasTeam) return false;
+        }
+
+        // Lọc theo thời gian tạo dự án
+        if (timeFilter !== "ALL") {
+          const created = new Date(p.createdAt);
+          if (isNaN(created.getTime())) return false;
+          const now = new Date();
+          if (timeFilter === "7D") {
+            if (now.getTime() - created.getTime() > 7 * 86400000) return false;
+          } else if (timeFilter === "30D") {
+            if (now.getTime() - created.getTime() > 30 * 86400000) return false;
+          } else if (timeFilter === "THIS_MONTH") {
+            if (created.getFullYear() !== now.getFullYear() || created.getMonth() !== now.getMonth()) return false;
+          } else if (timeFilter === "THIS_QUARTER") {
+            const qNow = Math.floor(now.getMonth() / 3);
+            const qCreated = Math.floor(created.getMonth() / 3);
+            if (created.getFullYear() !== now.getFullYear() || qCreated !== qNow) return false;
+          } else if (timeFilter === "THIS_YEAR") {
+            if (created.getFullYear() !== now.getFullYear()) return false;
+          } else if (timeFilter === "CUSTOM") {
+            if (dateFrom) {
+              const from = new Date(`${dateFrom}T00:00:00`);
+              if (created < from) return false;
+            }
+            if (dateTo) {
+              const to = new Date(`${dateTo}T23:59:59.999`);
+              if (created > to) return false;
+            }
+          }
         }
 
         return true;
@@ -417,7 +483,7 @@ export default function AllProjectsManagementPage() {
         if (sortBy === "tasks_desc") return b.metrics.totalTasks - a.metrics.totalTasks;
         return 0;
       });
-  }, [projects, searchQuery, statusFilter, teamFilter, sortBy]);
+  }, [projects, searchQuery, statusFilter, subsystemFilter, teamFilter, timeFilter, dateFrom, dateTo, sortBy]);
 
   // Thống kê số liệu hệ thống
   const stats = useMemo(() => {
@@ -535,6 +601,14 @@ export default function AllProjectsManagementPage() {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => window.dispatchEvent(new CustomEvent("kztek:open-create-project"))}
+            className="h-8.5 text-xs font-bold bg-accent hover:bg-accent/90 text-white shadow-sm shadow-accent/20 cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5 mr-1 stroke-[2.5]" /> Tạo dự án mới
+          </Button>
           <Tooltip content="Làm mới và tải lại danh sách dự án" side="bottom">
             <Button
               size="sm"
@@ -551,9 +625,9 @@ export default function AllProjectsManagementPage() {
       {/* Main Content Area */}
       <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-[1700px] w-full mx-auto">
         {/* ========================================================================= */}
-        {/* ROW 1: 4 SYSTEM KPI METRIC CARDS                                         */}
+        {/* ROW 1: 5 SYSTEM KPI METRIC CARDS                                         */}
         {/* ========================================================================= */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
           <div className="rounded-2xl border border-line bg-surface p-4 flex flex-col justify-between shadow-sm">
             <div className="flex items-center justify-between text-xs text-muted">
               <span className="font-semibold uppercase tracking-wider text-[10px]">Tổng số dự án</span>
@@ -586,17 +660,33 @@ export default function AllProjectsManagementPage() {
 
           <div className="rounded-2xl border border-line bg-surface p-4 flex flex-col justify-between shadow-sm">
             <div className="flex items-center justify-between text-xs text-muted">
-              <span className="font-semibold uppercase tracking-wider text-[10px]">Lên kế hoạch / Tạm dừng</span>
-              <Clock className="h-4 w-4 text-amber-600" />
+              <span className="font-semibold uppercase tracking-wider text-[10px]">Lên kế hoạch</span>
+              <Clock className="h-4 w-4 text-blue-600" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-black text-amber-600">{stats.planning + stats.onHold}</span>
-              <span className="text-xs text-muted font-medium">
-                {stats.planning} chuẩn bị • {stats.onHold} dừng
+              <span className="text-2xl font-black text-blue-600">{stats.planning}</span>
+              <span className="text-xs text-blue-600/80 font-semibold">
+                {stats.total > 0 ? Math.round((stats.planning / stats.total) * 100) : 0}%
               </span>
             </div>
             <div className="mt-2 text-[10px] text-muted">
-              Cần phân bổ thêm nguồn lực hoặc chờ triển khai
+              Đang chuẩn bị và chờ triển khai
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-line bg-surface p-4 flex flex-col justify-between shadow-sm">
+            <div className="flex items-center justify-between text-xs text-muted">
+              <span className="font-semibold uppercase tracking-wider text-[10px]">Tạm dừng</span>
+              <AlertTriangle className="h-4 w-4 text-amber-600" />
+            </div>
+            <div className="mt-2 flex items-baseline justify-between">
+              <span className="text-2xl font-black text-amber-600">{stats.onHold}</span>
+              <span className="text-xs text-amber-600/80 font-semibold">
+                {stats.total > 0 ? Math.round((stats.onHold / stats.total) * 100) : 0}%
+              </span>
+            </div>
+            <div className="mt-2 text-[10px] text-muted">
+              Đang tạm ngưng hoặc chờ nguồn lực
             </div>
           </div>
 
@@ -658,6 +748,19 @@ export default function AllProjectsManagementPage() {
                 className="p-inputtext-sm h-8 text-xs font-semibold bg-surface-2 border border-line rounded-xl"
               />
 
+              {/* Subsystem Filter */}
+              <Dropdown
+                value={subsystemFilter}
+                options={[
+                  { label: "Tất cả phân hệ", value: "ALL" },
+                  ...allAvailableSubsystems.map((sub) => ({ label: sub, value: sub })),
+                  { label: "Chưa gán phân hệ", value: "NONE" },
+                ]}
+                onChange={(e) => setSubsystemFilter(e.value)}
+                placeholder="Phân hệ"
+                className="p-inputtext-sm h-8 text-xs font-semibold bg-surface-2 border border-line rounded-xl"
+              />
+
               {/* Department Filter */}
               <Dropdown
                 value={teamFilter}
@@ -669,6 +772,43 @@ export default function AllProjectsManagementPage() {
                 placeholder="Phòng ban"
                 className="p-inputtext-sm h-8 text-xs font-semibold bg-surface-2 border border-line rounded-xl"
               />
+
+              {/* Time Filter */}
+              <Dropdown
+                value={timeFilter}
+                options={[
+                  { label: "Mọi thời gian", value: "ALL" },
+                  { label: "7 ngày qua", value: "7D" },
+                  { label: "30 ngày qua", value: "30D" },
+                  { label: "Tháng này", value: "THIS_MONTH" },
+                  { label: "Quý này", value: "THIS_QUARTER" },
+                  { label: "Năm nay", value: "THIS_YEAR" },
+                  { label: "Tùy chọn ngày...", value: "CUSTOM" },
+                ]}
+                onChange={(e) => setTimeFilter(e.value)}
+                placeholder="Thời gian"
+                className="p-inputtext-sm h-8 text-xs font-semibold bg-surface-2 border border-line rounded-xl"
+              />
+
+              {timeFilter === "CUSTOM" && (
+                <div className="flex items-center gap-1.5">
+                  <Input
+                    type="date"
+                    value={dateFrom}
+                    onChange={(e) => setDateFrom(e.target.value)}
+                    aria-label="Từ ngày"
+                    className="h-8 text-xs bg-surface-2 border border-line rounded-xl w-[132px] px-2"
+                  />
+                  <span className="text-xs text-muted">→</span>
+                  <Input
+                    type="date"
+                    value={dateTo}
+                    onChange={(e) => setDateTo(e.target.value)}
+                    aria-label="Đến ngày"
+                    className="h-8 text-xs bg-surface-2 border border-line rounded-xl w-[132px] px-2"
+                  />
+                </div>
+              )}
 
               {/* Sorting */}
               <Dropdown
@@ -730,14 +870,19 @@ export default function AllProjectsManagementPage() {
                             {p.key.slice(0, 3)}
                           </div>
                           <div className="min-w-0 max-w-xs">
-                            <div className="font-bold text-foreground text-xs truncate flex items-center gap-1.5">
-                              <span>{p.name}</span>
-                              <span className="font-mono text-[10px] text-accent bg-accent/15 px-1.5 py-0.1 rounded border border-accent/30 font-bold">
+                            <div className="font-bold text-foreground text-xs truncate flex items-center gap-1.5 flex-wrap">
+                              <span className="truncate">{p.name}</span>
+                              <span className="font-mono text-[10px] text-accent bg-accent/15 px-1.5 py-0.1 rounded border border-accent/30 font-bold shrink-0">
                                 {p.key}
                               </span>
+                              {p.subsystem && (
+                                <span className="text-[10px] text-blue-700 dark:text-blue-300 bg-blue-500/12 px-1.5 py-0.1 rounded border border-blue-500/30 font-semibold shrink-0">
+                                  {p.subsystem}
+                                </span>
+                              )}
                             </div>
                             <div className="text-[11px] text-muted truncate mt-0.5">
-                              {p.description || "Chưa có mô tả mục tiêu"}
+                              {descriptionToPlainText(p.description) || "Chưa có mô tả mục tiêu"}
                             </div>
                             <div className="text-[10px] text-muted/80 font-mono mt-0.5">
                               Tạo ngày: {new Date(p.createdAt).toLocaleDateString("vi-VN")}
@@ -746,8 +891,8 @@ export default function AllProjectsManagementPage() {
                         </div>
                       </td>
 
-                      {/* Column 2: Status with PrimeReact Dropdown (Never Clipped) */}
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      {/* Column 2: Status with PrimeReact Dropdown (Fixed width per row) */}
+                      <td className="px-4 py-4 whitespace-nowrap w-[176px]">
                         <Dropdown
                           value={p.status}
                           options={[...PROJECT_STATUSES]}
@@ -756,7 +901,7 @@ export default function AllProjectsManagementPage() {
                           onChange={(e) => handleQuickStatusChange(p.id, e.value)}
                           disabled={isUpdatingStatus}
                           appendTo={typeof document !== "undefined" ? document.body : undefined}
-                          className="h-8 text-xs font-bold rounded-xl border shadow-sm transition-all"
+                          className="w-[152px] min-w-[152px] h-8 text-xs font-bold rounded-xl border shadow-sm transition-all"
                           style={{
                             backgroundColor: sMeta.bg,
                             color: sMeta.color,
@@ -946,7 +1091,7 @@ export default function AllProjectsManagementPage() {
         header="Chỉnh Sửa Thông Tin Dự Án"
         visible={editModalOpen}
         onHide={() => setEditModalOpen(false)}
-        className="w-full max-w-lg border border-line bg-surface rounded-2xl shadow-2xl"
+        className="w-full max-w-5xl border border-line bg-surface rounded-2xl shadow-2xl"
       >
         <form onSubmit={handleSaveEdit} className="space-y-4 pt-2">
           {editError && (
@@ -955,106 +1100,125 @@ export default function AllProjectsManagementPage() {
             </div>
           )}
 
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold">Tên dự án *</Label>
-            <Input
-              value={editName}
-              onChange={(e) => setEditName(e.target.value)}
-              className="text-xs h-9 bg-surface-2"
-              required
-              minLength={2}
-            />
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Cột trái: Thông tin cấu hình dự án */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Tên dự án *</Label>
+                <Input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="text-xs h-9 bg-surface-2"
+                  required
+                  minLength={2}
+                />
+              </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Mã Key dự án *</Label>
-              <Input
-                value={editKey}
-                onChange={(e) => setEditKey(e.target.value.toUpperCase())}
-                className="text-xs h-9 bg-surface-2 font-mono uppercase"
-                required
-                minLength={2}
-                maxLength={6}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Trạng thái dự án</Label>
-              <Dropdown
-                value={editStatus}
-                options={PROJECT_STATUSES.map((st) => ({
-                  label: st.label,
-                  value: st.id,
-                }))}
-                onChange={(e) => setEditStatus(e.value)}
-                className="w-full h-9 text-xs bg-surface-2 border border-line rounded-xl"
-              />
-            </div>
-          </div>
-
-          {/* Chuyển giao Chủ dự án */}
-          <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold">Chủ dự án (Owner)</Label>
-              <span className="text-[10px] text-amber-600 font-medium">Toàn quyền quản trị dự án</span>
-            </div>
-            <Dropdown
-              value={editOwnerId}
-              options={allUsers.map((u) => ({
-                label: `${u.name} (${u.email})${u.title ? ` — ${u.title}` : ""}`,
-                value: u.id,
-              }))}
-              onChange={(e) => setEditOwnerId(e.value)}
-              className="w-full h-9 text-xs bg-surface-2 border border-line rounded-xl"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold">Mô tả mục tiêu dự án</Label>
-            <Textarea
-              value={editDesc}
-              onChange={(e) => setEditDesc(e.target.value)}
-              rows={3}
-              className="text-xs bg-surface-2"
-              placeholder="Mô tả phạm vi và mục tiêu triển khai..."
-            />
-          </div>
-
-          {/* Quản lý tệp tài liệu dự án */}
-          {editingProject && (
-            <div className="rounded-xl border border-line bg-surface-2/40 p-3 space-y-2">
-              <ProjectAttachmentGallery
-                projectId={editingProject.id}
-                compact={true}
-              />
-            </div>
-          )}
-
-          {/* Danger Zone: Xóa dự án */}
-          <div className="rounded-xl border border-accent/30 bg-accent-subtle p-3 space-y-2 mt-2">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-bold text-accent flex items-center gap-1.5">
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Khu vực nguy hiểm: Xóa dự án
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">Mã Key dự án *</Label>
+                  <Input
+                    value={editKey}
+                    onChange={(e) => setEditKey(e.target.value.toUpperCase())}
+                    className="text-xs h-9 bg-surface-2 font-mono uppercase"
+                    required
+                    minLength={2}
+                  />
                 </div>
-                <div className="text-[10px] text-muted mt-0.5">
-                  Xóa vĩnh viễn dự án này cùng toàn bộ công việc, sprint và dữ liệu liên quan.
+
+                <div className="space-y-1">
+                  <Label className="text-xs font-semibold">Trạng thái dự án</Label>
+                  <Dropdown
+                    value={editStatus}
+                    options={PROJECT_STATUSES.map((st) => ({
+                      label: st.label,
+                      value: st.id,
+                    }))}
+                    onChange={(e) => setEditStatus(e.value)}
+                    className="w-full h-9 text-xs bg-surface-2 border border-line rounded-xl"
+                  />
                 </div>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setEditModalOpen(false);
-                  if (editingProject) openDeleteModal(editingProject);
-                }}
-                className="text-xs font-bold text-accent hover:bg-accent-subtle border border-accent/30 shrink-0"
-              >
-                Xóa dự án này
-              </Button>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold">Phân hệ (Tùy chọn)</Label>
+                  <span className="text-[10px] text-muted">Dùng để gom nhóm & lọc dự án</span>
+                </div>
+                <SubsystemInput
+                  value={editSubsystem}
+                  onChange={setEditSubsystem}
+                  suggestions={allAvailableSubsystems}
+                  placeholder="VD: Bãi xe thông minh, AI Camera, ERP... (có thể bỏ trống)"
+                />
+              </div>
+
+              {/* Chuyển giao Chủ dự án */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-semibold">Chủ dự án (Owner)</Label>
+                  <span className="text-[10px] text-amber-600 font-medium">Toàn quyền quản trị dự án</span>
+                </div>
+                <Dropdown
+                  value={editOwnerId}
+                  options={allUsers.map((u) => ({
+                    label: `${u.name} (${u.email})${u.title ? ` — ${u.title}` : ""}`,
+                    value: u.id,
+                  }))}
+                  onChange={(e) => setEditOwnerId(e.value)}
+                  className="w-full h-9 text-xs bg-surface-2 border border-line rounded-xl"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-semibold">Mô tả mục tiêu dự án</Label>
+                <WysiwygEditor
+                  value={editDesc}
+                  onChange={setEditDesc}
+                  minHeight="130px"
+                  placeholder="Mô tả phạm vi và mục tiêu triển khai..."
+                />
+              </div>
+
+              {/* Danger Zone: Xóa dự án */}
+              <div className="rounded-xl border border-accent/30 bg-accent-subtle p-3 space-y-2 mt-2">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-bold text-accent flex items-center gap-1.5">
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Khu vực nguy hiểm: Xóa dự án
+                    </div>
+                    <div className="text-[10px] text-muted mt-0.5">
+                      Xóa vĩnh viễn dự án này cùng toàn bộ công việc, sprint và dữ liệu liên quan.
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditModalOpen(false);
+                      if (editingProject) openDeleteModal(editingProject);
+                    }}
+                    className="text-xs font-bold text-accent hover:bg-accent-subtle border border-accent/30 shrink-0"
+                  >
+                    Xóa dự án này
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Cột phải: Import & quản lý tài liệu dự án */}
+            <div className="lg:col-span-6">
+              {editingProject && (
+                <div className="rounded-xl border border-line bg-surface-2/40 p-3.5 space-y-2 max-h-[60vh] overflow-y-auto">
+                  <ProjectAttachmentGallery
+                    projectId={editingProject.id}
+                    compact={true}
+                    onAttachmentsChanged={() => loadProjectsData()}
+                  />
+                </div>
+              )}
             </div>
           </div>
 

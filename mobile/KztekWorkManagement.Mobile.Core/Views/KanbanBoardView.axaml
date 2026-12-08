@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kz="using:KztekComponentAvalonia.Controls"
+             xmlns:vm="using:KztekWorkManagement.Mobile.ViewModels"
+             xmlns:views="using:KztekWorkManagement.Mobile.Views"
+             xmlns:models="using:KztekWorkManagement.Mobile.Models"
+             x:Class="KztekWorkManagement.Mobile.Views.KanbanBoardView"
+             x:DataType="vm:KanbanBoardViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*" Background="{DynamicResource KzBackground}">
+
+    <!-- Top Action & Search Bar (Pinned outside ListBox ScrollViewer per GOTCHAS G012) -->
+    <Grid Grid.Row="0" Margin="16,12,16,8" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+      <kz:KzSearchBox x:Name="PART_SearchBox" Grid.Column="0" Text="{Binding SearchKeyword, Mode=TwoWay}"
+                      Watermark="Tìm kiếm công việc..." Margin="0,0,8,0" VerticalAlignment="Center" />
+      <kz:KzButton Grid.Column="1" KzVariant="Accent" Command="{Binding CreateTaskCommand}"
+                   HotKey="Ctrl+N" ToolTip.Tip="Tạo công việc mới (Ctrl+N)" Padding="12,10" MinHeight="46" VerticalAlignment="Center">
+        <TextBlock Text="+ Tạo việc" Foreground="{DynamicResource KzOnAccentForeground}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
+      </kz:KzButton>
+    </Grid>
+
+    <!-- Column Tabs Selector: KzSegmentedPills -->
+    <Border Grid.Row="1" Margin="16,0,16,8">
+      <kz:KzSegmentedPills ItemsSource="{Binding StatusTabOptions}" SelectedValue="{Binding SelectedStatusTab, Mode=TwoWay}" />
+    </Border>
+
+    <!-- Tasks List for Active Tab (Atomic TaskCardItemView + GOTCHAS G018 Safe) -->
+    <Grid Grid.Row="2">
+      <kz:KzCard Margin="16,4,16,8" Padding="24" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                 IsVisible="{Binding !DisplayedTasks.Count}">
+        <StackPanel Spacing="8" HorizontalAlignment="Center">
+          <PathIcon Width="28" Height="28" Foreground="{DynamicResource KzTextMuted}" HorizontalAlignment="Center"
+                    Data="M19,3H14.82C14.4,1.84 13.3,1 12,1C10.7,1 9.6,1.84 9.18,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M12,3A1,1 0 0,1 13,4A1,1 0 0,1 12,5A1,1 0 0,1 11,4A1,1 0 0,1 12,3Z" />
+          <TextBlock Text="Không có công việc nào trong danh mục này" FontSize="14" FontWeight="Medium"
+                     Foreground="{DynamicResource KzTextSecondary}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </kz:KzCard>
+
+      <ListBox x:Name="PART_TasksListBox"
+               ItemsSource="{Binding DisplayedTasks}"
+               SelectedItem="{Binding SelectedTask, Mode=TwoWay}"
+               DoubleTapped="OnTasksListBoxDoubleTapped"
+               KeyDown="OnTasksListBoxKeyDown"
+               Background="Transparent"
+               BorderThickness="0"
+               Padding="16,4,16,16"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               ScrollViewer.VerticalScrollBarVisibility="Auto">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+              <ControlTemplate>
+                <ContentPresenter Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Margin="{TemplateBinding Padding}" />
+              </ControlTemplate>
+            </Setter>
+          </Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="models:TaskItem">
+            <views:TaskCardItemView DoubleTapped="OnTasksListBoxDoubleTapped" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+
+  </Grid>
+</UserControl>

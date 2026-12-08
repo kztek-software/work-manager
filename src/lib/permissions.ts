@@ -117,6 +117,62 @@ export const PERMISSION_CATEGORIES: PermissionCategory[] = [
       { key: "settings.discord", name: "Tích hợp Discord", description: "Sửa cấu hình Bot/Webhook Discord và gửi tin thử nghiệm" },
     ],
   },
+  {
+    id: "portfolio",
+    name: "Tổng Quan Dự Án & Mục Tiêu OKR",
+    description: "Quyền theo dõi danh mục dự án cấp lãnh đạo, quản trị mục tiêu OKR và xuất báo cáo giao ban",
+    permissions: [
+      { key: "portfolio.view", name: "Xem Tổng Quan Dự Án & Đèn sức khỏe", description: "Xem bảng tổng hợp 100+ dự án, chỉ số sức khỏe Xanh/Vàng/Đỏ và tiến độ OKR" },
+      { key: "portfolio.manage_okrs", name: "Tạo, sửa, xóa OKR & Gắn Dự án", description: "Khởi tạo, cập nhật, xóa mục tiêu OKR công ty và liên kết dự án vào Key Results" },
+      { key: "portfolio.export", name: "Xuất Báo cáo Giao ban PDF/DOCX/XLSX", description: "Xuất bộ báo cáo giao ban tổng quan danh mục dự án ra định dạng DOCX, PDF hoặc Excel" },
+    ],
+  },
+  {
+    id: "automations",
+    name: "Tự Động Hóa Quy Trình — Automation",
+    description: "Quyền xem nhật ký thực thi và thiết kế quy tắc tự động hóa When – If – Then",
+    permissions: [
+      { key: "automations.view", name: "Xem danh sách quy tắc & Nhật ký thực thi", description: "Xem các quy tắc tự động hóa đang áp dụng và lịch sử chạy tự động" },
+      { key: "automations.manage", name: "Tạo, sửa, bật/tắt & Xóa quy tắc tự động hóa", description: "Thiết kế, chỉnh sửa, kích hoạt mẫu 1 chạm, chạy thử và xóa quy tắc tự động hóa" },
+    ],
+  },
+  {
+    id: "security",
+    name: "Bảo Mật Doanh Nghiệp & Kiểm Toán",
+    description: "Quyền quản trị bảo mật cấp hệ thống (SSO, Nhật ký Kiểm toán SHA-256, Remote Wipe). Xác thực 2 lớp TOTP 2FA là quyền cá nhân của mọi tài khoản",
+    permissions: [
+      { key: "security.manage_sso", name: "Cấu hình Đăng nhập SSO — OIDC / SAML / LDAP", description: "Thêm, sửa, bật/tắt và xóa các nhà cung cấp đăng nhập một lần SSO toàn doanh nghiệp" },
+      { key: "security.view_audit", name: "Xem & Xác minh Nhật ký Kiểm toán SHA-256", description: "Tra cứu SecurityAuditLog bất biến và chạy kiểm chứng toàn vẹn chuỗi băm SHA-256" },
+      { key: "security.remote_wipe", name: "Thu hồi thiết bị & Xóa dữ liệu từ xa Remote Wipe", description: "Xem danh sách thiết bị và phát lệnh vô hiệu hóa phiên, xóa dữ liệu từ xa khi thất lạc thiết bị" },
+    ],
+  },
+  {
+    id: "timesheet",
+    name: "Bảng Giờ Công & Bấm Giờ — Timesheet",
+    description: "Quyền ghi nhận giờ công cá nhân và phê duyệt, khóa sổ bảng chấm công tuần",
+    permissions: [
+      { key: "timesheet.log", name: "Bấm giờ & Ghi nhận giờ công cá nhân", description: "Bấm giờ trực tiếp, nhập nhật ký công việc và nộp bảng giờ công tuần của bản thân" },
+      { key: "timesheet.approve", name: "Duyệt, Từ chối & Khóa sổ Bảng Giờ Công tuần", description: "Xem bảng giờ công nhân sự, phê duyệt, từ chối và khóa sổ kỳ công tuần" },
+    ],
+  },
+  {
+    id: "docs",
+    name: "Kho Tri Thức Dự Án — Project Docs",
+    description: "Quyền đọc, biên tập tài liệu nội bộ SOP và xuất bản bài viết tri thức lên Cổng FAQ",
+    permissions: [
+      { key: "docs.view", name: "Xem tài liệu & SOP nội bộ dự án", description: "Đọc tài liệu hướng dẫn, quy trình SOP và lịch sử phiên bản trong kho tri thức dự án" },
+      { key: "docs.edit", name: "Soạn thảo, sửa & Xuất tài liệu dự án", description: "Tạo mới, chỉnh sửa tài liệu Slash Editor @Task và xuất tài liệu dự án" },
+      { key: "docs.publish_kb", name: "Xuất bản bài viết lên Cổng FAQ Công khai", description: "Đưa bài viết tri thức đã chuẩn hóa lên Cổng FAQ Công khai phục vụ khách hàng" },
+    ],
+  },
+  {
+    id: "ai",
+    name: "Trợ lý AI Nội bộ — Sovereign AI Copilot",
+    description: "Quyền sử dụng các công cụ AI nội bộ (0-Egress) hỗ trợ lập kế hoạch và tra cứu",
+    permissions: [
+      { key: "ai.use", name: "Sử dụng Trợ lý AI lọc tự nhiên, bóc tách WBS & tóm tắt", description: "Dùng Ctrl+K lọc ngôn ngữ tự nhiên, bóc tách WBS, tóm tắt bình luận, dự báo rủi ro Sprint và Voice-to-Task" },
+    ],
+  },
 ];
 
 // Mỗi tab sửa được trên trang Cấu hình & Cài đặt ứng với 1 quyền. Có bất kỳ quyền sửa nào cũng được xem trang.
@@ -134,6 +190,13 @@ export const SETTINGS_SECTIONS = Object.keys(SETTINGS_SECTION_PERMISSIONS) as Se
 // Toàn bộ quyền của nhóm Cấu hình & Cài đặt (xem + sửa từng tab)
 export const SETTINGS_PERMISSION_KEYS: string[] = ["settings.view", ...Object.values(SETTINGS_SECTION_PERMISSIONS)];
 
+// Toàn bộ quyền của nhóm Bảo Mật Doanh Nghiệp (cấp hệ thống)
+export const SECURITY_PERMISSION_KEYS: string[] = [
+  "security.manage_sso",
+  "security.view_audit",
+  "security.remote_wipe",
+];
+
 // Tất cả các permission keys phẳng
 export const ALL_PERMISSION_KEYS: string[] = PERMISSION_CATEGORIES.flatMap((c) =>
   c.permissions.map((p) => p.key)
@@ -141,10 +204,12 @@ export const ALL_PERMISSION_KEYS: string[] = PERMISSION_CATEGORIES.flatMap((c) =
 
 // Quyền cấp hệ thống: Chủ dự án (Owner) KHÔNG tự động có các quyền này.
 // tickets.assign cho phép xem/điều phối ticket của MỌI dự án nên không được cấp theo quyền Owner của 1 dự án.
+// security.* (SSO, AuditLog SHA-256, Remote Wipe) là quyền quản trị bảo mật toàn hệ thống.
 export function isSystemLevelPermission(key: string): boolean {
   return (
     key.startsWith("system.") ||
     key.startsWith("settings.") ||
+    key.startsWith("security.") ||
     key === "users.manage" ||
     key === "roles.manage" ||
     key === "email.config" ||
@@ -153,8 +218,12 @@ export function isSystemLevelPermission(key: string): boolean {
 }
 
 // Quyền được xét CHỈ theo vai trò hệ thống (User.role), không cộng dồn từ vai trò trong dự án.
-// Cấu hình & Cài đặt áp dụng cho toàn hệ thống nên vai trò trong 1 dự án không được cấp các quyền này.
-export const GLOBAL_ROLE_ONLY_PERMISSIONS: string[] = ["tickets.assign", ...SETTINGS_PERMISSION_KEYS];
+// Cấu hình & Cài đặt và Bảo Mật Doanh Nghiệp áp dụng cho toàn hệ thống nên vai trò trong 1 dự án không được cấp các quyền này.
+export const GLOBAL_ROLE_ONLY_PERMISSIONS: string[] = [
+  "tickets.assign",
+  ...SETTINGS_PERMISSION_KEYS,
+  ...SECURITY_PERMISSION_KEYS,
+];
 
 // Bảng cấu hình mặc định (Default Presets)
 export const DEFAULT_ROLE_PRESETS: {
@@ -179,10 +248,10 @@ export const DEFAULT_ROLE_PRESETS: {
     description: "Toàn quyền trong phạm vi dự án, quản lý công việc, sprint, báo cáo và thành viên",
     color: "#8B5CF6",
     isSystem: true,
-    // Vai trò hệ thống OWNER (tài khoản quản trị) được điều phối ticket và cấu hình hệ thống.
-    // Các quyền này nằm trong GLOBAL_ROLE_ONLY_PERMISSIONS nên chủ của 1 dự án KHÔNG nhận qua vai trò dự án.
+    // Vai trò hệ thống OWNER (PM) có portfolio.*, automations.*, timesheet.*, docs.*, ai.use, tickets.assign và cấu hình hệ thống,
+    // nhưng KHÔNG mặc định có các quyền bảo mật cấp cao security.* (SSO, AuditLog, Remote Wipe).
     permissions: ALL_PERMISSION_KEYS.filter(
-      (k) => !isSystemLevelPermission(k) || GLOBAL_ROLE_ONLY_PERMISSIONS.includes(k)
+      (k) => (!isSystemLevelPermission(k) || GLOBAL_ROLE_ONLY_PERMISSIONS.includes(k)) && !k.startsWith("security.")
     ),
   },
   {
@@ -199,6 +268,11 @@ export const DEFAULT_ROLE_PRESETS: {
       "members.view", "members.add",
       "tickets.view", "tickets.reply", "tickets.convert",
       "notion.migrate",
+      "portfolio.view",
+      "automations.view", "automations.manage",
+      "timesheet.log", "timesheet.approve",
+      "docs.view", "docs.edit",
+      "ai.use",
     ],
   },
   {
@@ -213,6 +287,9 @@ export const DEFAULT_ROLE_PRESETS: {
       "reports.view_overview",
       "members.view",
       "tickets.view", "tickets.reply",
+      "timesheet.log",
+      "docs.view", "docs.edit",
+      "ai.use",
     ],
   },
   {
@@ -227,6 +304,9 @@ export const DEFAULT_ROLE_PRESETS: {
       "reports.view_overview",
       "members.view",
       "tickets.view", "tickets.create",
+      "timesheet.log",
+      "docs.view", "docs.edit",
+      "ai.use",
     ],
   },
   {
@@ -241,6 +321,9 @@ export const DEFAULT_ROLE_PRESETS: {
       "reports.view_overview", "reports.view_accounts", "reports.view_own_team",
       "members.view",
       "tickets.view", "tickets.create", "tickets.reply", "tickets.convert",
+      "timesheet.log",
+      "docs.view", "docs.edit",
+      "ai.use",
     ],
   },
   {
@@ -255,6 +338,10 @@ export const DEFAULT_ROLE_PRESETS: {
       "reports.view_overview", "reports.view_own_team",
       "members.view",
       "tickets.view", "tickets.reply",
+      "portfolio.view",
+      "timesheet.log", "timesheet.approve",
+      "docs.view", "docs.edit",
+      "ai.use",
     ],
   },
   {
@@ -269,6 +356,11 @@ export const DEFAULT_ROLE_PRESETS: {
       "reports.view_overview", "reports.view_all_teams", "reports.export",
       "members.view",
       "tickets.view", "tickets.reply",
+      "portfolio.view", "portfolio.manage_okrs", "portfolio.export",
+      "automations.view", "automations.manage",
+      "timesheet.log", "timesheet.approve",
+      "docs.view", "docs.edit", "docs.publish_kb",
+      "ai.use",
     ],
   },
   {
@@ -283,6 +375,7 @@ export const DEFAULT_ROLE_PRESETS: {
       "reports.view_overview",
       "members.view",
       "tickets.view",
+      "docs.view",
     ],
   },
 ];

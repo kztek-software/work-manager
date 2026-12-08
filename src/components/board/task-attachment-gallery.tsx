@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { AttachmentDto } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/kz-confirm-dialog";
 import { Dialog } from "primereact/dialog";
 
 function formatFileSize(bytes?: number | null): string {
@@ -48,6 +49,7 @@ export function TaskAttachmentGallery({
   attachments: AttachmentDto[];
   onAttachmentChanged: () => void;
 }) {
+  const confirmAction = useConfirm();
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [previewMedia, setPreviewMedia] = useState<AttachmentDto | null>(null);
@@ -84,7 +86,13 @@ export function TaskAttachmentGallery({
   }
 
   async function deleteAttachment(attachmentId: string) {
-    if (!confirm("Bạn có chắc muốn xóa tệp này?")) return;
+    const ok = await confirmAction({
+      title: "Xóa tệp đính kèm",
+      message: "Bạn có chắc muốn xóa tệp này?",
+      confirmLabel: "Xóa tệp",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(
         `/api/projects/${projectId}/tasks/${taskId}/attachments?attachmentId=${attachmentId}`,
@@ -151,7 +159,7 @@ export function TaskAttachmentGallery({
           }
         }}
         onClick={() => attachments.length === 0 && fileInputRef.current?.click()}
-        className={`transition-all rounded-lg border border-dashed p-3 text-center ${
+        className={`transition-all rounded-lg border border-dashed px-3 py-2 ${
           dragOver
             ? "border-accent bg-accent/10"
             : attachments.length === 0
@@ -159,13 +167,13 @@ export function TaskAttachmentGallery({
             : "border-transparent py-0 hidden"
         }`}
       >
-        <div className="flex flex-col items-center justify-center gap-1">
-          <Upload className="h-5 w-5 text-muted/80" />
-          <p className="text-xs font-medium text-foreground">
-            Kéo thả ảnh chụp màn hình, video quay lỗi hoặc tệp logs vào đây
-          </p>
-          <p className="text-[10px] text-muted">
-            Hỗ trợ PNG, JPG, MP4, WebM, PDF, Log, Word, Excel, Zip
+        <div className="flex items-center justify-center gap-2 text-left">
+          <Upload className="h-4 w-4 text-muted/80 shrink-0" />
+          <p className="text-[11.5px] font-medium text-foreground truncate">
+            Kéo thả ảnh, video hoặc logs vào đây{" "}
+            <span className="text-[10.5px] font-normal text-muted hidden sm:inline">
+              (PNG, JPG, MP4, PDF, Word, Excel, Zip)
+            </span>
           </p>
         </div>
       </div>

@@ -1,0 +1,20 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="KztekWorkManagement.Mobile.App"
+             RequestedThemeVariant="Light">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://KztekWorkManagement.Mobile.Core/Styles/BrandTokens.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://KztekWorkManagement.Mobile.Core/Styles/AppStyles.axaml" />
+    <StyleInclude Source="avares://KztekWorkManagement.Mobile.Core/Styles/FieldSolarTheme.axaml" />
+  </Application.Styles>
+
+</Application>

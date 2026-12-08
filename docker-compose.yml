@@ -1,3 +1,21 @@
+# =============================================================================
+# KZTEK Work Management (Work OS) — Dual-Mode Infrastructure (ADR-002 / DEC-02)
+# -----------------------------------------------------------------------------
+# Chế độ 1 (Mặc định — On-Premise Single-Server, 0 dịch vụ phụ ngoài PG17):
+#   docker compose up -d
+#   -> Khởi chạy: db (postgres:17-alpine ICU vi-VN) -> migrate -> app
+#   -> Kênh thời gian thực: PostgresListenNotifyBus (REALTIME_ADAPTER=postgres)
+#   -> Hàng đợi bền vững : PostgresOutboxQueue SKIP LOCKED (OUTBOX_ADAPTER=postgres)
+#   -> Lưu trữ tệp đính kèm: LocalFsStorageAdapter (STORAGE_DRIVER=local)
+#
+# Chế độ 2 (Mở rộng — Cloud HA Cluster đa bản sao với Redis 7 + S3/MinIO):
+#   docker compose --profile cloud-ha up -d
+#   (hoặc bí danh tương đương: docker compose --profile cloud-redis up -d)
+#   -> Bổ sung container redis (redis:7-alpine, read_only, no-new-privileges)
+#   -> Đặt trong .env: INFRA_PROFILE=CLUSTER, REALTIME_ADAPTER=redis,
+#      OUTBOX_ADAPTER=redis, REDIS_URL=redis://redis:6379, STORAGE_DRIVER=s3
+# =============================================================================
+
 services:
   db:
     image: postgres:17-alpine
@@ -20,7 +38,54 @@ services:
       timeout: 5s
       retries: 10
 
-  # Chạy 1 lần mỗi lần `docker compose up`: tạo/cập nhật bảng (prisma db push) + tạo admin.
+  # Dịch vụ Redis 7 tùy chọn — CHỈ khởi chạy khi bật `--profile cloud-ha` (hoặc `--profile cloud-redis`)
+  # Phục vụ đồng bộ sự kiện liên bản sao (`RedisPubSubBus` RESP2/3) & tín hiệu đánh thức Outbox tức thì.
+  redis:
+    image: redis:7-alpine
+    container_name: kztek-work-management-redis
+    profiles:
+      - cloud-ha
+      - cloud-redis
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${REDIS_MEM_LIMIT:-512m}
+    cpus: ${REDIS_CPUS:-1.0}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_MAXMEMORY: ${REDIS_MAXMEMORY:-256mb}
+    command:
+      - sh
+      - -c
+      - >-
+        if [ -n "$$REDIS_PASSWORD" ]; then
+          exec redis-server --appendonly yes --dir /data --maxmemory "$${REDIS_MAXMEMORY:-256mb}" --maxmemory-policy allkeys-lru --requirepass "$$REDIS_PASSWORD";
+        else
+          exec redis-server --appendonly yes --dir /data --maxmemory "$${REDIS_MAXMEMORY:-256mb}" --maxmemory-policy allkeys-lru;
+        fi
+    ports:
+      # Cứng hóa cổng Redis: Chỉ bind loopback 127.0.0.1 cho công cụ chẩn đoán nội bộ
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          if [ -n "$$REDIS_PASSWORD" ]; then
+            REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG;
+          else
+            redis-cli ping | grep -q PONG;
+          fi
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Chạy 1 lần mỗi lần `docker compose up`: đồng bộ bảng (prisma db push),
+  # kích hoạt extensions/chỉ mục PG17 (`ltree`, `unaccent`, `pg_trgm`, `GIST`/`GIN`) + tạo admin.
   # Lần cài đầu muốn có dữ liệu mẫu: đặt SEED_DEMO_DATA=true trong .env.
   migrate:
     build:
@@ -46,7 +111,7 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
-    # Nạp toàn bộ biến trong .env (SMTP_*, ZALO_*, DISCORD_*, COOKIE_SECURE...) vào container
+    # Nạp toàn bộ biến trong .env (ENCRYPTION_KEY, SMTP_*, ZALO_*, DISCORD_*, COOKIE_SECURE...) vào container
     env_file: .env
     depends_on:
       db:
@@ -54,24 +119,40 @@ services:
       migrate:
         condition: service_completed_successfully
     environment:
-      # Nối tới PostgreSQL (service db ở trên, hoặc server ngoài) — KHÔNG ghi mật khẩu ở đây, đặt trong .env
+      # 1. CSDL & Khóa bảo mật bắt buộc (ENCRYPTION_KEY >=32 ký tự nạp qua .env, runtime production fail-fast)
       DATABASE_URL: ${DATABASE_URL:?Cần đặt DATABASE_URL trong .env}
-      AUTH_SECRET: ${AUTH_SECRET:?Cần đặt AUTH_SECRET trong .env}
+      AUTH_SECRET: ${AUTH_SECRET:?Cần đặt AUTH_SECRET (>=32 ký tự) trong .env}
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      # 2. Cấu hình Hạ tầng Kép Dual-Mode (khớp 100% src/lib/realtime-bus.ts & src/lib/durable-queue.ts)
+      INFRA_PROFILE: ${INFRA_PROFILE:-ONPREM}
+      REALTIME_ADAPTER: ${REALTIME_ADAPTER:-postgres}
+      OUTBOX_ADAPTER: ${OUTBOX_ADAPTER:-postgres}
+      REDIS_URL: ${REDIS_URL:-}
+      # 3. Cấu hình Trừu tượng Lưu trữ Tệp đính kèm (khớp 100% src/lib/storage-adapter.ts)
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      LOCAL_UPLOADS_DIR: ${LOCAL_UPLOADS_DIR:-/app/public/uploads}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-kztek-uploads}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:-}
     healthcheck:
-      # Kiểm tra sức khỏe container định kỳ qua endpoint /api/health (G0-6)
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1"]
+      # Kiểm tra sức khỏe container định kỳ qua /api/health bằng Node 20 fetch (thay wget thiếu trên bookworm-slim)
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 15s
       timeout: 5s
       retries: 3
       start_period: 20s
     volumes:
-      # Giữ lại file upload (ảnh/video/tài liệu) qua các lần deploy lại container
+      # Giữ lại file upload nội bộ & vùng cách ly khách hàng (/uploads/portal-quarantine) qua các lần redeploy
       - uploads-data:/app/public/uploads
       # Giữ lại file cấu hình và backup hệ thống (data/system-config.json) qua các lần redeploy
       - app-data:/app/data
 
 volumes:
   postgres-data:
+  redis-data:
   uploads-data:
   app-data:

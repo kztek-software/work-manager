@@ -26,6 +26,7 @@ import type { AttachmentDto } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "primereact/dialog";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
+import { useConfirm, useNotify } from "@/components/ui/kz-confirm-dialog";
 import { findOversizedFileError } from "@/lib/upload-limits";
 
 function formatFileSize(bytes?: number | null): string {
@@ -68,14 +69,49 @@ export function ProjectAttachmentGallery({
   canDelete = true,
   compact = false,
 }: ProjectAttachmentGalleryProps) {
+  const confirmAction = useConfirm();
+  const notifyToast = useNotify();
   const [internalAttachments, setInternalAttachments] = useState<AttachmentDto[]>([]);
   const [loadingInternal, setLoadingInternal] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [previewMedia, setPreviewMedia] = useState<AttachmentDto | null>(null);
+  const [previewTextContent, setPreviewTextContent] = useState<string | null>(null);
+  const [previewTextLoading, setPreviewTextLoading] = useState(false);
   const [filterType, setFilterType] = useState<"ALL" | "IMAGE" | "VIDEO" | "DOC">("ALL");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const isTextPreviewable = (fileName: string, mimeType?: string | null) =>
+    /\.(txt|md|markdown|json|csv|log|xml|yml|yaml|sql|js|ts|tsx|jsx|py|cs|css|html)$/i.test(fileName) ||
+    Boolean(mimeType && mimeType.startsWith("text/"));
+
+  const isPdfPreviewable = (fileName: string, mimeType?: string | null) =>
+    /\.pdf$/i.test(fileName) || mimeType === "application/pdf";
+
+  useEffect(() => {
+    if (!previewMedia || !isTextPreviewable(previewMedia.fileName, previewMedia.mimeType)) {
+      setPreviewTextContent(null);
+      setPreviewTextLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setPreviewTextLoading(true);
+    fetch(previewMedia.fileUrl)
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error("Không thể tải nội dung"))))
+      .then((text) => {
+        if (!cancelled) setPreviewTextContent(text.slice(0, 200_000));
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewTextContent("Không thể tải xem trước nội dung tệp văn bản này.");
+      })
+      .finally(() => {
+        if (!cancelled) setPreviewTextLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [previewMedia]);
 
   const fetchInternalAttachments = useCallback(async () => {
     if (!projectId) return;
@@ -151,9 +187,10 @@ export function ProjectAttachmentGallery({
       if (!res.ok) {
         setUploadError(data?.error || "Không thể tải lên tài liệu");
       } else {
-        if (onAttachmentsChanged) {
-          onAttachmentsChanged();
+        if (propAttachments === undefined) {
+          await fetchInternalAttachments();
         }
+        onAttachmentsChanged?.();
       }
     } catch (err) {
       console.error("Lỗi khi tải lên file dự án:", err);
@@ -165,19 +202,26 @@ export function ProjectAttachmentGallery({
   }
 
   async function deleteAttachment(attachmentId: string) {
-    if (!confirm("Bạn có chắc muốn xóa tài liệu này khỏi dự án?")) return;
+    const ok = await confirmAction({
+      title: "Xóa tài liệu dự án",
+      message: "Bạn có chắc muốn xóa tài liệu này khỏi dự án?",
+      confirmLabel: "Xóa tài liệu",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(
         `/api/projects/${projectId}/attachments?attachmentId=${attachmentId}`,
         { method: "DELETE" }
       );
       if (res.ok) {
-        if (onAttachmentsChanged) {
-          onAttachmentsChanged();
+        if (propAttachments === undefined) {
+          await fetchInternalAttachments();
         }
+        onAttachmentsChanged?.();
       } else {
         const err = await res.json().catch(() => null);
-        alert(err?.error || "Không thể xóa tài liệu");
+        notifyToast(err?.error || "Không thể xóa tài liệu");
       }
     } catch (err) {
       console.error("Lỗi khi xóa attachment dự án:", err);
@@ -185,102 +229,103 @@ export function ProjectAttachmentGallery({
   }
 
   return (
-    <div className="space-y-3.5">
-      {/* Header & Upload Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent/15 text-accent font-bold">
+    <div className="space-y-3">
+      {/* Header Row 1: Title + Count + Compact Upload CTA (always 1 clean line) */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
             <Paperclip className="h-3.5 w-3.5" />
           </div>
-          <div>
-            <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <span>Tài Liệu, Hình Ảnh & Video Dự Án</span>
-              <span className="rounded-full bg-accent/15 text-accent px-2 py-0.2 text-[10px] font-mono font-bold">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-xs font-bold text-foreground truncate">
+                {compact ? "Tài liệu & Tệp dự án" : "Tài Liệu, Hình Ảnh & Video Dự Án"}
+              </span>
+              <span className="rounded-full bg-accent/15 text-accent px-2 py-0.5 text-[10px] font-mono font-bold whitespace-nowrap shrink-0 leading-none">
                 {attachments.length} tệp
               </span>
             </div>
-            <div className="text-[10px] text-muted">
-              {images.length} ảnh • {videos.length} video • {docs.length} tài liệu đặc tả
+            <div className="text-[10px] text-muted truncate">
+              {images.length} ảnh · {videos.length} video · {docs.length} tài liệu
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {/* Quick Filter Buttons */}
-          {attachments.length > 0 && (
-            <div className="flex items-center rounded-xl bg-surface-2 p-1 border border-line text-xs">
-              <button
-                type="button"
-                onClick={() => setFilterType("ALL")}
-                className={`h-7.5 px-3 rounded-lg font-semibold transition-colors cursor-pointer ${
-                  filterType === "ALL" ? "bg-surface text-foreground shadow-sm" : "text-muted hover:text-foreground"
-                }`}
-              >
-                Tất cả ({attachments.length})
-              </button>
-              {images.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setFilterType("IMAGE")}
-                  className={`h-7.5 px-3 rounded-lg font-semibold transition-colors cursor-pointer ${
-                    filterType === "IMAGE" ? "bg-surface text-emerald-600 shadow-sm" : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  Ảnh ({images.length})
-                </button>
+        {canUpload && (
+          <div className="shrink-0">
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={(e) => e.target.files && handleFilesUpload(e.target.files)}
+              multiple
+              accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.log,.zip,.rar,.json,.sql"
+              className="hidden"
+            />
+            <Button
+              type="button"
+              size="sm"
+              disabled={uploading}
+              onClick={() => fileInputRef.current?.click()}
+              className="h-7.5 px-3 text-[11px] font-bold rounded-lg bg-accent hover:bg-accent/90 text-white shadow-sm shadow-accent/20 cursor-pointer whitespace-nowrap gap-1"
+            >
+              {uploading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Upload className="h-3.5 w-3.5" />
               )}
-              {videos.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setFilterType("VIDEO")}
-                  className={`h-7.5 px-3 rounded-lg font-semibold transition-colors cursor-pointer ${
-                    filterType === "VIDEO" ? "bg-surface text-purple-600 shadow-sm" : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  Video ({videos.length})
-                </button>
-              )}
-              {docs.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setFilterType("DOC")}
-                  className={`h-7.5 px-3 rounded-lg font-semibold transition-colors cursor-pointer ${
-                    filterType === "DOC" ? "bg-surface text-blue-600 shadow-sm" : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  Tài liệu ({docs.length})
-                </button>
-              )}
-            </div>
-          )}
+              <span>Tải lên</span>
+            </Button>
+          </div>
+        )}
+      </div>
 
-          {canUpload && (
-            <div>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={(e) => e.target.files && handleFilesUpload(e.target.files)}
-                multiple
-                accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.log,.zip,.rar,.json,.sql"
-                className="hidden"
-              />
-              <Button
-                type="button"
-                disabled={uploading}
-                onClick={() => fileInputRef.current?.click()}
-                className="h-8.5 sm:h-9 text-xs sm:text-sm font-bold px-4 rounded-xl bg-accent hover:bg-accent/90 text-white shadow-sm shadow-accent/20 cursor-pointer"
-              >
-                {uploading ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
-                ) : (
-                  <Plus className="h-4 w-4 mr-1.5 stroke-[2.5]" />
-                )}
-                Tải tệp lên
-              </Button>
-            </div>
+      {/* Filter Tabs Row 2: Dedicated clean segmented bar */}
+      {attachments.length > 0 && (
+        <div className="inline-flex items-center rounded-lg bg-surface p-0.5 border border-line text-[11px] gap-0.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setFilterType("ALL")}
+            className={`h-6.5 px-2.5 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              filterType === "ALL" ? "bg-surface-2 text-foreground shadow-xs border border-line/60" : "text-muted hover:text-foreground"
+            }`}
+          >
+            Tất cả ({attachments.length})
+          </button>
+          {images.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setFilterType("IMAGE")}
+              className={`h-6.5 px-2.5 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                filterType === "IMAGE" ? "bg-surface-2 text-emerald-600 shadow-xs border border-line/60" : "text-muted hover:text-foreground"
+              }`}
+            >
+              Ảnh ({images.length})
+            </button>
+          )}
+          {videos.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setFilterType("VIDEO")}
+              className={`h-6.5 px-2.5 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                filterType === "VIDEO" ? "bg-surface-2 text-purple-600 shadow-xs border border-line/60" : "text-muted hover:text-foreground"
+              }`}
+            >
+              Video ({videos.length})
+            </button>
+          )}
+          {docs.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setFilterType("DOC")}
+              className={`h-6.5 px-2.5 rounded-md font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                filterType === "DOC" ? "bg-surface-2 text-blue-600 shadow-xs border border-line/60" : "text-muted hover:text-foreground"
+              }`}
+            >
+              Tài liệu ({docs.length})
+            </button>
           )}
         </div>
-      </div>
+      )}
 
       {/* Error alert */}
       {uploadError && (
@@ -354,7 +399,7 @@ export function ProjectAttachmentGallery({
       {(filterType === "ALL" || filterType === "IMAGE" || filterType === "VIDEO") &&
         (images.length > 0 || videos.length > 0) && (
           <div className="space-y-2 pt-1">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+            <div className={compact ? "grid grid-cols-2 gap-2.5" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"}>
               {images.map((img) => (
                 <div
                   key={img.id}
@@ -366,9 +411,9 @@ export function ProjectAttachmentGallery({
                     alt={img.fileName}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2">
-                    <div className="flex justify-between items-start">
-                      <span className="text-[10px] text-white font-medium truncate max-w-[80%]" title={img.fileName}>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-2">
+                    <div className="flex justify-between items-start gap-1.5 min-w-0">
+                      <span className="text-[10.5px] text-white font-semibold truncate flex-1 min-w-0" title={img.fileName}>
                         {img.fileName}
                       </span>
                       {canDelete && (
@@ -378,29 +423,29 @@ export function ProjectAttachmentGallery({
                             e.stopPropagation();
                             deleteAttachment(img.id);
                           }}
-                          className="p-1 rounded-lg bg-red-500/80 hover:bg-red-600 text-white cursor-pointer transition-colors"
+                          className="p-1 rounded-lg bg-red-500/85 hover:bg-red-600 text-white cursor-pointer transition-colors shrink-0"
                           title="Xóa tệp này"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
                       )}
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-mono text-white/80">
+                    <div className="flex items-center justify-between gap-1 min-w-0">
+                      <span className="text-[9.5px] font-mono text-white/85 whitespace-nowrap truncate">
                         {formatFileSize(img.fileSize)}
                       </span>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
                           onClick={() => setPreviewMedia(img)}
-                          className="px-2 py-0.5 rounded bg-white/25 hover:bg-white/40 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer backdrop-blur-sm"
+                          className="px-2 py-0.5 rounded bg-white/25 hover:bg-white/40 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer backdrop-blur-sm whitespace-nowrap"
                         >
-                          <Eye className="h-3 w-3" /> Xem
+                          <Eye className="h-3 w-3 shrink-0" /> Xem
                         </button>
                         <a
                           href={img.fileUrl}
                           download={img.fileName}
-                          className="p-1 rounded bg-white/25 hover:bg-white/40 text-white cursor-pointer backdrop-blur-sm"
+                          className="p-1 rounded bg-white/25 hover:bg-white/40 text-white cursor-pointer backdrop-blur-sm shrink-0"
                           title="Tải về"
                         >
                           <Download className="h-3 w-3" />
@@ -485,6 +530,14 @@ export function ProjectAttachmentGallery({
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMedia(doc)}
+                    className="p-1.5 rounded-lg hover:bg-surface-2 text-muted hover:text-accent cursor-pointer transition-colors"
+                    title="Xem tài liệu trực tuyến"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                  </button>
                   <a
                     href={doc.fileUrl}
                     download={doc.fileName}
@@ -526,7 +579,7 @@ export function ProjectAttachmentGallery({
         onHide={() => setPreviewMedia(null)}
         className="w-full max-w-4xl border border-line bg-surface rounded-2xl shadow-2xl overflow-hidden"
       >
-        <div className="p-3 flex flex-col items-center justify-center max-h-[75vh] overflow-auto">
+        <div className="p-3 flex flex-col items-center justify-center max-h-[80vh] overflow-auto">
           {previewMedia?.fileType === "image" ||
           /\.(jpg|jpeg|png|gif|webp|svg|bmp|ico)$/i.test(previewMedia?.fileName || "") ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -535,7 +588,8 @@ export function ProjectAttachmentGallery({
               alt={previewMedia?.fileName}
               className="max-h-[70vh] max-w-full rounded-xl object-contain shadow-md"
             />
-          ) : (
+          ) : previewMedia?.fileType === "video" ||
+            /\.(mp4|webm|mov|avi|mkv|wmv|flv)$/i.test(previewMedia?.fileName || "") ? (
             <video
               src={previewMedia?.fileUrl}
               controls
@@ -544,7 +598,52 @@ export function ProjectAttachmentGallery({
             >
               Trình duyệt của bạn không hỗ trợ phát video.
             </video>
-          )}
+          ) : previewMedia && isPdfPreviewable(previewMedia.fileName, previewMedia.mimeType) ? (
+            <iframe
+              src={`${previewMedia.fileUrl}${previewMedia.fileUrl.includes("?") ? "&" : "?"}inline=1`}
+              title={previewMedia.fileName}
+              className="w-full h-[70vh] rounded-xl border border-line bg-white shadow-md"
+            />
+          ) : previewMedia && isTextPreviewable(previewMedia.fileName, previewMedia.mimeType) ? (
+            <div className="w-full h-[70vh] overflow-auto rounded-xl border border-line bg-surface-2 p-4 text-xs font-mono text-foreground whitespace-pre-wrap">
+              {previewTextLoading ? (
+                <div className="flex items-center justify-center h-full gap-2 text-muted">
+                  <Loader2 className="h-4 w-4 animate-spin" /> Đang tải nội dung tài liệu...
+                </div>
+              ) : (
+                previewTextContent
+              )}
+            </div>
+          ) : previewMedia ? (
+            <div className="w-full py-10 px-6 flex flex-col items-center justify-center gap-4 text-center rounded-xl border border-dashed border-line bg-surface-2/40">
+              <div className="h-14 w-14 rounded-2xl bg-surface flex items-center justify-center border border-line shadow-sm">
+                {getFileIcon(previewMedia.fileType, previewMedia.fileName)}
+              </div>
+              <div className="space-y-1 max-w-md">
+                <div className="text-sm font-bold text-foreground break-all">{previewMedia.fileName}</div>
+                <div className="text-xs text-muted">
+                  Định dạng tệp này không hỗ trợ render trực tiếp trong trình duyệt. Bạn có thể mở trong tab mới hoặc tải xuống để xem chi tiết.
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={previewMedia.fileUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-surface hover:bg-surface-2 text-xs font-bold text-foreground transition-colors"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 text-accent" /> Mở trong tab mới
+                </a>
+                <a
+                  href={previewMedia.fileUrl}
+                  download={previewMedia.fileName}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent/90 text-xs font-bold text-white shadow-md shadow-accent/20"
+                >
+                  <Download className="h-3.5 w-3.5" /> Tải tệp xuống
+                </a>
+              </div>
+            </div>
+          ) : null}
 
           <div className="flex items-center justify-between w-full pt-3 px-2 text-xs text-muted border-t border-line mt-3">
             <div className="flex items-center gap-2">

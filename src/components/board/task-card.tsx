@@ -1,6 +1,5 @@
 import { memo } from "react";
 import { Calendar, MessageSquare, CheckSquare, AlertTriangle, Plus, Check, Phone } from "lucide-react";
-import { descriptionToPlainText } from "@/lib/task-description";
 import { format } from "date-fns";
 import type { TaskDto, MemberDto, TaskProjectTag } from "@/lib/types";
 import { priorityMeta, typeMeta } from "@/lib/constants";
@@ -11,11 +10,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { isTaskOverdue } from "./list-view/list-model";
 import { PriorityIcon } from "./priority-icon";
 import { TypeIcon } from "./type-icon";
 import { AssigneeQuickSelect } from "./assignee-quick-select";
-import { isTicketTask } from "@/lib/ticket-status";
 
 function TaskCardComponent({
   task,
@@ -36,10 +33,14 @@ function TaskCardComponent({
   const subtasks = task.subtasks ?? [];
   const labels = task.labels ?? [];
   const doneSubtasks = subtasks.filter((s) => s.done).length;
-  const isOverdue = isTaskOverdue(task);
+  const isOverdue = Boolean(
+    task.dueDate &&
+      task.status !== "DONE" &&
+      task.status !== "CANCELLED" &&
+      new Date(task.dueDate) < new Date()
+  );
   const subtaskProgress = subtasks.length > 0 ? (doneSubtasks / subtasks.length) * 100 : 0;
-  const isTicket = isTicketTask(task);
-  const description = descriptionToPlainText(task.description);
+  const isTicket = task.title.startsWith("[TK-");
 
   // The avatar/assignee slot doubles as a quick-assign trigger when members + onAssign are wired in.
   const assigneeSlot = task.assignee ? (
@@ -115,8 +116,8 @@ function TaskCardComponent({
       <h3
         className="mb-1.5 text-[12.5px] sm:text-[13px] font-semibold text-foreground leading-snug group-hover:text-accent transition-colors line-clamp-2"
         title={
-          description
-            ? `${task.title}\n\n📄 Mô tả: ${description.length > 250 ? description.slice(0, 250) + "..." : description}`
+          task.description
+            ? `${task.title}\n\n📄 Mô tả: ${task.description.length > 250 ? task.description.slice(0, 250) + "..." : task.description}`
             : task.title
         }
       >
@@ -138,7 +139,7 @@ function TaskCardComponent({
                 key={label.id}
                 className={`rounded-md px-1.5 py-0.5 text-[10px] tracking-tight border font-medium ${
                   isBug
-                    ? "bg-accent-subtle text-accent border-kz-orange/40 font-semibold"
+                    ? "bg-rose-500/10 text-rose-500 border-rose-500/25 font-semibold"
                     : "bg-surface-2 text-muted border-line/80 hover:bg-surface-3"
                 }`}
               >
@@ -226,6 +227,9 @@ export const TaskCard = memo(TaskCardComponent, (prev, next) => {
     prev.task.priority === next.task.priority &&
     prev.task.position === next.task.position &&
     prev.task.dueDate === next.task.dueDate &&
+    prev.task.startedAt === next.task.startedAt &&
+    prev.task.cancelledAt === next.task.cancelledAt &&
+    prev.task.cancelReason === next.task.cancelReason &&
     prev.task.storyPoints === next.task.storyPoints &&
     prev.task.assigneeId === next.task.assigneeId &&
     prev.task.contactName === next.task.contactName &&

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
-import { checkUserPermission } from "@/lib/permissions-server";
+import { withApiAuth } from "@/lib/api-guard";
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -31,12 +30,9 @@ function getFileType(mimeType: string, extension: string): "image" | "video" | "
   return "other";
 }
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const GET = withApiAuth<{ projectId: string }>(
+  async (_req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser();
     const { projectId } = await params;
 
     const member = await prisma.projectMember.findUnique({
@@ -59,20 +55,24 @@ export async function GET(
     console.error("GET /api/projects/[projectId]/attachments error:", error);
     return NextResponse.json({ error: "Lỗi tải danh sách tài liệu dự án" }, { status: 500 });
   }
-}
+});
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const POST = withApiAuth<{ projectId: string }>(
+  async (req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser();
     const { projectId } = await params;
+
+    if ((user.role || "").toUpperCase() === "VIEWER") {
+      return NextResponse.json(
+        { error: "Tài khoản Người xem (VIEWER) không có quyền tải tài liệu dự án", code: "FORBIDDEN_VIEWER" },
+        { status: 403 }
+      );
+    }
 
     const member = await prisma.projectMember.findUnique({
       where: { projectId_userId: { projectId, userId: user.id } },
     });
-    if (!member && user.role !== "ADMIN") {
+    if ((!member || member.role.toUpperCase() === "VIEWER") && user.role !== "ADMIN") {
       return NextResponse.json({ error: "Không có quyền thao tác trên dự án này" }, { status: 403 });
     }
 
@@ -168,20 +168,24 @@ export async function POST(
     console.error("Lỗi khi đính kèm tài liệu vào dự án:", error);
     return NextResponse.json({ error: "Không thể lưu tài liệu đính kèm" }, { status: 500 });
   }
-}
+});
 
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const DELETE = withApiAuth<{ projectId: string }>(
+  async (req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser();
     const { projectId } = await params;
+
+    if ((user.role || "").toUpperCase() === "VIEWER") {
+      return NextResponse.json(
+        { error: "Tài khoản Người xem (VIEWER) không có quyền xóa tài liệu dự án", code: "FORBIDDEN_VIEWER" },
+        { status: 403 }
+      );
+    }
 
     const member = await prisma.projectMember.findUnique({
       where: { projectId_userId: { projectId, userId: user.id } },
     });
-    if (!member && user.role !== "ADMIN") {
+    if ((!member || member.role.toUpperCase() === "VIEWER") && user.role !== "ADMIN") {
       return NextResponse.json({ error: "Không có quyền thao tác trên dự án này" }, { status: 403 });
     }
 
@@ -223,4 +227,4 @@ export async function DELETE(
     console.error("Lỗi khi xóa attachment dự án:", error);
     return NextResponse.json({ error: "Không thể xóa tài liệu" }, { status: 500 });
   }
-}
+});

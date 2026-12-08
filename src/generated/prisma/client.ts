@@ -102,6 +102,21 @@ export type TaskLabel = Prisma.TaskLabelModel
  */
 export type Subtask = Prisma.SubtaskModel
 /**
+ * Model TaskDependency
+ * 
+ */
+export type TaskDependency = Prisma.TaskDependencyModel
+/**
+ * Model TransactionalOutbox
+ * 
+ */
+export type TransactionalOutbox = Prisma.TransactionalOutboxModel
+/**
+ * Model SyncTombstone
+ * 
+ */
+export type SyncTombstone = Prisma.SyncTombstoneModel
+/**
  * Model Comment
  * 
  */
@@ -141,3 +156,128 @@ export type DiscordMessageLog = Prisma.DiscordMessageLogModel
  * 
  */
 export type ZaloMessageLog = Prisma.ZaloMessageLogModel
+/**
+ * Model TimesheetApproval
+ * 
+ */
+export type TimesheetApproval = Prisma.TimesheetApprovalModel
+/**
+ * Model TimeLog
+ * 
+ */
+export type TimeLog = Prisma.TimeLogModel
+/**
+ * Model ProjectDoc
+ * 
+ */
+export type ProjectDoc = Prisma.ProjectDocModel
+/**
+ * Model ProjectDocRevision
+ * 
+ */
+export type ProjectDocRevision = Prisma.ProjectDocRevisionModel
+/**
+ * Model DocTaskLink
+ * 
+ */
+export type DocTaskLink = Prisma.DocTaskLinkModel
+/**
+ * Model RecurringRule
+ * 
+ */
+export type RecurringRule = Prisma.RecurringRuleModel
+/**
+ * Model CustomFieldDefinition
+ * 
+ */
+export type CustomFieldDefinition = Prisma.CustomFieldDefinitionModel
+/**
+ * Model WorkflowTemplate
+ * 
+ */
+export type WorkflowTemplate = Prisma.WorkflowTemplateModel
+/**
+ * Model WorkflowStatus
+ * 
+ */
+export type WorkflowStatus = Prisma.WorkflowStatusModel
+/**
+ * Model WorkingCalendar
+ * 
+ */
+export type WorkingCalendar = Prisma.WorkingCalendarModel
+/**
+ * Model UploadSession
+ * 
+ */
+export type UploadSession = Prisma.UploadSessionModel
+/**
+ * Model TicketCsatReview
+ * 
+ */
+export type TicketCsatReview = Prisma.TicketCsatReviewModel
+/**
+ * Model B2bOrganization
+ * 
+ */
+export type B2bOrganization = Prisma.B2bOrganizationModel
+/**
+ * Model PublicKbArticle
+ * 
+ */
+export type PublicKbArticle = Prisma.PublicKbArticleModel
+/**
+ * Model AiDocumentChunk
+ * 
+ */
+export type AiDocumentChunk = Prisma.AiDocumentChunkModel
+/**
+ * Model AutomationRule
+ * 
+ */
+export type AutomationRule = Prisma.AutomationRuleModel
+/**
+ * Model AutomationExecutionLog
+ * 
+ */
+export type AutomationExecutionLog = Prisma.AutomationExecutionLogModel
+/**
+ * Model CompanyOkr
+ * 
+ */
+export type CompanyOkr = Prisma.CompanyOkrModel
+/**
+ * Model OkrKeyResult
+ * 
+ */
+export type OkrKeyResult = Prisma.OkrKeyResultModel
+/**
+ * Model OkrProjectLink
+ * 
+ */
+export type OkrProjectLink = Prisma.OkrProjectLinkModel
+/**
+ * Model UserTwoFactor
+ * 
+ */
+export type UserTwoFactor = Prisma.UserTwoFactorModel
+/**
+ * Model SsoProviderConfig
+ * 
+ */
+export type SsoProviderConfig = Prisma.SsoProviderConfigModel
+/**
+ * Model SecurityAuditLog
+ * 
+ */
+export type SecurityAuditLog = Prisma.SecurityAuditLogModel
+/**
+ * Model CalendarSyncConnection
+ * 
+ */
+export type CalendarSyncConnection = Prisma.CalendarSyncConnectionModel
+/**
+ * Model DeviceRemoteWipeToken
+ * 
+ */
+export type DeviceRemoteWipeToken = Prisma.DeviceRemoteWipeTokenModel

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { STATUSES, PRIORITIES, TASK_TYPES } from "@/lib/constants";
 import type { ProjectDashboardData } from "@/lib/types";
 
@@ -30,16 +30,9 @@ function safeIsoStringOrNull(val: unknown): string | null {
   }
 }
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const GET = withApiAuth<{ projectId: string }>(
+  async (_req: NextRequest, { params }, user) => {
   try {
-    const user = await getSessionUser(_req);
-    if (!user) {
-      return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-    }
-
     const { projectId } = await params;
 
     // Resolve target project by ID or Key, with graceful fallback to user's first project
@@ -159,25 +152,25 @@ export async function GET(
       // Task counts per priority
       prisma.task.groupBy({
         by: ["priority"],
-        where: { projectId: targetProjectId },
+        where: { projectId: targetProjectId, status: { not: "CANCELLED" } },
         _count: { _all: true },
       }),
 
       // Task counts per type
       prisma.task.groupBy({
         by: ["type"],
-        where: { projectId: targetProjectId },
+        where: { projectId: targetProjectId, status: { not: "CANCELLED" } },
         _count: { _all: true },
       }),
 
       // Overdue task count — direct DB count, no JS loop needed
       prisma.task.count({
-        where: { projectId: targetProjectId, status: { not: "DONE" }, dueDate: { lt: startOfToday } },
+        where: { projectId: targetProjectId, status: { notIn: ["DONE", "CANCELLED"] }, dueDate: { lt: startOfToday } },
       }),
 
       // Urgent non-done task count — direct DB count
       prisma.task.count({
-        where: { projectId: targetProjectId, priority: "URGENT", status: { not: "DONE" } },
+        where: { projectId: targetProjectId, priority: "URGENT", status: { notIn: ["DONE", "CANCELLED"] } },
       }),
 
       // Per-member per-status task counts + story points
@@ -192,7 +185,7 @@ export async function GET(
       // Per-member overdue count
       prisma.task.groupBy({
         by: ["assigneeId"],
-        where: { projectId: targetProjectId, status: { not: "DONE" }, dueDate: { lt: startOfToday } },
+        where: { projectId: targetProjectId, status: { notIn: ["DONE", "CANCELLED"] }, dueDate: { lt: startOfToday } },
         _count: { _all: true },
       }),
 
@@ -201,7 +194,7 @@ export async function GET(
       prisma.task.findMany({
         where: {
           projectId: targetProjectId,
-          status: { not: "DONE" },
+          status: { notIn: ["DONE", "CANCELLED"] },
           OR: [{ dueDate: { lt: startOfToday } }, { priority: "URGENT" }],
         },
         select: {
@@ -253,9 +246,13 @@ export async function GET(
 
     for (const row of taskGroupByStatus) {
       statusCountMap[row.status] = row._count._all;
-      storyPointsByStatus[row.status] = row._sum.storyPoints ?? 0;
-      totalTasks += row._count._all;
+      if (row.status !== "CANCELLED") {
+        storyPointsByStatus[row.status] = row._sum.storyPoints ?? 0;
+        totalTasks += row._count._all;
+      }
     }
+
+    const cancelledTasks = statusCountMap["CANCELLED"] ?? 0;
 
     const doneTasks = statusCountMap["DONE"] ?? 0;
     const inProgressTasks = statusCountMap["IN_PROGRESS"] ?? 0;
@@ -313,7 +310,7 @@ export async function GET(
 
       // Look up this sprint's rows in the already-computed groupBy result
       for (const row of sprintTaskGroupByStatus) {
-        if (row.sprintId !== rawActiveSprint.id) continue;
+        if (row.sprintId !== rawActiveSprint.id || row.status === "CANCELLED") continue;
         sprintTotalTasks += row._count._all;
         sprintTotalPts += row._sum.storyPoints ?? 0;
         if (row.status === "DONE") {
@@ -378,6 +375,7 @@ export async function GET(
       let memberStoryPoints = 0;
 
       for (const [status, entry] of Object.entries(statusEntries)) {
+        if (status === "CANCELLED") continue;
         totalMemberTasks += entry.count;
         memberStoryPoints += entry.storyPoints;
         if (status === "DONE") doneMemberTasks += entry.count;
@@ -512,6 +510,7 @@ export async function GET(
         inReviewTasks,
         todoTasks,
         backlogTasks,
+        cancelledTasks,
         overdueTasks: overdueCount,
         urgentTasks: urgentCount,
         completionRate,
@@ -551,8 +550,8 @@ export async function GET(
   } catch (error) {
     console.error("Error in GET /api/projects/[projectId]/dashboard:", error);
     return NextResponse.json(
-      { error: "Lỗi hệ thống khi tạo Dashboard", details: String(error) },
+      { error: "Lỗi hệ thống khi tạo Dashboard" },
       { status: 500 }
     );
   }
-}
+});

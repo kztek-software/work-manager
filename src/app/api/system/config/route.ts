@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { getMaskedSystemConfigAsync, updateSystemConfigAsync } from "@/lib/system-config";
 import { getSettingsAccess } from "@/lib/settings-access";
 import { PERMISSION_CATEGORIES, SETTINGS_SECTION_PERMISSIONS, SETTINGS_SECTIONS, type SettingsSection } from "@/lib/permissions";
@@ -13,13 +13,8 @@ function permissionName(key: string): string {
   return key;
 }
 
-export async function GET() {
+export const GET = withApiAuth(async (_req: NextRequest, _ctx, user) => {
   try {
-    const user = await getSessionUser();
-    if (!user) {
-      return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-    }
-
     // Phân quyền theo ma trận (nhóm "Cấu hình & Cài đặt Hệ thống"), xét theo vai trò hệ thống
     const access = await getSettingsAccess(user);
     if (!access.canView) {
@@ -36,7 +31,7 @@ export async function GET() {
     console.error("Lỗi khi tải cấu hình hệ thống:", error);
     return NextResponse.json({ error: "Lỗi máy chủ khi lấy cấu hình" }, { status: 500 });
   }
-}
+});
 
 const updateConfigSchema = z.object({
   smtp: z
@@ -101,13 +96,8 @@ const updateConfigSchema = z.object({
     .optional(),
 });
 
-export async function POST(req: NextRequest) {
+export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
   try {
-    const user = await getSessionUser();
-    if (!user) {
-      return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-    }
-
     const body = await req.json().catch(() => ({}));
 
     const parsed = updateConfigSchema.safeParse(body);
@@ -147,11 +137,12 @@ export async function POST(req: NextRequest) {
       message: "Cập nhật cấu hình hệ thống thành công",
       config: maskedConfig,
     });
-  } catch (error: any) {
-    console.error("  ❌ Lỗi khi lưu cấu hình hệ thống:", error?.message || error);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Lỗi máy chủ khi lưu cấu hình";
+    console.error("  ❌ Lỗi khi lưu cấu hình hệ thống:", msg);
     return NextResponse.json(
-      { error: error?.message || "Lỗi máy chủ khi lưu cấu hình" },
+      { error: "Lỗi máy chủ khi lưu cấu hình" },
       { status: 400 }
     );
   }
-}
+});

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
+  <title>KZTEK Mini-Timer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 190px;
+      height: 36px;
+      overflow: hidden;
+      background: transparent;
+      font-family: "Segoe UI", Inter, sans-serif;
+    }
+    .pill {
+      width: 190px;
+      height: 36px;
+      border-radius: 999px;
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 1.5px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 0 10px;
+      gap: 6px;
+      -webkit-app-region: drag;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      flex-shrink: 0;
+    }
+    .dot.paused { background: #94A3B8; }
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+    .code {
+      font-size: 11px;
+      font-weight: 700;
+      color: #CBD5E1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 58px;
+    }
+    .clock {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #FFFFFF;
+    }
+    .btn {
+      -webkit-app-region: no-drag;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: none;
+      background: #D94814;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn:hover { background: #B83B0E; }
+  </style>
+</head>
+<body>
+  <div class="pill" title="KZTEK Mini-Timer (Kéo sát cạnh màn hình để bám dính)">
+    <div class="meta">
+      <span id="statusDot" class="dot paused"></span>
+      <span id="taskCode" class="code">KZTEK</span>
+      <span id="elapsedClock" class="clock">00:00:00</span>
+    </div>
+    <button id="toggleBtn" class="btn" type="button" title="Dừng / Tiếp tục đồng hồ">■</button>
+  </div>
+  <script>
+    (function () {
+      const dotEl = document.getElementById("statusDot");
+      const codeEl = document.getElementById("taskCode");
+      const clockEl = document.getElementById("elapsedClock");
+      const btnEl = document.getElementById("toggleBtn");
+      let state = { running: false, taskCode: "KZTEK", elapsedSec: 0 };
+
+      function formatDuration(sec) {
+        const safe = Math.max(0, Math.floor(sec || 0));
+        const h = String(Math.floor(safe / 3600)).padStart(2, "0");
+        const m = String(Math.floor((safe % 3600) / 60)).padStart(2, "0");
+        const s = String(safe % 60).padStart(2, "0");
+        return h + ":" + m + ":" + s;
+      }
+
+      function render() {
+        codeEl.textContent = state.taskCode || "KZTEK";
+        clockEl.textContent = formatDuration(state.elapsedSec);
+        dotEl.className = state.running ? "dot" : "dot paused";
+        btnEl.textContent = state.running ? "■" : "▶";
+      }
+
+      setInterval(function () {
+        if (state.running) {
+          state.elapsedSec += 1;
+          clockEl.textContent = formatDuration(state.elapsedSec);
+        }
+      }, 1000);
+
+      btnEl.addEventListener("click", function () {
+        if (window.kztekDesktop && typeof window.kztekDesktop.sendTimerPillAction === "function") {
+          window.kztekDesktop.sendTimerPillAction(state.running ? "stop" : "start");
+        }
+      });
+
+      if (window.kztekDesktop && typeof window.kztekDesktop.onTimerPillState === "function") {
+        window.kztekDesktop.onTimerPillState(function (next) {
+          if (!next || typeof next !== "object") return;
+          state = {
+            running: Boolean(next.running),
+            taskCode: typeof next.taskCode === "string" ? next.taskCode : "KZTEK",
+            elapsedSec: Number.isFinite(Number(next.elapsedSec)) ? Number(next.elapsedSec) : 0,
+          };
+          render();
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

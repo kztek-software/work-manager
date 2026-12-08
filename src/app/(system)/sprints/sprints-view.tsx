@@ -27,10 +27,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog } from "primereact/dialog";
 import { SprintDetailDialog } from "@/components/sprint/sprint-detail-dialog";
 import { TaskDialog } from "@/components/board/task-dialog";
+import { useNotify } from "@/components/ui/kz-confirm-dialog";
 import { useTabCache } from "@/lib/tab-cache";
 
 export function SprintsView() {
   const { projectId } = useProjectScope();
+  const notifyToast = useNotify();
 
   const tasksApiUrl = projectId ? `/api/projects/${projectId}/tasks` : null;
 
@@ -144,13 +146,13 @@ export function SprintsView() {
         body: JSON.stringify({ status }),
       });
     } catch {
-      alert("Lỗi cập nhật sprint");
+      notifyToast("Lỗi cập nhật sprint");
       load();
     }
   }
 
   function sprintStats(sprintId: string) {
-    const sprintTasks = tasks.filter((t) => t.sprintId === sprintId);
+    const sprintTasks = tasks.filter((t) => t.sprintId === sprintId && t.status !== "CANCELLED");
     const total = sprintTasks.reduce((s, t) => s + (t.storyPoints ?? 0), 0);
     const done = sprintTasks
       .filter((t) => t.status === "DONE")
@@ -216,7 +218,34 @@ export function SprintsView() {
             </Button>
           </div>
         ) : (
-          [...sprints].reverse().map((sprint) => {
+          [...sprints]
+            .sort((a, b) => {
+              const aCompleted = a.status === "COMPLETED";
+              const bCompleted = b.status === "COMPLETED";
+              if (aCompleted !== bCompleted) return aCompleted ? 1 : -1;
+
+              if (!aCompleted) {
+                // Sprint chưa hoàn thành: sắp xếp theo thời gian thực hiện (startDate tăng dần, fallback endDate)
+                const aExec = a.startDate
+                  ? new Date(a.startDate).getTime()
+                  : a.endDate
+                  ? new Date(a.endDate).getTime()
+                  : Number.POSITIVE_INFINITY;
+                const bExec = b.startDate
+                  ? new Date(b.startDate).getTime()
+                  : b.endDate
+                  ? new Date(b.endDate).getTime()
+                  : Number.POSITIVE_INFINITY;
+                if (aExec !== bExec) return aExec - bExec;
+              } else {
+                // Sprint đã hoàn thành: mới nhất lên trước
+                const aDone = a.endDate ? new Date(a.endDate).getTime() : 0;
+                const bDone = b.endDate ? new Date(b.endDate).getTime() : 0;
+                if (aDone !== bDone) return bDone - aDone;
+              }
+              return a.name.localeCompare(b.name, "vi");
+            })
+            .map((sprint) => {
             const stats = sprintStats(sprint.id);
             const progress = stats.total > 0 ? Math.round((stats.done / stats.total) * 100) : 0;
             const taskProgress = stats.count > 0 ? Math.round((stats.doneCount / stats.count) * 100) : 0;
@@ -233,25 +262,6 @@ export function SprintsView() {
                       <h3 className="text-base font-bold text-foreground group-hover:text-accent transition-colors flex items-center gap-1.5">
                         <span>{sprint.name}</span>
                       </h3>
-
-                      {sprint.status === "ACTIVE" && (
-                        <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600">
-                          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                          Đang hoạt động
-                        </span>
-                      )}
-
-                      {sprint.status === "COMPLETED" && (
-                        <span className="flex items-center gap-1 rounded-full bg-surface-2 border border-line px-2.5 py-0.5 text-[11px] font-semibold text-muted">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> Đã hoàn thành
-                        </span>
-                      )}
-
-                      {sprint.status === "PLANNING" && (
-                        <span className="flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-amber-600">
-                          <Clock className="h-3.5 w-3.5" /> Lên kế hoạch
-                        </span>
-                      )}
                     </div>
 
                     {sprint.goal && (
@@ -280,8 +290,29 @@ export function SprintsView() {
                     </div>
                   </div>
 
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                  {/* Status Column (fixed width aligned across all cards) + Actions */}
+                  <div className="flex items-center gap-2.5 shrink-0 flex-wrap sm:flex-nowrap" onClick={(e) => e.stopPropagation()}>
+                    <div className="w-[132px] shrink-0 flex justify-start sm:justify-center">
+                      {sprint.status === "ACTIVE" && (
+                        <span className="w-full justify-center flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-bold text-emerald-600 whitespace-nowrap">
+                          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                          Đang hoạt động
+                        </span>
+                      )}
+
+                      {sprint.status === "COMPLETED" && (
+                        <span className="w-full justify-center flex items-center gap-1 rounded-full bg-surface-2 border border-line px-2.5 py-1 text-[11px] font-semibold text-muted whitespace-nowrap">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Đã hoàn thành
+                        </span>
+                      )}
+
+                      {sprint.status === "PLANNING" && (
+                        <span className="w-full justify-center flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 text-[11px] font-semibold text-amber-600 whitespace-nowrap">
+                          <Clock className="h-3.5 w-3.5 shrink-0" /> Lên kế hoạch
+                        </span>
+                      )}
+                    </div>
+
                     {/* View Details Button */}
                     <Button
                       size="sm"

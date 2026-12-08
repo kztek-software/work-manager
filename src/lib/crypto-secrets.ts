@@ -1,24 +1,63 @@
 import crypto from "node:crypto";
+import { isNextBuildPhase } from "./auth-edge";
 
 const ALGORITHM = "aes-256-gcm";
 const PREFIX = "enc:v1:";
+const DEV_FALLBACK_ENCRYPTION_SECRET = "kztek-default-encryption-secret-key-change-in-prod";
+
+const INSECURE_KNOWN_ENCRYPTION_SECRETS = new Set([
+  DEV_FALLBACK_ENCRYPTION_SECRET,
+  "kztek-default-encryption-secret-change-in-production-32b",
+  "flowboard-dev-secret-change-me-in-production",
+  "changeme",
+  "secret",
+]);
+
+let cachedEncryptionKey: Buffer | null = null;
+
+export function resetCryptoCacheForTests(): void {
+  cachedEncryptionKey = null;
+}
 
 /**
- * Lấy khóa mã hóa AES-256 (32 bytes).
- * Ưu tiên ENCRYPTION_KEY, nếu không có thì dẫn xuất từ AUTH_SECRET bằng scryptSync.
+ * Lấy khóa mã hóa AES-256 (32 bytes) theo cơ chế Lazy Memoized Getter.
+ * - Trên runtime Production (ngoài pha build tĩnh): bắt buộc khai báo ENCRYPTION_KEY >= 32 ký tự và không trùng khóa mặc định.
+ * - Khóa dẫn xuất chỉ tính đúng 01 lần duy nhất trong vòng đời tiến trình Node.js.
  */
-function getEncryptionKey(): Buffer {
-  if (process.env.ENCRYPTION_KEY && process.env.ENCRYPTION_KEY.length === 64) {
-    try {
-      const buf = Buffer.from(process.env.ENCRYPTION_KEY, "hex");
-      if (buf.length === 32) return buf;
-    } catch {}
+export function getEncryptionKey(): Buffer {
+  if (cachedEncryptionKey) return cachedEncryptionKey;
+
+  const rawEnvKey = process.env.ENCRYPTION_KEY?.trim();
+  const isProdRuntime = process.env.NODE_ENV === "production" && !isNextBuildPhase();
+
+  if (isProdRuntime) {
+    if (!rawEnvKey || rawEnvKey.length < 32 || INSECURE_KNOWN_ENCRYPTION_SECRETS.has(rawEnvKey)) {
+      throw new Error(
+        "[FATAL_SECURITY_CONFIG] Biến môi trường ENCRYPTION_KEY không hợp lệ trên môi trường Production!"
+      );
+    }
   }
-  if (process.env.ENCRYPTION_KEY && Buffer.byteLength(process.env.ENCRYPTION_KEY) === 32) {
-    return Buffer.from(process.env.ENCRYPTION_KEY, "utf-8");
+
+  if (rawEnvKey && rawEnvKey.length === 64 && /^[0-9a-fA-F]{64}$/.test(rawEnvKey)) {
+    const buf = Buffer.from(rawEnvKey, "hex");
+    if (buf.length === 32) {
+      cachedEncryptionKey = buf;
+      return cachedEncryptionKey;
+    }
   }
-  const secret = process.env.ENCRYPTION_KEY || process.env.AUTH_SECRET || "kztek-default-encryption-secret-key-change-in-prod";
-  return crypto.scryptSync(secret, "kztek-system-salt", 32);
+
+  if (rawEnvKey && Buffer.byteLength(rawEnvKey, "utf-8") === 32) {
+    cachedEncryptionKey = Buffer.from(rawEnvKey, "utf-8");
+    return cachedEncryptionKey;
+  }
+
+  const secret =
+    rawEnvKey ||
+    process.env.AUTH_SECRET?.trim() ||
+    DEV_FALLBACK_ENCRYPTION_SECRET;
+
+  cachedEncryptionKey = crypto.scryptSync(secret, "kztek-system-salt", 32);
+  return cachedEncryptionKey;
 }
 
 /**
@@ -51,13 +90,11 @@ export function maskSecret(value: string | null | undefined): string {
  */
 export function encryptSecret(plaintext: string | null | undefined): string {
   if (!plaintext) return "";
-  // Nếu đã được mã hóa thì không mã hóa lặp
   if (plaintext.startsWith(PREFIX)) return plaintext;
-  // Nếu là chuỗi mặt nạ thì giữ nguyên
   if (isMasked(plaintext)) return plaintext;
 
   const key = getEncryptionKey();
-  const iv = crypto.randomBytes(12); // Chuẩn 96-bit IV cho GCM
+  const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
 
   const ciphertext = Buffer.concat([
@@ -76,7 +113,6 @@ export function encryptSecret(plaintext: string | null | undefined): string {
 export function decryptSecret(cipherText: string | null | undefined): string {
   if (!cipherText) return "";
   if (!cipherText.startsWith(PREFIX)) {
-    // Tương thích ngược: dữ liệu plaintext cũ trước khi áp dụng mã hóa
     return cipherText;
   }
 

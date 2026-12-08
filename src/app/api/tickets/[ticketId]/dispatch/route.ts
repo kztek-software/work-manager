@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { dispatchTicketToProject, getTicketById, publishTicketEvent } from "@/lib/tickets";
 import { applyAutoStatusTransitions } from "@/lib/ticket-workflow";
 import { isTicketFinal, TicketWorkflowError } from "@/lib/ticket-status";
@@ -27,12 +27,8 @@ const dispatchSchema = z
     path: ["targetProjectId"],
   });
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ ticketId: string }> }
-) {
+export const PATCH = withApiAuth<{ ticketId: string }>(async (req, { params }, user) => {
   try {
-    const user = await requireUser(req);
     const access = await getTicketAccess(user);
 
     // Gán / đổi / bỏ gán dự án: bắt buộc quyền tickets.assign (không còn điều kiện "thành viên dự án đích")
@@ -135,4 +131,4 @@ export async function PATCH(
   } catch (error) {
     return ticketRouteError(error, "Lỗi khi điều phối ticket:", "Lỗi hệ thống khi điều phối ticket");
   }
-}
+});

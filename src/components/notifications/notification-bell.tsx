@@ -173,18 +173,25 @@ export function NotificationBell({
           icon: <MessageSquare className="h-3 w-3" />,
           color: "text-blue-400 bg-blue-500/15 border-blue-500/30",
         };
+      case "TICKET_CREATED":
+      case "TICKET_UPDATED":
+        return {
+          label: "Ticket KH",
+          icon: <Bell className="h-3 w-3 shrink-0" />,
+          color: "text-cyan-700 dark:text-cyan-300 bg-cyan-500/12 border-cyan-500/30",
+        };
       case "TASK_STATUS_BULK":
       case "STATUS_CHANGED":
         return {
           label: "Đổi trạng thái",
-          icon: <ArrowRightLeft className="h-3 w-3" />,
-          color: "text-purple-400 bg-purple-500/15 border-purple-500/30",
+          icon: <ArrowRightLeft className="h-3 w-3 shrink-0" />,
+          color: "text-purple-700 dark:text-purple-300 bg-purple-500/12 border-purple-500/30",
         };
       default:
         return {
           label: "Thông báo",
-          icon: <Bell className="h-3 w-3" />,
-          color: "text-muted bg-line border-line",
+          icon: <Bell className="h-3 w-3 shrink-0" />,
+          color: "text-muted bg-surface-2 border-line",
         };
     }
   }
@@ -231,38 +238,42 @@ export function NotificationBell({
           <div
             className={`fixed inset-x-3 top-14 sm:absolute sm:inset-x-auto sm:right-0 ${
               placement === "bottom" ? "sm:top-[calc(100%+8px)]" : "sm:bottom-full sm:mb-2"
-            } w-auto sm:w-[480px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-line bg-surface-2 p-0 shadow-2xl z-50 animate-fade-in-up overflow-hidden ring-1 ring-black/50`}
+            } w-auto sm:w-[460px] max-w-[calc(100vw-1.5rem)] max-h-[min(600px,calc(100vh-80px))] flex flex-col rounded-2xl border border-line bg-surface p-0 shadow-2xl z-50 animate-fade-in-up overflow-hidden ring-1 ring-black/10 dark:ring-black/40`}
           >
             {/* Header */}
-            <div className="border-b border-line p-3 bg-surface/90">
-              <div className="flex items-center justify-between">
+            <div className="shrink-0 border-b border-line px-3.5 py-3 bg-surface">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-bold text-xs text-foreground">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/20 text-accent">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-accent/15 text-accent">
                     <Bell className="h-3.5 w-3.5" />
                   </div>
                   <span>Trung Tâm Thông Báo</span>
                   {unreadCount > 0 && (
-                    <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] text-accent font-bold border border-accent/30">
+                    <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] text-accent font-bold border border-accent/25 whitespace-nowrap">
                       {unreadCount} chưa đọc
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex items-center gap-1.5 text-xs shrink-0">
                   {unreadCount > 0 && (
                     <button
+                      type="button"
                       onClick={markAllAsRead}
-                      className="text-[11px] text-accent hover:underline flex items-center gap-1 cursor-pointer font-semibold"
+                      className="px-2 py-1 rounded-lg text-[11px] text-accent hover:bg-accent/10 flex items-center gap-1 cursor-pointer font-semibold transition-colors whitespace-nowrap"
                       title="Đánh dấu tất cả đã đọc"
                     >
-                      <CheckCheck className="h-3 w-3" /> Đọc hết
+                      <CheckCheck className="h-3.5 w-3.5" /> Đọc hết
                     </button>
                   )}
 
                   <button
+                    type="button"
                     onClick={() => setOnlyUnread((v) => !v)}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 ${
-                      onlyUnread ? "bg-accent text-white" : "bg-surface text-muted hover:text-foreground"
+                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 border whitespace-nowrap ${
+                      onlyUnread
+                        ? "bg-accent text-white border-accent shadow-sm"
+                        : "bg-surface-2 text-muted hover:text-foreground border-line"
                     }`}
                   >
                     <Filter className="h-2.5 w-2.5" /> Chưa đọc
@@ -271,14 +282,14 @@ export function NotificationBell({
               </div>
 
               {/* Category Tabs */}
-              <div className="flex items-center justify-between gap-1 pt-2.5 mt-1 border-t border-line/60">
+              <div className="flex items-center gap-1 pt-2.5 mt-2.5 border-t border-line/60 overflow-x-auto no-scrollbar">
                 <button
                   type="button"
                   onClick={() => setActiveTab("ALL")}
-                  className={`flex-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all text-center justify-center cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     activeTab === "ALL"
                       ? "bg-accent text-white shadow-sm shadow-accent/20"
-                      : "text-muted hover:text-foreground hover:bg-surface"
+                      : "text-muted hover:text-foreground hover:bg-surface-2"
                   }`}
                 >
                   Tất cả ({notifications.length})
@@ -287,16 +298,16 @@ export function NotificationBell({
                 <button
                   type="button"
                   onClick={() => setActiveTab("ASSIGNED")}
-                  className={`flex-1 px-1.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                     activeTab === "ASSIGNED"
                       ? "bg-emerald-600 text-white shadow-sm"
-                      : "text-muted hover:text-foreground hover:bg-surface"
+                      : "text-muted hover:text-foreground hover:bg-surface-2"
                   }`}
                 >
                   <ClipboardList className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Việc giao</span>
+                  <span>Việc giao</span>
                   {assignedCount > 0 && (
-                    <span className="ml-0.5 rounded-full bg-emerald-400/30 px-1 text-[9px]">
+                    <span className="rounded-full bg-emerald-500/20 px-1.5 text-[9px] font-mono">
                       {assignedCount}
                     </span>
                   )}
@@ -305,16 +316,16 @@ export function NotificationBell({
                 <button
                   type="button"
                   onClick={() => setActiveTab("MENTIONED")}
-                  className={`flex-1 px-1.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                     activeTab === "MENTIONED"
                       ? "bg-amber-600 text-white shadow-sm"
-                      : "text-muted hover:text-foreground hover:bg-surface"
+                      : "text-muted hover:text-foreground hover:bg-surface-2"
                   }`}
                 >
                   <AtSign className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Gắn thẻ</span>
+                  <span>Gắn thẻ</span>
                   {mentionCount > 0 && (
-                    <span className="ml-0.5 rounded-full bg-amber-400/30 px-1 text-[9px]">
+                    <span className="rounded-full bg-amber-500/20 px-1.5 text-[9px] font-mono">
                       {mentionCount}
                     </span>
                   )}
@@ -323,16 +334,16 @@ export function NotificationBell({
                 <button
                   type="button"
                   onClick={() => setActiveTab("COMMENTED")}
-                  className={`flex-1 px-1.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                     activeTab === "COMMENTED"
                       ? "bg-blue-600 text-white shadow-sm"
-                      : "text-muted hover:text-foreground hover:bg-surface"
+                      : "text-muted hover:text-foreground hover:bg-surface-2"
                   }`}
                 >
                   <MessageSquare className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Bình luận</span>
+                  <span>Bình luận</span>
                   {commentCount > 0 && (
-                    <span className="ml-0.5 rounded-full bg-blue-400/30 px-1 text-[9px]">
+                    <span className="rounded-full bg-blue-500/20 px-1.5 text-[9px] font-mono">
                       {commentCount}
                     </span>
                   )}
@@ -341,16 +352,16 @@ export function NotificationBell({
                 <button
                   type="button"
                   onClick={() => setActiveTab("STATUS_CHANGED")}
-                  className={`flex-1 px-1.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
                     activeTab === "STATUS_CHANGED"
                       ? "bg-purple-600 text-white shadow-sm"
-                      : "text-muted hover:text-foreground hover:bg-surface"
+                      : "text-muted hover:text-foreground hover:bg-surface-2"
                   }`}
                 >
                   <ArrowRightLeft className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Trạng thái</span>
+                  <span>Trạng thái</span>
                   {statusCount > 0 && (
-                    <span className="ml-0.5 rounded-full bg-purple-400/30 px-1 text-[9px]">
+                    <span className="rounded-full bg-purple-500/20 px-1.5 text-[9px] font-mono">
                       {statusCount}
                     </span>
                   )}
@@ -358,8 +369,8 @@ export function NotificationBell({
               </div>
             </div>
 
-            {/* List */}
-            <div className="max-h-84 overflow-y-auto divide-y divide-line/60">
+            {/* Scrollable List */}
+            <div className="flex-1 min-h-0 max-h-[420px] overflow-y-auto overscroll-contain divide-y divide-line/60">
               {filteredNotifications.length === 0 ? (
                 <div className="p-8 text-center text-xs text-muted space-y-1.5">
                   <Bell className="h-7 w-7 mx-auto text-muted/40 mb-1" />
@@ -373,42 +384,66 @@ export function NotificationBell({
               ) : (
                 filteredNotifications.map((n) => {
                   const badge = getTypeBadge(n.type);
+                  const isTicketNotif = Boolean(n.link?.startsWith("/tickets") || n.type.startsWith("TICKET_"));
                   return (
                     <div
                       key={n.id}
-                      className={`p-3 transition-colors flex items-start gap-2.5 ${
-                        n.read ? "bg-transparent opacity-85" : "bg-accent/5 font-medium border-l-2 border-accent"
-                      } hover:bg-surface`}
+                      className={`group relative px-3.5 py-3 transition-colors flex items-start gap-2.5 ${
+                        n.read
+                          ? "bg-surface opacity-75 hover:opacity-100 hover:bg-surface-2/60"
+                          : "bg-accent/[0.04] hover:bg-surface-2/80"
+                      }`}
                     >
-                      <Avatar className="h-7 w-7 shrink-0 mt-0.5 border border-white/10">
-                        <AvatarFallback color={n.actor?.avatarColor || "#6366f1"} className="text-[9px] font-bold">
-                          {n.actor ? initials(n.actor.name) : "KZ"}
-                        </AvatarFallback>
-                      </Avatar>
+                      <div className="relative shrink-0 mt-0.5">
+                        <Avatar className="h-8 w-8 border border-line/80 shadow-xs">
+                          <AvatarFallback color={n.actor?.avatarColor || "#6366f1"} className="text-[10px] font-bold">
+                            {n.actor ? initials(n.actor.name) : "KZ"}
+                          </AvatarFallback>
+                        </Avatar>
+                        {!n.read && (
+                          <span
+                            className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-surface"
+                            title="Chưa đọc"
+                          />
+                        )}
+                      </div>
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-1 mb-0.5">
+                        <div className="flex items-center justify-between gap-2 mb-1">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span
-                              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.2 text-[9px] font-bold border ${badge.color}`}
+                              className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold border whitespace-nowrap shrink-0 leading-none ${badge.color}`}
                             >
                               {badge.icon}
-                              {badge.label}
+                              <span>{badge.label}</span>
                             </span>
-                            <span className="text-xs font-bold text-foreground truncate">{n.title}</span>
+                            <span
+                              className={`text-xs truncate ${
+                                n.read ? "font-semibold text-foreground/85" : "font-bold text-foreground"
+                              }`}
+                              title={n.title}
+                            >
+                              {n.title}
+                            </span>
                           </div>
-                          <span className="text-[10px] text-muted shrink-0">{formatTime(n.createdAt)}</span>
+                          <span className="text-[10px] text-muted font-medium shrink-0 tabular-nums">
+                            {formatTime(n.createdAt)}
+                          </span>
                         </div>
 
                         <p
                           className={`text-[11px] text-muted leading-relaxed break-words whitespace-pre-line ${
-                            n.type === "IMPORT_RESULT" ? "" : n.type === "TASK_ASSIGNED_BULK" || n.type === "TASK_STATUS_BULK" ? "line-clamp-6" : "line-clamp-2"
+                            n.type === "IMPORT_RESULT"
+                              ? ""
+                              : n.type === "TASK_ASSIGNED_BULK" || n.type === "TASK_STATUS_BULK"
+                              ? "line-clamp-6"
+                              : "line-clamp-2"
                           }`}
                         >
                           {n.message}
                         </p>
 
-                        <div className="flex items-center justify-between gap-2 mt-1.5">
+                        <div className="flex items-center justify-between gap-2 mt-2">
                           {n.link ? (
                             <Link
                               href={n.link}
@@ -416,9 +451,10 @@ export function NotificationBell({
                                 markAsRead(n.id);
                                 setOpen(false);
                               }}
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-accent hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent hover:underline"
                             >
-                              Mở công việc <ExternalLink className="h-2.5 w-2.5" />
+                              <span>{isTicketNotif ? "Mở ticket" : "Mở công việc"}</span>
+                              <ExternalLink className="h-3 w-3" />
                             </Link>
                           ) : (
                             <span />
@@ -426,11 +462,13 @@ export function NotificationBell({
 
                           {!n.read && (
                             <button
+                              type="button"
                               onClick={() => markAsRead(n.id)}
-                              className="h-5 px-1.5 rounded bg-line hover:bg-line/80 text-[10px] font-semibold text-muted hover:text-foreground flex items-center gap-1 cursor-pointer transition-colors"
+                              className="h-6 px-2 rounded-md border border-line bg-surface hover:bg-surface-2 hover:border-line-strong text-[10px] font-semibold text-muted hover:text-foreground inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                               title="Đánh dấu đã đọc"
                             >
-                              <Check className="h-2.5 w-2.5" /> Đã đọc
+                              <Check className="h-3 w-3 text-emerald-600" />
+                              <span>Đã đọc</span>
                             </button>
                           )}
                         </div>
@@ -442,7 +480,7 @@ export function NotificationBell({
             </div>
 
             {/* Footer with Email Outbox & Clear Read Action */}
-            <div className="p-2.5 border-t border-line bg-surface flex items-center justify-between gap-2">
+            <div className="shrink-0 px-3 py-2 border-t border-line bg-surface-2/50 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={clearReadNotifications}

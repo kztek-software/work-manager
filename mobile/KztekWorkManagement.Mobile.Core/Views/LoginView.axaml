@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:KztekWorkManagement.Mobile.ViewModels"
+             x:Class="KztekWorkManagement.Mobile.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+
+  <ScrollViewer Background="{DynamicResource KzBackground}">
+    <Grid RowDefinitions="Auto,*" Margin="24,40,24,24" MaxWidth="440" HorizontalAlignment="Center">
+
+      <!-- Brand Header -->
+      <StackPanel Grid.Row="0" Spacing="8" HorizontalAlignment="Center" Margin="0,0,0,32">
+        <Border Background="{DynamicResource KzPrimary}" Width="64" Height="64" CornerRadius="16" HorizontalAlignment="Center">
+          <TextBlock Text="K" Foreground="{DynamicResource KzTextOnPrimary}" FontSize="32" FontWeight="Bold"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Text="KZTEK WORK" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource KzPrimary}"
+                   HorizontalAlignment="Center" LetterSpacing="1" />
+        <TextBlock Text="Hệ Thống Quản Trị Công Việc &amp; Dự Án" FontSize="13" Foreground="{DynamicResource KzTextSecondary}"
+                   HorizontalAlignment="Center" />
+      </StackPanel>
+
+      <!-- Login Card Form -->
+      <Border Grid.Row="1" Classes="kz-card" Padding="24">
+        <StackPanel Spacing="18">
+
+          <TextBlock Text="Đăng nhập tài khoản" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,4" VerticalAlignment="Center" />
+
+          <!-- Email / Username Input -->
+          <StackPanel Spacing="6">
+            <TextBlock Text="Tài khoản / Email" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource KzTextSecondary}" VerticalAlignment="Center" />
+            <TextBox x:Name="PART_EmailInput" Classes="kz-input" Text="{Binding Email, Mode=TwoWay}" Watermark="Nhập email công ty hoặc tên tài khoản" />
+          </StackPanel>
+
+          <!-- Password Input -->
+          <StackPanel Spacing="6">
+            <TextBlock Text="Mật khẩu" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource KzTextSecondary}" VerticalAlignment="Center" />
+            <TextBox x:Name="PART_PasswordInput" Classes="kz-input" PasswordChar="●" Text="{Binding Password, Mode=TwoWay}" Watermark="Nhập mật khẩu" />
+          </StackPanel>
+
+          <!-- Server URL Config Input -->
+          <StackPanel Spacing="6">
+            <TextBlock Text="Địa chỉ Máy chủ API (Server URL)" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource KzTextSecondary}" VerticalAlignment="Center" />
+            <TextBox x:Name="PART_ServerUrlInput" Classes="kz-input" FontSize="12" Text="{Binding ServerUrl, Mode=TwoWay}" Watermark="http://localhost:3000 hoặc IP máy chủ" />
+          </StackPanel>
+
+          <!-- Error Alert -->
+          <Border Classes="kz-alert-danger"
+                  IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource KzDangerForeground}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
+          </Border>
+
+          <!-- Login Button (Rule R14.1 & R14.2) -->
+          <Button x:Name="PART_LoginButton" Classes="kz-btn-primary" Command="{Binding LoginCommand}" IsEnabled="{Binding !IsBusy}"
+                  HotKey="Enter" ToolTip.Tip="Đăng nhập hệ thống (Enter)" Margin="0,8,0,0" HorizontalAlignment="Stretch">
+            <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+              <TextBlock Text="ĐĂNG NHẬP (Enter)" Foreground="{DynamicResource KzTextOnPrimary}" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{Binding !IsBusy}" />
+              <TextBlock Text="Đang xác thực..." Foreground="{DynamicResource KzTextOnPrimary}" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{Binding IsBusy}" />
+            </Grid>
+          </Button>
+
+          <!-- Security Guidance Note (OWASP A07: No hardcoded credentials) -->
+          <TextBlock Text="Liên hệ Quản trị viên hệ thống CNTT nội bộ nếu bạn chưa được cấp tài khoản."
+                     FontSize="11" Foreground="{DynamicResource KzTextMuted}" TextAlignment="Center" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+        </StackPanel>
+      </Border>
+
+    </Grid>
+  </ScrollViewer>
+</UserControl>

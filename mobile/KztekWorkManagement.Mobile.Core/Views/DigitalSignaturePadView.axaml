@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kz="using:KztekComponentAvalonia.Controls"
+             x:Class="KztekWorkManagement.Mobile.Views.DigitalSignaturePadView">
+
+  <kz:KzCard x:Name="PART_SignatureCard"
+             ClipToBounds="True"
+             BorderThickness="1.5"
+             Padding="14">
+    <StackPanel Spacing="10">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0"
+                   Text="CHỮ KÝ NGHIỆM THU KHÁCH HÀNG"
+                   FontSize="12"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource KzTextMuted}"
+                   VerticalAlignment="Center" />
+        <kz:KzBadge x:Name="PART_HashBadge"
+                    Grid.Column="1"
+                    Background="{DynamicResource KzPrimary}"
+                    Text="CHƯA KÝ" />
+      </Grid>
+
+      <Border x:Name="PART_CanvasFrame"
+              Height="180"
+              CornerRadius="10"
+              ClipToBounds="True"
+              Background="#FFFFFF"
+              BorderBrush="#94A3B8"
+              BorderThickness="1.5">
+        <Canvas x:Name="PART_SignatureCanvas"
+                Background="Transparent"
+                PointerPressed="OnCanvasPointerPressed"
+                PointerMoved="OnCanvasPointerMoved"
+                PointerReleased="OnCanvasPointerReleased" />
+      </Border>
+
+      <TextBlock x:Name="PART_DigestText"
+                 Text="SHA-256: Chưa phát sinh"
+                 FontSize="11"
+                 Foreground="{DynamicResource KzTextMuted}"
+                 TextTrimming="CharacterEllipsis" />
+
+      <Grid ColumnDefinitions="*,*">
+        <kz:KzButton x:Name="PART_ClearButton"
+                     Grid.Column="0"
+                     Margin="0,0,5,0"
+                     KzVariant="Outline"
+                     Classes="kz-solar-action"
+                     MinHeight="52"
+                     Content="Xóa chữ ký"
+                     Click="OnClearClicked" />
+        <kz:KzButton x:Name="PART_ConfirmButton"
+                     Grid.Column="1"
+                     Margin="5,0,0,0"
+                     KzVariant="Primary"
+                     Classes="kz-solar-action"
+                     MinHeight="52"
+                     Content="Xác nhận &amp; Ký"
+                     Click="OnConfirmClicked" />
+      </Grid>
+    </StackPanel>
+  </kz:KzCard>
+</UserControl>

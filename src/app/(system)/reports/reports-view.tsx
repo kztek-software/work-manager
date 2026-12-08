@@ -210,13 +210,13 @@ export function ReportsView() {
     }`;
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div className="flex flex-1 flex-col min-w-0 w-full overflow-hidden">
       <Toast ref={toast} position="top-right" />
 
-      {/* Header & Tabs */}
-      <div className="flex flex-col sm:flex-row min-h-14 shrink-0 sm:items-center justify-between border-b border-line px-3 sm:px-4 py-2 sm:py-0 gap-2">
+      {/* Header & Tabs (không lặp tiêu đề đã có trên breadcrumb) */}
+      <div className="flex flex-wrap items-center justify-between border-b border-line px-3 sm:px-4 py-2 shrink-0 gap-2">
         <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-sm font-bold">Báo cáo & Thống kê</h1>
+          <h1 className="sr-only">Báo cáo &amp; Thống kê</h1>
           <div role="tablist" aria-label="Loại báo cáo" className="flex items-center rounded-lg bg-surface p-1 border border-line overflow-x-auto no-scrollbar">
             <button
               type="button"

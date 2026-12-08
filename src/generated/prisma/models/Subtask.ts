@@ -20,8 +20,20 @@ export type SubtaskModel = runtime.Types.Result.DefaultSelection<Prisma.$Subtask
 
 export type AggregateSubtask = {
   _count: SubtaskCountAggregateOutputType | null
+  _avg: SubtaskAvgAggregateOutputType | null
+  _sum: SubtaskSumAggregateOutputType | null
   _min: SubtaskMinAggregateOutputType | null
   _max: SubtaskMaxAggregateOutputType | null
+}
+
+export type SubtaskAvgAggregateOutputType = {
+  estimatedHours: number | null
+  position: number | null
+}
+
+export type SubtaskSumAggregateOutputType = {
+  estimatedHours: number | null
+  position: number | null
 }
 
 export type SubtaskMinAggregateOutputType = {
@@ -29,6 +41,12 @@ export type SubtaskMinAggregateOutputType = {
   taskId: string | null
   title: string | null
   done: boolean | null
+  assigneeId: string | null
+  dueDate: Date | null
+  estimatedHours: number | null
+  position: number | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type SubtaskMaxAggregateOutputType = {
@@ -36,6 +54,12 @@ export type SubtaskMaxAggregateOutputType = {
   taskId: string | null
   title: string | null
   done: boolean | null
+  assigneeId: string | null
+  dueDate: Date | null
+  estimatedHours: number | null
+  position: number | null
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type SubtaskCountAggregateOutputType = {
@@ -43,15 +67,37 @@ export type SubtaskCountAggregateOutputType = {
   taskId: number
   title: number
   done: number
+  assigneeId: number
+  dueDate: number
+  estimatedHours: number
+  position: number
+  createdAt: number
+  updatedAt: number
   _all: number
 }
 
+
+export type SubtaskAvgAggregateInputType = {
+  estimatedHours?: true
+  position?: true
+}
+
+export type SubtaskSumAggregateInputType = {
+  estimatedHours?: true
+  position?: true
+}
 
 export type SubtaskMinAggregateInputType = {
   id?: true
   taskId?: true
   title?: true
   done?: true
+  assigneeId?: true
+  dueDate?: true
+  estimatedHours?: true
+  position?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type SubtaskMaxAggregateInputType = {
@@ -59,6 +105,12 @@ export type SubtaskMaxAggregateInputType = {
   taskId?: true
   title?: true
   done?: true
+  assigneeId?: true
+  dueDate?: true
+  estimatedHours?: true
+  position?: true
+  createdAt?: true
+  updatedAt?: true
 }
 
 export type SubtaskCountAggregateInputType = {
@@ -66,6 +118,12 @@ export type SubtaskCountAggregateInputType = {
   taskId?: true
   title?: true
   done?: true
+  assigneeId?: true
+  dueDate?: true
+  estimatedHours?: true
+  position?: true
+  createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -107,6 +165,18 @@ export type SubtaskAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: SubtaskAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: SubtaskSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: SubtaskMinAggregateInputType
@@ -137,6 +207,8 @@ export type SubtaskGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: SubtaskCountAggregateInputType | true
+  _avg?: SubtaskAvgAggregateInputType
+  _sum?: SubtaskSumAggregateInputType
   _min?: SubtaskMinAggregateInputType
   _max?: SubtaskMaxAggregateInputType
 }
@@ -146,7 +218,15 @@ export type SubtaskGroupByOutputType = {
   taskId: string
   title: string
   done: boolean
+  assigneeId: string | null
+  dueDate: Date | null
+  estimatedHours: number | null
+  position: number
+  createdAt: Date
+  updatedAt: Date
   _count: SubtaskCountAggregateOutputType | null
+  _avg: SubtaskAvgAggregateOutputType | null
+  _sum: SubtaskSumAggregateOutputType | null
   _min: SubtaskMinAggregateOutputType | null
   _max: SubtaskMaxAggregateOutputType | null
 }
@@ -174,7 +254,14 @@ export type SubtaskWhereInput = {
   taskId?: Prisma.StringFilter<"Subtask"> | string
   title?: Prisma.StringFilter<"Subtask"> | string
   done?: Prisma.BoolFilter<"Subtask"> | boolean
+  assigneeId?: Prisma.StringNullableFilter<"Subtask"> | string | null
+  dueDate?: Prisma.DateTimeNullableFilter<"Subtask"> | Date | string | null
+  estimatedHours?: Prisma.FloatNullableFilter<"Subtask"> | number | null
+  position?: Prisma.FloatFilter<"Subtask"> | number
+  createdAt?: Prisma.DateTimeFilter<"Subtask"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Subtask"> | Date | string
   task?: Prisma.XOR<Prisma.TaskScalarRelationFilter, Prisma.TaskWhereInput>
+  assignee?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type SubtaskOrderByWithRelationInput = {
@@ -182,7 +269,14 @@ export type SubtaskOrderByWithRelationInput = {
   taskId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   done?: Prisma.SortOrder
+  assigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  position?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   task?: Prisma.TaskOrderByWithRelationInput
+  assignee?: Prisma.UserOrderByWithRelationInput
 }
 
 export type SubtaskWhereUniqueInput = Prisma.AtLeast<{
@@ -193,7 +287,14 @@ export type SubtaskWhereUniqueInput = Prisma.AtLeast<{
   taskId?: Prisma.StringFilter<"Subtask"> | string
   title?: Prisma.StringFilter<"Subtask"> | string
   done?: Prisma.BoolFilter<"Subtask"> | boolean
+  assigneeId?: Prisma.StringNullableFilter<"Subtask"> | string | null
+  dueDate?: Prisma.DateTimeNullableFilter<"Subtask"> | Date | string | null
+  estimatedHours?: Prisma.FloatNullableFilter<"Subtask"> | number | null
+  position?: Prisma.FloatFilter<"Subtask"> | number
+  createdAt?: Prisma.DateTimeFilter<"Subtask"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Subtask"> | Date | string
   task?: Prisma.XOR<Prisma.TaskScalarRelationFilter, Prisma.TaskWhereInput>
+  assignee?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type SubtaskOrderByWithAggregationInput = {
@@ -201,9 +302,17 @@ export type SubtaskOrderByWithAggregationInput = {
   taskId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   done?: Prisma.SortOrder
+  assigneeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  position?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.SubtaskCountOrderByAggregateInput
+  _avg?: Prisma.SubtaskAvgOrderByAggregateInput
   _max?: Prisma.SubtaskMaxOrderByAggregateInput
   _min?: Prisma.SubtaskMinOrderByAggregateInput
+  _sum?: Prisma.SubtaskSumOrderByAggregateInput
 }
 
 export type SubtaskScalarWhereWithAggregatesInput = {
@@ -214,13 +323,25 @@ export type SubtaskScalarWhereWithAggregatesInput = {
   taskId?: Prisma.StringWithAggregatesFilter<"Subtask"> | string
   title?: Prisma.StringWithAggregatesFilter<"Subtask"> | string
   done?: Prisma.BoolWithAggregatesFilter<"Subtask"> | boolean
+  assigneeId?: Prisma.StringNullableWithAggregatesFilter<"Subtask"> | string | null
+  dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Subtask"> | Date | string | null
+  estimatedHours?: Prisma.FloatNullableWithAggregatesFilter<"Subtask"> | number | null
+  position?: Prisma.FloatWithAggregatesFilter<"Subtask"> | number
+  createdAt?: Prisma.DateTimeWithAggregatesFilter<"Subtask"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Subtask"> | Date | string
 }
 
 export type SubtaskCreateInput = {
   id?: string
   title: string
   done?: boolean
+  dueDate?: Date | string | null
+  estimatedHours?: number | null
+  position?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
   task: Prisma.TaskCreateNestedOneWithoutSubtasksInput
+  assignee?: Prisma.UserCreateNestedOneWithoutAssignedSubtasksInput
 }
 
 export type SubtaskUncheckedCreateInput = {
@@ -228,13 +349,25 @@ export type SubtaskUncheckedCreateInput = {
   taskId: string
   title: string
   done?: boolean
+  assigneeId?: string | null
+  dueDate?: Date | string | null
+  estimatedHours?: number | null
+  position?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type SubtaskUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   task?: Prisma.TaskUpdateOneRequiredWithoutSubtasksNestedInput
+  assignee?: Prisma.UserUpdateOneWithoutAssignedSubtasksNestedInput
 }
 
 export type SubtaskUncheckedUpdateInput = {
@@ -242,6 +375,12 @@ export type SubtaskUncheckedUpdateInput = {
   taskId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SubtaskCreateManyInput = {
@@ -249,12 +388,23 @@ export type SubtaskCreateManyInput = {
   taskId: string
   title: string
   done?: boolean
+  assigneeId?: string | null
+  dueDate?: Date | string | null
+  estimatedHours?: number | null
+  position?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type SubtaskUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SubtaskUncheckedUpdateManyInput = {
@@ -262,6 +412,12 @@ export type SubtaskUncheckedUpdateManyInput = {
   taskId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SubtaskListRelationFilter = {
@@ -279,6 +435,17 @@ export type SubtaskCountOrderByAggregateInput = {
   taskId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   done?: Prisma.SortOrder
+  assigneeId?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+}
+
+export type SubtaskAvgOrderByAggregateInput = {
+  estimatedHours?: Prisma.SortOrder
+  position?: Prisma.SortOrder
 }
 
 export type SubtaskMaxOrderByAggregateInput = {
@@ -286,6 +453,12 @@ export type SubtaskMaxOrderByAggregateInput = {
   taskId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   done?: Prisma.SortOrder
+  assigneeId?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type SubtaskMinOrderByAggregateInput = {
@@ -293,6 +466,59 @@ export type SubtaskMinOrderByAggregateInput = {
   taskId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   done?: Prisma.SortOrder
+  assigneeId?: Prisma.SortOrder
+  dueDate?: Prisma.SortOrder
+  estimatedHours?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+}
+
+export type SubtaskSumOrderByAggregateInput = {
+  estimatedHours?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+}
+
+export type SubtaskCreateNestedManyWithoutAssigneeInput = {
+  create?: Prisma.XOR<Prisma.SubtaskCreateWithoutAssigneeInput, Prisma.SubtaskUncheckedCreateWithoutAssigneeInput> | Prisma.SubtaskCreateWithoutAssigneeInput[] | Prisma.SubtaskUncheckedCreateWithoutAssigneeInput[]
+  connectOrCreate?: Prisma.SubtaskCreateOrConnectWithoutAssigneeInput | Prisma.SubtaskCreateOrConnectWithoutAssigneeInput[]
+  createMany?: Prisma.SubtaskCreateManyAssigneeInputEnvelope
+  connect?: Prisma.SubtaskWhereUniqueInput | Prisma.SubtaskWhereUniqueInput[]
+}
+
+export type SubtaskUncheckedCreateNestedManyWithoutAssigneeInput = {
+  create?: Prisma.XOR<Prisma.SubtaskCreateWithoutAssigneeInput, Prisma.SubtaskUncheckedCreateWithoutAssigneeInput> | Prisma.SubtaskCreateWithoutAssigneeInput[] | Prisma.SubtaskUncheckedCreateWithoutAssigneeInput[]
+  connectOrCreate?: Prisma.SubtaskCreateOrConnectWithoutAssigneeInput | Prisma.SubtaskCreateOrConnectWithoutAssigneeInput[]
+  createMany?: Prisma.SubtaskCreateManyAssigneeInputEnvelope
+  connect?: Prisma.SubtaskWhereUniqueInput | Prisma.SubtaskWhereUniqueInput[]
+}
+
+export type SubtaskUpdateManyWithoutAssigneeNestedInput = {
+  create?: Prisma.XOR<Prisma.SubtaskCreateWithoutAssigneeInput, Prisma.SubtaskUncheckedCreateWithoutAssigneeInput> | Prisma.SubtaskCreateWithoutAssigneeInput[] | Prisma.SubtaskUncheckedCreateWithoutAssigneeInput[]
+  connectOrCreate?: Prisma.SubtaskCreateOrConnectWithoutAssigneeInput | Prisma.SubtaskCreateOrConnectWithoutAssigneeInput[]
+  upsert?: Prisma.SubtaskUpsertWithWhereUniqueWithoutAssigneeInput | Prisma.SubtaskUpsertWithWhereUniqueWithoutAssigneeInput[]
+  createMany?: Prisma.SubtaskCreateManyAssigneeInputEnvelope
+  set?: Prisma.SubtaskWhereUniqueInput | Prisma.SubtaskWhereUniqueInput[]
+  disconnect?: Prisma.SubtaskWhereUniqueInput | Prisma.SubtaskWhereUniqueInput[]
+  delete?: Prisma.SubtaskWhereUniqueInput | Prisma.SubtaskWhereUniqueInput[]
+  connect?: Prisma.SubtaskWhereUniqueInput | Prisma.SubtaskWhereUniqueInput[]
+  update?: Prisma.SubtaskUpdateWithWhereUniqueWithoutAssigneeInput | Prisma.SubtaskUpdateWithWhereUniqueWithoutAssigneeInput[]
+  updateMany?: Prisma.SubtaskUpdateManyWithWhereWithoutAssigneeInput | Prisma.SubtaskUpdateManyWithWhereWithoutAssigneeInput[]
+  deleteMany?: Prisma.SubtaskScalarWhereInput | Prisma.SubtaskScalarWhereInput[]
+}
+
+export type SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput = {
+  create?: Prisma.XOR<Prisma.SubtaskCreateWithoutAssigneeInput, Prisma.SubtaskUncheckedCreateWithoutAssigneeInput> | Prisma.SubtaskCreateWithoutAssigneeInput[] | Prisma.SubtaskUncheckedCreateWithoutAssigneeInput[]
+  connectOrCreate?: Prisma.SubtaskCreateOrConnectWithoutAssigneeInput | Prisma.SubtaskCreateOrConnectWithoutAssigneeInput[]
+  upsert?: Prisma.SubtaskUpsertWithWhereUniqueWithoutAssigneeInput | Prisma.SubtaskUpsertWithWhereUniqueWithoutAssigneeInput[]
+  createMany?: Prisma.SubtaskCreateManyAssigneeInputEnvelope
+  set?: Prisma.SubtaskWhereUniqueInput | Prisma.SubtaskWhereUniqueInput[]
+  disconnect?: Prisma.SubtaskWhereUniqueInput | Prisma.SubtaskWhereUniqueInput[]
+  delete?: Prisma.SubtaskWhereUniqueInput | Prisma.SubtaskWhereUniqueInput[]
+  connect?: Prisma.SubtaskWhereUniqueInput | Prisma.SubtaskWhereUniqueInput[]
+  update?: Prisma.SubtaskUpdateWithWhereUniqueWithoutAssigneeInput | Prisma.SubtaskUpdateWithWhereUniqueWithoutAssigneeInput[]
+  updateMany?: Prisma.SubtaskUpdateManyWithWhereWithoutAssigneeInput | Prisma.SubtaskUpdateManyWithWhereWithoutAssigneeInput[]
+  deleteMany?: Prisma.SubtaskScalarWhereInput | Prisma.SubtaskScalarWhereInput[]
 }
 
 export type SubtaskCreateNestedManyWithoutTaskInput = {
@@ -337,16 +563,94 @@ export type SubtaskUncheckedUpdateManyWithoutTaskNestedInput = {
   deleteMany?: Prisma.SubtaskScalarWhereInput | Prisma.SubtaskScalarWhereInput[]
 }
 
+export type SubtaskCreateWithoutAssigneeInput = {
+  id?: string
+  title: string
+  done?: boolean
+  dueDate?: Date | string | null
+  estimatedHours?: number | null
+  position?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  task: Prisma.TaskCreateNestedOneWithoutSubtasksInput
+}
+
+export type SubtaskUncheckedCreateWithoutAssigneeInput = {
+  id?: string
+  taskId: string
+  title: string
+  done?: boolean
+  dueDate?: Date | string | null
+  estimatedHours?: number | null
+  position?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SubtaskCreateOrConnectWithoutAssigneeInput = {
+  where: Prisma.SubtaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.SubtaskCreateWithoutAssigneeInput, Prisma.SubtaskUncheckedCreateWithoutAssigneeInput>
+}
+
+export type SubtaskCreateManyAssigneeInputEnvelope = {
+  data: Prisma.SubtaskCreateManyAssigneeInput | Prisma.SubtaskCreateManyAssigneeInput[]
+  skipDuplicates?: boolean
+}
+
+export type SubtaskUpsertWithWhereUniqueWithoutAssigneeInput = {
+  where: Prisma.SubtaskWhereUniqueInput
+  update: Prisma.XOR<Prisma.SubtaskUpdateWithoutAssigneeInput, Prisma.SubtaskUncheckedUpdateWithoutAssigneeInput>
+  create: Prisma.XOR<Prisma.SubtaskCreateWithoutAssigneeInput, Prisma.SubtaskUncheckedCreateWithoutAssigneeInput>
+}
+
+export type SubtaskUpdateWithWhereUniqueWithoutAssigneeInput = {
+  where: Prisma.SubtaskWhereUniqueInput
+  data: Prisma.XOR<Prisma.SubtaskUpdateWithoutAssigneeInput, Prisma.SubtaskUncheckedUpdateWithoutAssigneeInput>
+}
+
+export type SubtaskUpdateManyWithWhereWithoutAssigneeInput = {
+  where: Prisma.SubtaskScalarWhereInput
+  data: Prisma.XOR<Prisma.SubtaskUpdateManyMutationInput, Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeInput>
+}
+
+export type SubtaskScalarWhereInput = {
+  AND?: Prisma.SubtaskScalarWhereInput | Prisma.SubtaskScalarWhereInput[]
+  OR?: Prisma.SubtaskScalarWhereInput[]
+  NOT?: Prisma.SubtaskScalarWhereInput | Prisma.SubtaskScalarWhereInput[]
+  id?: Prisma.StringFilter<"Subtask"> | string
+  taskId?: Prisma.StringFilter<"Subtask"> | string
+  title?: Prisma.StringFilter<"Subtask"> | string
+  done?: Prisma.BoolFilter<"Subtask"> | boolean
+  assigneeId?: Prisma.StringNullableFilter<"Subtask"> | string | null
+  dueDate?: Prisma.DateTimeNullableFilter<"Subtask"> | Date | string | null
+  estimatedHours?: Prisma.FloatNullableFilter<"Subtask"> | number | null
+  position?: Prisma.FloatFilter<"Subtask"> | number
+  createdAt?: Prisma.DateTimeFilter<"Subtask"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Subtask"> | Date | string
+}
+
 export type SubtaskCreateWithoutTaskInput = {
   id?: string
   title: string
   done?: boolean
+  dueDate?: Date | string | null
+  estimatedHours?: number | null
+  position?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignee?: Prisma.UserCreateNestedOneWithoutAssignedSubtasksInput
 }
 
 export type SubtaskUncheckedCreateWithoutTaskInput = {
   id?: string
   title: string
   done?: boolean
+  assigneeId?: string | null
+  dueDate?: Date | string | null
+  estimatedHours?: number | null
+  position?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type SubtaskCreateOrConnectWithoutTaskInput = {
@@ -375,38 +679,100 @@ export type SubtaskUpdateManyWithWhereWithoutTaskInput = {
   data: Prisma.XOR<Prisma.SubtaskUpdateManyMutationInput, Prisma.SubtaskUncheckedUpdateManyWithoutTaskInput>
 }
 
-export type SubtaskScalarWhereInput = {
-  AND?: Prisma.SubtaskScalarWhereInput | Prisma.SubtaskScalarWhereInput[]
-  OR?: Prisma.SubtaskScalarWhereInput[]
-  NOT?: Prisma.SubtaskScalarWhereInput | Prisma.SubtaskScalarWhereInput[]
-  id?: Prisma.StringFilter<"Subtask"> | string
-  taskId?: Prisma.StringFilter<"Subtask"> | string
-  title?: Prisma.StringFilter<"Subtask"> | string
-  done?: Prisma.BoolFilter<"Subtask"> | boolean
+export type SubtaskCreateManyAssigneeInput = {
+  id?: string
+  taskId: string
+  title: string
+  done?: boolean
+  dueDate?: Date | string | null
+  estimatedHours?: number | null
+  position?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SubtaskUpdateWithoutAssigneeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  task?: Prisma.TaskUpdateOneRequiredWithoutSubtasksNestedInput
+}
+
+export type SubtaskUncheckedUpdateWithoutAssigneeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taskId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SubtaskUncheckedUpdateManyWithoutAssigneeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  taskId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SubtaskCreateManyTaskInput = {
   id?: string
   title: string
   done?: boolean
+  assigneeId?: string | null
+  dueDate?: Date | string | null
+  estimatedHours?: number | null
+  position?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type SubtaskUpdateWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignee?: Prisma.UserUpdateOneWithoutAssignedSubtasksNestedInput
 }
 
 export type SubtaskUncheckedUpdateWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SubtaskUncheckedUpdateManyWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  assigneeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  estimatedHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  position?: Prisma.FloatFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -416,7 +782,14 @@ export type SubtaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   taskId?: boolean
   title?: boolean
   done?: boolean
+  assigneeId?: boolean
+  dueDate?: boolean
+  estimatedHours?: boolean
+  position?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   task?: boolean | Prisma.TaskDefaultArgs<ExtArgs>
+  assignee?: boolean | Prisma.Subtask$assigneeArgs<ExtArgs>
 }, ExtArgs["result"]["subtask"]>
 
 export type SubtaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -424,7 +797,14 @@ export type SubtaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   taskId?: boolean
   title?: boolean
   done?: boolean
+  assigneeId?: boolean
+  dueDate?: boolean
+  estimatedHours?: boolean
+  position?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   task?: boolean | Prisma.TaskDefaultArgs<ExtArgs>
+  assignee?: boolean | Prisma.Subtask$assigneeArgs<ExtArgs>
 }, ExtArgs["result"]["subtask"]>
 
 export type SubtaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -432,7 +812,14 @@ export type SubtaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   taskId?: boolean
   title?: boolean
   done?: boolean
+  assigneeId?: boolean
+  dueDate?: boolean
+  estimatedHours?: boolean
+  position?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
   task?: boolean | Prisma.TaskDefaultArgs<ExtArgs>
+  assignee?: boolean | Prisma.Subtask$assigneeArgs<ExtArgs>
 }, ExtArgs["result"]["subtask"]>
 
 export type SubtaskSelectScalar = {
@@ -440,29 +827,45 @@ export type SubtaskSelectScalar = {
   taskId?: boolean
   title?: boolean
   done?: boolean
+  assigneeId?: boolean
+  dueDate?: boolean
+  estimatedHours?: boolean
+  position?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type SubtaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "taskId" | "title" | "done", ExtArgs["result"]["subtask"]>
+export type SubtaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "taskId" | "title" | "done" | "assigneeId" | "dueDate" | "estimatedHours" | "position" | "createdAt" | "updatedAt", ExtArgs["result"]["subtask"]>
 export type SubtaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   task?: boolean | Prisma.TaskDefaultArgs<ExtArgs>
+  assignee?: boolean | Prisma.Subtask$assigneeArgs<ExtArgs>
 }
 export type SubtaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   task?: boolean | Prisma.TaskDefaultArgs<ExtArgs>
+  assignee?: boolean | Prisma.Subtask$assigneeArgs<ExtArgs>
 }
 export type SubtaskIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   task?: boolean | Prisma.TaskDefaultArgs<ExtArgs>
+  assignee?: boolean | Prisma.Subtask$assigneeArgs<ExtArgs>
 }
 
 export type $SubtaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Subtask"
   objects: {
     task: Prisma.$TaskPayload<ExtArgs>
+    assignee: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     taskId: string
     title: string
     done: boolean
+    assigneeId: string | null
+    dueDate: Date | null
+    estimatedHours: number | null
+    position: number
+    createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["subtask"]>
   composites: {}
 }
@@ -858,6 +1261,7 @@ readonly fields: SubtaskFieldRefs;
 export interface Prisma__SubtaskClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   task<T extends Prisma.TaskDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TaskDefaultArgs<ExtArgs>>): Prisma.Prisma__TaskClient<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  assignee<T extends Prisma.Subtask$assigneeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Subtask$assigneeArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -891,6 +1295,12 @@ export interface SubtaskFieldRefs {
   readonly taskId: Prisma.FieldRef<"Subtask", 'String'>
   readonly title: Prisma.FieldRef<"Subtask", 'String'>
   readonly done: Prisma.FieldRef<"Subtask", 'Boolean'>
+  readonly assigneeId: Prisma.FieldRef<"Subtask", 'String'>
+  readonly dueDate: Prisma.FieldRef<"Subtask", 'DateTime'>
+  readonly estimatedHours: Prisma.FieldRef<"Subtask", 'Float'>
+  readonly position: Prisma.FieldRef<"Subtask", 'Float'>
+  readonly createdAt: Prisma.FieldRef<"Subtask", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"Subtask", 'DateTime'>
 }
     
 
@@ -1289,6 +1699,25 @@ export type SubtaskDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Subtasks to delete.
    */
   limit?: number
+}
+
+/**
+ * Subtask.assignee
+ */
+export type Subtask$assigneeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

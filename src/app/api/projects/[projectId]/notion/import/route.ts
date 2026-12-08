@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
+import { resolveTaskLifecycleTransition } from "@/lib/task-lifecycle";
+import { buildChildHierarchyPath } from "@/lib/task-rollup";
 import {
   mapNotionStatusToKztek,
   mapNotionPriorityToKztek,
-  type NotionTaskItem,
 } from "@/lib/notion";
 
 const importSchema = z.object({
@@ -24,19 +25,23 @@ const importSchema = z.object({
   sprintId: z.string().nullable().optional(),
 });
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ projectId: string }> }
-) {
+export const POST = withApiAuth<{ projectId: string }>(
+  async (req: NextRequest, { params }, user) => {
   try {
-    const user = await requireUser();
     const { projectId } = await params;
+
+    if ((user.role || "").toUpperCase() === "VIEWER") {
+      return NextResponse.json(
+        { error: "Tài khoản Người xem (VIEWER) không có quyền nhập dữ liệu công việc", code: "FORBIDDEN_VIEWER" },
+        { status: 403 }
+      );
+    }
 
     const member = await prisma.projectMember.findUnique({
       where: { projectId_userId: { projectId, userId: user.id } },
     });
-    if (!member) {
-      return NextResponse.json({ error: "Không có quyền truy cập dự án này" }, { status: 403 });
+    if ((!member || member.role.toUpperCase() === "VIEWER") && user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Không có quyền thao tác trên dự án này" }, { status: 403 });
     }
 
     const body = await req.json().catch(() => null);
@@ -79,6 +84,16 @@ export async function POST(
       currentNumber += 1;
       const status = mapNotionStatusToKztek(item.status);
       const priority = mapNotionPriorityToKztek(item.priority);
+      const lifecycle = resolveTaskLifecycleTransition({
+        mode: "CREATE",
+        currentStatus: null,
+        currentStartedAt: null,
+        currentCancelledAt: null,
+        currentCancelReason: null,
+        currentCompletedAt: null,
+        nextStatus: status,
+      });
+      const resolvedStatus = lifecycle.ok ? lifecycle.status : status;
 
       const task = await prisma.task.create({
         data: {
@@ -87,8 +102,12 @@ export async function POST(
           title: item.title,
           description: `Được đồng bộ từ Notion: [Xem trang gốc Notion](${item.url})`,
           type: "TASK",
-          status,
+          hierarchyLevel: 3,
+          progressPercent: resolvedStatus === "DONE" ? 100 : 0,
+          status: resolvedStatus,
           priority,
+          startedAt: lifecycle.ok ? lifecycle.startedAt : null,
+          completedAt: lifecycle.ok ? lifecycle.completedAt : null,
           storyPoints: 3,
           creatorId: user.id,
           sprintId: sprintId || null,
@@ -113,6 +132,11 @@ export async function POST(
         },
       });
 
+      await prisma.task.update({
+        where: { id: task.id },
+        data: { hierarchyPath: buildChildHierarchyPath(null, task.id) },
+      });
+
       createdTasks.push(task);
     }
 
@@ -129,7 +153,7 @@ export async function POST(
       tasks: createdTasks,
     });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Lỗi khi import dữ liệu Notion";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    console.error("POST /api/projects/[projectId]/notion/import error:", err);
+    return NextResponse.json({ error: "Lỗi khi import dữ liệu Notion" }, { status: 500 });
   }
-}
+});

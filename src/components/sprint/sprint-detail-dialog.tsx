@@ -35,7 +35,7 @@ import {
   Tag,
 } from "lucide-react";
 import type { SprintDto, TaskDto, MemberDto, LabelDto } from "@/lib/types";
-import { STATUSES, PRIORITIES, TASK_TYPES, statusMeta } from "@/lib/constants";
+import { BOARD_COLUMN_STATUSES, STATUSES, PRIORITIES, TASK_TYPES, statusMeta } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,6 +58,7 @@ import { NewTaskDialog } from "@/components/board/new-task-dialog";
 import { RichMarkdown } from "@/components/ui/rich-markdown";
 import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-text-toolbar";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { useConfirm, useNotify } from "@/components/ui/kz-confirm-dialog";
 
 interface SprintDetailDialogProps {
   projectId: string;
@@ -89,6 +90,8 @@ export function SprintDetailDialog({
   onSelectTask,
 }: SprintDetailDialogProps) {
   const router = useRouter();
+  const confirmAction = useConfirm();
+  const notifyToast = useNotify();
 
   // Sub-dialogs state
   const [editOpen, setEditOpen] = useState(false);
@@ -124,21 +127,23 @@ export function SprintDetailDialog({
 
   // Tasks available in Backlog (no sprint or another sprint)
   const backlogTasks = useMemo(() => {
-    return tasks.filter((t) => !t.sprintId && t.status !== "DONE");
+    return tasks.filter((t) => !t.sprintId && t.status !== "DONE" && t.status !== "CANCELLED");
   }, [tasks]);
 
   // Detailed Metrics Calculation
   const stats = useMemo(() => {
-    const totalCount = sprintTasks.length;
-    const doneTasks = sprintTasks.filter((t) => t.status === "DONE");
-    const inProgressTasks = sprintTasks.filter(
+    const effectiveTasks = sprintTasks.filter((t) => t.status !== "CANCELLED");
+    const cancelledCount = sprintTasks.length - effectiveTasks.length;
+    const totalCount = effectiveTasks.length;
+    const doneTasks = effectiveTasks.filter((t) => t.status === "DONE");
+    const inProgressTasks = effectiveTasks.filter(
       (t) => t.status === "IN_PROGRESS" || t.status === "IN_REVIEW"
     );
-    const todoTasks = sprintTasks.filter(
+    const todoTasks = effectiveTasks.filter(
       (t) => t.status === "TODO" || t.status === "BACKLOG"
     );
 
-    const totalPoints = sprintTasks.reduce((acc, t) => acc + (t.storyPoints ?? 0), 0);
+    const totalPoints = effectiveTasks.reduce((acc, t) => acc + (t.storyPoints ?? 0), 0);
     const donePoints = doneTasks.reduce((acc, t) => acc + (t.storyPoints ?? 0), 0);
     const inProgressPoints = inProgressTasks.reduce((acc, t) => acc + (t.storyPoints ?? 0), 0);
     const remainingPoints = totalPoints - donePoints;
@@ -147,13 +152,13 @@ export function SprintDetailDialog({
 
     // Breakdown by Priority
     const priorityCounts: Record<string, number> = { URGENT: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
-    for (const t of sprintTasks) {
+    for (const t of effectiveTasks) {
       if (priorityCounts[t.priority] !== undefined) priorityCounts[t.priority]++;
     }
 
     // Breakdown by Type
     const typeCounts: Record<string, number> = { TASK: 0, STORY: 0, BUG: 0, EPIC: 0 };
-    for (const t of sprintTasks) {
+    for (const t of effectiveTasks) {
       if (typeCounts[t.type] !== undefined) typeCounts[t.type]++;
     }
 
@@ -170,7 +175,7 @@ export function SprintDetailDialog({
     let unassignedCount = 0;
     let unassignedPoints = 0;
 
-    for (const t of sprintTasks) {
+    for (const t of effectiveTasks) {
       if (t.assigneeId && memberMap[t.assigneeId]) {
         memberMap[t.assigneeId].total++;
         if (t.status === "DONE") memberMap[t.assigneeId].done++;
@@ -188,6 +193,7 @@ export function SprintDetailDialog({
       doneCount: doneTasks.length,
       inProgressCount: inProgressTasks.length,
       todoCount: todoTasks.length,
+      cancelledCount,
       totalPoints,
       donePoints,
       inProgressPoints,
@@ -237,6 +243,8 @@ export function SprintDetailDialog({
       if (taskFilterStatus === "IN_PROGRESS" && t.status !== "IN_PROGRESS" && t.status !== "IN_REVIEW")
         return false;
       if (taskFilterStatus === "DONE" && t.status !== "DONE") return false;
+      if (taskFilterStatus === "CANCELLED" && t.status !== "CANCELLED") return false;
+      if (taskFilterStatus === "ALL" && t.status === "CANCELLED") return false;
 
       if (taskAssigneeFilter !== "ALL") {
         if (taskAssigneeFilter === "UNASSIGNED" && t.assigneeId) return false;
@@ -278,7 +286,7 @@ export function SprintDetailDialog({
       });
       onChanged();
     } catch {
-      alert("Lỗi cập nhật trạng thái Sprint");
+      notifyToast("Lỗi cập nhật trạng thái Sprint");
     } finally {
       setActionLoading(false);
     }
@@ -315,11 +323,13 @@ export function SprintDetailDialog({
   }
 
   async function handleDeleteSprint() {
-    if (
-      !confirm(
-        `Bạn có chắc chắn muốn xóa "${sprint.name}"?\nToàn bộ ${sprintTasks.length} công việc trong sprint sẽ được hoàn trả an toàn về Backlog.`
-      )
-    ) {
+    const ok = await confirmAction({
+      title: "Xóa Sprint",
+      message: `Bạn có chắc chắn muốn xóa "${sprint.name}"?\nToàn bộ ${sprintTasks.length} công việc trong sprint sẽ được hoàn trả an toàn về Backlog.`,
+      confirmLabel: "Xóa Sprint",
+      tone: "danger",
+    });
+    if (!ok) {
       return;
     }
 
@@ -332,10 +342,10 @@ export function SprintDetailDialog({
         onOpenChange(false);
         onChanged();
       } else {
-        alert("Không thể xóa Sprint này");
+        notifyToast("Không thể xóa Sprint này");
       }
     } catch {
-      alert("Lỗi kết nối máy chủ");
+      notifyToast("Lỗi kết nối máy chủ");
     } finally {
       setActionLoading(false);
     }
@@ -351,7 +361,7 @@ export function SprintDetailDialog({
       });
       onChanged();
     } catch {
-      alert("Lỗi khi chuyển task về Backlog");
+      notifyToast("Lỗi khi chuyển task về Backlog");
     }
   }
 
@@ -365,7 +375,7 @@ export function SprintDetailDialog({
       });
       onChanged();
     } catch {
-      alert("Lỗi cập nhật trạng thái");
+      notifyToast("Lỗi cập nhật trạng thái");
     }
   }
 
@@ -386,7 +396,7 @@ export function SprintDetailDialog({
       setAddBacklogOpen(false);
       onChanged();
     } catch {
-      alert("Lỗi khi thêm công việc vào sprint");
+      notifyToast("Lỗi khi thêm công việc vào sprint");
     } finally {
       setAddingBacklog(false);
     }
@@ -954,6 +964,18 @@ export function SprintDetailDialog({
                   >
                     Đã xong ({stats.doneCount})
                   </button>
+                  {stats.cancelledCount > 0 && (
+                    <button
+                      onClick={() => setTaskFilterStatus("CANCELLED")}
+                      className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                        taskFilterStatus === "CANCELLED"
+                          ? "bg-slate-600 text-white font-bold shadow-sm"
+                          : "text-muted hover:text-foreground"
+                      }`}
+                    >
+                      Đã hủy ({stats.cancelledCount})
+                    </button>
+                  )}
                 </div>
 
                 <div className="h-5 w-px bg-line shrink-0" />
@@ -1039,6 +1061,7 @@ export function SprintDetailDialog({
                       const isOverdue =
                         t.dueDate &&
                         !isDone &&
+                        t.status !== "CANCELLED" &&
                         isBefore(new Date(t.dueDate), new Date(new Date().setHours(0, 0, 0, 0)));
                       const sm = statusMeta(t.status);
 
@@ -1175,28 +1198,42 @@ export function SprintDetailDialog({
 
                           {/* Col 7: Compact Status Pill Select (nhỏ gọn, không cồng kềnh như dropdown form) */}
                           <div onClick={(e) => e.stopPropagation()} className="relative w-full">
-                            <div className="relative">
-                              <select
-                                value={t.status}
-                                onChange={(e) => handleQuickStatusChange(t.id, e.target.value, e as any)}
-                                className="w-full h-6 pl-2 pr-5 text-[10.5px] font-bold rounded-md border appearance-none cursor-pointer transition-all truncate text-left focus:outline-none focus:ring-1 focus:ring-accent"
+                            {t.status === "CANCELLED" ? (
+                              <div
+                                className="w-full h-6 px-2 text-[10.5px] font-bold rounded-md border flex items-center justify-center truncate"
                                 style={{
                                   backgroundColor: `${sm.color}15`,
                                   color: sm.color,
                                   borderColor: `${sm.color}35`,
                                 }}
+                                title="Công việc đã hủy — mở chi tiết để khôi phục"
                               >
-                                {STATUSES.map((s) => (
-                                  <option key={s.id} value={s.id} className="bg-surface text-foreground font-medium text-xs">
-                                    {s.label}
-                                  </option>
-                                ))}
-                              </select>
-                              <ChevronDown
-                                className="absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 pointer-events-none opacity-70"
-                                style={{ color: sm.color }}
-                              />
-                            </div>
+                                {sm.label}
+                              </div>
+                            ) : (
+                              <div className="relative">
+                                <select
+                                  value={t.status}
+                                  onChange={(e) => handleQuickStatusChange(t.id, e.target.value, e as any)}
+                                  className="w-full h-6 pl-2 pr-5 text-[10.5px] font-bold rounded-md border appearance-none cursor-pointer transition-all truncate text-left focus:outline-none focus:ring-1 focus:ring-accent"
+                                  style={{
+                                    backgroundColor: `${sm.color}15`,
+                                    color: sm.color,
+                                    borderColor: `${sm.color}35`,
+                                  }}
+                                >
+                                  {BOARD_COLUMN_STATUSES.map((s) => (
+                                    <option key={s.id} value={s.id} className="bg-surface text-foreground font-medium text-xs">
+                                      {s.label}
+                                    </option>
+                                  ))}
+                                </select>
+                                <ChevronDown
+                                  className="absolute right-1.5 top-1/2 -translate-y-1/2 h-3 w-3 pointer-events-none opacity-70"
+                                  style={{ color: sm.color }}
+                                />
+                              </div>
+                            )}
                           </div>
 
                           {/* Col 8: Action Remove */}

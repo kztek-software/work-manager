@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
+import { withApiAuth } from "@/lib/api-guard";
 import { publish } from "@/lib/bus";
 import { checkRateLimit, createRateLimitResponse } from "@/lib/rate-limit";
 import { notifyTasksAssignedBulk, notifyTasksStatusChangedBulk } from "@/lib/notifications";
@@ -68,9 +68,8 @@ function errorResponse(err: unknown, method: string) {
  *   task không đủ điều kiện bị bỏ qua kèm lý do.
  * - { undoId }: hoàn tác lần sửa trước, không đè lên thay đổi người khác vừa thực hiện.
  */
-export async function PATCH(req: NextRequest) {
+export const PATCH = withApiAuth(async (req, _ctx, user) => {
   try {
-    const user = await requireUser(req);
     const limited = limitRequests(user.id, "update");
     if (limited) return limited;
 
@@ -112,12 +111,11 @@ export async function PATCH(req: NextRequest) {
   } catch (err: unknown) {
     return errorResponse(err, "PATCH");
   }
-}
+});
 
 /** DELETE /api/tasks/bulk — { taskIds }: xóa vĩnh viễn, cần quyền tasks.delete ở dự án của từng task */
-export async function DELETE(req: NextRequest) {
+export const DELETE = withApiAuth(async (req, _ctx, user) => {
   try {
-    const user = await requireUser(req);
     const limited = limitRequests(user.id, "delete");
     if (limited) return limited;
 
@@ -133,4 +131,4 @@ export async function DELETE(req: NextRequest) {
   } catch (err: unknown) {
     return errorResponse(err, "DELETE");
   }
-}
+});

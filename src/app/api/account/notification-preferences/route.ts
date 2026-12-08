@@ -1,19 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/lib/auth";
-import { getUserNotificationPreference, updateUserNotificationPreference } from "@/lib/notification-preferences";
+import { withApiAuth } from "@/lib/api-guard";
+import {
+  getUserNotificationPreference,
+  updateUserNotificationPreference,
+} from "@/lib/notification-preferences";
 import { getSystemConfigAsync } from "@/lib/system-config";
 import { getMesstieConfig, isMesstieReady } from "@/lib/messtie/config";
 
 /**
  * GET: Tùy chọn thông báo cá nhân của user hiện tại + công tắc tổng hệ thống (để UI biết field nào bị khóa/mờ đi).
  */
-export async function GET() {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-
+export const GET = withApiAuth(async (_req: NextRequest, _ctx, user) => {
   const [preference, systemConfig, messtie] = await Promise.all([
     getUserNotificationPreference(user.id),
     getSystemConfigAsync(),
@@ -41,7 +39,7 @@ export async function GET() {
       },
     },
   });
-}
+});
 
 const updatePreferenceSchema = z.object({
   emailOnAssign: z.boolean().optional(),
@@ -62,15 +60,7 @@ const updatePreferenceSchema = z.object({
   discordOnMention: z.boolean().optional(),
 });
 
-/**
- * PATCH: Lưu tùy chọn thông báo cá nhân — mỗi user chỉ sửa được của chính mình (không cần quyền ADMIN).
- */
-export async function PATCH(req: NextRequest) {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
-  }
-
+export const PATCH = withApiAuth(async (req: NextRequest, _ctx, user) => {
   const body = await req.json().catch(() => null);
   const parsed = updatePreferenceSchema.safeParse(body);
   if (!parsed.success) {
@@ -79,4 +69,4 @@ export async function PATCH(req: NextRequest) {
 
   const preference = await updateUserNotificationPreference(user.id, parsed.data);
   return NextResponse.json({ success: true, preference });
-}
+});

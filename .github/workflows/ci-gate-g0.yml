@@ -1,0 +1,386 @@
+name: CI Gate G0, G1, G2 & Wave 3 Gate G3 — Work OS 3.0 GA
+
+# =============================================================================
+# KZTEK Work OS 3.0 GA — Automated 3-Tier Quality & Security Gate (G0..G3 GA)
+# Chốt chặn tự động trước mọi PR và commit vào nhánh chính (229 tests):
+#   1. web-security-and-typecheck : Prisma 7 + OpenAPI 3.1.0 Drift Gate (88 schemas / 45 paths)
+#                                   + Wave 1, 2 & 3 God-Component Guard (< 300 dòng/file, 101 files)
+#                                   + Strict CSS Hygiene Guard (0 !important trên globals.css)
+#                                   + Docker Compose Dual-Mode Config Check
+#                                   + Next Typegen + tsc --noEmit (0 lỗi)
+#                                   + Vitest (183 Unit, Sovereign AI, Automation, Portfolio, ASVS L2 & Security tests)
+#                                   + Next.js 16 Standalone Build
+#   2. playwright-e2e-gate-g0     : PostgreSQL 17 (ICU vi-VN + ltree + unaccent + pg_trgm)
+#                                   + PLAN-02 + Wave 2 + Wave 3 Unified SQL Migrations & Catalog Audit
+#                                     (48 bảng PG17 + 2 Trigger bất biến SecurityAuditLog active 'O')
+#                                   + Playwright Chrome E2E (25 kịch bản: 5 G0 + 6 PLAN-02 + 5 G1 + 4 G2 + 5 G3 GA)
+#   3. avalonia-mobile-headless   : .NET 8 SDK + Avalonia.Headless xUnit (21 tests — B3 Offline, AI Voice, Remote Wipe EC-11, R9)
+# =============================================================================
+
+on:
+  push:
+    branches:
+      - main
+      - "release/**"
+      - "wave*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-gate-g0-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Tầng 1: OpenAPI 3.1, God-Component Guard, Compose Dual-Mode, Typecheck & Vitest
+  # ---------------------------------------------------------------------------
+  web-security-and-typecheck:
+    name: OpenAPI 3.1, God-Component Guard, Compose, Typecheck & Vitest (183 tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Khóa kiểm thử tạm thời phục vụ CI (AUTH_SECRET >= 32 ký tự, ENCRYPTION_KEY 64 hex
+      # chuẩn AES-256-GCM Fail-Closed, Sovereign AI Local-Only; KHÔNG phải khóa thật của bất kỳ môi trường nào).
+      AUTH_SECRET: "ci-ephemeral-auth-secret-wave3-gate-g3-min-32-chars!"
+      ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      SSO_STATE_SECRET: "ci-ephemeral-sso-state-secret-wave3-gate-g3-min-32-chars!"
+      GIT_WEBHOOK_SECRET: "ci-ephemeral-git-webhook-secret-wave3-gate-g3"
+      AI_PROVIDER_MODE: "LOCAL_ONLY"
+      AI_SOVEREIGN_MODE: "LOCAL_ONLY"
+      AI_ALLOW_CLOUD_EGRESS: "false"
+      OLLAMA_BASE_URL: "http://127.0.0.1:11434"
+      OLLAMA_MODEL: "qwen2.5:7b-instruct"
+      DATABASE_URL: "postgresql://kztek_ci:kztek_ci_ephemeral@127.0.0.1:5432/WorkingManager?schema=public"
+      POSTGRES_PASSWORD: "kztek_ci_ephemeral"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Validate Docker Compose Dual-Mode Profiles (onprem default & cloud-ha)
+        run: |
+          cp .env.example .env
+          sed -i 's|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD="kztek_ci_ephemeral"|' .env
+          sed -i 's|^AUTH_SECRET=.*|AUTH_SECRET="ci-ephemeral-auth-secret-wave2-gate-g2-min-32-chars!"|' .env
+          sed -i 's|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY="0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"|' .env
+          docker compose config --quiet
+          docker compose --profile cloud-ha config --quiet
+          docker compose --profile cloud-redis config --quiet
+          rm -f .env
+
+      - name: Install dependencies (npm ci)
+        run: npm ci
+
+      - name: Generate Prisma 7 Client
+        run: npx prisma generate
+
+      - name: Verify OpenAPI 3.1.0 Specification & Zero Contract Drift (88 schemas / 45 paths)
+        run: |
+          npm run openapi:generate
+          node -e '
+            const fs = require("node:fs");
+            const spec = JSON.parse(fs.readFileSync("public/openapi.json", "utf8"));
+            if (spec.openapi !== "3.1.0") {
+              console.error("Invalid OpenAPI version:", spec.openapi);
+              process.exit(1);
+            }
+            const pathCount = Object.keys(spec.paths || {}).length;
+            const schemaCount = Object.keys((spec.components && spec.components.schemas) || {}).length;
+            if (pathCount < 45 || schemaCount < 88) {
+              console.error("Incomplete OpenAPI 3.1.0 Gate G3 GA spec (expected >= 45 paths & >= 88 schemas):", { pathCount, schemaCount });
+              process.exit(1);
+            }
+            console.log(`OpenAPI ${spec.openapi} verified: ${pathCount} paths, ${schemaCount} schemas.`);
+          '
+          git diff --exit-code public/openapi.json
+
+      - name: Enforce Wave 1, 2 & 3 God-Component Guard (< 300 lines/file) & Strict CSS Hygiene (0 !important)
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const MAX_LINES = 300;
+            const roots = [
+              "src/components/shell",
+              "src/app/board/board-view.tsx",
+              "src/components/board/view",
+              "src/components/board/task-dialog.tsx",
+              "src/components/board/task-dialog",
+              "src/components/projects/settings",
+              "src/components/projects/users",
+              "src/components/tickets/drawer",
+              "src/components/gantt",
+              "src/components/calendar",
+              "src/components/workload",
+              "src/components/docs",
+              "src/components/timesheet",
+              "src/components/custom-fields",
+              "src/components/portal",
+              "src/components/mobile",
+              "src/components/desktop/desktop-sop-offline-panel.tsx",
+              "src/components/desktop/desktop-timer-bridge.tsx",
+              "src/components/ai",
+              "src/components/automation",
+              "src/components/portfolio",
+              "src/components/security",
+              "src/components/mobile-hub"
+            ];
+            const files = [];
+            function walk(target) {
+              if (!fs.existsSync(target)) {
+                console.error("Missing guarded path:", target);
+                process.exit(1);
+              }
+              const st = fs.statSync(target);
+              if (st.isFile()) {
+                if (/\.(ts|tsx)$/.test(target)) files.push(target);
+              } else if (st.isDirectory()) {
+                for (const ent of fs.readdirSync(target)) {
+                  walk(path.join(target, ent));
+                }
+              }
+            }
+            for (const r of roots) walk(r);
+            files.sort();
+            const violations = [];
+            let maxLines = 0;
+            let maxFile = "";
+            for (const f of files) {
+              const lines = fs.readFileSync(f, "utf8").trimEnd().split(/\r?\n/).length;
+              if (lines > maxLines) { maxLines = lines; maxFile = f; }
+              if (lines >= MAX_LINES) violations.push({ file: f, lines });
+            }
+            if (violations.length > 0) {
+              console.error("God-Component Guard FAILED (>= 300 lines):", violations);
+              process.exit(1);
+            }
+            const cssLines = fs.readFileSync("src/app/globals.css", "utf8").split(/\r?\n/);
+            const importantLines = cssLines
+              .map((line, idx) => ({ line: idx + 1, text: line.trim() }))
+              .filter((x) => x.text.includes("!important"));
+            if (importantLines.length > 0) {
+              console.error("Strict CSS Hygiene Guard FAILED (expected 0 !important in src/app/globals.css):", importantLines);
+              process.exit(1);
+            }
+            console.log(`God-Component & Strict CSS Hygiene Guard PASSED: ${files.length} files audited (max ${maxLines} lines in ${maxFile}), 0 !important in globals.css.`);
+          '
+
+      - name: Generate Next.js 16 Route Types & Strict Typecheck (tsc --noEmit)
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+
+      - name: Run Vitest Unit, Concurrency, Contract & Security Suite (183 tests)
+        run: npx vitest run
+
+      - name: Build Next.js 16 Production Standalone Output
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # Tầng 2: Kiểm thử E2E Ứng dụng Thật trên PostgreSQL 17 (Gate G0..G3 GA)
+  # ---------------------------------------------------------------------------
+  playwright-e2e-gate-g0:
+    name: "Playwright Real-DB E2E (PG17 — 25 specs: Gate G0 + PLAN-02 + Gate G1 + Gate G2 + Gate G3 GA)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: WorkingManager
+          POSTGRES_USER: kztek_ci
+          POSTGRES_PASSWORD: kztek_ci_ephemeral_pass
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=icu --icu-locale=vi-VN"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U kztek_ci -d WorkingManager"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: "postgresql://kztek_ci:kztek_ci_ephemeral_pass@127.0.0.1:5432/WorkingManager?schema=public"
+      AUTH_SECRET: "ci-ephemeral-auth-secret-wave3-gate-g3-min-32-chars!"
+      ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      SSO_STATE_SECRET: "ci-ephemeral-sso-state-secret-wave3-gate-g3-min-32-chars!"
+      GIT_WEBHOOK_SECRET: "ci-ephemeral-git-webhook-secret-wave3-gate-g3"
+      AI_PROVIDER_MODE: "LOCAL_ONLY"
+      AI_SOVEREIGN_MODE: "LOCAL_ONLY"
+      AI_ALLOW_CLOUD_EGRESS: "false"
+      OLLAMA_BASE_URL: "http://127.0.0.1:11434"
+      OLLAMA_MODEL: "qwen2.5:7b-instruct"
+      INFRA_PROFILE: "ONPREM"
+      REALTIME_ADAPTER: "postgres"
+      OUTBOX_ADAPTER: "postgres"
+      STORAGE_DRIVER: "local"
+      PLAYWRIGHT_PORT: "3011"
+      PLAYWRIGHT_BASE_URL: "http://127.0.0.1:3011"
+      COOKIE_SECURE: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies (npm ci)
+        run: npm ci
+
+      - name: Install Playwright Runner & Google Chrome Browser
+        run: |
+          npm install --no-save @playwright/test@1.65.2
+          npx playwright install --with-deps chrome chromium
+
+      - name: Sync PostgreSQL 17 Schema, Extensions & PLAN-02 + Wave 2 + Wave 3 Migrations
+        run: |
+          npx prisma generate
+          npx prisma db push
+          node -e '
+            const fs = require("node:fs");
+            const { Client } = require("pg");
+            (async () => {
+              const plan02Sql = fs.readFileSync(
+                "prisma/migrations/20261204_plan02_wbs_dag_outbox_fts/migration.sql",
+                "utf8"
+              );
+              const wave2Sql = fs.readFileSync(
+                "prisma/migrations/20261207_wave2_gantt_field_sla_g2/migration.sql",
+                "utf8"
+              );
+              const wave3Sql = fs.readFileSync(
+                "prisma/migrations/20261207_wave3_ai_automation_enterprise_ga3/migration.sql",
+                "utf8"
+              );
+              const client = new Client({ connectionString: process.env.DATABASE_URL });
+              await client.connect();
+              try {
+                await client.query(plan02Sql);
+                await client.query(wave2Sql);
+                await client.query(wave3Sql);
+                const extRes = await client.query(
+                  "SELECT extname FROM pg_extension WHERE extname IN (\x27ltree\x27, \x27unaccent\x27, \x27pg_trgm\x27) ORDER BY extname"
+                );
+                const exts = extRes.rows.map((r) => r.extname);
+                if (exts.length !== 3) {
+                  throw new Error("Missing PG17 extensions: " + JSON.stringify(exts));
+                }
+                const idxRes = await client.query(
+                  "SELECT indexname FROM pg_indexes WHERE schemaname = \x27public\x27 AND indexname IN (\x27idx_task_hierarchy_path_gist\x27, \x27idx_task_fts_vi_gin\x27, \x27idx_task_title_unaccent_trgm_gin\x27, \x27idx_ticket_fts_vi_gin\x27, \x27idx_ticket_title_unaccent_trgm_gin\x27, \x27idx_ticket_tracking_code_lower\x27, \x27uq_timelog_single_active_per_user\x27, \x27idx_task_custom_fields_gin\x27, \x27idx_ticket_sla_active_due\x27, \x27uq_ticket_magic_token_hash\x27, \x27idx_public_kb_title_unaccent_trgm_gin\x27, \x27idx_ai_chunk_rbac_scope\x27, \x27idx_ai_chunk_search_gin\x27, \x27idx_automation_rule_active\x27, \x27idx_automation_exec_rule_time\x27, \x27idx_company_okr_period\x27, \x27idx_okr_kr_okr\x27, \x27idx_okr_link_project\x27, \x27idx_security_audit_action_time\x27, \x27idx_security_audit_actor_time\x27, \x27idx_remote_wipe_user_status\x27)"
+                );
+                if (idxRes.rows.length !== 21) {
+                  throw new Error("Missing PG17 specialized indexes (expected 21): " + JSON.stringify(idxRes.rows));
+                }
+                const allTblRes = await client.query(
+                  "SELECT count(*)::int AS cnt FROM pg_tables WHERE schemaname = \x27public\x27"
+                );
+                if (allTblRes.rows[0].cnt < 48) {
+                  throw new Error("Incomplete PG17 Gate G3 table count (expected >= 48): " + allTblRes.rows[0].cnt);
+                }
+                const wave3TblRes = await client.query(
+                  "SELECT tablename FROM pg_tables WHERE schemaname = \x27public\x27 AND tablename IN (\x27AiDocumentChunk\x27, \x27AutomationRule\x27, \x27AutomationExecutionLog\x27, \x27CompanyOkr\x27, \x27OkrKeyResult\x27, \x27OkrProjectLink\x27, \x27UserTwoFactor\x27, \x27SsoProviderConfig\x27, \x27SecurityAuditLog\x27, \x27CalendarSyncConnection\x27, \x27DeviceRemoteWipeToken\x27)"
+                );
+                if (wave3TblRes.rows.length !== 11) {
+                  throw new Error("Missing Wave 3 PG17 tables (expected 11): " + JSON.stringify(wave3TblRes.rows));
+                }
+                const trgRes = await client.query(
+                  "SELECT tgname, tgenabled FROM pg_trigger WHERE NOT tgisinternal AND tgrelid = \x27\"SecurityAuditLog\"\x27::regclass AND tgname IN (\x27trg_security_audit_no_update_delete\x27, \x27trg_security_audit_no_truncate\x27) ORDER BY tgname"
+                );
+                if (trgRes.rows.length !== 2 || trgRes.rows.some((r) => r.tgenabled !== "O")) {
+                  throw new Error("Missing or disabled SecurityAuditLog immutability triggers: " + JSON.stringify(trgRes.rows));
+                }
+                console.log("PG17 PLAN-02 + Wave 2 + Wave 3 Migration & Catalog Audit PASSED:", {
+                  extensions: exts,
+                  totalTables: allTblRes.rows[0].cnt,
+                  wave3Tables: wave3TblRes.rows.length,
+                  specializedIndexes: idxRes.rows.length,
+                  auditTriggers: trgRes.rows
+                });
+              } finally {
+                await client.end();
+              }
+            })().catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
+          '
+
+      - name: Prepare Persistent Runtime Directories & Build Production App
+        run: |
+          mkdir -p data public/uploads/portal-quarantine public/uploads/.chunk-sessions
+          npm run build
+
+      - name: Execute Playwright E2E Suites (Gate G0 + PLAN-02 + Gate G1 + Gate G2 + Gate G3 GA — 25 tests)
+        run: npx playwright test tests/e2e/wave0-gate-g0.spec.ts tests/e2e/plan02-backbone.spec.ts tests/e2e/wave1-gate-g1.spec.ts tests/e2e/wave2-gate-g2.spec.ts tests/e2e/wave3-gate-g3-ga.spec.ts
+
+      - name: Verify Docker Node Fetch Healthcheck One-Liner Syntax
+        run: |
+          npx next start -H 127.0.0.1 -p 3012 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 20); do
+            if node -e "fetch('http://127.0.0.1:3012/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"; then
+              echo "Healthcheck PASSED on attempt $i"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Docker Node fetch healthcheck failed against live /api/health"
+          exit 1
+
+      - name: Upload Playwright Failure Traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-gate-g0-to-g3-ga-traces
+          path: test-results/
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # Tầng 3: Biên dịch & Kiểm thử Tự động Mobile C# .NET 8 Avalonia Headless (Rule R9)
+  # ---------------------------------------------------------------------------
+  avalonia-mobile-headless:
+    name: C# .NET 8 Avalonia Mobile Build & Headless xUnit (21 tests — B3 Offline, Voice & Remote Wipe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install SkiaSharp & X11 Fontconfig Native Libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libfontconfig1 libice6 libsm6 libx11-6
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore NuGet Packages
+        run: dotnet restore mobile/KztekWorkManagement.sln
+
+      - name: Build Mobile Solution (Release, 0 Errors)
+        run: dotnet build mobile/KztekWorkManagement.sln -c Release --no-restore
+
+      - name: Run Avalonia.Headless xUnit Suite (21 tests — B3 Offline, AI Voice, Remote Wipe EC-11, R9)
+        run: dotnet test mobile/KztekWorkManagement.sln -c Release --no-build --verbosity normal

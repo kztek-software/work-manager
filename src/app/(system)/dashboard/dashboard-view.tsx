@@ -53,21 +53,23 @@ import type { ProjectDashboardData } from "@/lib/types";
 import { useTabCache } from "@/lib/tab-cache";
 import { boardHref } from "@/lib/board-link";
 import { ProjectAttachmentGallery } from "@/components/project/project-attachment-gallery";
+import { useNotify } from "@/components/ui/kz-confirm-dialog";
 import { useIsClient } from "@/lib/client-store";
 
 const tooltipStyle = {
-  backgroundColor: "#181E2E",
-  border: "1px solid rgba(255, 255, 255, 0.14)",
+  backgroundColor: "var(--surface-2)",
+  border: "1px solid var(--border-strong)",
   borderRadius: 10,
   fontSize: 11,
-  color: "#F1F4F9",
-  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)",
+  color: "var(--foreground)",
+  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.25)",
   padding: "6px 10px",
 };
 
 export function DashboardView() {
   const { projectId } = useProjectScope();
   const router = useRouter();
+  const notifyToast = useNotify();
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -173,10 +175,10 @@ export function DashboardView() {
         router.refresh();
       } else {
         const err = await res.json().catch(() => null);
-        alert(err?.error || "Không thể xóa dự án");
+        notifyToast(err?.error || "Không thể xóa dự án");
       }
     } catch {
-      alert("Lỗi khi kết nối xóa dự án");
+      notifyToast("Lỗi khi kết nối xóa dự án");
     } finally {
       setDeleting(false);
     }
@@ -431,6 +433,7 @@ export function DashboardView() {
               <span className="text-xl font-black text-emerald-600 leading-none">{summary.completionRate}%</span>
               <span className="text-[10px] text-muted font-medium">
                 {summary.doneTasks}/{summary.totalTasks} việc
+                {summary.cancelledTasks ? ` (${summary.cancelledTasks} hủy)` : ""}
               </span>
             </div>
             <div className="mt-1.5 h-1 w-full bg-surface-2 rounded-full overflow-hidden">

@@ -17,8 +17,24 @@ export type LabelDto = {
 
 export type SubtaskDto = {
   id: string;
+  taskId?: string;
   title: string;
   done: boolean;
+  assigneeId?: string | null;
+  dueDate?: string | null;
+  estimatedHours?: number | null;
+  position?: number;
+};
+
+export type TaskDependencyDto = {
+  id: string;
+  projectId: string;
+  blockerTaskId: string;
+  blockedTaskId: string;
+  type: "FINISH_TO_START" | "START_TO_START" | "FINISH_TO_FINISH" | "RELATES_TO" | string;
+  lagDays: number;
+  createdById: string;
+  createdAt: string;
 };
 
 export type AttachmentDto = {
@@ -40,6 +56,9 @@ export type TaskDto = {
   id: string;
   projectId: string;
   sprintId: string | null;
+  parentId?: string | null;
+  hierarchyLevel?: number;
+  hierarchyPath?: string;
   number: number;
   title: string;
   description: string | null;
@@ -47,15 +66,22 @@ export type TaskDto = {
   status: string;
   priority: string;
   storyPoints: number | null;
+  estimatedHours?: number | null;
+  progressPercent?: number;
+  version?: number;
+  fieldUpdatedMap?: Record<string, number> | null;
   position: number;
   assigneeId: string | null;
   creatorId: string;
   contactName?: string | null;
   contactPhone?: string | null;
   dueDate: string | null;
+  startedAt?: string | null;
   notionUrl?: string | null;
   notionPageId?: string | null;
   completedAt: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
   createdAt: string;
   updatedAt: string;
   assignee: UserLite | null;
@@ -123,6 +149,7 @@ export type ProjectDashboardData = {
     inReviewTasks: number;
     todoTasks: number;
     backlogTasks: number;
+    cancelledTasks?: number;
     overdueTasks: number;
     urgentTasks: number;
     completionRate: number;
@@ -215,9 +242,22 @@ export type CommentDto = {
   author: UserLite;
 };
 
+export type TaskActivityAction =
+  | "CREATED"
+  | "STATUS_CHANGED"
+  | "ASSIGNED"
+  | "UPDATED"
+  | "SUBTASK_ADDED"
+  | "SUBTASK_COMPLETED"
+  | "SUBTASK_REOPENED"
+  | "SUBTASK_DELETED"
+  | "ATTACHMENT_ADDED"
+  | "ATTACHMENT_REMOVED"
+  | "COMMENTED";
+
 export type ActivityDto = {
   id: string;
-  action?: string;
+  action?: TaskActivityAction | (string & {});
   detail?: string | null;
   content?: string;
   createdAt: string;
@@ -283,6 +323,15 @@ export type CustomerTicketDto = {
   // Mô tả kết quả khi Đóng / Hủy
   resolutionNotes?: string | null;
   resolvedAt?: string | null;
+  slaFirstResponseDueAt?: string | null;
+  slaResolutionDueAt?: string | null;
+  slaFirstRespondedAt?: string | null;
+  slaPausedAt?: string | null;
+  slaAccumulatedPauseSec?: number;
+  acceptancePdfUrl?: string | null;
+  acceptanceSignedAt?: string | null;
+  csatRating?: number | null;
+  csatComment?: string | null;
   closeReason?: string | null;
   closedAt?: string | null;
   closedById?: string | null;
@@ -304,6 +353,12 @@ export type CustomerTicketDto = {
   capabilities?: TicketCapabilitiesDto;
 };
 
+export type PageInfoDto = {
+  nextCursor: string | null;
+  hasMore: boolean;
+  limit: number;
+};
+
 export type BoardData = {
   project: ProjectDto;
   tasks: TaskDto[];
@@ -311,6 +366,8 @@ export type BoardData = {
   labels: LabelDto[];
   members: MemberDto[];
   currentRole?: string;
+  nextCursor?: string | null;
+  pageInfo?: PageInfoDto;
 };
 
 // Board Công Việc đa dự án (GET /api/board): dữ liệu phẳng, mỗi bản ghi mang projectId
@@ -323,6 +380,8 @@ export type MultiBoardData = {
   sprints: (SprintDto & { projectId: string })[];
   labels: (LabelDto & { projectId: string })[];
   members: (MemberDto & { projectId: string })[];
+  nextCursor?: string | null;
+  pageInfo?: PageInfoDto;
   // Task đang liên kết Ticket khách hàng — không xóa hàng loạt được
   ticketTaskIds?: string[];
 };

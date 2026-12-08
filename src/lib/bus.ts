@@ -1,3 +1,5 @@
+import { getRealtimeBus } from "@/lib/realtime-bus";
+
 export type BoardEvent = {
   type:
     | "TASK_CHANGED"
@@ -8,10 +10,13 @@ export type BoardEvent = {
     | "SPRINT_CHANGED"
     | "MEMBER_CHANGED"
     | "TICKET_CREATED"
-    | "TICKET_UPDATED";
+    | "TICKET_UPDATED"
+    | "TIMER_SWITCHED"
+    | "DOC_UPDATED";
   count?: number; // số task của sự kiện hàng loạt
   taskId?: string;
   ticketId?: string;
+  docId?: string;
   actorId?: string;
   // Sự kiện ticket: dự án hiện tại / dự án trước khi điều phối (để lọc quyền xem phía stream)
   projectId?: string | null;
@@ -25,34 +30,18 @@ export const TICKETS_ROOM = "TICKETS";
 
 type Listener = (event: BoardEvent) => void;
 
-const globalForBus = globalThis as unknown as {
-  boardBus?: Map<string, Set<Listener>>;
-};
-
-function getBus(): Map<string, Set<Listener>> {
-  if (!globalForBus.boardBus) globalForBus.boardBus = new Map();
-  return globalForBus.boardBus;
-}
-
+/**
+ * Đăng ký lắng nghe sự kiện thời gian thực trên dự án.
+ * Giữ nguyên chữ ký đồng bộ tương thích ngược 100%, ủy quyền sang `IRealtimeBus`
+ * (`PostgresListenNotifyBus` mặc định On-Premise ↔ `RedisPubSubBus` cho Cloud Cluster).
+ */
 export function subscribe(projectId: string, listener: Listener): () => void {
-  const bus = getBus();
-  if (!bus.has(projectId)) bus.set(projectId, new Set());
-  bus.get(projectId)!.add(listener);
-  return () => {
-    bus.get(projectId)?.delete(listener);
-  };
+  return getRealtimeBus().subscribe(projectId, listener);
 }
 
-export function publish(projectId: string, event: Omit<BoardEvent, "at">) {
-  const bus = getBus();
-  const listeners = bus.get(projectId);
-  if (!listeners) return;
-  const full: BoardEvent = { ...event, at: Date.now() };
-  for (const listener of listeners) {
-    try {
-      listener(full);
-    } catch {
-      listeners.delete(listener);
-    }
-  }
+/**
+ * Phát sự kiện thời gian thực (fire-and-forget non-blocking) trên dự án.
+ */
+export function publish(projectId: string, event: Omit<BoardEvent, "at">): void {
+  void getRealtimeBus().publish(projectId, event);
 }
