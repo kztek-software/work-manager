@@ -22,6 +22,7 @@ import {
   Check,
   Plus,
   Lock,
+  Unlock,
   Building2,
   UserCheck,
   Save,
@@ -107,6 +108,7 @@ type UserItem = {
   title: string | null;
   avatarColor: string;
   role: string;
+  isActive: boolean;
   teamId: string | null;
   phone: string | null;
   messtieThreadId?: string | null;
@@ -165,7 +167,10 @@ const AVATAR_COLORS = [
 
 export default function UsersManagementPage() {
   const toast = useRef<Toast>(null);
-  const cached = getTabCache<UsersCacheData>(USERS_CACHE_KEY);
+  const rawCached = getTabCache<UsersCacheData>(USERS_CACHE_KEY);
+  const cached = rawCached
+    ? { ...rawCached, users: rawCached.users.map((u) => ({ ...u, isActive: u.isActive !== false })) }
+    : rawCached;
 
   const [users, setUsers] = useState<UserItem[]>(cached?.users || []);
   const [teams, setTeams] = useState<TeamItem[]>(cached?.teams || []);
@@ -178,6 +183,8 @@ export default function UsersManagementPage() {
   const [globalFilter, setGlobalFilter] = useState("");
   const [teamFilter, setTeamFilter] = useState<string>("ALL");
   const [roleFilter, setRoleFilter] = useState<string>("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "LOCKED">("ALL");
+  const [togglingLockId, setTogglingLockId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"users" | "teams" | "roles">("users");
 
   // ==========================================
@@ -276,7 +283,7 @@ export default function UsersManagementPage() {
 
       if (resUsers.ok) {
         const d = await resUsers.json();
-        nextUsers = d.users || [];
+        nextUsers = (d.users || []).map((u: UserItem) => ({ ...u, isActive: u.isActive !== false }));
         setUsers(nextUsers);
       }
       if (resTeams.ok) {
@@ -607,6 +614,48 @@ export default function UsersManagementPage() {
     }
   }
 
+  /** Khóa / mở khóa tài khoản. skipConfirm: đã hỏi xác nhận ở nơi gọi */
+  async function handleToggleLock(u: UserItem, skipConfirm = false) {
+    if (u.id === currentUserId) {
+      toast.current?.show({ severity: "warn", summary: "Cảnh báo", detail: "Không thể tự khóa tài khoản của chính bạn!" });
+      return;
+    }
+    const lock = u.isActive;
+    if (
+      !skipConfirm &&
+      !confirm(
+        lock
+          ? `Khóa tài khoản "${u.name}"?\n\nNgười dùng sẽ bị đăng xuất ngay và không thể đăng nhập cho tới khi được mở khóa. Dữ liệu dự án, công việc vẫn được giữ nguyên.`
+          : `Mở khóa tài khoản "${u.name}"?`
+      )
+    )
+      return;
+
+    setTogglingLockId(u.id);
+    try {
+      const res = await fetch(`/api/users/${u.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: !lock }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.current?.show({ severity: "error", summary: "Lỗi", detail: d.error ?? "Không cập nhật được trạng thái tài khoản" });
+        return;
+      }
+      setUsers((prev) => prev.map((item) => (item.id === u.id ? { ...item, isActive: !lock } : item)));
+      toast.current?.show({
+        severity: "success",
+        summary: "Thành công",
+        detail: lock ? `Đã khóa tài khoản "${u.name}"` : `Đã mở khóa tài khoản "${u.name}"`,
+      });
+    } catch {
+      toast.current?.show({ severity: "error", summary: "Lỗi", detail: "Lỗi kết nối máy chủ" });
+    } finally {
+      setTogglingLockId(null);
+    }
+  }
+
   async function handleDeleteUser(u: UserItem) {
     if (u.id === currentUserId) {
       toast.current?.show({ severity: "warn", summary: "Cảnh báo", detail: "Không thể tự xóa tài khoản của chính bạn!" });
@@ -614,20 +663,22 @@ export default function UsersManagementPage() {
     }
     if (!confirm(`Bạn có chắc muốn xóa tài khoản "${u.name}"?`)) return;
 
-    // Optimistic delete tức thì trên UI
-    setUsers((prev) => prev.filter((item) => item.id !== u.id));
-    toast.current?.show({ severity: "success", summary: "Thành công", detail: "Đã xóa tài khoản" });
-
     try {
       const res = await fetch(`/api/users/${u.id}`, { method: "DELETE" });
       if (!res.ok) {
-        const d = await res.json();
-        toast.current?.show({ severity: "error", summary: "Lỗi", detail: d.error ?? "Không xóa được tài khoản" });
-        loadAllData();
+        const d = await res.json().catch(() => ({}));
+        // Còn dữ liệu lịch sử -> không xóa được, đề nghị khóa tài khoản thay thế
+        if (res.status === 409 && u.isActive && confirm(`${d.error ?? "Không xóa được tài khoản"}\n\nKhóa tài khoản "${u.name}" ngay bây giờ?`)) {
+          await handleToggleLock(u, true);
+          return;
+        }
+        toast.current?.show({ severity: "error", summary: "Không thể xóa", detail: d.error ?? "Không xóa được tài khoản", life: 6000 });
+        return;
       }
+      setUsers((prev) => prev.filter((item) => item.id !== u.id));
+      toast.current?.show({ severity: "success", summary: "Thành công", detail: "Đã xóa tài khoản" });
     } catch {
       toast.current?.show({ severity: "error", summary: "Lỗi", detail: "Lỗi kết nối máy chủ" });
-      loadAllData();
     }
   }
 
@@ -884,6 +935,8 @@ export default function UsersManagementPage() {
       if (teamFilter !== "NO_TEAM" && u.teamId !== teamFilter) return false;
     }
     if (roleFilter !== "ALL" && u.role !== roleFilter) return false;
+    if (statusFilter === "ACTIVE" && !u.isActive) return false;
+    if (statusFilter === "LOCKED" && u.isActive) return false;
     return true;
   });
 
@@ -892,7 +945,7 @@ export default function UsersManagementPage() {
 
   // User Table Column Templates (PrimeReact)
   const userBodyTemplate = (rowData: UserItem) => (
-    <div className="flex items-center gap-3">
+    <div className={`flex items-center gap-3 ${rowData.isActive === false ? "opacity-60" : ""}`}>
       <Avatar className="h-9 w-9 border border-white/10 shadow-sm shrink-0">
         <AvatarFallback color={rowData.avatarColor} className="text-xs font-bold">
           {initials(rowData.name)}
@@ -904,6 +957,14 @@ export default function UsersManagementPage() {
           {rowData.id === currentUserId && (
             <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.2 text-[9px] font-bold text-emerald-600">
               Bạn
+            </span>
+          )}
+          {rowData.isActive === false && (
+            <span
+              className="inline-flex items-center gap-0.5 rounded-full bg-[#CBCBCB]/30 border border-[#CBCBCB] px-2 py-0.2 text-[9px] font-bold text-muted"
+              title="Tài khoản đã bị khóa — không thể đăng nhập"
+            >
+              <Lock className="h-2.5 w-2.5" /> Đã khóa
             </span>
           )}
         </div>
@@ -992,6 +1053,23 @@ export default function UsersManagementPage() {
           title="Gửi thông tin đăng nhập (Email / Zalo)"
         >
           <Send className="h-4 w-4" />
+        </button>
+      )}
+
+      {rowData.id !== currentUserId && (
+        <button
+          onClick={() => handleToggleLock(rowData)}
+          disabled={togglingLockId === rowData.id}
+          className="p-1.5 rounded-lg text-muted hover:text-accent hover:bg-accent-subtle transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+          title={rowData.isActive ? "Khóa tài khoản" : "Mở khóa tài khoản"}
+        >
+          {togglingLockId === rowData.id ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : rowData.isActive ? (
+            <Lock className="h-4 w-4" />
+          ) : (
+            <Unlock className="h-4 w-4" />
+          )}
         </button>
       )}
 
@@ -1197,6 +1275,21 @@ export default function UsersManagementPage() {
                   className="p-inputtext-sm h-9 text-xs bg-surface-2 border border-line rounded-xl"
                 />
               </div>
+
+              {/* Status Filter */}
+              <div className="flex items-center gap-1.5">
+                <Lock className="h-4 w-4 text-muted" />
+                <Dropdown
+                  value={statusFilter}
+                  options={[
+                    { label: `Tất cả trạng thái (${users.length})`, value: "ALL" },
+                    { label: `Đang hoạt động (${users.filter((u) => u.isActive).length})`, value: "ACTIVE" },
+                    { label: `Đã khóa (${users.filter((u) => !u.isActive).length})`, value: "LOCKED" },
+                  ]}
+                  onChange={(e) => setStatusFilter(e.value)}
+                  className="p-inputtext-sm h-9 text-xs bg-surface-2 border border-line rounded-xl"
+                />
+              </div>
             </div>
 
             <div className="text-xs text-muted font-medium pr-2">
@@ -1216,13 +1309,13 @@ export default function UsersManagementPage() {
               className="w-full text-xs"
               tableStyle={{ minWidth: "50rem" }}
             >
-              <Column field="name" header="Nhân sự" body={userBodyTemplate} sortable style={{ width: "26%" }} />
+              <Column field="name" header="Nhân sự" body={userBodyTemplate} sortable style={{ width: "24%" }} />
               <Column field="title" header="Chức danh" body={titleBodyTemplate} sortable style={{ width: "18%" }} />
               <Column field="team.name" header="Phòng ban / Nhóm" body={teamBodyTemplate} sortable style={{ width: "22%" }} />
               <Column field="role" header="Vai trò hệ thống" body={roleBodyTemplate} sortable style={{ width: "18%" }} />
               <Column field="_count.memberships" header="Dự án" body={projectCountTemplate} sortable style={{ width: "8%" }} />
               <Column field="_count.assignedTasks" header="Tasks" body={taskCountTemplate} sortable style={{ width: "8%" }} />
-              <Column header="Thao tác" body={actionBodyTemplate} style={{ width: "8%" }} />
+              <Column header="Thao tác" body={actionBodyTemplate} style={{ width: "10%" }} />
             </DataTable>
           </div>
         </div>

@@ -22,7 +22,7 @@ const updateUserSchema = z.object({
  * tránh việc trình duyệt tự điền mật khẩu vào form sửa làm đổi mật khẩu ngoài ý muốn.
  */
 export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
-  async (req: NextRequest, { params }) => {
+  async (req: NextRequest, { params }, currentUser) => {
     const { userId } = await params;
 
     const target = await prisma.user.findUnique({ where: { id: userId } });
@@ -37,6 +37,31 @@ export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
     }
 
     const { name, email, title, avatarColor, role, isActive, teamId, phone, discordUserId } = parsed.data;
+
+    // Khoá tài khoản: không tự khoá chính mình, không khoá Quản trị viên đang hoạt động cuối cùng
+    const isLocking = isActive === false && target.isActive;
+    if (isLocking && currentUser.id === userId) {
+      return NextResponse.json({ error: "Không thể tự khóa tài khoản của chính mình" }, { status: 400 });
+    }
+    // Hạ quyền Admin (đổi role khác ADMIN) cũng không được bỏ hệ thống lại không còn Admin hoạt động
+    const isDemotingAdmin = target.role === "ADMIN" && !!role && role !== "ADMIN";
+    if ((isLocking || isDemotingAdmin) && target.isActive) {
+      if (target.role === "ADMIN") {
+        const otherActiveAdmins = await prisma.user.count({
+          where: { role: "ADMIN", isActive: true, id: { not: userId } },
+        });
+        if (otherActiveAdmins === 0) {
+          return NextResponse.json(
+            {
+              error: isLocking
+                ? "Không thể khóa Quản trị viên đang hoạt động cuối cùng của hệ thống"
+                : "Không thể hạ quyền Quản trị viên đang hoạt động cuối cùng của hệ thống",
+            },
+            { status: 400 }
+          );
+        }
+      }
+    }
 
     if (email && email !== target.email) {
       const existing = await prisma.user.findUnique({ where: { email } });
@@ -60,6 +85,7 @@ export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
       discordUserId?: string | null;
       discordUsername?: string | null;
       discordLinkedAt?: Date | null;
+      tokenVersion?: { increment: number };
     } = {};
 
     if (name) updateData.name = name;
@@ -68,6 +94,8 @@ export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
     if (avatarColor) updateData.avatarColor = avatarColor;
     if (role) updateData.role = role;
     if (isActive !== undefined) updateData.isActive = isActive;
+    // Khoá -> tăng tokenVersion để mọi phiên đăng nhập hiện có mất hiệu lực (kể cả sau khi được mở khoá lại)
+    if (isLocking) updateData.tokenVersion = { increment: 1 };
     if (teamId !== undefined) updateData.teamId = teamId;
     if (phone !== undefined) {
       updateData.phone = phone;
@@ -155,7 +183,37 @@ export const DELETE = withApiAuth<{ params: Promise<{ userId: string }> }>(
       return NextResponse.json({ error: "Không tìm thấy người dùng" }, { status: 404 });
     }
 
-    await prisma.user.delete({ where: { id: userId } });
+    // Các quan hệ NoAction bắt buộc (không thể null) — còn dữ liệu thì không xóa cứng được,
+    // xóa sẽ mất lịch sử dự án/công việc. Gợi ý khóa tài khoản thay thế.
+    const [ownedProjects, createdTasks, comments, activities] = await Promise.all([
+      prisma.project.count({ where: { ownerId: userId } }),
+      prisma.task.count({ where: { creatorId: userId } }),
+      prisma.comment.count({ where: { authorId: userId } }),
+      prisma.activity.count({ where: { actorId: userId } }),
+    ]);
+    const blockers = [
+      ownedProjects && `sở hữu ${ownedProjects} dự án`,
+      createdTasks && `đã tạo ${createdTasks} công việc`,
+      comments && `có ${comments} bình luận`,
+      activities && `có ${activities} lịch sử hoạt động`,
+    ].filter(Boolean);
+    if (blockers.length > 0) {
+      return NextResponse.json(
+        {
+          error: `Không thể xóa "${target.name}" vì người dùng ${blockers.join(", ")}. Hãy chuyển quyền sở hữu dự án hoặc khóa tài khoản thay vì xóa.`,
+        },
+        { status: 409 }
+      );
+    }
+
+    // Gỡ các tham chiếu tùy chọn rồi xóa — trong cùng transaction
+    await prisma.$transaction([
+      prisma.task.updateMany({ where: { assigneeId: userId }, data: { assigneeId: null } }),
+      prisma.team.updateMany({ where: { leaderId: userId }, data: { leaderId: null } }),
+      prisma.attachment.updateMany({ where: { uploaderId: userId }, data: { uploaderId: null } }),
+      prisma.notification.updateMany({ where: { actorId: userId }, data: { actorId: null } }),
+      prisma.user.delete({ where: { id: userId } }),
+    ]);
 
     return NextResponse.json({ ok: true });
   },
