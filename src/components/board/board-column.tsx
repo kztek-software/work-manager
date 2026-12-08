@@ -36,7 +36,11 @@ export function BoardColumn({
   return (
     <div
       id={`board-col-${status.id}`}
-      className="flex w-[84vw] sm:w-auto sm:flex-1 sm:min-w-[230px] md:min-w-[245px] shrink-0 sm:shrink-0 lg:shrink flex-col h-full max-h-full rounded-2xl border border-line bg-surface/35 p-2 sm:p-2.5 backdrop-blur-sm shadow-xs transition-all overflow-hidden"
+      // Kéo thẻ vào cột: tô viền cả cột (ring-inset nằm trong padding nên không bị thẻ che).
+      // Dùng kz-orange (hex) vì accent là var() -> modifier độ mờ /60 của Tailwind 3 không sinh CSS
+      className={`flex w-[84vw] sm:w-auto sm:flex-1 sm:min-w-[230px] md:min-w-[245px] shrink-0 sm:shrink-0 lg:shrink flex-col h-full max-h-full rounded-2xl border p-2 sm:p-2.5 backdrop-blur-sm shadow-xs transition-all overflow-hidden ${
+        isOver ? "border-kz-orange/70 ring-2 ring-inset ring-kz-orange/40 bg-kz-orange/5" : "border-line bg-surface/35"
+      }`}
     >
       {/* Column Header */}
       <div className="flex items-center justify-between px-2 py-1.5 mb-1.5 shrink-0">
@@ -73,11 +77,9 @@ export function BoardColumn({
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
         <div
           ref={setNodeRef}
-          className={`flex-1 min-h-0 space-y-2 overflow-y-auto pr-1 rounded-xl transition-all duration-200 ${
-            isOver
-              ? "bg-accent/10 ring-2 ring-accent/60 border-2 border-dashed border-accent/60 scale-[1.01]"
-              : ""
-          }`}
+          // Giữ overflow-y-auto: handler wheel trong board-view.tsx tìm cột qua closest(".overflow-y-auto")
+          // Trạng thái isOver vẽ ở khung cột bên ngoài (không đổi kích thước vùng thẻ)
+          className="board-column-scroll flex-1 min-h-0 space-y-2 overflow-y-auto overflow-x-hidden rounded-xl"
         >
           {tasks.map((task) => {
             const readOnly = readOnlyProjectIds?.has(task.projectId) ?? false;
