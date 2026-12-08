@@ -28,10 +28,12 @@ export type AggregateUser = {
 
 export type UserAvgAggregateOutputType = {
   tokenVersion: number | null
+  hourlyCostRate: number | null
 }
 
 export type UserSumAggregateOutputType = {
   tokenVersion: number | null
+  hourlyCostRate: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -53,6 +55,7 @@ export type UserMinAggregateOutputType = {
   discordUserId: string | null
   discordUsername: string | null
   discordLinkedAt: Date | null
+  hourlyCostRate: number | null
   createdAt: Date | null
 }
 
@@ -75,6 +78,7 @@ export type UserMaxAggregateOutputType = {
   discordUserId: string | null
   discordUsername: string | null
   discordLinkedAt: Date | null
+  hourlyCostRate: number | null
   createdAt: Date | null
 }
 
@@ -97,6 +101,7 @@ export type UserCountAggregateOutputType = {
   discordUserId: number
   discordUsername: number
   discordLinkedAt: number
+  hourlyCostRate: number
   createdAt: number
   _all: number
 }
@@ -104,10 +109,12 @@ export type UserCountAggregateOutputType = {
 
 export type UserAvgAggregateInputType = {
   tokenVersion?: true
+  hourlyCostRate?: true
 }
 
 export type UserSumAggregateInputType = {
   tokenVersion?: true
+  hourlyCostRate?: true
 }
 
 export type UserMinAggregateInputType = {
@@ -129,6 +136,7 @@ export type UserMinAggregateInputType = {
   discordUserId?: true
   discordUsername?: true
   discordLinkedAt?: true
+  hourlyCostRate?: true
   createdAt?: true
 }
 
@@ -151,6 +159,7 @@ export type UserMaxAggregateInputType = {
   discordUserId?: true
   discordUsername?: true
   discordLinkedAt?: true
+  hourlyCostRate?: true
   createdAt?: true
 }
 
@@ -173,6 +182,7 @@ export type UserCountAggregateInputType = {
   discordUserId?: true
   discordUsername?: true
   discordLinkedAt?: true
+  hourlyCostRate?: true
   createdAt?: true
   _all?: true
 }
@@ -282,6 +292,7 @@ export type UserGroupByOutputType = {
   discordUserId: string | null
   discordUsername: string | null
   discordLinkedAt: Date | null
+  hourlyCostRate: number | null
   createdAt: Date
   _count: UserCountAggregateOutputType | null
   _avg: UserAvgAggregateOutputType | null
@@ -327,6 +338,7 @@ export type UserWhereInput = {
   discordUserId?: Prisma.StringNullableFilter<"User"> | string | null
   discordUsername?: Prisma.StringNullableFilter<"User"> | string | null
   discordLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  hourlyCostRate?: Prisma.FloatNullableFilter<"User"> | number | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   team?: Prisma.XOR<Prisma.TeamNullableScalarRelationFilter, Prisma.TeamWhereInput> | null
   ledTeams?: Prisma.TeamListRelationFilter
@@ -355,6 +367,13 @@ export type UserWhereInput = {
   assignedRecurringRules?: Prisma.RecurringRuleListRelationFilter
   uploadSessions?: Prisma.UploadSessionListRelationFilter
   publicKbArticles?: Prisma.PublicKbArticleListRelationFilter
+  createdAutomationRules?: Prisma.AutomationRuleListRelationFilter
+  ownedOkrs?: Prisma.CompanyOkrListRelationFilter
+  twoFactor?: Prisma.XOR<Prisma.UserTwoFactorNullableScalarRelationFilter, Prisma.UserTwoFactorWhereInput> | null
+  securityAuditLogs?: Prisma.SecurityAuditLogListRelationFilter
+  calendarSyncs?: Prisma.CalendarSyncConnectionListRelationFilter
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenListRelationFilter
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -376,6 +395,7 @@ export type UserOrderByWithRelationInput = {
   discordUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   discordUsername?: Prisma.SortOrderInput | Prisma.SortOrder
   discordLinkedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  hourlyCostRate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   team?: Prisma.TeamOrderByWithRelationInput
   ledTeams?: Prisma.TeamOrderByRelationAggregateInput
@@ -404,6 +424,13 @@ export type UserOrderByWithRelationInput = {
   assignedRecurringRules?: Prisma.RecurringRuleOrderByRelationAggregateInput
   uploadSessions?: Prisma.UploadSessionOrderByRelationAggregateInput
   publicKbArticles?: Prisma.PublicKbArticleOrderByRelationAggregateInput
+  createdAutomationRules?: Prisma.AutomationRuleOrderByRelationAggregateInput
+  ownedOkrs?: Prisma.CompanyOkrOrderByRelationAggregateInput
+  twoFactor?: Prisma.UserTwoFactorOrderByWithRelationInput
+  securityAuditLogs?: Prisma.SecurityAuditLogOrderByRelationAggregateInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionOrderByRelationAggregateInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenOrderByRelationAggregateInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -428,6 +455,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   messtieNoZaloPhone?: Prisma.StringNullableFilter<"User"> | string | null
   discordUsername?: Prisma.StringNullableFilter<"User"> | string | null
   discordLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  hourlyCostRate?: Prisma.FloatNullableFilter<"User"> | number | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   team?: Prisma.XOR<Prisma.TeamNullableScalarRelationFilter, Prisma.TeamWhereInput> | null
   ledTeams?: Prisma.TeamListRelationFilter
@@ -456,6 +484,13 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   assignedRecurringRules?: Prisma.RecurringRuleListRelationFilter
   uploadSessions?: Prisma.UploadSessionListRelationFilter
   publicKbArticles?: Prisma.PublicKbArticleListRelationFilter
+  createdAutomationRules?: Prisma.AutomationRuleListRelationFilter
+  ownedOkrs?: Prisma.CompanyOkrListRelationFilter
+  twoFactor?: Prisma.XOR<Prisma.UserTwoFactorNullableScalarRelationFilter, Prisma.UserTwoFactorWhereInput> | null
+  securityAuditLogs?: Prisma.SecurityAuditLogListRelationFilter
+  calendarSyncs?: Prisma.CalendarSyncConnectionListRelationFilter
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenListRelationFilter
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenListRelationFilter
 }, "id" | "email" | "messtieThreadId" | "discordUserId">
 
 export type UserOrderByWithAggregationInput = {
@@ -477,6 +512,7 @@ export type UserOrderByWithAggregationInput = {
   discordUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   discordUsername?: Prisma.SortOrderInput | Prisma.SortOrder
   discordLinkedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  hourlyCostRate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _avg?: Prisma.UserAvgOrderByAggregateInput
@@ -507,6 +543,7 @@ export type UserScalarWhereWithAggregatesInput = {
   discordUserId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   discordUsername?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   discordLinkedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  hourlyCostRate?: Prisma.FloatNullableWithAggregatesFilter<"User"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
 
@@ -528,6 +565,7 @@ export type UserCreateInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -556,6 +594,13 @@ export type UserCreateInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -577,6 +622,7 @@ export type UserUncheckedCreateInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -604,6 +650,13 @@ export type UserUncheckedCreateInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUpdateInput = {
@@ -624,6 +677,7 @@ export type UserUpdateInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -652,6 +706,13 @@ export type UserUpdateInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -673,6 +734,7 @@ export type UserUncheckedUpdateInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -700,6 +762,13 @@ export type UserUncheckedUpdateInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -721,6 +790,7 @@ export type UserCreateManyInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
 }
 
@@ -742,6 +812,7 @@ export type UserUpdateManyMutationInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -764,6 +835,7 @@ export type UserUncheckedUpdateManyInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -786,11 +858,13 @@ export type UserCountOrderByAggregateInput = {
   discordUserId?: Prisma.SortOrder
   discordUsername?: Prisma.SortOrder
   discordLinkedAt?: Prisma.SortOrder
+  hourlyCostRate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type UserAvgOrderByAggregateInput = {
   tokenVersion?: Prisma.SortOrder
+  hourlyCostRate?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -812,6 +886,7 @@ export type UserMaxOrderByAggregateInput = {
   discordUserId?: Prisma.SortOrder
   discordUsername?: Prisma.SortOrder
   discordLinkedAt?: Prisma.SortOrder
+  hourlyCostRate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -834,11 +909,13 @@ export type UserMinOrderByAggregateInput = {
   discordUserId?: Prisma.SortOrder
   discordUsername?: Prisma.SortOrder
   discordLinkedAt?: Prisma.SortOrder
+  hourlyCostRate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type UserSumOrderByAggregateInput = {
   tokenVersion?: Prisma.SortOrder
+  hourlyCostRate?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -883,6 +960,14 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -1319,6 +1404,106 @@ export type UserUpdateOneWithoutPublicKbArticlesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPublicKbArticlesInput, Prisma.UserUpdateWithoutPublicKbArticlesInput>, Prisma.UserUncheckedUpdateWithoutPublicKbArticlesInput>
 }
 
+export type UserCreateNestedOneWithoutCreatedAutomationRulesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedAutomationRulesInput, Prisma.UserUncheckedCreateWithoutCreatedAutomationRulesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedAutomationRulesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCreatedAutomationRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCreatedAutomationRulesInput, Prisma.UserUncheckedCreateWithoutCreatedAutomationRulesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCreatedAutomationRulesInput
+  upsert?: Prisma.UserUpsertWithoutCreatedAutomationRulesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedAutomationRulesInput, Prisma.UserUpdateWithoutCreatedAutomationRulesInput>, Prisma.UserUncheckedUpdateWithoutCreatedAutomationRulesInput>
+}
+
+export type UserCreateNestedOneWithoutOwnedOkrsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOwnedOkrsInput, Prisma.UserUncheckedCreateWithoutOwnedOkrsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOwnedOkrsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutOwnedOkrsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutOwnedOkrsInput, Prisma.UserUncheckedCreateWithoutOwnedOkrsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutOwnedOkrsInput
+  upsert?: Prisma.UserUpsertWithoutOwnedOkrsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOwnedOkrsInput, Prisma.UserUpdateWithoutOwnedOkrsInput>, Prisma.UserUncheckedUpdateWithoutOwnedOkrsInput>
+}
+
+export type UserCreateNestedOneWithoutTwoFactorInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTwoFactorInput, Prisma.UserUncheckedCreateWithoutTwoFactorInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTwoFactorInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutTwoFactorNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutTwoFactorInput, Prisma.UserUncheckedCreateWithoutTwoFactorInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutTwoFactorInput
+  upsert?: Prisma.UserUpsertWithoutTwoFactorInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTwoFactorInput, Prisma.UserUpdateWithoutTwoFactorInput>, Prisma.UserUncheckedUpdateWithoutTwoFactorInput>
+}
+
+export type UserCreateNestedOneWithoutSecurityAuditLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSecurityAuditLogsInput, Prisma.UserUncheckedCreateWithoutSecurityAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSecurityAuditLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutSecurityAuditLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutSecurityAuditLogsInput, Prisma.UserUncheckedCreateWithoutSecurityAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutSecurityAuditLogsInput
+  upsert?: Prisma.UserUpsertWithoutSecurityAuditLogsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSecurityAuditLogsInput, Prisma.UserUpdateWithoutSecurityAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutSecurityAuditLogsInput>
+}
+
+export type UserCreateNestedOneWithoutCalendarSyncsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCalendarSyncsInput, Prisma.UserUncheckedCreateWithoutCalendarSyncsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCalendarSyncsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCalendarSyncsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCalendarSyncsInput, Prisma.UserUncheckedCreateWithoutCalendarSyncsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCalendarSyncsInput
+  upsert?: Prisma.UserUpsertWithoutCalendarSyncsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCalendarSyncsInput, Prisma.UserUpdateWithoutCalendarSyncsInput>, Prisma.UserUncheckedUpdateWithoutCalendarSyncsInput>
+}
+
+export type UserCreateNestedOneWithoutRemoteWipeTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRemoteWipeTokensInput, Prisma.UserUncheckedCreateWithoutRemoteWipeTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRemoteWipeTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutIssuedRemoteWipeTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutIssuedRemoteWipeTokensInput, Prisma.UserUncheckedCreateWithoutIssuedRemoteWipeTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutIssuedRemoteWipeTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutRemoteWipeTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRemoteWipeTokensInput, Prisma.UserUncheckedCreateWithoutRemoteWipeTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRemoteWipeTokensInput
+  upsert?: Prisma.UserUpsertWithoutRemoteWipeTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRemoteWipeTokensInput, Prisma.UserUpdateWithoutRemoteWipeTokensInput>, Prisma.UserUncheckedUpdateWithoutRemoteWipeTokensInput>
+}
+
+export type UserUpdateOneRequiredWithoutIssuedRemoteWipeTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutIssuedRemoteWipeTokensInput, Prisma.UserUncheckedCreateWithoutIssuedRemoteWipeTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutIssuedRemoteWipeTokensInput
+  upsert?: Prisma.UserUpsertWithoutIssuedRemoteWipeTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutIssuedRemoteWipeTokensInput, Prisma.UserUpdateWithoutIssuedRemoteWipeTokensInput>, Prisma.UserUncheckedUpdateWithoutIssuedRemoteWipeTokensInput>
+}
+
 export type UserCreateWithoutNotificationPreferenceInput = {
   id?: string
   name: string
@@ -1337,6 +1522,7 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -1364,6 +1550,13 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
@@ -1385,6 +1578,7 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -1411,6 +1605,13 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutNotificationPreferenceInput = {
@@ -1447,6 +1648,7 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -1474,6 +1676,13 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
@@ -1495,6 +1704,7 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -1521,6 +1731,13 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutLedTeamsInput = {
@@ -1541,6 +1758,7 @@ export type UserCreateWithoutLedTeamsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
@@ -1568,6 +1786,13 @@ export type UserCreateWithoutLedTeamsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutLedTeamsInput = {
@@ -1589,6 +1814,7 @@ export type UserUncheckedCreateWithoutLedTeamsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
@@ -1615,6 +1841,13 @@ export type UserUncheckedCreateWithoutLedTeamsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutLedTeamsInput = {
@@ -1640,6 +1873,7 @@ export type UserCreateWithoutTeamInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
@@ -1667,6 +1901,13 @@ export type UserCreateWithoutTeamInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutTeamInput = {
@@ -1687,6 +1928,7 @@ export type UserUncheckedCreateWithoutTeamInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -1714,6 +1956,13 @@ export type UserUncheckedCreateWithoutTeamInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutTeamInput = {
@@ -1755,6 +2004,7 @@ export type UserUpdateWithoutLedTeamsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
@@ -1782,6 +2032,13 @@ export type UserUpdateWithoutLedTeamsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLedTeamsInput = {
@@ -1803,6 +2060,7 @@ export type UserUncheckedUpdateWithoutLedTeamsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -1829,6 +2087,13 @@ export type UserUncheckedUpdateWithoutLedTeamsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutTeamInput = {
@@ -1869,6 +2134,7 @@ export type UserScalarWhereInput = {
   discordUserId?: Prisma.StringNullableFilter<"User"> | string | null
   discordUsername?: Prisma.StringNullableFilter<"User"> | string | null
   discordLinkedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  hourlyCostRate?: Prisma.FloatNullableFilter<"User"> | number | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
 }
 
@@ -1890,6 +2156,7 @@ export type UserCreateWithoutReceivedNotificationsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -1917,6 +2184,13 @@ export type UserCreateWithoutReceivedNotificationsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutReceivedNotificationsInput = {
@@ -1938,6 +2212,7 @@ export type UserUncheckedCreateWithoutReceivedNotificationsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -1964,6 +2239,13 @@ export type UserUncheckedCreateWithoutReceivedNotificationsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutReceivedNotificationsInput = {
@@ -1989,6 +2271,7 @@ export type UserCreateWithoutTriggeredNotificationsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -2016,6 +2299,13 @@ export type UserCreateWithoutTriggeredNotificationsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutTriggeredNotificationsInput = {
@@ -2037,6 +2327,7 @@ export type UserUncheckedCreateWithoutTriggeredNotificationsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -2063,6 +2354,13 @@ export type UserUncheckedCreateWithoutTriggeredNotificationsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutTriggeredNotificationsInput = {
@@ -2099,6 +2397,7 @@ export type UserUpdateWithoutReceivedNotificationsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -2126,6 +2425,13 @@ export type UserUpdateWithoutReceivedNotificationsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceivedNotificationsInput = {
@@ -2147,6 +2453,7 @@ export type UserUncheckedUpdateWithoutReceivedNotificationsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -2173,6 +2480,13 @@ export type UserUncheckedUpdateWithoutReceivedNotificationsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUpsertWithoutTriggeredNotificationsInput = {
@@ -2204,6 +2518,7 @@ export type UserUpdateWithoutTriggeredNotificationsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -2231,6 +2546,13 @@ export type UserUpdateWithoutTriggeredNotificationsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTriggeredNotificationsInput = {
@@ -2252,6 +2574,7 @@ export type UserUncheckedUpdateWithoutTriggeredNotificationsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -2278,6 +2601,13 @@ export type UserUncheckedUpdateWithoutTriggeredNotificationsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutOwnedProjectsInput = {
@@ -2298,6 +2628,7 @@ export type UserCreateWithoutOwnedProjectsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -2325,6 +2656,13 @@ export type UserCreateWithoutOwnedProjectsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutOwnedProjectsInput = {
@@ -2346,6 +2684,7 @@ export type UserUncheckedCreateWithoutOwnedProjectsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
@@ -2372,6 +2711,13 @@ export type UserUncheckedCreateWithoutOwnedProjectsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutOwnedProjectsInput = {
@@ -2408,6 +2754,7 @@ export type UserUpdateWithoutOwnedProjectsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -2435,6 +2782,13 @@ export type UserUpdateWithoutOwnedProjectsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
@@ -2456,6 +2810,7 @@ export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
@@ -2482,6 +2837,13 @@ export type UserUncheckedUpdateWithoutOwnedProjectsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -2502,6 +2864,7 @@ export type UserCreateWithoutMembershipsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -2529,6 +2892,13 @@ export type UserCreateWithoutMembershipsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -2550,6 +2920,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -2576,6 +2947,13 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -2612,6 +2990,7 @@ export type UserUpdateWithoutMembershipsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -2639,6 +3018,13 @@ export type UserUpdateWithoutMembershipsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -2660,6 +3046,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -2686,6 +3073,13 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutAssignedTasksInput = {
@@ -2706,6 +3100,7 @@ export type UserCreateWithoutAssignedTasksInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -2733,6 +3128,13 @@ export type UserCreateWithoutAssignedTasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTasksInput = {
@@ -2754,6 +3156,7 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -2780,6 +3183,13 @@ export type UserUncheckedCreateWithoutAssignedTasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTasksInput = {
@@ -2805,6 +3215,7 @@ export type UserCreateWithoutCreatedTasksInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -2832,6 +3243,13 @@ export type UserCreateWithoutCreatedTasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedTasksInput = {
@@ -2853,6 +3271,7 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -2879,6 +3298,13 @@ export type UserUncheckedCreateWithoutCreatedTasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedTasksInput = {
@@ -2915,6 +3341,7 @@ export type UserUpdateWithoutAssignedTasksInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -2942,6 +3369,13 @@ export type UserUpdateWithoutAssignedTasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTasksInput = {
@@ -2963,6 +3397,7 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -2989,6 +3424,13 @@ export type UserUncheckedUpdateWithoutAssignedTasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUpsertWithoutCreatedTasksInput = {
@@ -3020,6 +3462,7 @@ export type UserUpdateWithoutCreatedTasksInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -3047,6 +3490,13 @@ export type UserUpdateWithoutCreatedTasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedTasksInput = {
@@ -3068,6 +3518,7 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -3094,6 +3545,13 @@ export type UserUncheckedUpdateWithoutCreatedTasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutAssignedSubtasksInput = {
@@ -3114,6 +3572,7 @@ export type UserCreateWithoutAssignedSubtasksInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -3141,6 +3600,13 @@ export type UserCreateWithoutAssignedSubtasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedSubtasksInput = {
@@ -3162,6 +3628,7 @@ export type UserUncheckedCreateWithoutAssignedSubtasksInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -3188,6 +3655,13 @@ export type UserUncheckedCreateWithoutAssignedSubtasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedSubtasksInput = {
@@ -3224,6 +3698,7 @@ export type UserUpdateWithoutAssignedSubtasksInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -3251,6 +3726,13 @@ export type UserUpdateWithoutAssignedSubtasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedSubtasksInput = {
@@ -3272,6 +3754,7 @@ export type UserUncheckedUpdateWithoutAssignedSubtasksInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -3298,6 +3781,13 @@ export type UserUncheckedUpdateWithoutAssignedSubtasksInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutCreatedDependenciesInput = {
@@ -3318,6 +3808,7 @@ export type UserCreateWithoutCreatedDependenciesInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -3345,6 +3836,13 @@ export type UserCreateWithoutCreatedDependenciesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedDependenciesInput = {
@@ -3366,6 +3864,7 @@ export type UserUncheckedCreateWithoutCreatedDependenciesInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -3392,6 +3891,13 @@ export type UserUncheckedCreateWithoutCreatedDependenciesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedDependenciesInput = {
@@ -3428,6 +3934,7 @@ export type UserUpdateWithoutCreatedDependenciesInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -3455,6 +3962,13 @@ export type UserUpdateWithoutCreatedDependenciesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedDependenciesInput = {
@@ -3476,6 +3990,7 @@ export type UserUncheckedUpdateWithoutCreatedDependenciesInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -3502,6 +4017,13 @@ export type UserUncheckedUpdateWithoutCreatedDependenciesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -3522,6 +4044,7 @@ export type UserCreateWithoutCommentsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -3549,6 +4072,13 @@ export type UserCreateWithoutCommentsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -3570,6 +4100,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -3596,6 +4127,13 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -3632,6 +4170,7 @@ export type UserUpdateWithoutCommentsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -3659,6 +4198,13 @@ export type UserUpdateWithoutCommentsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -3680,6 +4226,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -3706,6 +4253,13 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutActivitiesInput = {
@@ -3726,6 +4280,7 @@ export type UserCreateWithoutActivitiesInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -3753,6 +4308,13 @@ export type UserCreateWithoutActivitiesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutActivitiesInput = {
@@ -3774,6 +4336,7 @@ export type UserUncheckedCreateWithoutActivitiesInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -3800,6 +4363,13 @@ export type UserUncheckedCreateWithoutActivitiesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutActivitiesInput = {
@@ -3836,6 +4406,7 @@ export type UserUpdateWithoutActivitiesInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -3863,6 +4434,13 @@ export type UserUpdateWithoutActivitiesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivitiesInput = {
@@ -3884,6 +4462,7 @@ export type UserUncheckedUpdateWithoutActivitiesInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -3910,6 +4489,13 @@ export type UserUncheckedUpdateWithoutActivitiesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutAssignedTicketsInput = {
@@ -3930,6 +4516,7 @@ export type UserCreateWithoutAssignedTicketsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -3957,6 +4544,13 @@ export type UserCreateWithoutAssignedTicketsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedTicketsInput = {
@@ -3978,6 +4572,7 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -4004,6 +4599,13 @@ export type UserUncheckedCreateWithoutAssignedTicketsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedTicketsInput = {
@@ -4040,6 +4642,7 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -4067,6 +4670,13 @@ export type UserUpdateWithoutAssignedTicketsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
@@ -4088,6 +4698,7 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -4114,6 +4725,13 @@ export type UserUncheckedUpdateWithoutAssignedTicketsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutAttachmentsInput = {
@@ -4134,6 +4752,7 @@ export type UserCreateWithoutAttachmentsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -4161,6 +4780,13 @@ export type UserCreateWithoutAttachmentsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutAttachmentsInput = {
@@ -4182,6 +4808,7 @@ export type UserUncheckedCreateWithoutAttachmentsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -4208,6 +4835,13 @@ export type UserUncheckedCreateWithoutAttachmentsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutAttachmentsInput = {
@@ -4244,6 +4878,7 @@ export type UserUpdateWithoutAttachmentsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -4271,6 +4906,13 @@ export type UserUpdateWithoutAttachmentsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttachmentsInput = {
@@ -4292,6 +4934,7 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -4318,6 +4961,13 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutDiscordMessageLogsInput = {
@@ -4338,6 +4988,7 @@ export type UserCreateWithoutDiscordMessageLogsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -4365,6 +5016,13 @@ export type UserCreateWithoutDiscordMessageLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutDiscordMessageLogsInput = {
@@ -4386,6 +5044,7 @@ export type UserUncheckedCreateWithoutDiscordMessageLogsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -4412,6 +5071,13 @@ export type UserUncheckedCreateWithoutDiscordMessageLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutDiscordMessageLogsInput = {
@@ -4448,6 +5114,7 @@ export type UserUpdateWithoutDiscordMessageLogsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -4475,6 +5142,13 @@ export type UserUpdateWithoutDiscordMessageLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDiscordMessageLogsInput = {
@@ -4496,6 +5170,7 @@ export type UserUncheckedUpdateWithoutDiscordMessageLogsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -4522,6 +5197,13 @@ export type UserUncheckedUpdateWithoutDiscordMessageLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutZaloMessageLogsInput = {
@@ -4542,6 +5224,7 @@ export type UserCreateWithoutZaloMessageLogsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -4569,6 +5252,13 @@ export type UserCreateWithoutZaloMessageLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutZaloMessageLogsInput = {
@@ -4590,6 +5280,7 @@ export type UserUncheckedCreateWithoutZaloMessageLogsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -4616,6 +5307,13 @@ export type UserUncheckedCreateWithoutZaloMessageLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutZaloMessageLogsInput = {
@@ -4652,6 +5350,7 @@ export type UserUpdateWithoutZaloMessageLogsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -4679,6 +5378,13 @@ export type UserUpdateWithoutZaloMessageLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutZaloMessageLogsInput = {
@@ -4700,6 +5406,7 @@ export type UserUncheckedUpdateWithoutZaloMessageLogsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -4726,6 +5433,13 @@ export type UserUncheckedUpdateWithoutZaloMessageLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutTimesheetApprovalsInput = {
@@ -4746,6 +5460,7 @@ export type UserCreateWithoutTimesheetApprovalsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -4773,6 +5488,13 @@ export type UserCreateWithoutTimesheetApprovalsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutTimesheetApprovalsInput = {
@@ -4794,6 +5516,7 @@ export type UserUncheckedCreateWithoutTimesheetApprovalsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -4820,6 +5543,13 @@ export type UserUncheckedCreateWithoutTimesheetApprovalsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutTimesheetApprovalsInput = {
@@ -4845,6 +5575,7 @@ export type UserCreateWithoutApprovedTimesheetsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -4872,6 +5603,13 @@ export type UserCreateWithoutApprovedTimesheetsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutApprovedTimesheetsInput = {
@@ -4893,6 +5631,7 @@ export type UserUncheckedCreateWithoutApprovedTimesheetsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -4919,6 +5658,13 @@ export type UserUncheckedCreateWithoutApprovedTimesheetsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutApprovedTimesheetsInput = {
@@ -4955,6 +5701,7 @@ export type UserUpdateWithoutTimesheetApprovalsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -4982,6 +5729,13 @@ export type UserUpdateWithoutTimesheetApprovalsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTimesheetApprovalsInput = {
@@ -5003,6 +5757,7 @@ export type UserUncheckedUpdateWithoutTimesheetApprovalsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5029,6 +5784,13 @@ export type UserUncheckedUpdateWithoutTimesheetApprovalsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUpsertWithoutApprovedTimesheetsInput = {
@@ -5060,6 +5822,7 @@ export type UserUpdateWithoutApprovedTimesheetsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -5087,6 +5850,13 @@ export type UserUpdateWithoutApprovedTimesheetsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApprovedTimesheetsInput = {
@@ -5108,6 +5878,7 @@ export type UserUncheckedUpdateWithoutApprovedTimesheetsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5134,6 +5905,13 @@ export type UserUncheckedUpdateWithoutApprovedTimesheetsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutTimeLogsInput = {
@@ -5154,6 +5932,7 @@ export type UserCreateWithoutTimeLogsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -5181,6 +5960,13 @@ export type UserCreateWithoutTimeLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutTimeLogsInput = {
@@ -5202,6 +5988,7 @@ export type UserUncheckedCreateWithoutTimeLogsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -5228,6 +6015,13 @@ export type UserUncheckedCreateWithoutTimeLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutTimeLogsInput = {
@@ -5264,6 +6058,7 @@ export type UserUpdateWithoutTimeLogsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -5291,6 +6086,13 @@ export type UserUpdateWithoutTimeLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTimeLogsInput = {
@@ -5312,6 +6114,7 @@ export type UserUncheckedUpdateWithoutTimeLogsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5338,6 +6141,13 @@ export type UserUncheckedUpdateWithoutTimeLogsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutCreatedProjectDocsInput = {
@@ -5358,6 +6168,7 @@ export type UserCreateWithoutCreatedProjectDocsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -5385,6 +6196,13 @@ export type UserCreateWithoutCreatedProjectDocsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedProjectDocsInput = {
@@ -5406,6 +6224,7 @@ export type UserUncheckedCreateWithoutCreatedProjectDocsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -5432,6 +6251,13 @@ export type UserUncheckedCreateWithoutCreatedProjectDocsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedProjectDocsInput = {
@@ -5457,6 +6283,7 @@ export type UserCreateWithoutUpdatedProjectDocsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -5484,6 +6311,13 @@ export type UserCreateWithoutUpdatedProjectDocsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutUpdatedProjectDocsInput = {
@@ -5505,6 +6339,7 @@ export type UserUncheckedCreateWithoutUpdatedProjectDocsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -5531,6 +6366,13 @@ export type UserUncheckedCreateWithoutUpdatedProjectDocsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutUpdatedProjectDocsInput = {
@@ -5567,6 +6409,7 @@ export type UserUpdateWithoutCreatedProjectDocsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -5594,6 +6437,13 @@ export type UserUpdateWithoutCreatedProjectDocsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedProjectDocsInput = {
@@ -5615,6 +6465,7 @@ export type UserUncheckedUpdateWithoutCreatedProjectDocsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5641,6 +6492,13 @@ export type UserUncheckedUpdateWithoutCreatedProjectDocsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUpsertWithoutUpdatedProjectDocsInput = {
@@ -5672,6 +6530,7 @@ export type UserUpdateWithoutUpdatedProjectDocsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -5699,6 +6558,13 @@ export type UserUpdateWithoutUpdatedProjectDocsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUpdatedProjectDocsInput = {
@@ -5720,6 +6586,7 @@ export type UserUncheckedUpdateWithoutUpdatedProjectDocsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5746,6 +6613,13 @@ export type UserUncheckedUpdateWithoutUpdatedProjectDocsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutDocRevisionsInput = {
@@ -5766,6 +6640,7 @@ export type UserCreateWithoutDocRevisionsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -5793,6 +6668,13 @@ export type UserCreateWithoutDocRevisionsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutDocRevisionsInput = {
@@ -5814,6 +6696,7 @@ export type UserUncheckedCreateWithoutDocRevisionsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -5840,6 +6723,13 @@ export type UserUncheckedCreateWithoutDocRevisionsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutDocRevisionsInput = {
@@ -5876,6 +6766,7 @@ export type UserUpdateWithoutDocRevisionsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -5903,6 +6794,13 @@ export type UserUpdateWithoutDocRevisionsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDocRevisionsInput = {
@@ -5924,6 +6822,7 @@ export type UserUncheckedUpdateWithoutDocRevisionsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -5950,6 +6849,13 @@ export type UserUncheckedUpdateWithoutDocRevisionsInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutAssignedRecurringRulesInput = {
@@ -5970,6 +6876,7 @@ export type UserCreateWithoutAssignedRecurringRulesInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -5997,6 +6904,13 @@ export type UserCreateWithoutAssignedRecurringRulesInput = {
   createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignedRecurringRulesInput = {
@@ -6018,6 +6932,7 @@ export type UserUncheckedCreateWithoutAssignedRecurringRulesInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -6044,6 +6959,13 @@ export type UserUncheckedCreateWithoutAssignedRecurringRulesInput = {
   createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignedRecurringRulesInput = {
@@ -6069,6 +6991,7 @@ export type UserCreateWithoutCreatedRecurringRulesInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -6096,6 +7019,13 @@ export type UserCreateWithoutCreatedRecurringRulesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutCreatedRecurringRulesInput = {
@@ -6117,6 +7047,7 @@ export type UserUncheckedCreateWithoutCreatedRecurringRulesInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -6143,6 +7074,13 @@ export type UserUncheckedCreateWithoutCreatedRecurringRulesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutCreatedRecurringRulesInput = {
@@ -6179,6 +7117,7 @@ export type UserUpdateWithoutAssignedRecurringRulesInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -6206,6 +7145,13 @@ export type UserUpdateWithoutAssignedRecurringRulesInput = {
   createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedRecurringRulesInput = {
@@ -6227,6 +7173,7 @@ export type UserUncheckedUpdateWithoutAssignedRecurringRulesInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -6253,6 +7200,13 @@ export type UserUncheckedUpdateWithoutAssignedRecurringRulesInput = {
   createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUpsertWithoutCreatedRecurringRulesInput = {
@@ -6284,6 +7238,7 @@ export type UserUpdateWithoutCreatedRecurringRulesInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -6311,6 +7266,13 @@ export type UserUpdateWithoutCreatedRecurringRulesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedRecurringRulesInput = {
@@ -6332,6 +7294,7 @@ export type UserUncheckedUpdateWithoutCreatedRecurringRulesInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -6358,6 +7321,13 @@ export type UserUncheckedUpdateWithoutCreatedRecurringRulesInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutUploadSessionsInput = {
@@ -6378,6 +7348,7 @@ export type UserCreateWithoutUploadSessionsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -6405,6 +7376,13 @@ export type UserCreateWithoutUploadSessionsInput = {
   createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutUploadSessionsInput = {
@@ -6426,6 +7404,7 @@ export type UserUncheckedCreateWithoutUploadSessionsInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -6452,6 +7431,13 @@ export type UserUncheckedCreateWithoutUploadSessionsInput = {
   createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutUploadSessionsInput = {
@@ -6488,6 +7474,7 @@ export type UserUpdateWithoutUploadSessionsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -6515,6 +7502,13 @@ export type UserUpdateWithoutUploadSessionsInput = {
   createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUploadSessionsInput = {
@@ -6536,6 +7530,7 @@ export type UserUncheckedUpdateWithoutUploadSessionsInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -6562,6 +7557,13 @@ export type UserUncheckedUpdateWithoutUploadSessionsInput = {
   createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserCreateWithoutPublicKbArticlesInput = {
@@ -6582,6 +7584,7 @@ export type UserCreateWithoutPublicKbArticlesInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   team?: Prisma.TeamCreateNestedOneWithoutMembersInput
   ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
@@ -6609,6 +7612,13 @@ export type UserCreateWithoutPublicKbArticlesInput = {
   createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
   assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserUncheckedCreateWithoutPublicKbArticlesInput = {
@@ -6630,6 +7640,7 @@ export type UserUncheckedCreateWithoutPublicKbArticlesInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
   ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
   ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
@@ -6656,6 +7667,13 @@ export type UserUncheckedCreateWithoutPublicKbArticlesInput = {
   createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
 }
 
 export type UserCreateOrConnectWithoutPublicKbArticlesInput = {
@@ -6692,6 +7710,7 @@ export type UserUpdateWithoutPublicKbArticlesInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
@@ -6719,6 +7738,13 @@ export type UserUpdateWithoutPublicKbArticlesInput = {
   createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPublicKbArticlesInput = {
@@ -6740,6 +7766,7 @@ export type UserUncheckedUpdateWithoutPublicKbArticlesInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -6766,9 +7793,16 @@ export type UserUncheckedUpdateWithoutPublicKbArticlesInput = {
   createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
-export type UserCreateManyTeamInput = {
+export type UserCreateWithoutCreatedAutomationRulesInput = {
   id?: string
   name: string
   email: string
@@ -6786,10 +7820,115 @@ export type UserCreateManyTeamInput = {
   discordUserId?: string | null
   discordUsername?: string | null
   discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
   createdAt?: Date | string
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
 }
 
-export type UserUpdateWithoutTeamInput = {
+export type UserUncheckedCreateWithoutCreatedAutomationRulesInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  teamId?: string | null
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserCreateOrConnectWithoutCreatedAutomationRulesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedAutomationRulesInput, Prisma.UserUncheckedCreateWithoutCreatedAutomationRulesInput>
+}
+
+export type UserUpsertWithoutCreatedAutomationRulesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCreatedAutomationRulesInput, Prisma.UserUncheckedUpdateWithoutCreatedAutomationRulesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCreatedAutomationRulesInput, Prisma.UserUncheckedCreateWithoutCreatedAutomationRulesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCreatedAutomationRulesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCreatedAutomationRulesInput, Prisma.UserUncheckedUpdateWithoutCreatedAutomationRulesInput>
+}
+
+export type UserUpdateWithoutCreatedAutomationRulesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6807,7 +7946,9 @@ export type UserUpdateWithoutTeamInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
   ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
@@ -6834,9 +7975,15 @@ export type UserUpdateWithoutTeamInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
 }
 
-export type UserUncheckedUpdateWithoutTeamInput = {
+export type UserUncheckedUpdateWithoutCreatedAutomationRulesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
@@ -6847,6 +7994,7 @@ export type UserUncheckedUpdateWithoutTeamInput = {
   avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -6854,6 +8002,7 @@ export type UserUncheckedUpdateWithoutTeamInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
   ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
@@ -6881,6 +8030,1560 @@ export type UserUncheckedUpdateWithoutTeamInput = {
   assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
   publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserCreateWithoutOwnedOkrsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserUncheckedCreateWithoutOwnedOkrsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  teamId?: string | null
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserCreateOrConnectWithoutOwnedOkrsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutOwnedOkrsInput, Prisma.UserUncheckedCreateWithoutOwnedOkrsInput>
+}
+
+export type UserUpsertWithoutOwnedOkrsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutOwnedOkrsInput, Prisma.UserUncheckedUpdateWithoutOwnedOkrsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutOwnedOkrsInput, Prisma.UserUncheckedCreateWithoutOwnedOkrsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutOwnedOkrsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutOwnedOkrsInput, Prisma.UserUncheckedUpdateWithoutOwnedOkrsInput>
+}
+
+export type UserUpdateWithoutOwnedOkrsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutOwnedOkrsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserCreateWithoutTwoFactorInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserUncheckedCreateWithoutTwoFactorInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  teamId?: string | null
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserCreateOrConnectWithoutTwoFactorInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutTwoFactorInput, Prisma.UserUncheckedCreateWithoutTwoFactorInput>
+}
+
+export type UserUpsertWithoutTwoFactorInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutTwoFactorInput, Prisma.UserUncheckedUpdateWithoutTwoFactorInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutTwoFactorInput, Prisma.UserUncheckedCreateWithoutTwoFactorInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutTwoFactorInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutTwoFactorInput, Prisma.UserUncheckedUpdateWithoutTwoFactorInput>
+}
+
+export type UserUpdateWithoutTwoFactorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTwoFactorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserCreateWithoutSecurityAuditLogsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserUncheckedCreateWithoutSecurityAuditLogsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  teamId?: string | null
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserCreateOrConnectWithoutSecurityAuditLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutSecurityAuditLogsInput, Prisma.UserUncheckedCreateWithoutSecurityAuditLogsInput>
+}
+
+export type UserUpsertWithoutSecurityAuditLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutSecurityAuditLogsInput, Prisma.UserUncheckedUpdateWithoutSecurityAuditLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutSecurityAuditLogsInput, Prisma.UserUncheckedCreateWithoutSecurityAuditLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutSecurityAuditLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutSecurityAuditLogsInput, Prisma.UserUncheckedUpdateWithoutSecurityAuditLogsInput>
+}
+
+export type UserUpdateWithoutSecurityAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutSecurityAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserCreateWithoutCalendarSyncsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserUncheckedCreateWithoutCalendarSyncsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  teamId?: string | null
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserCreateOrConnectWithoutCalendarSyncsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCalendarSyncsInput, Prisma.UserUncheckedCreateWithoutCalendarSyncsInput>
+}
+
+export type UserUpsertWithoutCalendarSyncsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCalendarSyncsInput, Prisma.UserUncheckedUpdateWithoutCalendarSyncsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCalendarSyncsInput, Prisma.UserUncheckedCreateWithoutCalendarSyncsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCalendarSyncsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCalendarSyncsInput, Prisma.UserUncheckedUpdateWithoutCalendarSyncsInput>
+}
+
+export type UserUpdateWithoutCalendarSyncsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCalendarSyncsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserCreateWithoutRemoteWipeTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserUncheckedCreateWithoutRemoteWipeTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  teamId?: string | null
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutIssuedByInput
+}
+
+export type UserCreateOrConnectWithoutRemoteWipeTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRemoteWipeTokensInput, Prisma.UserUncheckedCreateWithoutRemoteWipeTokensInput>
+}
+
+export type UserCreateWithoutIssuedRemoteWipeTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  team?: Prisma.TeamCreateNestedOneWithoutMembersInput
+  ledTeams?: Prisma.TeamCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutIssuedRemoteWipeTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  teamId?: string | null
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+  ledTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutLeaderInput
+  ownedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutOwnerInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatorInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutAuthorInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutActorInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploaderInput
+  receivedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  triggeredNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedCreateNestedManyWithoutUserInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutCreatedByInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutUserInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutUserInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutApproverInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutCreatedByInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutUpdatedByInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedCreateNestedManyWithoutEditedByInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutAssigneeInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutUserInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedCreateNestedManyWithoutAuthorInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutCreatedByInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedCreateNestedManyWithoutOwnerInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedCreateNestedOneWithoutUserInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedCreateNestedManyWithoutActorInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedCreateNestedManyWithoutUserInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutIssuedRemoteWipeTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutIssuedRemoteWipeTokensInput, Prisma.UserUncheckedCreateWithoutIssuedRemoteWipeTokensInput>
+}
+
+export type UserUpsertWithoutRemoteWipeTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRemoteWipeTokensInput, Prisma.UserUncheckedUpdateWithoutRemoteWipeTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRemoteWipeTokensInput, Prisma.UserUncheckedCreateWithoutRemoteWipeTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRemoteWipeTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRemoteWipeTokensInput, Prisma.UserUncheckedUpdateWithoutRemoteWipeTokensInput>
+}
+
+export type UserUpdateWithoutRemoteWipeTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRemoteWipeTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserUpsertWithoutIssuedRemoteWipeTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutIssuedRemoteWipeTokensInput, Prisma.UserUncheckedUpdateWithoutIssuedRemoteWipeTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutIssuedRemoteWipeTokensInput, Prisma.UserUncheckedCreateWithoutIssuedRemoteWipeTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutIssuedRemoteWipeTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutIssuedRemoteWipeTokensInput, Prisma.UserUncheckedUpdateWithoutIssuedRemoteWipeTokensInput>
+}
+
+export type UserUpdateWithoutIssuedRemoteWipeTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  team?: Prisma.TeamUpdateOneWithoutMembersNestedInput
+  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutIssuedRemoteWipeTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  teamId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateManyTeamInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  mustChangePassword?: boolean
+  isActive?: boolean
+  tokenVersion?: number
+  avatarColor?: string
+  title?: string | null
+  role?: string
+  phone?: string | null
+  messtieThreadId?: string | null
+  messtieLinkedAt?: Date | string | null
+  messtieNoZaloPhone?: string | null
+  discordUserId?: string | null
+  discordUsername?: string | null
+  discordLinkedAt?: Date | string | null
+  hourlyCostRate?: number | null
+  createdAt?: Date | string
+}
+
+export type UserUpdateWithoutTeamInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUpdateManyWithoutIssuedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutTeamInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  avatarColor?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieThreadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  messtieLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  messtieNoZaloPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ledTeams?: Prisma.TeamUncheckedUpdateManyWithoutLeaderNestedInput
+  ownedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutOwnerNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  assignedTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatorNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutAuthorNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutActorNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploaderNestedInput
+  receivedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  triggeredNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  zaloMessageLogs?: Prisma.ZaloMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  discordMessageLogs?: Prisma.DiscordMessageLogUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.UserNotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  assignedSubtasks?: Prisma.SubtaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutCreatedByNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutUserNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutUserNestedInput
+  approvedTimesheets?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutApproverNestedInput
+  createdProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutCreatedByNestedInput
+  updatedProjectDocs?: Prisma.ProjectDocUncheckedUpdateManyWithoutUpdatedByNestedInput
+  docRevisions?: Prisma.ProjectDocRevisionUncheckedUpdateManyWithoutEditedByNestedInput
+  createdRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedRecurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutAssigneeNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutUserNestedInput
+  publicKbArticles?: Prisma.PublicKbArticleUncheckedUpdateManyWithoutAuthorNestedInput
+  createdAutomationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutCreatedByNestedInput
+  ownedOkrs?: Prisma.CompanyOkrUncheckedUpdateManyWithoutOwnerNestedInput
+  twoFactor?: Prisma.UserTwoFactorUncheckedUpdateOneWithoutUserNestedInput
+  securityAuditLogs?: Prisma.SecurityAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  calendarSyncs?: Prisma.CalendarSyncConnectionUncheckedUpdateManyWithoutUserNestedInput
+  remoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutUserNestedInput
+  issuedRemoteWipeTokens?: Prisma.DeviceRemoteWipeTokenUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutTeamInput = {
@@ -6901,6 +9604,7 @@ export type UserUncheckedUpdateManyWithoutTeamInput = {
   discordUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discordLinkedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  hourlyCostRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -6935,6 +9639,12 @@ export type UserCountOutputType = {
   assignedRecurringRules: number
   uploadSessions: number
   publicKbArticles: number
+  createdAutomationRules: number
+  ownedOkrs: number
+  securityAuditLogs: number
+  calendarSyncs: number
+  remoteWipeTokens: number
+  issuedRemoteWipeTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6963,6 +9673,12 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   assignedRecurringRules?: boolean | UserCountOutputTypeCountAssignedRecurringRulesArgs
   uploadSessions?: boolean | UserCountOutputTypeCountUploadSessionsArgs
   publicKbArticles?: boolean | UserCountOutputTypeCountPublicKbArticlesArgs
+  createdAutomationRules?: boolean | UserCountOutputTypeCountCreatedAutomationRulesArgs
+  ownedOkrs?: boolean | UserCountOutputTypeCountOwnedOkrsArgs
+  securityAuditLogs?: boolean | UserCountOutputTypeCountSecurityAuditLogsArgs
+  calendarSyncs?: boolean | UserCountOutputTypeCountCalendarSyncsArgs
+  remoteWipeTokens?: boolean | UserCountOutputTypeCountRemoteWipeTokensArgs
+  issuedRemoteWipeTokens?: boolean | UserCountOutputTypeCountIssuedRemoteWipeTokensArgs
 }
 
 /**
@@ -7150,6 +9866,48 @@ export type UserCountOutputTypeCountPublicKbArticlesArgs<ExtArgs extends runtime
   where?: Prisma.PublicKbArticleWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCreatedAutomationRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AutomationRuleWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountOwnedOkrsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CompanyOkrWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSecurityAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SecurityAuditLogWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCalendarSyncsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CalendarSyncConnectionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRemoteWipeTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeviceRemoteWipeTokenWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountIssuedRemoteWipeTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeviceRemoteWipeTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -7170,6 +9928,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   discordUserId?: boolean
   discordUsername?: boolean
   discordLinkedAt?: boolean
+  hourlyCostRate?: boolean
   createdAt?: boolean
   team?: boolean | Prisma.User$teamArgs<ExtArgs>
   ledTeams?: boolean | Prisma.User$ledTeamsArgs<ExtArgs>
@@ -7198,6 +9957,13 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   assignedRecurringRules?: boolean | Prisma.User$assignedRecurringRulesArgs<ExtArgs>
   uploadSessions?: boolean | Prisma.User$uploadSessionsArgs<ExtArgs>
   publicKbArticles?: boolean | Prisma.User$publicKbArticlesArgs<ExtArgs>
+  createdAutomationRules?: boolean | Prisma.User$createdAutomationRulesArgs<ExtArgs>
+  ownedOkrs?: boolean | Prisma.User$ownedOkrsArgs<ExtArgs>
+  twoFactor?: boolean | Prisma.User$twoFactorArgs<ExtArgs>
+  securityAuditLogs?: boolean | Prisma.User$securityAuditLogsArgs<ExtArgs>
+  calendarSyncs?: boolean | Prisma.User$calendarSyncsArgs<ExtArgs>
+  remoteWipeTokens?: boolean | Prisma.User$remoteWipeTokensArgs<ExtArgs>
+  issuedRemoteWipeTokens?: boolean | Prisma.User$issuedRemoteWipeTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -7220,6 +9986,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   discordUserId?: boolean
   discordUsername?: boolean
   discordLinkedAt?: boolean
+  hourlyCostRate?: boolean
   createdAt?: boolean
   team?: boolean | Prisma.User$teamArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -7243,6 +10010,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   discordUserId?: boolean
   discordUsername?: boolean
   discordLinkedAt?: boolean
+  hourlyCostRate?: boolean
   createdAt?: boolean
   team?: boolean | Prisma.User$teamArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -7266,10 +10034,11 @@ export type UserSelectScalar = {
   discordUserId?: boolean
   discordUsername?: boolean
   discordLinkedAt?: boolean
+  hourlyCostRate?: boolean
   createdAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "mustChangePassword" | "isActive" | "tokenVersion" | "avatarColor" | "title" | "role" | "teamId" | "phone" | "messtieThreadId" | "messtieLinkedAt" | "messtieNoZaloPhone" | "discordUserId" | "discordUsername" | "discordLinkedAt" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "mustChangePassword" | "isActive" | "tokenVersion" | "avatarColor" | "title" | "role" | "teamId" | "phone" | "messtieThreadId" | "messtieLinkedAt" | "messtieNoZaloPhone" | "discordUserId" | "discordUsername" | "discordLinkedAt" | "hourlyCostRate" | "createdAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   team?: boolean | Prisma.User$teamArgs<ExtArgs>
   ledTeams?: boolean | Prisma.User$ledTeamsArgs<ExtArgs>
@@ -7298,6 +10067,13 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   assignedRecurringRules?: boolean | Prisma.User$assignedRecurringRulesArgs<ExtArgs>
   uploadSessions?: boolean | Prisma.User$uploadSessionsArgs<ExtArgs>
   publicKbArticles?: boolean | Prisma.User$publicKbArticlesArgs<ExtArgs>
+  createdAutomationRules?: boolean | Prisma.User$createdAutomationRulesArgs<ExtArgs>
+  ownedOkrs?: boolean | Prisma.User$ownedOkrsArgs<ExtArgs>
+  twoFactor?: boolean | Prisma.User$twoFactorArgs<ExtArgs>
+  securityAuditLogs?: boolean | Prisma.User$securityAuditLogsArgs<ExtArgs>
+  calendarSyncs?: boolean | Prisma.User$calendarSyncsArgs<ExtArgs>
+  remoteWipeTokens?: boolean | Prisma.User$remoteWipeTokensArgs<ExtArgs>
+  issuedRemoteWipeTokens?: boolean | Prisma.User$issuedRemoteWipeTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -7337,6 +10113,13 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     assignedRecurringRules: Prisma.$RecurringRulePayload<ExtArgs>[]
     uploadSessions: Prisma.$UploadSessionPayload<ExtArgs>[]
     publicKbArticles: Prisma.$PublicKbArticlePayload<ExtArgs>[]
+    createdAutomationRules: Prisma.$AutomationRulePayload<ExtArgs>[]
+    ownedOkrs: Prisma.$CompanyOkrPayload<ExtArgs>[]
+    twoFactor: Prisma.$UserTwoFactorPayload<ExtArgs> | null
+    securityAuditLogs: Prisma.$SecurityAuditLogPayload<ExtArgs>[]
+    calendarSyncs: Prisma.$CalendarSyncConnectionPayload<ExtArgs>[]
+    remoteWipeTokens: Prisma.$DeviceRemoteWipeTokenPayload<ExtArgs>[]
+    issuedRemoteWipeTokens: Prisma.$DeviceRemoteWipeTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -7357,6 +10140,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     discordUserId: string | null
     discordUsername: string | null
     discordLinkedAt: Date | null
+    hourlyCostRate: number | null
     createdAt: Date
   }, ExtArgs["result"]["user"]>
   composites: {}
@@ -7779,6 +10563,13 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   assignedRecurringRules<T extends Prisma.User$assignedRecurringRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignedRecurringRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecurringRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   uploadSessions<T extends Prisma.User$uploadSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$uploadSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UploadSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   publicKbArticles<T extends Prisma.User$publicKbArticlesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$publicKbArticlesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PublicKbArticlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  createdAutomationRules<T extends Prisma.User$createdAutomationRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdAutomationRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ownedOkrs<T extends Prisma.User$ownedOkrsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownedOkrsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CompanyOkrPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  twoFactor<T extends Prisma.User$twoFactorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$twoFactorArgs<ExtArgs>>): Prisma.Prisma__UserTwoFactorClient<runtime.Types.Result.GetResult<Prisma.$UserTwoFactorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  securityAuditLogs<T extends Prisma.User$securityAuditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$securityAuditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  calendarSyncs<T extends Prisma.User$calendarSyncsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$calendarSyncsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalendarSyncConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  remoteWipeTokens<T extends Prisma.User$remoteWipeTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$remoteWipeTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeviceRemoteWipeTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  issuedRemoteWipeTokens<T extends Prisma.User$issuedRemoteWipeTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$issuedRemoteWipeTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeviceRemoteWipeTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7826,6 +10617,7 @@ export interface UserFieldRefs {
   readonly discordUserId: Prisma.FieldRef<"User", 'String'>
   readonly discordUsername: Prisma.FieldRef<"User", 'String'>
   readonly discordLinkedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly hourlyCostRate: Prisma.FieldRef<"User", 'Float'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
 }
     
@@ -8863,6 +11655,169 @@ export type User$publicKbArticlesArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.PublicKbArticleScalarFieldEnum | Prisma.PublicKbArticleScalarFieldEnum[]
+}
+
+/**
+ * User.createdAutomationRules
+ */
+export type User$createdAutomationRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationRule
+   */
+  select?: Prisma.AutomationRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationRule
+   */
+  omit?: Prisma.AutomationRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationRuleInclude<ExtArgs> | null
+  where?: Prisma.AutomationRuleWhereInput
+  orderBy?: Prisma.AutomationRuleOrderByWithRelationInput | Prisma.AutomationRuleOrderByWithRelationInput[]
+  cursor?: Prisma.AutomationRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AutomationRuleScalarFieldEnum | Prisma.AutomationRuleScalarFieldEnum[]
+}
+
+/**
+ * User.ownedOkrs
+ */
+export type User$ownedOkrsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyOkr
+   */
+  select?: Prisma.CompanyOkrSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyOkr
+   */
+  omit?: Prisma.CompanyOkrOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyOkrInclude<ExtArgs> | null
+  where?: Prisma.CompanyOkrWhereInput
+  orderBy?: Prisma.CompanyOkrOrderByWithRelationInput | Prisma.CompanyOkrOrderByWithRelationInput[]
+  cursor?: Prisma.CompanyOkrWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CompanyOkrScalarFieldEnum | Prisma.CompanyOkrScalarFieldEnum[]
+}
+
+/**
+ * User.twoFactor
+ */
+export type User$twoFactorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserTwoFactor
+   */
+  select?: Prisma.UserTwoFactorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserTwoFactor
+   */
+  omit?: Prisma.UserTwoFactorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserTwoFactorInclude<ExtArgs> | null
+  where?: Prisma.UserTwoFactorWhereInput
+}
+
+/**
+ * User.securityAuditLogs
+ */
+export type User$securityAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SecurityAuditLog
+   */
+  select?: Prisma.SecurityAuditLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SecurityAuditLog
+   */
+  omit?: Prisma.SecurityAuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SecurityAuditLogInclude<ExtArgs> | null
+  where?: Prisma.SecurityAuditLogWhereInput
+  orderBy?: Prisma.SecurityAuditLogOrderByWithRelationInput | Prisma.SecurityAuditLogOrderByWithRelationInput[]
+  cursor?: Prisma.SecurityAuditLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SecurityAuditLogScalarFieldEnum | Prisma.SecurityAuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.calendarSyncs
+ */
+export type User$calendarSyncsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CalendarSyncConnection
+   */
+  select?: Prisma.CalendarSyncConnectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CalendarSyncConnection
+   */
+  omit?: Prisma.CalendarSyncConnectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CalendarSyncConnectionInclude<ExtArgs> | null
+  where?: Prisma.CalendarSyncConnectionWhereInput
+  orderBy?: Prisma.CalendarSyncConnectionOrderByWithRelationInput | Prisma.CalendarSyncConnectionOrderByWithRelationInput[]
+  cursor?: Prisma.CalendarSyncConnectionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CalendarSyncConnectionScalarFieldEnum | Prisma.CalendarSyncConnectionScalarFieldEnum[]
+}
+
+/**
+ * User.remoteWipeTokens
+ */
+export type User$remoteWipeTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeviceRemoteWipeToken
+   */
+  select?: Prisma.DeviceRemoteWipeTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeviceRemoteWipeToken
+   */
+  omit?: Prisma.DeviceRemoteWipeTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeviceRemoteWipeTokenInclude<ExtArgs> | null
+  where?: Prisma.DeviceRemoteWipeTokenWhereInput
+  orderBy?: Prisma.DeviceRemoteWipeTokenOrderByWithRelationInput | Prisma.DeviceRemoteWipeTokenOrderByWithRelationInput[]
+  cursor?: Prisma.DeviceRemoteWipeTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeviceRemoteWipeTokenScalarFieldEnum | Prisma.DeviceRemoteWipeTokenScalarFieldEnum[]
+}
+
+/**
+ * User.issuedRemoteWipeTokens
+ */
+export type User$issuedRemoteWipeTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeviceRemoteWipeToken
+   */
+  select?: Prisma.DeviceRemoteWipeTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeviceRemoteWipeToken
+   */
+  omit?: Prisma.DeviceRemoteWipeTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeviceRemoteWipeTokenInclude<ExtArgs> | null
+  where?: Prisma.DeviceRemoteWipeTokenWhereInput
+  orderBy?: Prisma.DeviceRemoteWipeTokenOrderByWithRelationInput | Prisma.DeviceRemoteWipeTokenOrderByWithRelationInput[]
+  cursor?: Prisma.DeviceRemoteWipeTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeviceRemoteWipeTokenScalarFieldEnum | Prisma.DeviceRemoteWipeTokenScalarFieldEnum[]
 }
 
 /**

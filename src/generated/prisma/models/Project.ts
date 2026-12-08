@@ -20,8 +20,20 @@ export type ProjectModel = runtime.Types.Result.DefaultSelection<Prisma.$Project
 
 export type AggregateProject = {
   _count: ProjectCountAggregateOutputType | null
+  _avg: ProjectAvgAggregateOutputType | null
+  _sum: ProjectSumAggregateOutputType | null
   _min: ProjectMinAggregateOutputType | null
   _max: ProjectMaxAggregateOutputType | null
+}
+
+export type ProjectAvgAggregateOutputType = {
+  budgetHours: number | null
+  costRate: number | null
+}
+
+export type ProjectSumAggregateOutputType = {
+  budgetHours: number | null
+  costRate: number | null
 }
 
 export type ProjectMinAggregateOutputType = {
@@ -33,6 +45,10 @@ export type ProjectMinAggregateOutputType = {
   status: string | null
   ownerId: string | null
   workflowTemplateId: string | null
+  budgetHours: number | null
+  costRate: number | null
+  targetEndDate: Date | null
+  healthOverride: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -46,6 +62,10 @@ export type ProjectMaxAggregateOutputType = {
   status: string | null
   ownerId: string | null
   workflowTemplateId: string | null
+  budgetHours: number | null
+  costRate: number | null
+  targetEndDate: Date | null
+  healthOverride: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -59,11 +79,25 @@ export type ProjectCountAggregateOutputType = {
   status: number
   ownerId: number
   workflowTemplateId: number
+  budgetHours: number
+  costRate: number
+  targetEndDate: number
+  healthOverride: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type ProjectAvgAggregateInputType = {
+  budgetHours?: true
+  costRate?: true
+}
+
+export type ProjectSumAggregateInputType = {
+  budgetHours?: true
+  costRate?: true
+}
 
 export type ProjectMinAggregateInputType = {
   id?: true
@@ -74,6 +108,10 @@ export type ProjectMinAggregateInputType = {
   status?: true
   ownerId?: true
   workflowTemplateId?: true
+  budgetHours?: true
+  costRate?: true
+  targetEndDate?: true
+  healthOverride?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -87,6 +125,10 @@ export type ProjectMaxAggregateInputType = {
   status?: true
   ownerId?: true
   workflowTemplateId?: true
+  budgetHours?: true
+  costRate?: true
+  targetEndDate?: true
+  healthOverride?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +142,10 @@ export type ProjectCountAggregateInputType = {
   status?: true
   ownerId?: true
   workflowTemplateId?: true
+  budgetHours?: true
+  costRate?: true
+  targetEndDate?: true
+  healthOverride?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -143,6 +189,18 @@ export type ProjectAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ProjectAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ProjectSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ProjectMinAggregateInputType
@@ -173,6 +231,8 @@ export type ProjectGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: ProjectCountAggregateInputType | true
+  _avg?: ProjectAvgAggregateInputType
+  _sum?: ProjectSumAggregateInputType
   _min?: ProjectMinAggregateInputType
   _max?: ProjectMaxAggregateInputType
 }
@@ -186,9 +246,15 @@ export type ProjectGroupByOutputType = {
   status: string
   ownerId: string
   workflowTemplateId: string | null
+  budgetHours: number | null
+  costRate: number | null
+  targetEndDate: Date | null
+  healthOverride: string | null
   createdAt: Date
   updatedAt: Date
   _count: ProjectCountAggregateOutputType | null
+  _avg: ProjectAvgAggregateOutputType | null
+  _sum: ProjectSumAggregateOutputType | null
   _min: ProjectMinAggregateOutputType | null
   _max: ProjectMaxAggregateOutputType | null
 }
@@ -220,6 +286,10 @@ export type ProjectWhereInput = {
   status?: Prisma.StringFilter<"Project"> | string
   ownerId?: Prisma.StringFilter<"Project"> | string
   workflowTemplateId?: Prisma.StringNullableFilter<"Project"> | string | null
+  budgetHours?: Prisma.FloatNullableFilter<"Project"> | number | null
+  costRate?: Prisma.FloatNullableFilter<"Project"> | number | null
+  targetEndDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
+  healthOverride?: Prisma.StringNullableFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -241,6 +311,10 @@ export type ProjectWhereInput = {
   workflowTemplates?: Prisma.WorkflowTemplateListRelationFilter
   workingCalendars?: Prisma.WorkingCalendarListRelationFilter
   uploadSessions?: Prisma.UploadSessionListRelationFilter
+  aiDocumentChunks?: Prisma.AiDocumentChunkListRelationFilter
+  automationRules?: Prisma.AutomationRuleListRelationFilter
+  automationExecLogs?: Prisma.AutomationExecutionLogListRelationFilter
+  okrLinks?: Prisma.OkrProjectLinkListRelationFilter
 }
 
 export type ProjectOrderByWithRelationInput = {
@@ -252,6 +326,10 @@ export type ProjectOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   workflowTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  budgetHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  costRate?: Prisma.SortOrderInput | Prisma.SortOrder
+  targetEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  healthOverride?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
@@ -273,6 +351,10 @@ export type ProjectOrderByWithRelationInput = {
   workflowTemplates?: Prisma.WorkflowTemplateOrderByRelationAggregateInput
   workingCalendars?: Prisma.WorkingCalendarOrderByRelationAggregateInput
   uploadSessions?: Prisma.UploadSessionOrderByRelationAggregateInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkOrderByRelationAggregateInput
+  automationRules?: Prisma.AutomationRuleOrderByRelationAggregateInput
+  automationExecLogs?: Prisma.AutomationExecutionLogOrderByRelationAggregateInput
+  okrLinks?: Prisma.OkrProjectLinkOrderByRelationAggregateInput
 }
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -287,6 +369,10 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"Project"> | string
   ownerId?: Prisma.StringFilter<"Project"> | string
   workflowTemplateId?: Prisma.StringNullableFilter<"Project"> | string | null
+  budgetHours?: Prisma.FloatNullableFilter<"Project"> | number | null
+  costRate?: Prisma.FloatNullableFilter<"Project"> | number | null
+  targetEndDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
+  healthOverride?: Prisma.StringNullableFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -308,6 +394,10 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   workflowTemplates?: Prisma.WorkflowTemplateListRelationFilter
   workingCalendars?: Prisma.WorkingCalendarListRelationFilter
   uploadSessions?: Prisma.UploadSessionListRelationFilter
+  aiDocumentChunks?: Prisma.AiDocumentChunkListRelationFilter
+  automationRules?: Prisma.AutomationRuleListRelationFilter
+  automationExecLogs?: Prisma.AutomationExecutionLogListRelationFilter
+  okrLinks?: Prisma.OkrProjectLinkListRelationFilter
 }, "id" | "key">
 
 export type ProjectOrderByWithAggregationInput = {
@@ -319,11 +409,17 @@ export type ProjectOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   workflowTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  budgetHours?: Prisma.SortOrderInput | Prisma.SortOrder
+  costRate?: Prisma.SortOrderInput | Prisma.SortOrder
+  targetEndDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  healthOverride?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProjectCountOrderByAggregateInput
+  _avg?: Prisma.ProjectAvgOrderByAggregateInput
   _max?: Prisma.ProjectMaxOrderByAggregateInput
   _min?: Prisma.ProjectMinOrderByAggregateInput
+  _sum?: Prisma.ProjectSumOrderByAggregateInput
 }
 
 export type ProjectScalarWhereWithAggregatesInput = {
@@ -338,6 +434,10 @@ export type ProjectScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"Project"> | string
   ownerId?: Prisma.StringWithAggregatesFilter<"Project"> | string
   workflowTemplateId?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  budgetHours?: Prisma.FloatNullableWithAggregatesFilter<"Project"> | number | null
+  costRate?: Prisma.FloatNullableWithAggregatesFilter<"Project"> | number | null
+  targetEndDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null
+  healthOverride?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
 }
@@ -349,6 +449,10 @@ export type ProjectCreateInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -370,6 +474,10 @@ export type ProjectCreateInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateInput = {
@@ -381,6 +489,10 @@ export type ProjectUncheckedCreateInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -400,6 +512,10 @@ export type ProjectUncheckedCreateInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUpdateInput = {
@@ -409,6 +525,10 @@ export type ProjectUpdateInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -430,6 +550,10 @@ export type ProjectUpdateInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateInput = {
@@ -441,6 +565,10 @@ export type ProjectUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -460,6 +588,10 @@ export type ProjectUncheckedUpdateInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyInput = {
@@ -471,6 +603,10 @@ export type ProjectCreateManyInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -482,6 +618,10 @@ export type ProjectUpdateManyMutationInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -495,6 +635,10 @@ export type ProjectUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -518,8 +662,17 @@ export type ProjectCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   workflowTemplateId?: Prisma.SortOrder
+  budgetHours?: Prisma.SortOrder
+  costRate?: Prisma.SortOrder
+  targetEndDate?: Prisma.SortOrder
+  healthOverride?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ProjectAvgOrderByAggregateInput = {
+  budgetHours?: Prisma.SortOrder
+  costRate?: Prisma.SortOrder
 }
 
 export type ProjectMaxOrderByAggregateInput = {
@@ -531,6 +684,10 @@ export type ProjectMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   workflowTemplateId?: Prisma.SortOrder
+  budgetHours?: Prisma.SortOrder
+  costRate?: Prisma.SortOrder
+  targetEndDate?: Prisma.SortOrder
+  healthOverride?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -544,8 +701,17 @@ export type ProjectMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   ownerId?: Prisma.SortOrder
   workflowTemplateId?: Prisma.SortOrder
+  budgetHours?: Prisma.SortOrder
+  costRate?: Prisma.SortOrder
+  targetEndDate?: Prisma.SortOrder
+  healthOverride?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ProjectSumOrderByAggregateInput = {
+  budgetHours?: Prisma.SortOrder
+  costRate?: Prisma.SortOrder
 }
 
 export type ProjectScalarRelationFilter = {
@@ -892,6 +1058,68 @@ export type ProjectUpdateOneWithoutUploadSessionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutUploadSessionsInput, Prisma.ProjectUpdateWithoutUploadSessionsInput>, Prisma.ProjectUncheckedUpdateWithoutUploadSessionsInput>
 }
 
+export type ProjectCreateNestedOneWithoutAiDocumentChunksInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutAiDocumentChunksInput, Prisma.ProjectUncheckedCreateWithoutAiDocumentChunksInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutAiDocumentChunksInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneWithoutAiDocumentChunksNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutAiDocumentChunksInput, Prisma.ProjectUncheckedCreateWithoutAiDocumentChunksInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutAiDocumentChunksInput
+  upsert?: Prisma.ProjectUpsertWithoutAiDocumentChunksInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutAiDocumentChunksInput, Prisma.ProjectUpdateWithoutAiDocumentChunksInput>, Prisma.ProjectUncheckedUpdateWithoutAiDocumentChunksInput>
+}
+
+export type ProjectCreateNestedOneWithoutAutomationRulesInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutAutomationRulesInput, Prisma.ProjectUncheckedCreateWithoutAutomationRulesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutAutomationRulesInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneWithoutAutomationRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutAutomationRulesInput, Prisma.ProjectUncheckedCreateWithoutAutomationRulesInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutAutomationRulesInput
+  upsert?: Prisma.ProjectUpsertWithoutAutomationRulesInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutAutomationRulesInput, Prisma.ProjectUpdateWithoutAutomationRulesInput>, Prisma.ProjectUncheckedUpdateWithoutAutomationRulesInput>
+}
+
+export type ProjectCreateNestedOneWithoutAutomationExecLogsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutAutomationExecLogsInput, Prisma.ProjectUncheckedCreateWithoutAutomationExecLogsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutAutomationExecLogsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneWithoutAutomationExecLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutAutomationExecLogsInput, Prisma.ProjectUncheckedCreateWithoutAutomationExecLogsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutAutomationExecLogsInput
+  upsert?: Prisma.ProjectUpsertWithoutAutomationExecLogsInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutAutomationExecLogsInput, Prisma.ProjectUpdateWithoutAutomationExecLogsInput>, Prisma.ProjectUncheckedUpdateWithoutAutomationExecLogsInput>
+}
+
+export type ProjectCreateNestedOneWithoutOkrLinksInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutOkrLinksInput, Prisma.ProjectUncheckedCreateWithoutOkrLinksInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutOkrLinksInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneRequiredWithoutOkrLinksNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutOkrLinksInput, Prisma.ProjectUncheckedCreateWithoutOkrLinksInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutOkrLinksInput
+  upsert?: Prisma.ProjectUpsertWithoutOkrLinksInput
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutOkrLinksInput, Prisma.ProjectUpdateWithoutOkrLinksInput>, Prisma.ProjectUncheckedUpdateWithoutOkrLinksInput>
+}
+
 export type ProjectCreateWithoutOwnerInput = {
   id?: string
   name: string
@@ -899,6 +1127,10 @@ export type ProjectCreateWithoutOwnerInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
@@ -919,6 +1151,10 @@ export type ProjectCreateWithoutOwnerInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutOwnerInput = {
@@ -929,6 +1165,10 @@ export type ProjectUncheckedCreateWithoutOwnerInput = {
   description?: string | null
   status?: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -948,6 +1188,10 @@ export type ProjectUncheckedCreateWithoutOwnerInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutOwnerInput = {
@@ -988,6 +1232,10 @@ export type ProjectScalarWhereInput = {
   status?: Prisma.StringFilter<"Project"> | string
   ownerId?: Prisma.StringFilter<"Project"> | string
   workflowTemplateId?: Prisma.StringNullableFilter<"Project"> | string | null
+  budgetHours?: Prisma.FloatNullableFilter<"Project"> | number | null
+  costRate?: Prisma.FloatNullableFilter<"Project"> | number | null
+  targetEndDate?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
+  healthOverride?: Prisma.StringNullableFilter<"Project"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
 }
@@ -999,6 +1247,10 @@ export type ProjectCreateWithoutMembersInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -1019,6 +1271,10 @@ export type ProjectCreateWithoutMembersInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutMembersInput = {
@@ -1030,6 +1286,10 @@ export type ProjectUncheckedCreateWithoutMembersInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
@@ -1048,6 +1308,10 @@ export type ProjectUncheckedCreateWithoutMembersInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutMembersInput = {
@@ -1073,6 +1337,10 @@ export type ProjectUpdateWithoutMembersInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -1093,6 +1361,10 @@ export type ProjectUpdateWithoutMembersInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutMembersInput = {
@@ -1104,6 +1376,10 @@ export type ProjectUncheckedUpdateWithoutMembersInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
@@ -1122,6 +1398,10 @@ export type ProjectUncheckedUpdateWithoutMembersInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutSprintsInput = {
@@ -1131,6 +1411,10 @@ export type ProjectCreateWithoutSprintsInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -1151,6 +1435,10 @@ export type ProjectCreateWithoutSprintsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutSprintsInput = {
@@ -1162,6 +1450,10 @@ export type ProjectUncheckedCreateWithoutSprintsInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1180,6 +1472,10 @@ export type ProjectUncheckedCreateWithoutSprintsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutSprintsInput = {
@@ -1205,6 +1501,10 @@ export type ProjectUpdateWithoutSprintsInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -1225,6 +1525,10 @@ export type ProjectUpdateWithoutSprintsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutSprintsInput = {
@@ -1236,6 +1540,10 @@ export type ProjectUncheckedUpdateWithoutSprintsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1254,6 +1562,10 @@ export type ProjectUncheckedUpdateWithoutSprintsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTasksInput = {
@@ -1263,6 +1575,10 @@ export type ProjectCreateWithoutTasksInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -1283,6 +1599,10 @@ export type ProjectCreateWithoutTasksInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTasksInput = {
@@ -1294,6 +1614,10 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1312,6 +1636,10 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTasksInput = {
@@ -1337,6 +1665,10 @@ export type ProjectUpdateWithoutTasksInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -1357,6 +1689,10 @@ export type ProjectUpdateWithoutTasksInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTasksInput = {
@@ -1368,6 +1704,10 @@ export type ProjectUncheckedUpdateWithoutTasksInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1386,6 +1726,10 @@ export type ProjectUncheckedUpdateWithoutTasksInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutLabelsInput = {
@@ -1395,6 +1739,10 @@ export type ProjectCreateWithoutLabelsInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -1415,6 +1763,10 @@ export type ProjectCreateWithoutLabelsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutLabelsInput = {
@@ -1426,6 +1778,10 @@ export type ProjectUncheckedCreateWithoutLabelsInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1444,6 +1800,10 @@ export type ProjectUncheckedCreateWithoutLabelsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutLabelsInput = {
@@ -1469,6 +1829,10 @@ export type ProjectUpdateWithoutLabelsInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -1489,6 +1853,10 @@ export type ProjectUpdateWithoutLabelsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutLabelsInput = {
@@ -1500,6 +1868,10 @@ export type ProjectUncheckedUpdateWithoutLabelsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1518,6 +1890,10 @@ export type ProjectUncheckedUpdateWithoutLabelsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTaskDependenciesInput = {
@@ -1527,6 +1903,10 @@ export type ProjectCreateWithoutTaskDependenciesInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -1547,6 +1927,10 @@ export type ProjectCreateWithoutTaskDependenciesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTaskDependenciesInput = {
@@ -1558,6 +1942,10 @@ export type ProjectUncheckedCreateWithoutTaskDependenciesInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1576,6 +1964,10 @@ export type ProjectUncheckedCreateWithoutTaskDependenciesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTaskDependenciesInput = {
@@ -1601,6 +1993,10 @@ export type ProjectUpdateWithoutTaskDependenciesInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -1621,6 +2017,10 @@ export type ProjectUpdateWithoutTaskDependenciesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTaskDependenciesInput = {
@@ -1632,6 +2032,10 @@ export type ProjectUncheckedUpdateWithoutTaskDependenciesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1650,6 +2054,10 @@ export type ProjectUncheckedUpdateWithoutTaskDependenciesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutSyncTombstonesInput = {
@@ -1659,6 +2067,10 @@ export type ProjectCreateWithoutSyncTombstonesInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -1679,6 +2091,10 @@ export type ProjectCreateWithoutSyncTombstonesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutSyncTombstonesInput = {
@@ -1690,6 +2106,10 @@ export type ProjectUncheckedCreateWithoutSyncTombstonesInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1708,6 +2128,10 @@ export type ProjectUncheckedCreateWithoutSyncTombstonesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutSyncTombstonesInput = {
@@ -1733,6 +2157,10 @@ export type ProjectUpdateWithoutSyncTombstonesInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -1753,6 +2181,10 @@ export type ProjectUpdateWithoutSyncTombstonesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutSyncTombstonesInput = {
@@ -1764,6 +2196,10 @@ export type ProjectUncheckedUpdateWithoutSyncTombstonesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1782,6 +2218,10 @@ export type ProjectUncheckedUpdateWithoutSyncTombstonesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutCustomerTicketsInput = {
@@ -1791,6 +2231,10 @@ export type ProjectCreateWithoutCustomerTicketsInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -1811,6 +2255,10 @@ export type ProjectCreateWithoutCustomerTicketsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutCustomerTicketsInput = {
@@ -1822,6 +2270,10 @@ export type ProjectUncheckedCreateWithoutCustomerTicketsInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1840,6 +2292,10 @@ export type ProjectUncheckedCreateWithoutCustomerTicketsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutCustomerTicketsInput = {
@@ -1865,6 +2321,10 @@ export type ProjectUpdateWithoutCustomerTicketsInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -1885,6 +2345,10 @@ export type ProjectUpdateWithoutCustomerTicketsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutCustomerTicketsInput = {
@@ -1896,6 +2360,10 @@ export type ProjectUncheckedUpdateWithoutCustomerTicketsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -1914,6 +2382,10 @@ export type ProjectUncheckedUpdateWithoutCustomerTicketsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutAttachmentsInput = {
@@ -1923,6 +2395,10 @@ export type ProjectCreateWithoutAttachmentsInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -1943,6 +2419,10 @@ export type ProjectCreateWithoutAttachmentsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutAttachmentsInput = {
@@ -1954,6 +2434,10 @@ export type ProjectUncheckedCreateWithoutAttachmentsInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -1972,6 +2456,10 @@ export type ProjectUncheckedCreateWithoutAttachmentsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutAttachmentsInput = {
@@ -1997,6 +2485,10 @@ export type ProjectUpdateWithoutAttachmentsInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -2017,6 +2509,10 @@ export type ProjectUpdateWithoutAttachmentsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutAttachmentsInput = {
@@ -2028,6 +2524,10 @@ export type ProjectUncheckedUpdateWithoutAttachmentsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -2046,6 +2546,10 @@ export type ProjectUncheckedUpdateWithoutAttachmentsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTimesheetApprovalsInput = {
@@ -2055,6 +2559,10 @@ export type ProjectCreateWithoutTimesheetApprovalsInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -2075,6 +2583,10 @@ export type ProjectCreateWithoutTimesheetApprovalsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTimesheetApprovalsInput = {
@@ -2086,6 +2598,10 @@ export type ProjectUncheckedCreateWithoutTimesheetApprovalsInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -2104,6 +2620,10 @@ export type ProjectUncheckedCreateWithoutTimesheetApprovalsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTimesheetApprovalsInput = {
@@ -2129,6 +2649,10 @@ export type ProjectUpdateWithoutTimesheetApprovalsInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -2149,6 +2673,10 @@ export type ProjectUpdateWithoutTimesheetApprovalsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTimesheetApprovalsInput = {
@@ -2160,6 +2688,10 @@ export type ProjectUncheckedUpdateWithoutTimesheetApprovalsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -2178,6 +2710,10 @@ export type ProjectUncheckedUpdateWithoutTimesheetApprovalsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutTimeLogsInput = {
@@ -2187,6 +2723,10 @@ export type ProjectCreateWithoutTimeLogsInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -2207,6 +2747,10 @@ export type ProjectCreateWithoutTimeLogsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutTimeLogsInput = {
@@ -2218,6 +2762,10 @@ export type ProjectUncheckedCreateWithoutTimeLogsInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -2236,6 +2784,10 @@ export type ProjectUncheckedCreateWithoutTimeLogsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutTimeLogsInput = {
@@ -2261,6 +2813,10 @@ export type ProjectUpdateWithoutTimeLogsInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -2281,6 +2837,10 @@ export type ProjectUpdateWithoutTimeLogsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutTimeLogsInput = {
@@ -2292,6 +2852,10 @@ export type ProjectUncheckedUpdateWithoutTimeLogsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -2310,6 +2874,10 @@ export type ProjectUncheckedUpdateWithoutTimeLogsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutDocsInput = {
@@ -2319,6 +2887,10 @@ export type ProjectCreateWithoutDocsInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -2339,6 +2911,10 @@ export type ProjectCreateWithoutDocsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutDocsInput = {
@@ -2350,6 +2926,10 @@ export type ProjectUncheckedCreateWithoutDocsInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -2368,6 +2948,10 @@ export type ProjectUncheckedCreateWithoutDocsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutDocsInput = {
@@ -2393,6 +2977,10 @@ export type ProjectUpdateWithoutDocsInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -2413,6 +3001,10 @@ export type ProjectUpdateWithoutDocsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutDocsInput = {
@@ -2424,6 +3016,10 @@ export type ProjectUncheckedUpdateWithoutDocsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -2442,6 +3038,10 @@ export type ProjectUncheckedUpdateWithoutDocsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutDocTaskLinksInput = {
@@ -2451,6 +3051,10 @@ export type ProjectCreateWithoutDocTaskLinksInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -2471,6 +3075,10 @@ export type ProjectCreateWithoutDocTaskLinksInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutDocTaskLinksInput = {
@@ -2482,6 +3090,10 @@ export type ProjectUncheckedCreateWithoutDocTaskLinksInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -2500,6 +3112,10 @@ export type ProjectUncheckedCreateWithoutDocTaskLinksInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutDocTaskLinksInput = {
@@ -2525,6 +3141,10 @@ export type ProjectUpdateWithoutDocTaskLinksInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -2545,6 +3165,10 @@ export type ProjectUpdateWithoutDocTaskLinksInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutDocTaskLinksInput = {
@@ -2556,6 +3180,10 @@ export type ProjectUncheckedUpdateWithoutDocTaskLinksInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -2574,6 +3202,10 @@ export type ProjectUncheckedUpdateWithoutDocTaskLinksInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutRecurringRulesInput = {
@@ -2583,6 +3215,10 @@ export type ProjectCreateWithoutRecurringRulesInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -2603,6 +3239,10 @@ export type ProjectCreateWithoutRecurringRulesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutRecurringRulesInput = {
@@ -2614,6 +3254,10 @@ export type ProjectUncheckedCreateWithoutRecurringRulesInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -2632,6 +3276,10 @@ export type ProjectUncheckedCreateWithoutRecurringRulesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutRecurringRulesInput = {
@@ -2657,6 +3305,10 @@ export type ProjectUpdateWithoutRecurringRulesInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -2677,6 +3329,10 @@ export type ProjectUpdateWithoutRecurringRulesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutRecurringRulesInput = {
@@ -2688,6 +3344,10 @@ export type ProjectUncheckedUpdateWithoutRecurringRulesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -2706,6 +3366,10 @@ export type ProjectUncheckedUpdateWithoutRecurringRulesInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutCustomFieldDefinitionsInput = {
@@ -2715,6 +3379,10 @@ export type ProjectCreateWithoutCustomFieldDefinitionsInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -2735,6 +3403,10 @@ export type ProjectCreateWithoutCustomFieldDefinitionsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutCustomFieldDefinitionsInput = {
@@ -2746,6 +3418,10 @@ export type ProjectUncheckedCreateWithoutCustomFieldDefinitionsInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -2764,6 +3440,10 @@ export type ProjectUncheckedCreateWithoutCustomFieldDefinitionsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutCustomFieldDefinitionsInput = {
@@ -2789,6 +3469,10 @@ export type ProjectUpdateWithoutCustomFieldDefinitionsInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -2809,6 +3493,10 @@ export type ProjectUpdateWithoutCustomFieldDefinitionsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutCustomFieldDefinitionsInput = {
@@ -2820,6 +3508,10 @@ export type ProjectUncheckedUpdateWithoutCustomFieldDefinitionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -2838,6 +3530,10 @@ export type ProjectUncheckedUpdateWithoutCustomFieldDefinitionsInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutWorkflowTemplatesInput = {
@@ -2847,6 +3543,10 @@ export type ProjectCreateWithoutWorkflowTemplatesInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -2867,6 +3567,10 @@ export type ProjectCreateWithoutWorkflowTemplatesInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutWorkflowTemplatesInput = {
@@ -2878,6 +3582,10 @@ export type ProjectUncheckedCreateWithoutWorkflowTemplatesInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -2896,6 +3604,10 @@ export type ProjectUncheckedCreateWithoutWorkflowTemplatesInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutWorkflowTemplatesInput = {
@@ -2910,6 +3622,10 @@ export type ProjectCreateWithoutWorkflowTemplateInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -2930,6 +3646,10 @@ export type ProjectCreateWithoutWorkflowTemplateInput = {
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutWorkflowTemplateInput = {
@@ -2940,6 +3660,10 @@ export type ProjectUncheckedCreateWithoutWorkflowTemplateInput = {
   description?: string | null
   status?: string
   ownerId: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -2959,6 +3683,10 @@ export type ProjectUncheckedCreateWithoutWorkflowTemplateInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutWorkflowTemplateInput = {
@@ -2989,6 +3717,10 @@ export type ProjectUpdateWithoutWorkflowTemplatesInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -3009,6 +3741,10 @@ export type ProjectUpdateWithoutWorkflowTemplatesInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutWorkflowTemplatesInput = {
@@ -3020,6 +3756,10 @@ export type ProjectUncheckedUpdateWithoutWorkflowTemplatesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -3038,6 +3778,10 @@ export type ProjectUncheckedUpdateWithoutWorkflowTemplatesInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUpsertWithWhereUniqueWithoutWorkflowTemplateInput = {
@@ -3063,6 +3807,10 @@ export type ProjectCreateWithoutWorkingCalendarsInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -3083,6 +3831,10 @@ export type ProjectCreateWithoutWorkingCalendarsInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutWorkingCalendarsInput = {
@@ -3094,6 +3846,10 @@ export type ProjectUncheckedCreateWithoutWorkingCalendarsInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -3112,6 +3868,10 @@ export type ProjectUncheckedCreateWithoutWorkingCalendarsInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutWorkingCalendarsInput = {
@@ -3137,6 +3897,10 @@ export type ProjectUpdateWithoutWorkingCalendarsInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -3157,6 +3921,10 @@ export type ProjectUpdateWithoutWorkingCalendarsInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutWorkingCalendarsInput = {
@@ -3168,6 +3936,10 @@ export type ProjectUncheckedUpdateWithoutWorkingCalendarsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -3186,6 +3958,10 @@ export type ProjectUncheckedUpdateWithoutWorkingCalendarsInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateWithoutUploadSessionsInput = {
@@ -3195,6 +3971,10 @@ export type ProjectCreateWithoutUploadSessionsInput = {
   subsystem?: string | null
   description?: string | null
   status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
@@ -3215,6 +3995,10 @@ export type ProjectCreateWithoutUploadSessionsInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
   workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutUploadSessionsInput = {
@@ -3226,6 +4010,10 @@ export type ProjectUncheckedCreateWithoutUploadSessionsInput = {
   status?: string
   ownerId: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
@@ -3244,6 +4032,10 @@ export type ProjectUncheckedCreateWithoutUploadSessionsInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutUploadSessionsInput = {
@@ -3269,6 +4061,10 @@ export type ProjectUpdateWithoutUploadSessionsInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -3289,6 +4085,10 @@ export type ProjectUpdateWithoutUploadSessionsInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutUploadSessionsInput = {
@@ -3300,6 +4100,10 @@ export type ProjectUncheckedUpdateWithoutUploadSessionsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -3318,6 +4122,666 @@ export type ProjectUncheckedUpdateWithoutUploadSessionsInput = {
   customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutAiDocumentChunksInput = {
+  id?: string
+  name: string
+  key: string
+  subsystem?: string | null
+  description?: string | null
+  status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutAiDocumentChunksInput = {
+  id?: string
+  name: string
+  key: string
+  subsystem?: string | null
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutAiDocumentChunksInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutAiDocumentChunksInput, Prisma.ProjectUncheckedCreateWithoutAiDocumentChunksInput>
+}
+
+export type ProjectUpsertWithoutAiDocumentChunksInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutAiDocumentChunksInput, Prisma.ProjectUncheckedUpdateWithoutAiDocumentChunksInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutAiDocumentChunksInput, Prisma.ProjectUncheckedCreateWithoutAiDocumentChunksInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutAiDocumentChunksInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutAiDocumentChunksInput, Prisma.ProjectUncheckedUpdateWithoutAiDocumentChunksInput>
+}
+
+export type ProjectUpdateWithoutAiDocumentChunksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutAiDocumentChunksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutAutomationRulesInput = {
+  id?: string
+  name: string
+  key: string
+  subsystem?: string | null
+  description?: string | null
+  status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutAutomationRulesInput = {
+  id?: string
+  name: string
+  key: string
+  subsystem?: string | null
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutAutomationRulesInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutAutomationRulesInput, Prisma.ProjectUncheckedCreateWithoutAutomationRulesInput>
+}
+
+export type ProjectUpsertWithoutAutomationRulesInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutAutomationRulesInput, Prisma.ProjectUncheckedUpdateWithoutAutomationRulesInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutAutomationRulesInput, Prisma.ProjectUncheckedCreateWithoutAutomationRulesInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutAutomationRulesInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutAutomationRulesInput, Prisma.ProjectUncheckedUpdateWithoutAutomationRulesInput>
+}
+
+export type ProjectUpdateWithoutAutomationRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutAutomationRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutAutomationExecLogsInput = {
+  id?: string
+  name: string
+  key: string
+  subsystem?: string | null
+  description?: string | null
+  status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutAutomationExecLogsInput = {
+  id?: string
+  name: string
+  key: string
+  subsystem?: string | null
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutAutomationExecLogsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutAutomationExecLogsInput, Prisma.ProjectUncheckedCreateWithoutAutomationExecLogsInput>
+}
+
+export type ProjectUpsertWithoutAutomationExecLogsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutAutomationExecLogsInput, Prisma.ProjectUncheckedUpdateWithoutAutomationExecLogsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutAutomationExecLogsInput, Prisma.ProjectUncheckedCreateWithoutAutomationExecLogsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutAutomationExecLogsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutAutomationExecLogsInput, Prisma.ProjectUncheckedUpdateWithoutAutomationExecLogsInput>
+}
+
+export type ProjectUpdateWithoutAutomationExecLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutAutomationExecLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutOkrLinksInput = {
+  id?: string
+  name: string
+  key: string
+  subsystem?: string | null
+  description?: string | null
+  status?: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutOwnedProjectsInput
+  workflowTemplate?: Prisma.WorkflowTemplateCreateNestedOneWithoutActiveProjectsInput
+  members?: Prisma.ProjectMemberCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutOkrLinksInput = {
+  id?: string
+  name: string
+  key: string
+  subsystem?: string | null
+  description?: string | null
+  status?: string
+  ownerId: string
+  workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutProjectInput
+  sprints?: Prisma.SprintUncheckedCreateNestedManyWithoutProjectInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
+  labels?: Prisma.LabelUncheckedCreateNestedManyWithoutProjectInput
+  customerTickets?: Prisma.CustomerTicketUncheckedCreateNestedManyWithoutProjectInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutProjectInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedCreateNestedManyWithoutProjectInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedCreateNestedManyWithoutProjectInput
+  timeLogs?: Prisma.TimeLogUncheckedCreateNestedManyWithoutProjectInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedCreateNestedManyWithoutProjectInput
+  docs?: Prisma.ProjectDocUncheckedCreateNestedManyWithoutProjectInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedCreateNestedManyWithoutProjectInput
+  recurringRules?: Prisma.RecurringRuleUncheckedCreateNestedManyWithoutProjectInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedCreateNestedManyWithoutProjectInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedCreateNestedManyWithoutProjectInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedCreateNestedManyWithoutProjectInput
+  uploadSessions?: Prisma.UploadSessionUncheckedCreateNestedManyWithoutProjectInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedCreateNestedManyWithoutProjectInput
+  automationRules?: Prisma.AutomationRuleUncheckedCreateNestedManyWithoutProjectInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutOkrLinksInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutOkrLinksInput, Prisma.ProjectUncheckedCreateWithoutOkrLinksInput>
+}
+
+export type ProjectUpsertWithoutOkrLinksInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutOkrLinksInput, Prisma.ProjectUncheckedUpdateWithoutOkrLinksInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutOkrLinksInput, Prisma.ProjectUncheckedCreateWithoutOkrLinksInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutOkrLinksInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutOkrLinksInput, Prisma.ProjectUncheckedUpdateWithoutOkrLinksInput>
+}
+
+export type ProjectUpdateWithoutOkrLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
+  workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
+  members?: Prisma.ProjectMemberUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutOkrLinksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
+  sprints?: Prisma.SprintUncheckedUpdateManyWithoutProjectNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
+  labels?: Prisma.LabelUncheckedUpdateManyWithoutProjectNestedInput
+  customerTickets?: Prisma.CustomerTicketUncheckedUpdateManyWithoutProjectNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutProjectNestedInput
+  taskDependencies?: Prisma.TaskDependencyUncheckedUpdateManyWithoutProjectNestedInput
+  syncTombstones?: Prisma.SyncTombstoneUncheckedUpdateManyWithoutProjectNestedInput
+  timeLogs?: Prisma.TimeLogUncheckedUpdateManyWithoutProjectNestedInput
+  timesheetApprovals?: Prisma.TimesheetApprovalUncheckedUpdateManyWithoutProjectNestedInput
+  docs?: Prisma.ProjectDocUncheckedUpdateManyWithoutProjectNestedInput
+  docTaskLinks?: Prisma.DocTaskLinkUncheckedUpdateManyWithoutProjectNestedInput
+  recurringRules?: Prisma.RecurringRuleUncheckedUpdateManyWithoutProjectNestedInput
+  customFieldDefinitions?: Prisma.CustomFieldDefinitionUncheckedUpdateManyWithoutProjectNestedInput
+  workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
+  workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
+  uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyOwnerInput = {
@@ -3328,6 +4792,10 @@ export type ProjectCreateManyOwnerInput = {
   description?: string | null
   status?: string
   workflowTemplateId?: string | null
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3339,6 +4807,10 @@ export type ProjectUpdateWithoutOwnerInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   workflowTemplate?: Prisma.WorkflowTemplateUpdateOneWithoutActiveProjectsNestedInput
@@ -3359,6 +4831,10 @@ export type ProjectUpdateWithoutOwnerInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutOwnerInput = {
@@ -3369,6 +4845,10 @@ export type ProjectUncheckedUpdateWithoutOwnerInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -3388,6 +4868,10 @@ export type ProjectUncheckedUpdateWithoutOwnerInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
@@ -3398,6 +4882,10 @@ export type ProjectUncheckedUpdateManyWithoutOwnerInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   workflowTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3410,6 +4898,10 @@ export type ProjectCreateManyWorkflowTemplateInput = {
   description?: string | null
   status?: string
   ownerId: string
+  budgetHours?: number | null
+  costRate?: number | null
+  targetEndDate?: Date | string | null
+  healthOverride?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -3421,6 +4913,10 @@ export type ProjectUpdateWithoutWorkflowTemplateInput = {
   subsystem?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedProjectsNestedInput
@@ -3441,6 +4937,10 @@ export type ProjectUpdateWithoutWorkflowTemplateInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutWorkflowTemplateInput = {
@@ -3451,6 +4951,10 @@ export type ProjectUncheckedUpdateWithoutWorkflowTemplateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutProjectNestedInput
@@ -3470,6 +4974,10 @@ export type ProjectUncheckedUpdateWithoutWorkflowTemplateInput = {
   workflowTemplates?: Prisma.WorkflowTemplateUncheckedUpdateManyWithoutProjectNestedInput
   workingCalendars?: Prisma.WorkingCalendarUncheckedUpdateManyWithoutProjectNestedInput
   uploadSessions?: Prisma.UploadSessionUncheckedUpdateManyWithoutProjectNestedInput
+  aiDocumentChunks?: Prisma.AiDocumentChunkUncheckedUpdateManyWithoutProjectNestedInput
+  automationRules?: Prisma.AutomationRuleUncheckedUpdateManyWithoutProjectNestedInput
+  automationExecLogs?: Prisma.AutomationExecutionLogUncheckedUpdateManyWithoutProjectNestedInput
+  okrLinks?: Prisma.OkrProjectLinkUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutWorkflowTemplateInput = {
@@ -3480,6 +4988,10 @@ export type ProjectUncheckedUpdateManyWithoutWorkflowTemplateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  costRate?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  targetEndDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthOverride?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -3507,6 +5019,10 @@ export type ProjectCountOutputType = {
   workflowTemplates: number
   workingCalendars: number
   uploadSessions: number
+  aiDocumentChunks: number
+  automationRules: number
+  automationExecLogs: number
+  okrLinks: number
 }
 
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3527,6 +5043,10 @@ export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   workflowTemplates?: boolean | ProjectCountOutputTypeCountWorkflowTemplatesArgs
   workingCalendars?: boolean | ProjectCountOutputTypeCountWorkingCalendarsArgs
   uploadSessions?: boolean | ProjectCountOutputTypeCountUploadSessionsArgs
+  aiDocumentChunks?: boolean | ProjectCountOutputTypeCountAiDocumentChunksArgs
+  automationRules?: boolean | ProjectCountOutputTypeCountAutomationRulesArgs
+  automationExecLogs?: boolean | ProjectCountOutputTypeCountAutomationExecLogsArgs
+  okrLinks?: boolean | ProjectCountOutputTypeCountOkrLinksArgs
 }
 
 /**
@@ -3658,6 +5178,34 @@ export type ProjectCountOutputTypeCountUploadSessionsArgs<ExtArgs extends runtim
   where?: Prisma.UploadSessionWhereInput
 }
 
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountAiDocumentChunksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiDocumentChunkWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountAutomationRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AutomationRuleWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountAutomationExecLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AutomationExecutionLogWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountOkrLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OkrProjectLinkWhereInput
+}
+
 
 export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3668,6 +5216,10 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   status?: boolean
   ownerId?: boolean
   workflowTemplateId?: boolean
+  budgetHours?: boolean
+  costRate?: boolean
+  targetEndDate?: boolean
+  healthOverride?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3689,6 +5241,10 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   workflowTemplates?: boolean | Prisma.Project$workflowTemplatesArgs<ExtArgs>
   workingCalendars?: boolean | Prisma.Project$workingCalendarsArgs<ExtArgs>
   uploadSessions?: boolean | Prisma.Project$uploadSessionsArgs<ExtArgs>
+  aiDocumentChunks?: boolean | Prisma.Project$aiDocumentChunksArgs<ExtArgs>
+  automationRules?: boolean | Prisma.Project$automationRulesArgs<ExtArgs>
+  automationExecLogs?: boolean | Prisma.Project$automationExecLogsArgs<ExtArgs>
+  okrLinks?: boolean | Prisma.Project$okrLinksArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -3701,6 +5257,10 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   status?: boolean
   ownerId?: boolean
   workflowTemplateId?: boolean
+  budgetHours?: boolean
+  costRate?: boolean
+  targetEndDate?: boolean
+  healthOverride?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3716,6 +5276,10 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   status?: boolean
   ownerId?: boolean
   workflowTemplateId?: boolean
+  budgetHours?: boolean
+  costRate?: boolean
+  targetEndDate?: boolean
+  healthOverride?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -3731,11 +5295,15 @@ export type ProjectSelectScalar = {
   status?: boolean
   ownerId?: boolean
   workflowTemplateId?: boolean
+  budgetHours?: boolean
+  costRate?: boolean
+  targetEndDate?: boolean
+  healthOverride?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "key" | "subsystem" | "description" | "status" | "ownerId" | "workflowTemplateId" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "key" | "subsystem" | "description" | "status" | "ownerId" | "workflowTemplateId" | "budgetHours" | "costRate" | "targetEndDate" | "healthOverride" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   workflowTemplate?: boolean | Prisma.Project$workflowTemplateArgs<ExtArgs>
@@ -3756,6 +5324,10 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   workflowTemplates?: boolean | Prisma.Project$workflowTemplatesArgs<ExtArgs>
   workingCalendars?: boolean | Prisma.Project$workingCalendarsArgs<ExtArgs>
   uploadSessions?: boolean | Prisma.Project$uploadSessionsArgs<ExtArgs>
+  aiDocumentChunks?: boolean | Prisma.Project$aiDocumentChunksArgs<ExtArgs>
+  automationRules?: boolean | Prisma.Project$automationRulesArgs<ExtArgs>
+  automationExecLogs?: boolean | Prisma.Project$automationExecLogsArgs<ExtArgs>
+  okrLinks?: boolean | Prisma.Project$okrLinksArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3789,6 +5361,10 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     workflowTemplates: Prisma.$WorkflowTemplatePayload<ExtArgs>[]
     workingCalendars: Prisma.$WorkingCalendarPayload<ExtArgs>[]
     uploadSessions: Prisma.$UploadSessionPayload<ExtArgs>[]
+    aiDocumentChunks: Prisma.$AiDocumentChunkPayload<ExtArgs>[]
+    automationRules: Prisma.$AutomationRulePayload<ExtArgs>[]
+    automationExecLogs: Prisma.$AutomationExecutionLogPayload<ExtArgs>[]
+    okrLinks: Prisma.$OkrProjectLinkPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3799,6 +5375,10 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     status: string
     ownerId: string
     workflowTemplateId: string | null
+    budgetHours: number | null
+    costRate: number | null
+    targetEndDate: Date | null
+    healthOverride: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["project"]>
@@ -4214,6 +5794,10 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   workflowTemplates<T extends Prisma.Project$workflowTemplatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$workflowTemplatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkflowTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workingCalendars<T extends Prisma.Project$workingCalendarsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$workingCalendarsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkingCalendarPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   uploadSessions<T extends Prisma.Project$uploadSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$uploadSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UploadSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  aiDocumentChunks<T extends Prisma.Project$aiDocumentChunksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$aiDocumentChunksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiDocumentChunkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  automationRules<T extends Prisma.Project$automationRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$automationRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  automationExecLogs<T extends Prisma.Project$automationExecLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$automationExecLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AutomationExecutionLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  okrLinks<T extends Prisma.Project$okrLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$okrLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OkrProjectLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4251,6 +5835,10 @@ export interface ProjectFieldRefs {
   readonly status: Prisma.FieldRef<"Project", 'String'>
   readonly ownerId: Prisma.FieldRef<"Project", 'String'>
   readonly workflowTemplateId: Prisma.FieldRef<"Project", 'String'>
+  readonly budgetHours: Prisma.FieldRef<"Project", 'Float'>
+  readonly costRate: Prisma.FieldRef<"Project", 'Float'>
+  readonly targetEndDate: Prisma.FieldRef<"Project", 'DateTime'>
+  readonly healthOverride: Prisma.FieldRef<"Project", 'String'>
   readonly createdAt: Prisma.FieldRef<"Project", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Project", 'DateTime'>
 }
@@ -5078,6 +6666,102 @@ export type Project$uploadSessionsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.UploadSessionScalarFieldEnum | Prisma.UploadSessionScalarFieldEnum[]
+}
+
+/**
+ * Project.aiDocumentChunks
+ */
+export type Project$aiDocumentChunksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiDocumentChunk
+   */
+  select?: Prisma.AiDocumentChunkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiDocumentChunk
+   */
+  omit?: Prisma.AiDocumentChunkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiDocumentChunkInclude<ExtArgs> | null
+  where?: Prisma.AiDocumentChunkWhereInput
+  orderBy?: Prisma.AiDocumentChunkOrderByWithRelationInput | Prisma.AiDocumentChunkOrderByWithRelationInput[]
+  cursor?: Prisma.AiDocumentChunkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiDocumentChunkScalarFieldEnum | Prisma.AiDocumentChunkScalarFieldEnum[]
+}
+
+/**
+ * Project.automationRules
+ */
+export type Project$automationRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationRule
+   */
+  select?: Prisma.AutomationRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationRule
+   */
+  omit?: Prisma.AutomationRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationRuleInclude<ExtArgs> | null
+  where?: Prisma.AutomationRuleWhereInput
+  orderBy?: Prisma.AutomationRuleOrderByWithRelationInput | Prisma.AutomationRuleOrderByWithRelationInput[]
+  cursor?: Prisma.AutomationRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AutomationRuleScalarFieldEnum | Prisma.AutomationRuleScalarFieldEnum[]
+}
+
+/**
+ * Project.automationExecLogs
+ */
+export type Project$automationExecLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AutomationExecutionLog
+   */
+  select?: Prisma.AutomationExecutionLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AutomationExecutionLog
+   */
+  omit?: Prisma.AutomationExecutionLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AutomationExecutionLogInclude<ExtArgs> | null
+  where?: Prisma.AutomationExecutionLogWhereInput
+  orderBy?: Prisma.AutomationExecutionLogOrderByWithRelationInput | Prisma.AutomationExecutionLogOrderByWithRelationInput[]
+  cursor?: Prisma.AutomationExecutionLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AutomationExecutionLogScalarFieldEnum | Prisma.AutomationExecutionLogScalarFieldEnum[]
+}
+
+/**
+ * Project.okrLinks
+ */
+export type Project$okrLinksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OkrProjectLink
+   */
+  select?: Prisma.OkrProjectLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OkrProjectLink
+   */
+  omit?: Prisma.OkrProjectLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OkrProjectLinkInclude<ExtArgs> | null
+  where?: Prisma.OkrProjectLinkWhereInput
+  orderBy?: Prisma.OkrProjectLinkOrderByWithRelationInput | Prisma.OkrProjectLinkOrderByWithRelationInput[]
+  cursor?: Prisma.OkrProjectLinkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OkrProjectLinkScalarFieldEnum | Prisma.OkrProjectLinkScalarFieldEnum[]
 }
 
 /**

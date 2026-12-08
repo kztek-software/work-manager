@@ -433,7 +433,18 @@ export const ModelName = {
   UploadSession: 'UploadSession',
   TicketCsatReview: 'TicketCsatReview',
   B2bOrganization: 'B2bOrganization',
-  PublicKbArticle: 'PublicKbArticle'
+  PublicKbArticle: 'PublicKbArticle',
+  AiDocumentChunk: 'AiDocumentChunk',
+  AutomationRule: 'AutomationRule',
+  AutomationExecutionLog: 'AutomationExecutionLog',
+  CompanyOkr: 'CompanyOkr',
+  OkrKeyResult: 'OkrKeyResult',
+  OkrProjectLink: 'OkrProjectLink',
+  UserTwoFactor: 'UserTwoFactor',
+  SsoProviderConfig: 'SsoProviderConfig',
+  SecurityAuditLog: 'SecurityAuditLog',
+  CalendarSyncConnection: 'CalendarSyncConnection',
+  DeviceRemoteWipeToken: 'DeviceRemoteWipeToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -449,7 +460,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userNotificationPreference" | "team" | "roleDefinition" | "notification" | "project" | "projectMember" | "sprint" | "task" | "label" | "taskLabel" | "subtask" | "taskDependency" | "transactionalOutbox" | "syncTombstone" | "comment" | "activity" | "customerTicket" | "ticketComment" | "attachment" | "systemSetting" | "discordMessageLog" | "zaloMessageLog" | "timesheetApproval" | "timeLog" | "projectDoc" | "projectDocRevision" | "docTaskLink" | "recurringRule" | "customFieldDefinition" | "workflowTemplate" | "workflowStatus" | "workingCalendar" | "uploadSession" | "ticketCsatReview" | "b2bOrganization" | "publicKbArticle"
+    modelProps: "user" | "userNotificationPreference" | "team" | "roleDefinition" | "notification" | "project" | "projectMember" | "sprint" | "task" | "label" | "taskLabel" | "subtask" | "taskDependency" | "transactionalOutbox" | "syncTombstone" | "comment" | "activity" | "customerTicket" | "ticketComment" | "attachment" | "systemSetting" | "discordMessageLog" | "zaloMessageLog" | "timesheetApproval" | "timeLog" | "projectDoc" | "projectDocRevision" | "docTaskLink" | "recurringRule" | "customFieldDefinition" | "workflowTemplate" | "workflowStatus" | "workingCalendar" | "uploadSession" | "ticketCsatReview" | "b2bOrganization" | "publicKbArticle" | "aiDocumentChunk" | "automationRule" | "automationExecutionLog" | "companyOkr" | "okrKeyResult" | "okrProjectLink" | "userTwoFactor" | "ssoProviderConfig" | "securityAuditLog" | "calendarSyncConnection" | "deviceRemoteWipeToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3191,6 +3202,820 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AiDocumentChunk: {
+      payload: Prisma.$AiDocumentChunkPayload<ExtArgs>
+      fields: Prisma.AiDocumentChunkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiDocumentChunkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiDocumentChunkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload>
+        }
+        findFirst: {
+          args: Prisma.AiDocumentChunkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiDocumentChunkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload>
+        }
+        findMany: {
+          args: Prisma.AiDocumentChunkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload>[]
+        }
+        create: {
+          args: Prisma.AiDocumentChunkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload>
+        }
+        createMany: {
+          args: Prisma.AiDocumentChunkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiDocumentChunkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload>[]
+        }
+        delete: {
+          args: Prisma.AiDocumentChunkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload>
+        }
+        update: {
+          args: Prisma.AiDocumentChunkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiDocumentChunkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiDocumentChunkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiDocumentChunkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiDocumentChunkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiDocumentChunkPayload>
+        }
+        aggregate: {
+          args: Prisma.AiDocumentChunkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiDocumentChunk>
+        }
+        groupBy: {
+          args: Prisma.AiDocumentChunkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiDocumentChunkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiDocumentChunkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiDocumentChunkCountAggregateOutputType> | number
+        }
+      }
+    }
+    AutomationRule: {
+      payload: Prisma.$AutomationRulePayload<ExtArgs>
+      fields: Prisma.AutomationRuleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AutomationRuleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AutomationRuleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload>
+        }
+        findFirst: {
+          args: Prisma.AutomationRuleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AutomationRuleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload>
+        }
+        findMany: {
+          args: Prisma.AutomationRuleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload>[]
+        }
+        create: {
+          args: Prisma.AutomationRuleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload>
+        }
+        createMany: {
+          args: Prisma.AutomationRuleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AutomationRuleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload>[]
+        }
+        delete: {
+          args: Prisma.AutomationRuleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload>
+        }
+        update: {
+          args: Prisma.AutomationRuleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload>
+        }
+        deleteMany: {
+          args: Prisma.AutomationRuleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AutomationRuleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AutomationRuleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload>[]
+        }
+        upsert: {
+          args: Prisma.AutomationRuleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationRulePayload>
+        }
+        aggregate: {
+          args: Prisma.AutomationRuleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAutomationRule>
+        }
+        groupBy: {
+          args: Prisma.AutomationRuleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationRuleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AutomationRuleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationRuleCountAggregateOutputType> | number
+        }
+      }
+    }
+    AutomationExecutionLog: {
+      payload: Prisma.$AutomationExecutionLogPayload<ExtArgs>
+      fields: Prisma.AutomationExecutionLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AutomationExecutionLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AutomationExecutionLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload>
+        }
+        findFirst: {
+          args: Prisma.AutomationExecutionLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AutomationExecutionLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload>
+        }
+        findMany: {
+          args: Prisma.AutomationExecutionLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload>[]
+        }
+        create: {
+          args: Prisma.AutomationExecutionLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload>
+        }
+        createMany: {
+          args: Prisma.AutomationExecutionLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AutomationExecutionLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload>[]
+        }
+        delete: {
+          args: Prisma.AutomationExecutionLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload>
+        }
+        update: {
+          args: Prisma.AutomationExecutionLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.AutomationExecutionLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AutomationExecutionLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AutomationExecutionLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.AutomationExecutionLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AutomationExecutionLogPayload>
+        }
+        aggregate: {
+          args: Prisma.AutomationExecutionLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAutomationExecutionLog>
+        }
+        groupBy: {
+          args: Prisma.AutomationExecutionLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationExecutionLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AutomationExecutionLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AutomationExecutionLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    CompanyOkr: {
+      payload: Prisma.$CompanyOkrPayload<ExtArgs>
+      fields: Prisma.CompanyOkrFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CompanyOkrFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CompanyOkrFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload>
+        }
+        findFirst: {
+          args: Prisma.CompanyOkrFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CompanyOkrFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload>
+        }
+        findMany: {
+          args: Prisma.CompanyOkrFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload>[]
+        }
+        create: {
+          args: Prisma.CompanyOkrCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload>
+        }
+        createMany: {
+          args: Prisma.CompanyOkrCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CompanyOkrCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload>[]
+        }
+        delete: {
+          args: Prisma.CompanyOkrDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload>
+        }
+        update: {
+          args: Prisma.CompanyOkrUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload>
+        }
+        deleteMany: {
+          args: Prisma.CompanyOkrDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CompanyOkrUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CompanyOkrUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload>[]
+        }
+        upsert: {
+          args: Prisma.CompanyOkrUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyOkrPayload>
+        }
+        aggregate: {
+          args: Prisma.CompanyOkrAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCompanyOkr>
+        }
+        groupBy: {
+          args: Prisma.CompanyOkrGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyOkrGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CompanyOkrCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyOkrCountAggregateOutputType> | number
+        }
+      }
+    }
+    OkrKeyResult: {
+      payload: Prisma.$OkrKeyResultPayload<ExtArgs>
+      fields: Prisma.OkrKeyResultFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OkrKeyResultFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OkrKeyResultFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload>
+        }
+        findFirst: {
+          args: Prisma.OkrKeyResultFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OkrKeyResultFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload>
+        }
+        findMany: {
+          args: Prisma.OkrKeyResultFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload>[]
+        }
+        create: {
+          args: Prisma.OkrKeyResultCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload>
+        }
+        createMany: {
+          args: Prisma.OkrKeyResultCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OkrKeyResultCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload>[]
+        }
+        delete: {
+          args: Prisma.OkrKeyResultDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload>
+        }
+        update: {
+          args: Prisma.OkrKeyResultUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload>
+        }
+        deleteMany: {
+          args: Prisma.OkrKeyResultDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OkrKeyResultUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OkrKeyResultUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload>[]
+        }
+        upsert: {
+          args: Prisma.OkrKeyResultUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrKeyResultPayload>
+        }
+        aggregate: {
+          args: Prisma.OkrKeyResultAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOkrKeyResult>
+        }
+        groupBy: {
+          args: Prisma.OkrKeyResultGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OkrKeyResultGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OkrKeyResultCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OkrKeyResultCountAggregateOutputType> | number
+        }
+      }
+    }
+    OkrProjectLink: {
+      payload: Prisma.$OkrProjectLinkPayload<ExtArgs>
+      fields: Prisma.OkrProjectLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OkrProjectLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OkrProjectLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.OkrProjectLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OkrProjectLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload>
+        }
+        findMany: {
+          args: Prisma.OkrProjectLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload>[]
+        }
+        create: {
+          args: Prisma.OkrProjectLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload>
+        }
+        createMany: {
+          args: Prisma.OkrProjectLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OkrProjectLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.OkrProjectLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload>
+        }
+        update: {
+          args: Prisma.OkrProjectLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.OkrProjectLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OkrProjectLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OkrProjectLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.OkrProjectLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OkrProjectLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.OkrProjectLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOkrProjectLink>
+        }
+        groupBy: {
+          args: Prisma.OkrProjectLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OkrProjectLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OkrProjectLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OkrProjectLinkCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserTwoFactor: {
+      payload: Prisma.$UserTwoFactorPayload<ExtArgs>
+      fields: Prisma.UserTwoFactorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserTwoFactorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserTwoFactorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload>
+        }
+        findFirst: {
+          args: Prisma.UserTwoFactorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserTwoFactorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload>
+        }
+        findMany: {
+          args: Prisma.UserTwoFactorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload>[]
+        }
+        create: {
+          args: Prisma.UserTwoFactorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload>
+        }
+        createMany: {
+          args: Prisma.UserTwoFactorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserTwoFactorCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload>[]
+        }
+        delete: {
+          args: Prisma.UserTwoFactorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload>
+        }
+        update: {
+          args: Prisma.UserTwoFactorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserTwoFactorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserTwoFactorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserTwoFactorUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserTwoFactorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserTwoFactorPayload>
+        }
+        aggregate: {
+          args: Prisma.UserTwoFactorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserTwoFactor>
+        }
+        groupBy: {
+          args: Prisma.UserTwoFactorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserTwoFactorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserTwoFactorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserTwoFactorCountAggregateOutputType> | number
+        }
+      }
+    }
+    SsoProviderConfig: {
+      payload: Prisma.$SsoProviderConfigPayload<ExtArgs>
+      fields: Prisma.SsoProviderConfigFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SsoProviderConfigFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SsoProviderConfigFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload>
+        }
+        findFirst: {
+          args: Prisma.SsoProviderConfigFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SsoProviderConfigFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload>
+        }
+        findMany: {
+          args: Prisma.SsoProviderConfigFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload>[]
+        }
+        create: {
+          args: Prisma.SsoProviderConfigCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload>
+        }
+        createMany: {
+          args: Prisma.SsoProviderConfigCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SsoProviderConfigCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload>[]
+        }
+        delete: {
+          args: Prisma.SsoProviderConfigDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload>
+        }
+        update: {
+          args: Prisma.SsoProviderConfigUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload>
+        }
+        deleteMany: {
+          args: Prisma.SsoProviderConfigDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SsoProviderConfigUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SsoProviderConfigUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload>[]
+        }
+        upsert: {
+          args: Prisma.SsoProviderConfigUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SsoProviderConfigPayload>
+        }
+        aggregate: {
+          args: Prisma.SsoProviderConfigAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSsoProviderConfig>
+        }
+        groupBy: {
+          args: Prisma.SsoProviderConfigGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SsoProviderConfigGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SsoProviderConfigCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SsoProviderConfigCountAggregateOutputType> | number
+        }
+      }
+    }
+    SecurityAuditLog: {
+      payload: Prisma.$SecurityAuditLogPayload<ExtArgs>
+      fields: Prisma.SecurityAuditLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SecurityAuditLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SecurityAuditLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload>
+        }
+        findFirst: {
+          args: Prisma.SecurityAuditLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SecurityAuditLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload>
+        }
+        findMany: {
+          args: Prisma.SecurityAuditLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload>[]
+        }
+        create: {
+          args: Prisma.SecurityAuditLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload>
+        }
+        createMany: {
+          args: Prisma.SecurityAuditLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SecurityAuditLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload>[]
+        }
+        delete: {
+          args: Prisma.SecurityAuditLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload>
+        }
+        update: {
+          args: Prisma.SecurityAuditLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.SecurityAuditLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SecurityAuditLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SecurityAuditLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.SecurityAuditLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityAuditLogPayload>
+        }
+        aggregate: {
+          args: Prisma.SecurityAuditLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSecurityAuditLog>
+        }
+        groupBy: {
+          args: Prisma.SecurityAuditLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SecurityAuditLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SecurityAuditLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SecurityAuditLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    CalendarSyncConnection: {
+      payload: Prisma.$CalendarSyncConnectionPayload<ExtArgs>
+      fields: Prisma.CalendarSyncConnectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CalendarSyncConnectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CalendarSyncConnectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload>
+        }
+        findFirst: {
+          args: Prisma.CalendarSyncConnectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CalendarSyncConnectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload>
+        }
+        findMany: {
+          args: Prisma.CalendarSyncConnectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload>[]
+        }
+        create: {
+          args: Prisma.CalendarSyncConnectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload>
+        }
+        createMany: {
+          args: Prisma.CalendarSyncConnectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CalendarSyncConnectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload>[]
+        }
+        delete: {
+          args: Prisma.CalendarSyncConnectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload>
+        }
+        update: {
+          args: Prisma.CalendarSyncConnectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.CalendarSyncConnectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CalendarSyncConnectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CalendarSyncConnectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.CalendarSyncConnectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CalendarSyncConnectionPayload>
+        }
+        aggregate: {
+          args: Prisma.CalendarSyncConnectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCalendarSyncConnection>
+        }
+        groupBy: {
+          args: Prisma.CalendarSyncConnectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalendarSyncConnectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CalendarSyncConnectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CalendarSyncConnectionCountAggregateOutputType> | number
+        }
+      }
+    }
+    DeviceRemoteWipeToken: {
+      payload: Prisma.$DeviceRemoteWipeTokenPayload<ExtArgs>
+      fields: Prisma.DeviceRemoteWipeTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DeviceRemoteWipeTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DeviceRemoteWipeTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.DeviceRemoteWipeTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DeviceRemoteWipeTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload>
+        }
+        findMany: {
+          args: Prisma.DeviceRemoteWipeTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload>[]
+        }
+        create: {
+          args: Prisma.DeviceRemoteWipeTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload>
+        }
+        createMany: {
+          args: Prisma.DeviceRemoteWipeTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DeviceRemoteWipeTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.DeviceRemoteWipeTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload>
+        }
+        update: {
+          args: Prisma.DeviceRemoteWipeTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.DeviceRemoteWipeTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DeviceRemoteWipeTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DeviceRemoteWipeTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.DeviceRemoteWipeTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeviceRemoteWipeTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.DeviceRemoteWipeTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDeviceRemoteWipeToken>
+        }
+        groupBy: {
+          args: Prisma.DeviceRemoteWipeTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeviceRemoteWipeTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DeviceRemoteWipeTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DeviceRemoteWipeTokenCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3249,6 +4074,7 @@ export const UserScalarFieldEnum = {
   discordUserId: 'discordUserId',
   discordUsername: 'discordUsername',
   discordLinkedAt: 'discordLinkedAt',
+  hourlyCostRate: 'hourlyCostRate',
   createdAt: 'createdAt'
 } as const
 
@@ -3333,6 +4159,10 @@ export const ProjectScalarFieldEnum = {
   status: 'status',
   ownerId: 'ownerId',
   workflowTemplateId: 'workflowTemplateId',
+  budgetHours: 'budgetHours',
+  costRate: 'costRate',
+  targetEndDate: 'targetEndDate',
+  healthOverride: 'healthOverride',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3911,6 +4741,195 @@ export const PublicKbArticleScalarFieldEnum = {
 export type PublicKbArticleScalarFieldEnum = (typeof PublicKbArticleScalarFieldEnum)[keyof typeof PublicKbArticleScalarFieldEnum]
 
 
+export const AiDocumentChunkScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  sourceType: 'sourceType',
+  sourceId: 'sourceId',
+  chunkIndex: 'chunkIndex',
+  title: 'title',
+  content: 'content',
+  visibilityScope: 'visibilityScope',
+  isInternalOnly: 'isInternalOnly',
+  embeddingJson: 'embeddingJson',
+  embeddingModel: 'embeddingModel',
+  chunkHash: 'chunkHash',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiDocumentChunkScalarFieldEnum = (typeof AiDocumentChunkScalarFieldEnum)[keyof typeof AiDocumentChunkScalarFieldEnum]
+
+
+export const AutomationRuleScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  name: 'name',
+  description: 'description',
+  templateKey: 'templateKey',
+  triggerType: 'triggerType',
+  triggerConfigJson: 'triggerConfigJson',
+  conditionsJson: 'conditionsJson',
+  actionsJson: 'actionsJson',
+  isActive: 'isActive',
+  maxHops: 'maxHops',
+  executionCount: 'executionCount',
+  lastExecutedAt: 'lastExecutedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AutomationRuleScalarFieldEnum = (typeof AutomationRuleScalarFieldEnum)[keyof typeof AutomationRuleScalarFieldEnum]
+
+
+export const AutomationExecutionLogScalarFieldEnum = {
+  id: 'id',
+  ruleId: 'ruleId',
+  projectId: 'projectId',
+  triggerEvent: 'triggerEvent',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  hopCount: 'hopCount',
+  status: 'status',
+  actionsRun: 'actionsRun',
+  errorMessage: 'errorMessage',
+  durationMs: 'durationMs',
+  executedAt: 'executedAt'
+} as const
+
+export type AutomationExecutionLogScalarFieldEnum = (typeof AutomationExecutionLogScalarFieldEnum)[keyof typeof AutomationExecutionLogScalarFieldEnum]
+
+
+export const CompanyOkrScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  quarter: 'quarter',
+  year: 'year',
+  ownerId: 'ownerId',
+  progressPercent: 'progressPercent',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyOkrScalarFieldEnum = (typeof CompanyOkrScalarFieldEnum)[keyof typeof CompanyOkrScalarFieldEnum]
+
+
+export const OkrKeyResultScalarFieldEnum = {
+  id: 'id',
+  okrId: 'okrId',
+  title: 'title',
+  metricType: 'metricType',
+  startValue: 'startValue',
+  targetValue: 'targetValue',
+  currentValue: 'currentValue',
+  unit: 'unit',
+  weight: 'weight',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OkrKeyResultScalarFieldEnum = (typeof OkrKeyResultScalarFieldEnum)[keyof typeof OkrKeyResultScalarFieldEnum]
+
+
+export const OkrProjectLinkScalarFieldEnum = {
+  id: 'id',
+  keyResultId: 'keyResultId',
+  projectId: 'projectId',
+  weight: 'weight',
+  createdAt: 'createdAt'
+} as const
+
+export type OkrProjectLinkScalarFieldEnum = (typeof OkrProjectLinkScalarFieldEnum)[keyof typeof OkrProjectLinkScalarFieldEnum]
+
+
+export const UserTwoFactorScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  secretEncrypted: 'secretEncrypted',
+  backupCodesHashJson: 'backupCodesHashJson',
+  isEnabled: 'isEnabled',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserTwoFactorScalarFieldEnum = (typeof UserTwoFactorScalarFieldEnum)[keyof typeof UserTwoFactorScalarFieldEnum]
+
+
+export const SsoProviderConfigScalarFieldEnum = {
+  id: 'id',
+  providerType: 'providerType',
+  name: 'name',
+  slug: 'slug',
+  issuerUrl: 'issuerUrl',
+  clientId: 'clientId',
+  clientSecretEncrypted: 'clientSecretEncrypted',
+  metadataJson: 'metadataJson',
+  defaultRole: 'defaultRole',
+  isEnabled: 'isEnabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SsoProviderConfigScalarFieldEnum = (typeof SsoProviderConfigScalarFieldEnum)[keyof typeof SsoProviderConfigScalarFieldEnum]
+
+
+export const SecurityAuditLogScalarFieldEnum = {
+  id: 'id',
+  sequenceNo: 'sequenceNo',
+  actorId: 'actorId',
+  actorEmail: 'actorEmail',
+  actorRole: 'actorRole',
+  action: 'action',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  payloadJson: 'payloadJson',
+  prevHash: 'prevHash',
+  entryHash: 'entryHash',
+  createdAt: 'createdAt'
+} as const
+
+export type SecurityAuditLogScalarFieldEnum = (typeof SecurityAuditLogScalarFieldEnum)[keyof typeof SecurityAuditLogScalarFieldEnum]
+
+
+export const CalendarSyncConnectionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  provider: 'provider',
+  accountEmail: 'accountEmail',
+  accessTokenEncrypted: 'accessTokenEncrypted',
+  refreshTokenEncrypted: 'refreshTokenEncrypted',
+  icalFeedTokenHash: 'icalFeedTokenHash',
+  syncDirection: 'syncDirection',
+  isEnabled: 'isEnabled',
+  lastSyncedAt: 'lastSyncedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CalendarSyncConnectionScalarFieldEnum = (typeof CalendarSyncConnectionScalarFieldEnum)[keyof typeof CalendarSyncConnectionScalarFieldEnum]
+
+
+export const DeviceRemoteWipeTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  deviceId: 'deviceId',
+  platform: 'platform',
+  reason: 'reason',
+  status: 'status',
+  issuedById: 'issuedById',
+  issuedAt: 'issuedAt',
+  executedAt: 'executedAt'
+} as const
+
+export type DeviceRemoteWipeTokenScalarFieldEnum = (typeof DeviceRemoteWipeTokenScalarFieldEnum)[keyof typeof DeviceRemoteWipeTokenScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4039,6 +5058,20 @@ export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'J
  * Reference to a field of type 'QueryMode'
  */
 export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt'
+ */
+export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt[]'
+ */
+export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
     
 
 /**
@@ -4229,6 +5262,17 @@ export type GlobalOmitConfig = {
   ticketCsatReview?: Prisma.TicketCsatReviewOmit
   b2bOrganization?: Prisma.B2bOrganizationOmit
   publicKbArticle?: Prisma.PublicKbArticleOmit
+  aiDocumentChunk?: Prisma.AiDocumentChunkOmit
+  automationRule?: Prisma.AutomationRuleOmit
+  automationExecutionLog?: Prisma.AutomationExecutionLogOmit
+  companyOkr?: Prisma.CompanyOkrOmit
+  okrKeyResult?: Prisma.OkrKeyResultOmit
+  okrProjectLink?: Prisma.OkrProjectLinkOmit
+  userTwoFactor?: Prisma.UserTwoFactorOmit
+  ssoProviderConfig?: Prisma.SsoProviderConfigOmit
+  securityAuditLog?: Prisma.SecurityAuditLogOmit
+  calendarSyncConnection?: Prisma.CalendarSyncConnectionOmit
+  deviceRemoteWipeToken?: Prisma.DeviceRemoteWipeTokenOmit
 }
 
 /* Types for Logging */

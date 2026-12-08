@@ -202,3 +202,58 @@ export type B2bOrganization = Prisma.B2bOrganizationModel
  * 
  */
 export type PublicKbArticle = Prisma.PublicKbArticleModel
+/**
+ * Model AiDocumentChunk
+ * 
+ */
+export type AiDocumentChunk = Prisma.AiDocumentChunkModel
+/**
+ * Model AutomationRule
+ * 
+ */
+export type AutomationRule = Prisma.AutomationRuleModel
+/**
+ * Model AutomationExecutionLog
+ * 
+ */
+export type AutomationExecutionLog = Prisma.AutomationExecutionLogModel
+/**
+ * Model CompanyOkr
+ * 
+ */
+export type CompanyOkr = Prisma.CompanyOkrModel
+/**
+ * Model OkrKeyResult
+ * 
+ */
+export type OkrKeyResult = Prisma.OkrKeyResultModel
+/**
+ * Model OkrProjectLink
+ * 
+ */
+export type OkrProjectLink = Prisma.OkrProjectLinkModel
+/**
+ * Model UserTwoFactor
+ * 
+ */
+export type UserTwoFactor = Prisma.UserTwoFactorModel
+/**
+ * Model SsoProviderConfig
+ * 
+ */
+export type SsoProviderConfig = Prisma.SsoProviderConfigModel
+/**
+ * Model SecurityAuditLog
+ * 
+ */
+export type SecurityAuditLog = Prisma.SecurityAuditLogModel
+/**
+ * Model CalendarSyncConnection
+ * 
+ */
+export type CalendarSyncConnection = Prisma.CalendarSyncConnectionModel
+/**
+ * Model DeviceRemoteWipeToken
+ * 
+ */
+export type DeviceRemoteWipeToken = Prisma.DeviceRemoteWipeTokenModel

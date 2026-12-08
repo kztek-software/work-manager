@@ -87,7 +87,18 @@ export const ModelName = {
   UploadSession: 'UploadSession',
   TicketCsatReview: 'TicketCsatReview',
   B2bOrganization: 'B2bOrganization',
-  PublicKbArticle: 'PublicKbArticle'
+  PublicKbArticle: 'PublicKbArticle',
+  AiDocumentChunk: 'AiDocumentChunk',
+  AutomationRule: 'AutomationRule',
+  AutomationExecutionLog: 'AutomationExecutionLog',
+  CompanyOkr: 'CompanyOkr',
+  OkrKeyResult: 'OkrKeyResult',
+  OkrProjectLink: 'OkrProjectLink',
+  UserTwoFactor: 'UserTwoFactor',
+  SsoProviderConfig: 'SsoProviderConfig',
+  SecurityAuditLog: 'SecurityAuditLog',
+  CalendarSyncConnection: 'CalendarSyncConnection',
+  DeviceRemoteWipeToken: 'DeviceRemoteWipeToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -125,6 +136,7 @@ export const UserScalarFieldEnum = {
   discordUserId: 'discordUserId',
   discordUsername: 'discordUsername',
   discordLinkedAt: 'discordLinkedAt',
+  hourlyCostRate: 'hourlyCostRate',
   createdAt: 'createdAt'
 } as const
 
@@ -209,6 +221,10 @@ export const ProjectScalarFieldEnum = {
   status: 'status',
   ownerId: 'ownerId',
   workflowTemplateId: 'workflowTemplateId',
+  budgetHours: 'budgetHours',
+  costRate: 'costRate',
+  targetEndDate: 'targetEndDate',
+  healthOverride: 'healthOverride',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -785,6 +801,195 @@ export const PublicKbArticleScalarFieldEnum = {
 } as const
 
 export type PublicKbArticleScalarFieldEnum = (typeof PublicKbArticleScalarFieldEnum)[keyof typeof PublicKbArticleScalarFieldEnum]
+
+
+export const AiDocumentChunkScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  sourceType: 'sourceType',
+  sourceId: 'sourceId',
+  chunkIndex: 'chunkIndex',
+  title: 'title',
+  content: 'content',
+  visibilityScope: 'visibilityScope',
+  isInternalOnly: 'isInternalOnly',
+  embeddingJson: 'embeddingJson',
+  embeddingModel: 'embeddingModel',
+  chunkHash: 'chunkHash',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiDocumentChunkScalarFieldEnum = (typeof AiDocumentChunkScalarFieldEnum)[keyof typeof AiDocumentChunkScalarFieldEnum]
+
+
+export const AutomationRuleScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  name: 'name',
+  description: 'description',
+  templateKey: 'templateKey',
+  triggerType: 'triggerType',
+  triggerConfigJson: 'triggerConfigJson',
+  conditionsJson: 'conditionsJson',
+  actionsJson: 'actionsJson',
+  isActive: 'isActive',
+  maxHops: 'maxHops',
+  executionCount: 'executionCount',
+  lastExecutedAt: 'lastExecutedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AutomationRuleScalarFieldEnum = (typeof AutomationRuleScalarFieldEnum)[keyof typeof AutomationRuleScalarFieldEnum]
+
+
+export const AutomationExecutionLogScalarFieldEnum = {
+  id: 'id',
+  ruleId: 'ruleId',
+  projectId: 'projectId',
+  triggerEvent: 'triggerEvent',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  hopCount: 'hopCount',
+  status: 'status',
+  actionsRun: 'actionsRun',
+  errorMessage: 'errorMessage',
+  durationMs: 'durationMs',
+  executedAt: 'executedAt'
+} as const
+
+export type AutomationExecutionLogScalarFieldEnum = (typeof AutomationExecutionLogScalarFieldEnum)[keyof typeof AutomationExecutionLogScalarFieldEnum]
+
+
+export const CompanyOkrScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  quarter: 'quarter',
+  year: 'year',
+  ownerId: 'ownerId',
+  progressPercent: 'progressPercent',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CompanyOkrScalarFieldEnum = (typeof CompanyOkrScalarFieldEnum)[keyof typeof CompanyOkrScalarFieldEnum]
+
+
+export const OkrKeyResultScalarFieldEnum = {
+  id: 'id',
+  okrId: 'okrId',
+  title: 'title',
+  metricType: 'metricType',
+  startValue: 'startValue',
+  targetValue: 'targetValue',
+  currentValue: 'currentValue',
+  unit: 'unit',
+  weight: 'weight',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OkrKeyResultScalarFieldEnum = (typeof OkrKeyResultScalarFieldEnum)[keyof typeof OkrKeyResultScalarFieldEnum]
+
+
+export const OkrProjectLinkScalarFieldEnum = {
+  id: 'id',
+  keyResultId: 'keyResultId',
+  projectId: 'projectId',
+  weight: 'weight',
+  createdAt: 'createdAt'
+} as const
+
+export type OkrProjectLinkScalarFieldEnum = (typeof OkrProjectLinkScalarFieldEnum)[keyof typeof OkrProjectLinkScalarFieldEnum]
+
+
+export const UserTwoFactorScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  secretEncrypted: 'secretEncrypted',
+  backupCodesHashJson: 'backupCodesHashJson',
+  isEnabled: 'isEnabled',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserTwoFactorScalarFieldEnum = (typeof UserTwoFactorScalarFieldEnum)[keyof typeof UserTwoFactorScalarFieldEnum]
+
+
+export const SsoProviderConfigScalarFieldEnum = {
+  id: 'id',
+  providerType: 'providerType',
+  name: 'name',
+  slug: 'slug',
+  issuerUrl: 'issuerUrl',
+  clientId: 'clientId',
+  clientSecretEncrypted: 'clientSecretEncrypted',
+  metadataJson: 'metadataJson',
+  defaultRole: 'defaultRole',
+  isEnabled: 'isEnabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SsoProviderConfigScalarFieldEnum = (typeof SsoProviderConfigScalarFieldEnum)[keyof typeof SsoProviderConfigScalarFieldEnum]
+
+
+export const SecurityAuditLogScalarFieldEnum = {
+  id: 'id',
+  sequenceNo: 'sequenceNo',
+  actorId: 'actorId',
+  actorEmail: 'actorEmail',
+  actorRole: 'actorRole',
+  action: 'action',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  payloadJson: 'payloadJson',
+  prevHash: 'prevHash',
+  entryHash: 'entryHash',
+  createdAt: 'createdAt'
+} as const
+
+export type SecurityAuditLogScalarFieldEnum = (typeof SecurityAuditLogScalarFieldEnum)[keyof typeof SecurityAuditLogScalarFieldEnum]
+
+
+export const CalendarSyncConnectionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  provider: 'provider',
+  accountEmail: 'accountEmail',
+  accessTokenEncrypted: 'accessTokenEncrypted',
+  refreshTokenEncrypted: 'refreshTokenEncrypted',
+  icalFeedTokenHash: 'icalFeedTokenHash',
+  syncDirection: 'syncDirection',
+  isEnabled: 'isEnabled',
+  lastSyncedAt: 'lastSyncedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CalendarSyncConnectionScalarFieldEnum = (typeof CalendarSyncConnectionScalarFieldEnum)[keyof typeof CalendarSyncConnectionScalarFieldEnum]
+
+
+export const DeviceRemoteWipeTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  deviceId: 'deviceId',
+  platform: 'platform',
+  reason: 'reason',
+  status: 'status',
+  issuedById: 'issuedById',
+  issuedAt: 'issuedAt',
+  executedAt: 'executedAt'
+} as const
+
+export type DeviceRemoteWipeTokenScalarFieldEnum = (typeof DeviceRemoteWipeTokenScalarFieldEnum)[keyof typeof DeviceRemoteWipeTokenScalarFieldEnum]
 
 
 export const SortOrder = {
