@@ -518,7 +518,7 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
         </div>
       </div>
 
-      <div className="flex-1 min-w-0 space-y-3 overflow-y-auto overflow-x-hidden p-3">
+      <div className="flex-1 min-w-0 space-y-2 overflow-y-auto overflow-x-hidden p-2.5">
         {exportError && (
           <div role="alert" className="sticky top-0 z-20 flex items-center justify-between gap-2 rounded-xl border border-accent/40 bg-accent-subtle p-3 text-xs font-semibold text-foreground">
             <span className="flex items-center gap-1.5">
@@ -544,7 +544,7 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
 
         {/* Banner hướng dẫn cho Quản trị viên khi xem cá nhân không có task */}
         {viewScope === "ME" && s?.scopedTotal === 0 && data?.isAdmin && (
-          <div className="rounded-xl border border-accent/40 bg-accent-subtle p-3 text-xs text-foreground flex items-center justify-between gap-3 flex-wrap">
+          <div className="rounded-xl border border-accent/40 bg-accent-subtle px-3 py-2 text-xs text-foreground flex items-center justify-between gap-2.5 flex-wrap">
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-accent" aria-hidden />
               <span>
@@ -621,16 +621,16 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
                 <div className="h-full w-full animate-pulse bg-accent" />
               </div>
             )}
-            <div aria-busy={isValidating} className={`space-y-3 transition-opacity ${isValidating ? "opacity-60" : ""}`}>
+            <div aria-busy={isValidating} className={`space-y-2 transition-opacity ${isValidating ? "opacity-60" : ""}`}>
             {error != null && (
-              <div role="alert" className="flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent-subtle p-3 text-xs font-semibold text-foreground">
+              <div role="alert" className="flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent-subtle p-2.5 text-xs font-semibold text-foreground">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
                 {String((error as Error).message ?? error)}
               </div>
             )}
 
             {/* KPI */}
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5">
               <Kpi
                 label="Được giao trong kỳ"
                 value={s.assigned}
@@ -679,8 +679,8 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
             </div>
 
             {/* Xu hướng */}
-            <div className="rounded-xl border border-line bg-surface p-3.5">
-              <div className="mb-2 flex items-center gap-2 flex-wrap">
+            <div className="rounded-xl border border-line bg-surface p-2.5">
+              <div className="mb-1.5 flex items-center gap-2 flex-wrap">
                 <TrendingUp className="h-4 w-4 text-accent" aria-hidden />
                 <h2 className="text-sm font-semibold">
                   Xu hướng theo {data.range.granularity === "day" ? "ngày" : "tuần"}
@@ -713,7 +713,7 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
               </div>
               {trendData.some((r) => r.completed > 0 || r.assigned > 0) ? (
                 <>
-                  <ResponsiveContainer width="100%" height={185}>
+                  <ResponsiveContainer width="100%" height={135}>
                     <LineChart
                       data={trendData}
                       style={{ cursor: "pointer" }}
@@ -806,7 +806,7 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
                   </div>
                 </>
               ) : (
-                <div className="flex h-28 items-center justify-center text-xs text-muted">
+                <div className="flex h-16 items-center justify-center text-xs text-muted">
                   Không có task được giao hoặc hoàn thành trong khoảng thời gian này
                 </div>
               )}
@@ -818,10 +818,10 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
             )}
 
             {/* Phân bố */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
               {/* Trạng thái */}
-              <div className="rounded-xl border border-line bg-surface p-4">
-                <div className="mb-3 flex items-center gap-2">
+              <div className="rounded-xl border border-line bg-surface p-2.5">
+                <div className="mb-1.5 flex items-center gap-2">
                   <Layers className="h-4 w-4 text-accent" />
                   <h2 className="text-sm font-semibold">Theo trạng thái</h2>
                   <button
@@ -833,46 +833,50 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
                     ({s.scopedTotal} task)
                   </button>
                 </div>
-                <DistList
-                  ariaVerb="trạng thái"
-                  hint="Bấm một dòng để xem task"
-                  rows={data.statusDist.map((d) => ({
-                    key: d.status,
-                    label: STATUS_LABELS[d.status] ?? d.status,
-                    color: STATUS_COLORS[d.status] ?? "#CBCBCB",
-                    count: d.count,
-                  }))}
-                  onSelect={(key, label) => openDetail(`status:${key}`, `Trạng thái: ${label}`)}
-                />
+                <div className="max-h-[145px] overflow-y-auto pr-0.5">
+                  <DistList
+                    ariaVerb="trạng thái"
+                    hint="Bấm một dòng để xem task"
+                    rows={data.statusDist.map((d) => ({
+                      key: d.status,
+                      label: STATUS_LABELS[d.status] ?? d.status,
+                      color: STATUS_COLORS[d.status] ?? "#CBCBCB",
+                      count: d.count,
+                    }))}
+                    onSelect={(key, label) => openDetail(`status:${key}`, `Trạng thái: ${label}`)}
+                  />
+                </div>
               </div>
 
               {/* Độ ưu tiên */}
-              <div className="rounded-xl border border-line bg-surface p-4">
-                <div className="mb-3 flex items-center gap-2">
+              <div className="rounded-xl border border-line bg-surface p-2.5">
+                <div className="mb-1.5 flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-accent" />
                   <h2 className="text-sm font-semibold">Theo độ ưu tiên</h2>
                 </div>
-                <DistList
-                  ariaVerb="độ ưu tiên"
-                  hint="Bấm một dòng để xem task"
-                  rows={data.priorityDist.map((d) => ({
-                    key: d.priority,
-                    label: PRIORITY_LABELS[d.priority] ?? d.priority,
-                    color: PRIORITY_COLORS[d.priority] ?? "#CBCBCB",
-                    count: d.count,
-                  }))}
-                  onSelect={(key, label) => openDetail(`priority:${key}`, `Độ ưu tiên: ${label}`)}
-                />
+                <div className="max-h-[145px] overflow-y-auto pr-0.5">
+                  <DistList
+                    ariaVerb="độ ưu tiên"
+                    hint="Bấm một dòng để xem task"
+                    rows={data.priorityDist.map((d) => ({
+                      key: d.priority,
+                      label: PRIORITY_LABELS[d.priority] ?? d.priority,
+                      color: PRIORITY_COLORS[d.priority] ?? "#CBCBCB",
+                      count: d.count,
+                    }))}
+                    onSelect={(key, label) => openDetail(`priority:${key}`, `Độ ưu tiên: ${label}`)}
+                  />
+                </div>
               </div>
 
               {/* Dự án */}
-              <div className="rounded-xl border border-line bg-surface p-4">
-                <div className="mb-3 flex items-center gap-2">
+              <div className="rounded-xl border border-line bg-surface p-2.5">
+                <div className="mb-1.5 flex items-center gap-2">
                   <FolderKanban className="h-4 w-4 text-accent" />
                   <h2 className="text-sm font-semibold">Theo dự án</h2>
                 </div>
                 {data.projectDist.length > 0 ? (
-                  <div className="max-h-[220px] overflow-y-auto pr-1">
+                  <div className="max-h-[145px] overflow-y-auto pr-1">
                     <DistList
                       hint="Bấm một dòng để xem task"
                       ariaVerb="dự án"
@@ -885,7 +889,7 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
                       }))}
                       onSelect={(key, label) => openDetail(`project:${key}`, `Dự án: ${label}`)}
                     />
-                    <div className="mt-2 flex gap-3 text-[11px] text-muted">
+                    <div className="mt-1.5 flex gap-3 text-[11px] text-muted">
                       <span className="flex items-center gap-1">
                         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "#4A3F8C", boxShadow: `inset 0 0 0 1px ${EDGE_COLOR}` }} aria-hidden /> Hoàn thành
                       </span>
@@ -895,13 +899,13 @@ export function MyStatsView({ initialProjectIds = [] }: { initialProjectIds?: st
                     </div>
                   </div>
                 ) : (
-                  <div className="flex h-[200px] items-center justify-center text-xs text-muted">Chưa có dữ liệu</div>
+                  <div className="flex h-[112px] items-center justify-center text-xs text-muted">Chưa có dữ liệu</div>
                 )}
               </div>
             </div>
 
             {/* Danh sách quá hạn / sắp đến hạn */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
               <TaskList
                 title="Task quá hạn"
                 icon={<AlertTriangle className="h-4 w-4 text-accent" />}
@@ -1079,7 +1083,7 @@ function Kpi({
       type="button"
       onClick={onClick}
       aria-label={`${label}: ${value}${hint ? ` ${hint}` : ""}. Bấm để xem danh sách task`}
-      className={`block w-full cursor-pointer rounded-xl border p-3 text-left shadow-sm transition hover:border-accent/60 active:scale-[0.98] sm:p-4 ${FOCUS_RING} ${
+      className={`block w-full cursor-pointer rounded-xl border p-2.5 text-left shadow-sm transition hover:border-accent/60 active:scale-[0.98] ${FOCUS_RING} ${
         highlight ? "border-accent/40 bg-accent-subtle" : "border-line bg-surface"
       }`}
     >
@@ -1087,12 +1091,12 @@ function Kpi({
         <span className="truncate">{label}</span>
         {icon}
       </div>
-      <div className="mt-1 flex items-baseline gap-1.5">
-        <span className={`text-xl sm:text-2xl font-bold ${valueClass}`}>{value}</span>
+      <div className="mt-0.5 flex items-baseline gap-1.5">
+        <span className={`text-xl font-bold ${valueClass}`}>{value}</span>
         {hint && <span className="text-[11px] text-muted truncate">{hint}</span>}
       </div>
       {/* Gợi ý bấm được (không có hover trên cảm ứng) */}
-      <div className="mt-1.5 flex items-center gap-0.5 text-[11px] font-medium text-foreground" aria-hidden>
+      <div className="mt-1 flex items-center gap-0.5 text-[11px] font-medium text-foreground" aria-hidden>
         Xem task
         <ChevronRight className="h-3.5 w-3.5 text-accent" />
       </div>
@@ -1242,7 +1246,7 @@ function DistList({
   onSelect: (key: string, label: string) => void;
 }) {
   if (rows.every((r) => r.count === 0)) {
-    return <div className="flex h-[200px] items-center justify-center text-xs text-muted">Chưa có dữ liệu</div>;
+    return <div className="flex h-[112px] items-center justify-center text-xs text-muted">Chưa có dữ liệu</div>;
   }
   const sum = total ?? rows.reduce((a, r) => a + r.count, 0);
   const rowCls = "grid w-full min-h-9 items-center gap-x-2 rounded-md border border-transparent px-1.5 py-1.5 text-left grid-cols-[minmax(0,5.5rem)_minmax(0,1fr)_4rem] sm:grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)_4.5rem]";
@@ -1357,7 +1361,7 @@ function TaskList({
   onShowAll: () => void;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-surface p-4 space-y-3">
+    <div className="rounded-xl border border-line bg-surface p-2.5 space-y-2">
       <h2 className="text-xs font-semibold uppercase tracking-wider text-muted flex items-center justify-between">
         <span className="flex items-center gap-1.5">
           {icon}
@@ -1366,7 +1370,7 @@ function TaskList({
         {total > 0 && <span className="font-bold text-foreground">{total}</span>}
       </h2>
       {tasks.length > 0 ? (
-        <div className="space-y-2 max-h-72 overflow-y-auto">
+        <div className="space-y-1.5 max-h-[130px] overflow-y-auto">
           {tasks.map((t) => (
             <Link
               key={t.id}
@@ -1403,7 +1407,7 @@ function TaskList({
           )}
         </div>
       ) : (
-        <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-line text-xs text-muted">
+        <div className="flex h-16 items-center justify-center rounded-lg border border-dashed border-line text-xs text-muted">
           {emptyText}
         </div>
       )}
