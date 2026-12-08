@@ -223,6 +223,15 @@ export default function AllProjectsManagementPage() {
     loadProjectsData();
   }, []);
 
+  useEffect(() => {
+    const onCreated = () => {
+      loadProjectsData();
+    };
+    window.addEventListener("kztek:project-created", onCreated);
+    return () => window.removeEventListener("kztek:project-created", onCreated);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Thay đổi trạng thái nhanh trực tiếp
   async function handleQuickStatusChange(projectId: string, newStatus: string) {
     if (!newStatus) return;
@@ -592,6 +601,14 @@ export default function AllProjectsManagementPage() {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => window.dispatchEvent(new CustomEvent("kztek:open-create-project"))}
+            className="h-8.5 text-xs font-bold bg-accent hover:bg-accent/90 text-white shadow-sm shadow-accent/20 cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5 mr-1 stroke-[2.5]" /> Tạo dự án mới
+          </Button>
           <Tooltip content="Làm mới và tải lại danh sách dự án" side="bottom">
             <Button
               size="sm"

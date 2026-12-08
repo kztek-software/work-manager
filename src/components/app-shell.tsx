@@ -363,6 +363,13 @@ export function AppShell({
     };
   }, []);
 
+  // Cho phép các trang con (VD: /all-projects) mở chung modal Khởi Tạo Dự Án Mới
+  useEffect(() => {
+    const onOpenCreate = () => setCreateProjectOpen(true);
+    window.addEventListener("kztek:open-create-project", onOpenCreate);
+    return () => window.removeEventListener("kztek:open-create-project", onOpenCreate);
+  }, []);
+
   // Load teams and users when create modal is opened
   useEffect(() => {
     if (createProjectOpen && availableTeams.length === 0) {
@@ -393,11 +400,11 @@ export function AppShell({
       : []),
   ];
 
-  // Mục không gắn với dự án đang chọn: Board xem 1 hoặc nhiều dự án (/board), Việc Của Tôi (/my-work), Chấm Công (/timesheet), Mobile Hub (/mobile)
+  // Mục không gắn với dự án đang chọn: Board xem 1 hoặc nhiều dự án (/board), Việc Của Tôi (/my-work), Giờ Công (/timesheet), Mobile Hub (/mobile)
   const workspaceNav = [
     { href: "/board", label: "Board Công Việc", icon: KanbanSquare },
     { href: "/my-work", label: "Việc Của Tôi", icon: CheckSquare },
-    { href: "/timesheet", label: "Bảng Chấm Công", icon: Clock },
+    { href: "/timesheet", label: "Bảng Giờ Công (Timesheet)", icon: Clock },
     { href: "/my-stats", label: "Thống Kê Công Việc", icon: TrendingUp },
     { href: "/mobile", label: "Mobile & QR Hub", icon: Smartphone },
   ];
@@ -409,8 +416,20 @@ export function AppShell({
 
   const systemNav = [
     {
+      href: "/all-projects",
+      label: "Tất Cả Dự Án",
+      icon: FolderKanban,
+      visible: isAdmin || can("projects.view_all"),
+    },
+    {
+      href: "/users",
+      label: "Người Dùng & Phân Quyền",
+      icon: Users,
+      visible: isAdmin || isOwner || can("users.manage") || can("roles.manage"),
+    },
+    {
       href: "/portfolio",
-      label: "Executive Portfolio & OKRs",
+      label: "Tổng Quan Dự Án & Mục Tiêu",
       icon: Briefcase,
       visible: true,
     },
@@ -425,18 +444,6 @@ export function AppShell({
       label: "Bảo Mật Doanh Nghiệp",
       icon: ShieldCheck,
       visible: true,
-    },
-    {
-      href: "/all-projects",
-      label: "Tất Cả Dự Án",
-      icon: FolderKanban,
-      visible: isAdmin || can("projects.view_all"),
-    },
-    {
-      href: "/users",
-      label: "Người Dùng & Phân Quyền",
-      icon: Users,
-      visible: isAdmin || isOwner || can("users.manage") || can("roles.manage"),
     },
     {
       href: "/settings",
@@ -554,9 +561,12 @@ export function AppShell({
       setSelectedMemberIds([]);
       setNewProjectAttachments([]);
 
-      // Cập nhật cookie dự án đang hoạt động & chuyển thẳng sang Dashboard dự án vừa tạo
+      // Cập nhật cookie dự án đang hoạt động & chuyển thẳng sang Dashboard dự án vừa tạo (riêng từ /all-projects thì giữ tại trang và reload danh sách)
       document.cookie = `flowboard_active_project=${data.project.id}; path=/; max-age=2592000; SameSite=Lax`;
-      if (pathname === "/dashboard") {
+      window.dispatchEvent(new CustomEvent("kztek:project-created", { detail: data.project }));
+      if (pathname === "/all-projects") {
+        router.refresh();
+      } else if (pathname === "/dashboard") {
         window.location.href = `/dashboard?projectId=${data.project.id}`;
       } else {
         router.push(`/dashboard?projectId=${data.project.id}`);
@@ -579,6 +589,10 @@ export function AppShell({
   const currentPageLabel =
     pathname.startsWith("/my-work") ? "Việc Của Tôi" :
     (pathname === "/board" || pathname.startsWith("/board")) ? "Board Công Việc" :
+    pathname === "/timesheet" ? "Bảng Giờ Công (Timesheet)" :
+    pathname === "/portfolio" ? "Tổng Quan Dự Án & Mục Tiêu" :
+    pathname === "/automations" ? "Tự Động Hóa (Automation)" :
+    pathname === "/security" ? "Bảo Mật Doanh Nghiệp" :
     pathname === "/sprints" ? "Sprints & Kế Hoạch" :
     pathname === "/reports" ? "Báo Cáo & KPI" :
     pathname === "/my-stats" ? "Thống Kê Công Việc" :
