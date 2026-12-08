@@ -32,13 +32,20 @@ export default async function BoardPage({
       name: true,
       key: true,
       status: true,
+      subsystem: true,
       members: { where: { userId: user.id }, select: { id: true } },
     },
     orderBy: { createdAt: "asc" },
   });
   if (projectRows.length === 0) redirect("/welcome");
 
-  const projects = projectRows.map(({ id, name, key, status }) => ({ id, name, key, status }));
+  const projects = projectRows.map(({ id, name, key, status, subsystem }) => ({
+    id,
+    name,
+    key,
+    status,
+    subsystem,
+  }));
   // "Tất cả dự án" trên Board chỉ gồm dự án user là thành viên (kể cả ADMIN) — khớp /api/board
   const memberProjectIds = projectRows.filter((p) => p.members.length > 0).map((p) => p.id);
 

@@ -80,7 +80,7 @@ export function BoardToolbar({
               placeholder="Tìm task... (/)"
               value={filters.search}
               onChange={(e) => onChange("search", e.target.value)}
-              className="h-8 w-32 xl:w-40 pl-8 text-xs bg-surface border-line focus:border-accent rounded-xl"
+              className="h-8 w-52 xl:w-64 pl-8 text-xs bg-surface border-line focus:border-accent rounded-xl"
             />
           </div>
 
