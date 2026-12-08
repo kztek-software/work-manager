@@ -37,10 +37,6 @@ export function SprintsView() {
   const fetchTasks = useCallback(async () => {
     if (!projectId) throw new Error("No project ID");
     const headers: Record<string, string> = {};
-    try {
-      const token = localStorage.getItem("flowboard_session");
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-    } catch {}
 
     const res = await fetch(`/api/projects/${projectId}/tasks`, {
       credentials: "same-origin",

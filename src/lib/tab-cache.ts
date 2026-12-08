@@ -119,10 +119,6 @@ export async function prefetchTab<T>(
   const promise = (async () => {
     try {
       const headers: Record<string, string> = { ...customHeaders };
-      try {
-        const token = typeof window !== "undefined" ? localStorage.getItem("flowboard_session") : null;
-        if (token) headers["Authorization"] = `Bearer ${token}`;
-      } catch {}
 
       const res = await fetch(url, {
         credentials: "same-origin",

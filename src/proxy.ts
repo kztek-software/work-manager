@@ -14,18 +14,18 @@ const COOKIE_NAME = "flowboard_session";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Lấy token từ header Authorization hoặc Cookie
-  let token: string | undefined;
-  const authHeader = request.headers.get("authorization") || request.headers.get("Authorization");
+  // Token ứng viên: Bearer trước, rồi Cookie. Bearer cũ/không hợp lệ không được che cookie còn hợp lệ.
+  const candidates: string[] = [];
+  const authHeader = request.headers.get("authorization");
   if (authHeader && authHeader.startsWith("Bearer ")) {
-    token = authHeader.substring(7).trim();
+    const bearer = authHeader.substring(7).trim();
+    if (bearer) candidates.push(bearer);
   }
-  if (!token) {
-    token = request.cookies.get(COOKIE_NAME)?.value;
-  }
+  const cookieToken = request.cookies.get(COOKIE_NAME)?.value;
+  if (cookieToken && !candidates.includes(cookieToken)) candidates.push(cookieToken);
 
   // 1. Không có token -> 401 (API) hoặc chuyển hướng về /login (Giao diện)
-  if (!token) {
+  if (candidates.length === 0) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
     }
@@ -34,24 +34,21 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  try {
-    const { payload } = await jwtVerify(token, SECRET);
-    const role = (payload.role as string | undefined)?.toUpperCase();
-
-    // 2. Kiểm tra vai trò ADMIN đối với các route quản trị hệ thống
-    if (role !== "ADMIN") {
-      if (pathname.startsWith("/api/")) {
-        return NextResponse.json(
-          { error: "Chỉ Quản trị viên (ADMIN) mới có quyền truy cập tài nguyên này" },
-          { status: 403 }
-        );
-      }
-      return NextResponse.redirect(new URL("/?error=forbidden", request.url));
+  let role: string | undefined;
+  let verified = false;
+  for (const token of candidates) {
+    try {
+      const { payload } = await jwtVerify(token, SECRET);
+      role = (payload.role as string | undefined)?.toUpperCase();
+      verified = true;
+      break;
+    } catch {
+      // thử token kế tiếp
     }
+  }
 
-    return NextResponse.next();
-  } catch {
-    // Token không hợp lệ hoặc hết hạn
+  // Token không hợp lệ hoặc hết hạn
+  if (!verified) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "Phiên làm việc không hợp lệ" }, { status: 401 });
     }
@@ -59,6 +56,19 @@ export async function proxy(request: NextRequest) {
     loginUrl.searchParams.set("from", pathname);
     return NextResponse.redirect(loginUrl);
   }
+
+  // 2. Kiểm tra vai trò ADMIN đối với các route quản trị hệ thống
+  if (role !== "ADMIN") {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        { error: "Chỉ Quản trị viên (ADMIN) mới có quyền truy cập tài nguyên này" },
+        { status: 403 }
+      );
+    }
+    return NextResponse.redirect(new URL("/?error=forbidden", request.url));
+  }
+
+  return NextResponse.next();
 }
 
 export default proxy;

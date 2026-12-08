@@ -377,10 +377,6 @@ export function BoardView({
 
   const fetchBoard = useCallback(async (): Promise<MultiBoardData> => {
     const headers: Record<string, string> = {};
-    try {
-      const token = localStorage.getItem("flowboard_session");
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-    } catch {}
 
     const res = await fetch(boardApiUrl, {
       credentials: "same-origin",
