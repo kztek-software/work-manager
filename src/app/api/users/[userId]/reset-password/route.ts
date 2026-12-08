@@ -3,9 +3,12 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth";
 import { withApiAuth } from "@/lib/api-guard";
+import { invalidatePasswordResetTokens } from "@/lib/password-reset";
+import { newPasswordSchema, NEW_PASSWORD_ERROR } from "@/lib/password-policy";
 
+// Dùng chung quy tắc mật khẩu mới (6-100 ký tự) với Đổi mật khẩu / Quên mật khẩu
 const resetPasswordSchema = z.object({
-  password: z.string().min(6).max(128),
+  password: newPasswordSchema,
 });
 
 /**
@@ -24,18 +27,23 @@ export const POST = withApiAuth<{ params: Promise<{ userId: string }> }>(
     const body = await req.json().catch(() => null);
     const parsed = resetPasswordSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: "Mật khẩu mới phải có từ 6 đến 128 ký tự" }, { status: 400 });
+      return NextResponse.json({ error: NEW_PASSWORD_ERROR }, { status: 400 });
     }
 
-    await prisma.user.update({
-      where: { id: userId },
-      data: {
-        passwordHash: await hashPassword(parsed.data.password),
-        // Admin đặt lại mật khẩu cho người khác -> buộc người đó đổi lại ở lần đăng nhập kế tiếp
-        mustChangePassword: currentUser.id !== userId,
-        // Thu hồi toàn bộ session/token cũ của user này
-        tokenVersion: { increment: 1 },
-      },
+    const passwordHash = await hashPassword(parsed.data.password);
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          passwordHash,
+          // Admin đặt lại mật khẩu cho người khác -> buộc người đó đổi lại ở lần đăng nhập kế tiếp
+          mustChangePassword: currentUser.id !== userId,
+          // Thu hồi toàn bộ session/token cũ của user này
+          tokenVersion: { increment: 1 },
+        },
+      });
+      // Huỷ các link Quên mật khẩu đang chờ của user này (cùng transaction)
+      await invalidatePasswordResetTokens(userId, tx);
     });
 
     return NextResponse.json({ ok: true });

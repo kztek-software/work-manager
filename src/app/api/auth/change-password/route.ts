@@ -3,10 +3,12 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword, createSession } from "@/lib/auth";
 import { withApiAuth } from "@/lib/api-guard";
+import { invalidatePasswordResetTokens } from "@/lib/password-reset";
+import { newPasswordSchema, NEW_PASSWORD_ERROR } from "@/lib/password-policy";
 
 const schema = z.object({
   currentPassword: z.string().min(1),
-  newPassword: z.string().min(6).max(100),
+  newPassword: newPasswordSchema,
 });
 
 export const POST = withApiAuth(
@@ -14,7 +16,7 @@ export const POST = withApiAuth(
     const body = await req.json().catch(() => null);
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: "Mật khẩu mới phải có tối thiểu 6 ký tự" }, { status: 400 });
+      return NextResponse.json({ error: NEW_PASSWORD_ERROR }, { status: 400 });
     }
     const { currentPassword, newPassword } = parsed.data;
 
@@ -31,15 +33,21 @@ export const POST = withApiAuth(
       return NextResponse.json({ error: "Mật khẩu mới phải khác mật khẩu hiện tại" }, { status: 400 });
     }
 
-    // Tăng tokenVersion để lập tức thu hồi mọi session/JWT cũ và tắt mustChangePassword
-    const updated = await prisma.user.update({
-      where: { id: currentUser.id },
-      data: {
-        passwordHash: await hashPassword(newPassword),
-        mustChangePassword: false,
-        tokenVersion: { increment: 1 },
-      },
-      select: { id: true, tokenVersion: true, role: true },
+    const passwordHash = await hashPassword(newPassword);
+    const updated = await prisma.$transaction(async (tx) => {
+      // Tăng tokenVersion để lập tức thu hồi mọi session/JWT cũ và tắt mustChangePassword
+      const u = await tx.user.update({
+        where: { id: currentUser.id },
+        data: {
+          passwordHash,
+          mustChangePassword: false,
+          tokenVersion: { increment: 1 },
+        },
+        select: { id: true, tokenVersion: true, role: true },
+      });
+      // Mật khẩu đã đổi -> link Quên mật khẩu gửi trước đó không còn hiệu lực (cùng transaction)
+      await invalidatePasswordResetTokens(u.id, tx);
+      return u;
     });
 
     // Cấp phiên mới tương ứng với tokenVersion vừa cập nhật

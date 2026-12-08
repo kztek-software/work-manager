@@ -1,19 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword, createSession } from "@/lib/auth";
+import { randomBytes } from "crypto";
+import { verifyPassword, createSession, hashPassword } from "@/lib/auth";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
 
-const schema = z.object({
-  email: z.string().min(1),
-  password: z.string().min(1),
-});
-
-function getClientBaseUrl(req: NextRequest): string {
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
-  const proto = req.headers.get("x-forwarded-proto") || "http";
-  return `${proto}://${host}`;
+// Hash giả (sinh 1 lần / process) để vẫn chạy verifyPassword khi không tìm thấy user —
+// thời gian xử lý tương đương trường hợp sai mật khẩu, không dò được tài khoản nào tồn tại.
+let dummyHashPromise: Promise<string> | null = null;
+function getDummyPasswordHash(): Promise<string> {
+  dummyHashPromise ??= hashPassword(randomBytes(16).toString("hex"));
+  return dummyHashPromise;
 }
+getDummyPasswordHash().catch(() => {
+  dummyHashPromise = null;
+});
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,7 +27,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const baseUrl = getClientBaseUrl(req);
     let email = "";
     let password = "";
     const contentType = req.headers.get("content-type") || "";
@@ -71,7 +70,12 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const isPasswordValid = user ? await verifyPassword(password, user.passwordHash) : false;
+    let isPasswordValid = false;
+    if (user) {
+      isPasswordValid = await verifyPassword(password, user.passwordHash);
+    } else {
+      await verifyPassword(password, await getDummyPasswordHash()); // chỉ để cân bằng thời gian, bỏ kết quả
+    }
 
     if (!user || !isPasswordValid) {
       if (!contentType.includes("application/json")) {
@@ -123,8 +127,9 @@ export async function POST(req: NextRequest) {
     });
 
     return res;
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("POST /api/auth/login error:", err);
-    return NextResponse.json({ error: err.message || "Internal server error" }, { status: 500 });
+    const message = err instanceof Error ? err.message : "";
+    return NextResponse.json({ error: message || "Internal server error" }, { status: 500 });
   }
 }

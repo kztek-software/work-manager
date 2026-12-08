@@ -7,6 +7,7 @@ import { getAppBaseUrl } from "@/lib/system-config";
 import { getMesstieConfig, isMesstieReady } from "@/lib/messtie/config";
 import { normalizeVnPhone } from "@/lib/messtie/phone";
 import { sendMesstieDirect } from "@/lib/messtie/notify";
+import { invalidatePasswordResetTokens } from "@/lib/password-reset";
 
 type Channel = "EMAIL" | "ZALO";
 type ChannelResult = { channel: Channel; status: "SENT" | "SIMULATED" | "FAILED"; error?: string };
@@ -116,9 +117,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ use
     return NextResponse.json({ error: `Gửi thất bại — ${detail}`, results }, { status: 502 });
   }
 
-  await prisma.user.update({
-    where: { id: userId },
-    data: { passwordHash: await hashPassword(password), mustChangePassword: true, tokenVersion: { increment: 1 } },
+  const passwordHash = await hashPassword(password);
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: { passwordHash, mustChangePassword: true, tokenVersion: { increment: 1 } },
+    });
+    // Huỷ các link Quên mật khẩu đang chờ của user này (cùng transaction)
+    await invalidatePasswordResetTokens(userId, tx);
   });
 
   // Chỉ có email giả lập (chưa cấu hình SMTP) -> không kênh nào thực sự tới người dùng, trả mật khẩu để Admin tự bàn giao

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { KeyRound, AlertCircle, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 export function ChangePasswordForm({ userName, forced }: { userName: string; forced: boolean }) {
@@ -16,8 +16,9 @@ export function ChangePasswordForm({ userName, forced }: { userName: string; for
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (newPassword.length < 6) {
-      setError("Mật khẩu mới phải có tối thiểu 6 ký tự.");
+    // Cùng giới hạn với newPasswordSchema (src/lib/password-policy.ts)
+    if (newPassword.length < 6 || newPassword.length > 100) {
+      setError("Mật khẩu mới phải có từ 6 đến 100 ký tự.");
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -72,11 +73,11 @@ export function ChangePasswordForm({ userName, forced }: { userName: string; for
         <div className="rounded-2xl border border-line bg-surface p-6 shadow-xl space-y-4">
           {error && (
             <div
-              className="flex items-start gap-2.5 rounded-xl border border-accent/30 bg-accent-subtle p-3.5 text-xs text-foreground"
+              className="flex items-start gap-2.5 rounded-xl border border-kz-orange/30 bg-accent-subtle p-3.5 text-xs text-foreground"
               role="alert"
             >
-              <AlertCircle className="h-4 w-4 shrink-0 text-accent mt-0.5" />
-              <div className="flex-1">{error}</div>
+              <AlertCircle className="h-4 w-4 shrink-0 text-accent mt-0.5" aria-hidden />
+              <div className="flex-1 leading-relaxed">{error}</div>
             </div>
           )}
 
@@ -85,9 +86,8 @@ export function ChangePasswordForm({ userName, forced }: { userName: string; for
               <Label htmlFor="currentPassword" className="text-xs font-semibold">
                 {forced ? "Mật khẩu được cấp (trong email)" : "Mật khẩu hiện tại"}
               </Label>
-              <Input
+              <PasswordInput
                 id="currentPassword"
-                type="password"
                 autoComplete="current-password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
@@ -98,9 +98,8 @@ export function ChangePasswordForm({ userName, forced }: { userName: string; for
 
             <div className="space-y-1.5">
               <Label htmlFor="newPassword" className="text-xs font-semibold">Mật khẩu mới</Label>
-              <Input
+              <PasswordInput
                 id="newPassword"
-                type="password"
                 autoComplete="new-password"
                 placeholder="Tối thiểu 6 ký tự..."
                 value={newPassword}
@@ -113,9 +112,8 @@ export function ChangePasswordForm({ userName, forced }: { userName: string; for
 
             <div className="space-y-1.5">
               <Label htmlFor="confirmPassword" className="text-xs font-semibold">Xác nhận mật khẩu mới</Label>
-              <Input
+              <PasswordInput
                 id="confirmPassword"
-                type="password"
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
