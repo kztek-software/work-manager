@@ -31,7 +31,7 @@ export const GET = withApiAuth(
 
     return NextResponse.json({ tokens });
   },
-  { requiredRole: "ADMIN" }
+  { requiredPermission: "security.remote_wipe" }
 );
 
 export const POST = withApiAuth(
@@ -65,7 +65,7 @@ export const POST = withApiAuth(
       );
     }
   },
-  { requiredRole: "ADMIN" }
+  { requiredPermission: "security.remote_wipe" }
 );
 
 export const PATCH = withApiAuth(async (req, _ctx, user) => {

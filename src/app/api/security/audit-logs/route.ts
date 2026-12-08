@@ -23,5 +23,5 @@ export const GET = withApiAuth(
     const logs = await listSecurityAuditLogs(parsed.data);
     return NextResponse.json({ logs, count: logs.length });
   },
-  { requiredRole: "ADMIN" }
+  { requiredPermission: "security.view_audit" }
 );

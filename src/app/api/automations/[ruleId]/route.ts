@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
+import { checkUserPermission } from "@/lib/permissions-server";
 import { UpdateAutomationRuleSchema } from "@/contracts/wave3-plan10";
 
 async function resolveAccessibleRule(ruleId: string, userId: string, role: string, write: boolean) {
@@ -10,6 +11,20 @@ async function resolveAccessibleRule(ruleId: string, userId: string, role: strin
     return { error: NextResponse.json({ error: "Không tìm thấy quy tắc tự động hóa" }, { status: 404 }) };
   }
   if (role === "ADMIN") return { rule };
+
+  const requiredPerm = write ? "automations.manage" : "automations.view";
+  const perm = await checkUserPermission(userId, requiredPerm, rule.projectId, role);
+  const allowed =
+    perm.allowed ||
+    (!write && (await checkUserPermission(userId, "automations.manage", rule.projectId, role)).allowed);
+  if (!allowed) {
+    return {
+      error: NextResponse.json(
+        { error: "Bạn không đủ quyền hạn thao tác quy tắc tự động hóa", code: "FORBIDDEN_PERMISSION" },
+        { status: 403 }
+      ),
+    };
+  }
 
   if (!rule.projectId) {
     if (write) {

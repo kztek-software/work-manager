@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
+import { checkUserPermission } from "@/lib/permissions-server";
 import {
   computeTimesheetSummary,
   getWeekStartDate,
@@ -20,11 +21,20 @@ export const GET = withApiAuth(async (req: NextRequest, _ctx, user) => {
   const { searchParams } = new URL(req.url);
   const projectId = searchParams.get("projectId") || undefined;
   const weekParam = searchParams.get("weekStartDate");
-  const isAdmin = (user.role || "").toUpperCase() === "ADMIN";
+  const approvePerm = await checkUserPermission(user.id, "timesheet.approve", projectId, user.role);
+  const logPerm = approvePerm.allowed
+    ? approvePerm
+    : await checkUserPermission(user.id, "timesheet.log", projectId, user.role);
+  if (!logPerm.allowed) {
+    return NextResponse.json(
+      { error: "Bạn không có quyền xem bảng giờ công", code: "FORBIDDEN_PERMISSION" },
+      { status: 403 }
+    );
+  }
   const userIdParam = searchParams.get("userId") || undefined;
 
   const where: Record<string, unknown> = {};
-  if (!isAdmin) {
+  if (!approvePerm.allowed) {
     where.userId = user.id;
   } else if (userIdParam) {
     where.userId = userIdParam;
@@ -54,6 +64,19 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
     return NextResponse.json(
       { error: "Dữ liệu bảng chấm công không hợp lệ", issues: parsed.error.issues },
       { status: 400 }
+    );
+  }
+
+  const logPerm = await checkUserPermission(
+    user.id,
+    "timesheet.log",
+    parsed.data.projectId ?? undefined,
+    user.role
+  );
+  if (!logPerm.allowed) {
+    return NextResponse.json(
+      { error: "Bạn không có quyền ghi nhận và nộp bảng giờ công (Yêu cầu: timesheet.log)", code: "FORBIDDEN_PERMISSION" },
+      { status: 403 }
     );
   }
 

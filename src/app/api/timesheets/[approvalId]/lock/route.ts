@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
+import { checkUserPermission } from "@/lib/permissions-server";
 
 const lockDecisionSchema = z.object({
   decision: z.enum(["APPROVED", "REJECTED"]).default("APPROVED"),
@@ -19,18 +20,18 @@ export const POST = withApiAuth<{ approvalId: string }>(
       return NextResponse.json({ error: "Không tìm thấy bảng chấm công" }, { status: 404 });
     }
 
-    const isSystemAdmin = (user.role || "").toUpperCase() === "ADMIN";
-    let isProjectAdmin = false;
-    if (!isSystemAdmin && approval.projectId) {
-      const membership = await prisma.projectMember.findUnique({
-        where: { projectId_userId: { projectId: approval.projectId, userId: user.id } },
-      });
-      isProjectAdmin = membership?.role === "OWNER" || membership?.role === "ADMIN";
-    }
-
-    if (!isSystemAdmin && !isProjectAdmin) {
+    const perm = await checkUserPermission(
+      user.id,
+      "timesheet.approve",
+      approval.projectId,
+      user.role
+    );
+    if (!perm.allowed) {
       return NextResponse.json(
-        { error: "Chỉ Quản trị viên hoặc Quản lý dự án mới được phê duyệt và khóa sổ", code: "FORBIDDEN_ROLE" },
+        {
+          error: "Bạn không có quyền phê duyệt và khóa sổ bảng giờ công (Yêu cầu: timesheet.approve)",
+          code: "FORBIDDEN_PERMISSION",
+        },
         { status: 403 }
       );
     }

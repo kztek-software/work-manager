@@ -388,14 +388,14 @@ export function AppShell({
     }
   }, [createProjectOpen, availableTeams.length]);
 
-  const { can, canCreateProject, isAdmin, isOwner } = usePermissions();
+  const { can, canAny, canCreateProject, isAdmin, isOwner } = usePermissions();
   const { theme, toggleTheme } = useTheme();
 
   const mainNav = [
     { href: "/dashboard", label: "Dashboard Dự Án", icon: LayoutDashboard },
     { href: "/sprints", label: "Sprints & Kế Hoạch", icon: Rocket },
     { href: "/reports", label: "Báo Cáo & KPI", icon: BarChart3 },
-    ...(project?.id
+    ...(project?.id && (isAdmin || can("docs.view"))
       ? [{ href: `/projects/${project.id}/docs`, label: "Tài Liệu Dự Án (Docs)", icon: FileText }]
       : []),
   ];
@@ -404,7 +404,9 @@ export function AppShell({
   const workspaceNav = [
     { href: "/board", label: "Board Công Việc", icon: KanbanSquare },
     { href: "/my-work", label: "Việc Của Tôi", icon: CheckSquare },
-    { href: "/timesheet", label: "Bảng Giờ Công (Timesheet)", icon: Clock },
+    ...(isAdmin || canAny("timesheet.log", "timesheet.approve")
+      ? [{ href: "/timesheet", label: "Bảng Giờ Công (Timesheet)", icon: Clock }]
+      : []),
     { href: "/my-stats", label: "Thống Kê Công Việc", icon: TrendingUp },
     { href: "/mobile", label: "Mobile & QR Hub", icon: Smartphone },
   ];
@@ -431,18 +433,20 @@ export function AppShell({
       href: "/portfolio",
       label: "Tổng Quan Dự Án & Mục Tiêu",
       icon: Briefcase,
-      visible: true,
+      visible: isAdmin || can("portfolio.view"),
     },
     {
       href: "/automations",
       label: "Tự Động Hóa (Automation)",
       icon: Workflow,
-      visible: true,
+      visible: isAdmin || canAny("automations.view", "automations.manage"),
     },
     {
       href: "/security",
       label: "Bảo Mật Doanh Nghiệp",
       icon: ShieldCheck,
+      // Mọi tài khoản đăng nhập đều vào được /security để tự bật/tắt 2FA cá nhân;
+      // các tab quản trị SSO, AuditLog và Remote Wipe tự ẩn/khóa theo quyền bên trong trang.
       visible: true,
     },
     {

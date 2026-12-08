@@ -13,5 +13,5 @@ export const GET = withApiAuth(
     const result = await verifyAuditHashChain(limit);
     return NextResponse.json(result, { status: result.valid ? 200 : 409 });
   },
-  { requiredRole: "ADMIN" }
+  { requiredPermission: "security.view_audit" }
 );

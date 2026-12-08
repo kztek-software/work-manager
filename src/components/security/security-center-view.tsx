@@ -1,33 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ShieldCheck, KeyRound, Lock, Calendar, CheckCircle2, AlertTriangle, RefreshCw } from "lucide-react";
+import { ShieldCheck, KeyRound, Lock, Calendar, CheckCircle2, AlertTriangle, RefreshCw, ShieldAlert } from "lucide-react";
+import { usePermissions } from "@/lib/permissions-context";
 
 interface AuditLogRow {
-  id: string;
-  sequenceNo: number;
-  actorEmail: string | null;
-  action: string;
-  resourceType: string;
-  entryHash: string;
-  createdAt: string;
+  id: string; sequenceNo: number; actorEmail: string | null; action: string; resourceType: string; entryHash: string; createdAt: string;
 }
 
 interface SsoProviderRow {
-  id: string;
-  name: string;
-  slug: string;
-  providerType: string;
-  issuerUrl: string;
-  isEnabled: boolean;
+  id: string; name: string; slug: string; providerType: string; issuerUrl: string; isEnabled: boolean;
 }
 
 export function SecurityCenterView() {
-  const [twoFaSetup, setTwoFaSetup] = useState<{
-    secretBase32: string;
-    otpauthUrl: string;
-    backupCodes: string[];
-  } | null>(null);
+  const { isAdmin, can } = usePermissions();
+  const canManageSso = isAdmin || can("security.manage_sso");
+  const canViewAudit = isAdmin || can("security.view_audit");
+  const canRemoteWipe = isAdmin || can("security.remote_wipe");
+
+  const [twoFaSetup, setTwoFaSetup] = useState<{ secretBase32: string; otpauthUrl: string; backupCodes: string[] } | null>(null);
   const [totpCode, setTotpCode] = useState("");
   const [twoFaMsg, setTwoFaMsg] = useState("");
   const [providers, setProviders] = useState<SsoProviderRow[]>([]);
@@ -40,26 +31,15 @@ export function SecurityCenterView() {
     setLoading(true);
     try {
       const [ssoRes, auditRes, calRes] = await Promise.all([
-        fetch("/api/security/sso/providers").catch(() => null),
-        fetch("/api/security/audit-logs?limit=25").catch(() => null),
+        canManageSso ? fetch("/api/security/sso/providers").catch(() => null) : Promise.resolve(null),
+        canViewAudit ? fetch("/api/security/audit-logs?limit=25").catch(() => null) : Promise.resolve(null),
         fetch("/api/calendar/sync").catch(() => null),
       ]);
-      if (ssoRes?.ok) {
-        const d = await ssoRes.json();
-        setProviders(Array.isArray(d.providers) ? d.providers : []);
-      }
-      if (auditRes?.ok) {
-        const d = await auditRes.json();
-        setAuditLogs(Array.isArray(d.logs) ? d.logs : []);
-      }
-      if (calRes?.ok) {
-        const d = await calRes.json();
-        if (d.icalFeedUrl) setIcalUrl(d.icalFeedUrl);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      if (ssoRes?.ok) { const d = await ssoRes.json(); setProviders(Array.isArray(d.providers) ? d.providers : []); }
+      if (auditRes?.ok) { const d = await auditRes.json(); setAuditLogs(Array.isArray(d.logs) ? d.logs : []); }
+      if (calRes?.ok) { const d = await calRes.json(); if (d.icalFeedUrl) setIcalUrl(d.icalFeedUrl); }
+    } finally { setLoading(false); }
+  }, [canManageSso, canViewAudit]);
 
   useEffect(() => {
     void loadData();
@@ -168,11 +148,23 @@ export function SecurityCenterView() {
 
         {/* SSO & Calendar Sync */}
         <div className="rounded-2xl border border-line bg-surface p-4 space-y-3">
-          <div className="inline-flex items-center gap-2 text-sm font-bold text-foreground">
-            <Lock className="h-4 w-4 text-accent" />
-            <span>Nhà cung cấp SSO ({providers.length}) &amp; Đồng bộ Lịch</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-2 text-sm font-bold text-foreground">
+              <Lock className="h-4 w-4 text-accent" />
+              <span>Nhà cung cấp SSO {canManageSso ? `(${providers.length})` : ""} &amp; Đồng bộ Lịch</span>
+            </div>
+            {canRemoteWipe && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                <ShieldAlert className="h-3 w-3" />
+                Remote Wipe
+              </span>
+            )}
           </div>
-          {providers.length === 0 ? (
+          {!canManageSso ? (
+            <p className="text-xs text-muted">
+              Cần quyền <code className="font-mono">security.manage_sso</code> để xem và cấu hình nhà cung cấp SSO.
+            </p>
+          ) : providers.length === 0 ? (
             <p className="text-xs text-muted">Chưa cấu hình OIDC / SAML / LDAP SSO.</p>
           ) : (
             <div className="space-y-1.5">
@@ -199,74 +191,74 @@ export function SecurityCenterView() {
       </div>
 
       {/* Immutable SecurityAuditLog */}
-      <div className="rounded-2xl border border-line bg-surface overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/60 px-4 py-3">
-          <div className="inline-flex items-center gap-2 text-sm font-bold text-foreground">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            <span>Nhật ký Kiểm toán Bất biến (SHA-256 Hash Chain)</span>
-          </div>
-          <div className="flex items-center gap-2">
-            {chainStatus && (
-              <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
-                  chainStatus.valid
-                    ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300"
-                    : "border-red-500/40 bg-red-500/12 text-red-700 dark:text-red-300"
-                }`}
-              >
-                {chainStatus.valid ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
-                <span>
-                  {chainStatus.valid
-                    ? `Toàn vẹn (${chainStatus.checkedCount} bản ghi)`
-                    : "Phát hiện đứt gãy chuỗi băm!"}
+      {canViewAudit ? (
+        <div className="rounded-2xl border border-line bg-surface overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2/60 px-4 py-3">
+            <div className="inline-flex items-center gap-2 text-sm font-bold text-foreground">
+              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              <span>Nhật ký Kiểm toán Bất biến (SHA-256 Hash Chain)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {chainStatus && (
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                    chainStatus.valid
+                      ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300"
+                      : "border-red-500/40 bg-red-500/12 text-red-700 dark:text-red-300"
+                  }`}
+                >
+                  {chainStatus.valid ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
+                  <span>
+                    {chainStatus.valid ? `Toàn vẹn (${chainStatus.checkedCount} bản ghi)` : "Phát hiện đứt gãy chuỗi băm!"}
+                  </span>
                 </span>
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => void verifyAuditChain()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-foreground hover:border-accent cursor-pointer"
-            >
-              Kiểm tra chuỗi SHA-256
-            </button>
+              )}
+              <button
+                type="button"
+                onClick={() => void verifyAuditChain()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-bold text-foreground hover:border-accent cursor-pointer"
+              >
+                Kiểm tra chuỗi SHA-256
+              </button>
+            </div>
           </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs" style={{ tableLayout: "fixed" }}>
-            <thead className="border-b border-line bg-surface-2/50 text-left text-[11px] uppercase text-muted">
-              <tr>
-                <th className="w-[70px] px-3 py-2.5">#Seq</th>
-                <th className="w-[180px] px-3 py-2.5">Hành động</th>
-                <th className="px-3 py-2.5">Tác nhân / Tài nguyên</th>
-                <th className="w-[180px] px-3 py-2.5">Entry Hash</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {auditLogs.length === 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs" style={{ tableLayout: "fixed" }}>
+              <thead className="border-b border-line bg-surface-2/50 text-left text-[11px] uppercase text-muted">
                 <tr>
-                  <td colSpan={4} className="px-4 py-6 text-center text-muted">
-                    Chưa có bản ghi kiểm toán (hoặc yêu cầu quyền ADMIN).
-                  </td>
+                  <th className="w-[70px] px-3 py-2.5">#Seq</th>
+                  <th className="w-[180px] px-3 py-2.5">Hành động</th>
+                  <th className="px-3 py-2.5">Tác nhân / Tài nguyên</th>
+                  <th className="w-[180px] px-3 py-2.5">Entry Hash</th>
                 </tr>
-              ) : (
-                auditLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-surface-2/40">
-                    <td className="px-3 py-2 font-mono tabular-nums text-muted">#{log.sequenceNo}</td>
-                    <td className="px-3 py-2 font-mono text-[11px] font-bold text-foreground truncate">{log.action}</td>
-                    <td className="px-3 py-2 truncate text-muted">
-                      {log.actorEmail ?? "system"} • {log.resourceType}
-                    </td>
-                    <td className="px-3 py-2 font-mono text-[10px] text-muted truncate">
-                      {log.entryHash.slice(0, 18)}...
+              </thead>
+              <tbody className="divide-y divide-line">
+                {auditLogs.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-6 text-center text-muted">
+                      Chưa có bản ghi kiểm toán nào.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  auditLogs.map((log) => (
+                    <tr key={log.id} className="hover:bg-surface-2/40">
+                      <td className="px-3 py-2 font-mono tabular-nums text-muted">#{log.sequenceNo}</td>
+                      <td className="px-3 py-2 font-mono text-[11px] font-bold text-foreground truncate">{log.action}</td>
+                      <td className="px-3 py-2 truncate text-muted">{log.actorEmail ?? "system"} • {log.resourceType}</td>
+                      <td className="px-3 py-2 font-mono text-[10px] text-muted truncate">{log.entryHash.slice(0, 18)}...</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="rounded-2xl border border-line bg-surface p-4 flex items-center gap-2.5 text-xs text-muted">
+          <Lock className="h-4 w-4 text-muted shrink-0" />
+          <span>Nhật ký Kiểm toán SHA-256 đã khóa — yêu cầu quyền <code className="font-mono">security.view_audit</code>.</span>
+        </div>
+      )}
     </div>
   );
 }

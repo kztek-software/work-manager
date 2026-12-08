@@ -10,7 +10,7 @@ export const GET = withApiAuth(
     const providers = await listSsoProviders();
     return NextResponse.json({ providers });
   },
-  { requiredRole: "ADMIN" }
+  { requiredPermission: "security.manage_sso" }
 );
 
 export const POST = withApiAuth(
@@ -48,7 +48,7 @@ export const POST = withApiAuth(
       );
     }
   },
-  { requiredRole: "ADMIN" }
+  { requiredPermission: "security.manage_sso" }
 );
 
 export const DELETE = withApiAuth(
@@ -71,5 +71,5 @@ export const DELETE = withApiAuth(
 
     return NextResponse.json({ deleted: true, id });
   },
-  { requiredRole: "ADMIN" }
+  { requiredPermission: "security.manage_sso" }
 );

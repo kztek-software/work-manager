@@ -3,38 +3,16 @@
 import Link from "next/link";
 import { ChevronDown, Pin, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePermissions } from "@/lib/permissions-context";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
 import { ProjectSwitcher } from "./project-switcher";
-import {
-  pinKeyOf,
-  prefetchNavHref,
-  type NavItemDef,
-  type ProjectInfo,
-  type ProjectLite,
-} from "./shell-types";
+import { pinKeyOf, prefetchNavHref, type NavItemDef, type ProjectInfo, type ProjectLite } from "./shell-types";
 
 export function SidebarNav({
-  project,
-  projects,
-  pathname,
-  isMobile,
-  isAdmin,
-  canViewAllProjects,
-  canCreateProject,
-  canEditProject,
-  workspaceNav,
-  mainNav,
-  systemNav,
-  pinnedNavItems,
-  pinnedHrefs,
-  collapsedSections,
-  hasActiveInWork,
-  hasActiveInProject,
-  hasActiveInSystem,
-  onToggleSection,
-  onTogglePinnedNav,
-  onCloseMobileDrawer,
-  onOpenCreateProject,
+  project, projects, pathname, isMobile, isAdmin, canViewAllProjects, canCreateProject, canEditProject,
+  workspaceNav, mainNav, systemNav, pinnedNavItems, pinnedHrefs, collapsedSections,
+  hasActiveInWork, hasActiveInProject, hasActiveInSystem,
+  onToggleSection, onTogglePinnedNav, onCloseMobileDrawer, onOpenCreateProject,
 }: {
   project: ProjectInfo;
   projects: ProjectLite[];
@@ -58,6 +36,17 @@ export function SidebarNav({
   onCloseMobileDrawer: () => void;
   onOpenCreateProject: () => void;
 }) {
+  const { can, canAny } = usePermissions();
+  const canSeeNavItem = (item: NavItemDef): boolean => {
+    if (item.visible === false) return false;
+    if (isAdmin) return true;
+    const path = item.href.split("?")[0];
+    if (path === "/portfolio") return can("portfolio.view");
+    if (path === "/automations") return canAny("automations.view", "automations.manage");
+    if (path === "/timesheet") return canAny("timesheet.log", "timesheet.approve");
+    if (path.endsWith("/docs")) return can("docs.view");
+    return true;
+  };
   const renderNavItem = (item: NavItemDef, keyPrefix = "") => {
     const active =
       pathname === item.href ||
@@ -149,7 +138,10 @@ export function SidebarNav({
     </div>
   );
 
-  const visibleSystemNav = systemNav.filter((item) => item.visible);
+  const visibleWorkspaceNav = workspaceNav.filter(canSeeNavItem);
+  const visibleMainNav = mainNav.filter(canSeeNavItem);
+  const visibleSystemNav = systemNav.filter((item) => Boolean(item.visible) && canSeeNavItem(item));
+  const visiblePinnedNav = pinnedNavItems.filter(canSeeNavItem);
 
   return (
     <>
@@ -196,18 +188,18 @@ export function SidebarNav({
       />
 
       <div className="flex-1 overflow-y-auto p-3 space-y-4 relative z-0">
-        {pinnedNavItems.length > 0 && (
+        {visiblePinnedNav.length > 0 && (
           <div className="space-y-1">
             <div className="px-2.5 text-[10px] font-bold uppercase tracking-wider text-accent flex items-center gap-1">
               <Pin className="h-3 w-3 fill-current" />
               Đã ghim
             </div>
-            {pinnedNavItems.map((item) => renderNavItem(item, "pinned-"))}
+            {visiblePinnedNav.map((item) => renderNavItem(item, "pinned-"))}
           </div>
         )}
 
-        {renderSection("work", "Công việc", workspaceNav, hasActiveInWork)}
-        {renderSection("project", "Quản lý dự án", mainNav, hasActiveInProject)}
+        {renderSection("work", "Công việc", visibleWorkspaceNav, hasActiveInWork)}
+        {renderSection("project", "Quản lý dự án", visibleMainNav, hasActiveInProject)}
         {visibleSystemNav.length > 0 &&
           renderSection("system", "Hệ thống & Tích hợp", visibleSystemNav, hasActiveInSystem)}
 

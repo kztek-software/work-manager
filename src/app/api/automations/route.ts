@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { withApiAuth } from "@/lib/api-guard";
+import { checkUserPermission } from "@/lib/permissions-server";
 import {
   CreateAutomationRuleSchema,
   CreateRuleFromTemplateSchema,
@@ -13,6 +14,16 @@ import {
 
 export const GET = withApiAuth(async (req: NextRequest, _ctx, user) => {
   const projectId = req.nextUrl.searchParams.get("projectId")?.trim() || undefined;
+  const viewPerm = await checkUserPermission(user.id, "automations.view", projectId, user.role);
+  const canView =
+    viewPerm.allowed ||
+    (await checkUserPermission(user.id, "automations.manage", projectId, user.role)).allowed;
+  if (!canView) {
+    return NextResponse.json(
+      { error: "Bạn không có quyền xem quy tắc tự động hóa", code: "FORBIDDEN_PERMISSION" },
+      { status: 403 }
+    );
+  }
 
   let allowedProjectIds: string[] | undefined;
   if (user.role !== "ADMIN") {
@@ -56,6 +67,14 @@ export const POST = withApiAuth(async (req: NextRequest, _ctx, user) => {
     "projectId" in rawBody && typeof rawBody.projectId === "string" && rawBody.projectId.trim()
       ? rawBody.projectId.trim()
       : null;
+
+  const managePerm = await checkUserPermission(user.id, "automations.manage", targetProjectId, user.role);
+  if (!managePerm.allowed) {
+    return NextResponse.json(
+      { error: "Bạn không có quyền tạo quy tắc tự động hóa", code: "FORBIDDEN_PERMISSION" },
+      { status: 403 }
+    );
+  }
 
   if (targetProjectId && user.role !== "ADMIN") {
     const member = await prisma.projectMember.findUnique({
