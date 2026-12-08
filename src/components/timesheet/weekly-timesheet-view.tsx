@@ -126,8 +126,8 @@ export function WeeklyTimesheetView({
         body: JSON.stringify({ weekStartDate: weekStartYmd, projectId: projectId ?? null, status: "SUBMITTED" }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) { setMsg(json.error || "Không thể gửi duyệt bảng chấm công"); return; }
-      setMsg("Đã gửi bảng chấm công tuần để Quản lý phê duyệt");
+      if (!res.ok) { setMsg(json.error || "Không thể gửi duyệt bảng giờ công"); return; }
+      setMsg("Đã gửi bảng giờ công tuần để Quản lý phê duyệt");
       await loadData();
     } finally { setBusy(false); }
   };
@@ -153,6 +153,7 @@ export function WeeklyTimesheetView({
     <div className="flex flex-1 min-h-0 flex-col gap-3 overflow-hidden p-4 bg-background">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3 shrink-0">
         <div className="flex items-center gap-2 flex-wrap">
+          <h1 className="text-sm font-extrabold text-foreground mr-1">Bảng Giờ Công (Timesheet)</h1>
           <button type="button" onClick={() => setWeekStart(new Date(weekStart.getTime() - 7 * DAY_MS))} aria-label="Tuần trước" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface-2 hover:bg-surface-3 cursor-pointer"><ChevronLeft className="h-4 w-4" /></button>
           <span className="font-mono text-xs font-bold tabular-nums text-foreground">Tuần {weekStartYmd}</span>
           <button type="button" onClick={() => setWeekStart(new Date(weekStart.getTime() + 7 * DAY_MS))} aria-label="Tuần sau" className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface-2 hover:bg-surface-3 cursor-pointer"><ChevronRight className="h-4 w-4" /></button>

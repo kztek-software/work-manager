@@ -67,28 +67,32 @@ export function SovereignShieldBadge({
     mode === "HYBRID_CLOUD" && !isFallback
       ? {
           icon: Cloud,
-          shortLabel: "Cloud AI",
-          fullLabel: "Cloud AI (Hybrid)",
+          shortLabel: "AI Đám mây",
+          fullLabel: "AI Đám mây (Kết hợp)",
           tone: "border-amber-500/40 bg-amber-500/12 text-amber-800 dark:text-amber-300",
+          summary: "AI kết hợp mô hình đám mây theo chính sách kiểm duyệt dữ liệu",
         }
       : isFallback && mode !== "LOCAL_ONLY"
         ? {
             icon: Cpu,
-            shortLabel: "Heuristic",
-            fullLabel: "Heuristic Fallback (LAN)",
+            shortLabel: "AI Cục bộ",
+            fullLabel: "AI Cục bộ (Dự phòng LAN)",
             tone: "border-[#7C3AED]/40 bg-[#7C3AED]/12 text-[#5B21B6] dark:text-violet-300",
+            summary: "AI chạy bằng động cơ dự phòng cục bộ trong mạng nội bộ LAN",
           }
         : {
             icon: ShieldCheck,
-            shortLabel: "LAN 0-Egress",
-            fullLabel: "Nội bộ LAN — 0 byte ra Internet",
+            shortLabel: "AI Nội bộ (An toàn)",
+            fullLabel: "AI Nội bộ (An toàn) — 0 byte ra Internet",
             tone: "border-emerald-500/40 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300",
+            summary: "AI chạy hoàn toàn trong mạng nội bộ LAN — 0 byte gửi ra Internet",
           };
 
   const Icon = config.icon;
   const externalBytes = status?.egressStats?.externalBytesSent ?? 0;
   const blocked = status?.egressStats?.blockedEgressAttempts ?? 0;
   const tooltip = [
+    config.summary,
     `Chế độ AI: ${mode}`,
     `Động cơ: ${status?.modelName ?? "local-sovereign"} (${status?.activeProvider ?? "local"})`,
     `Circuit Breaker: ${status?.circuitState ?? "CLOSED"}`,

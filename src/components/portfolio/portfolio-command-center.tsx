@@ -71,7 +71,7 @@ export function PortfolioCommandCenter() {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-extrabold text-foreground tracking-tight truncate">
-                Executive Portfolio &amp; OKR Command Center
+                Tổng Quan Dự Án &amp; Mục Tiêu
               </h1>
               <SovereignShieldBadge compact />
             </div>
@@ -160,7 +160,7 @@ export function PortfolioCommandCenter() {
 
             <div className="grid grid-cols-1 xl:grid-cols-[1fr_420px] gap-5 items-start">
               <PortfolioProjectsTable projects={summary?.projects ?? []} />
-              <OkrTreePanel okrs={okrs} onCreated={() => void loadAll()} />
+              <OkrTreePanel okrs={okrs} projects={summary?.projects ?? []} onCreated={() => void loadAll()} />
             </div>
           </div>
         </>

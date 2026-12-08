@@ -178,7 +178,7 @@ export function CommandPalette({
     {
       id: "act-open-portfolio",
       category: "🧭 Điều Hướng",
-      title: "Executive Portfolio & OKR Command Center",
+      title: "Tổng Quan Dự Án & Mục Tiêu",
       subtitle: "Sức khỏe 100+ dự án BR-17, OKRs công ty & xuất báo cáo giao ban",
       icon: Briefcase,
       action: () => {

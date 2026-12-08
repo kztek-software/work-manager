@@ -85,6 +85,10 @@ export function getProjectGradient(key: string): string {
 export function getCurrentPageLabel(pathname: string, projectId: string): string {
   if (pathname.startsWith("/my-work")) return "Việc Của Tôi";
   if (pathname === "/board" || pathname.startsWith("/board")) return "Board Công Việc";
+  if (pathname === "/timesheet") return "Bảng Giờ Công (Timesheet)";
+  if (pathname === "/portfolio") return "Tổng Quan Dự Án & Mục Tiêu";
+  if (pathname === "/automations") return "Tự Động Hóa (Automation)";
+  if (pathname === "/security") return "Bảo Mật Doanh Nghiệp";
   if (pathname.endsWith("/sprints")) return "Sprints & Kế Hoạch";
   if (pathname.endsWith("/reports")) return "Báo Cáo & KPI";
   if (pathname.endsWith("/my-stats")) return "Thống Kê Công Việc";
