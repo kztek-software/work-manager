@@ -594,6 +594,8 @@ export function AppShell({
     pathname.startsWith("/my-work") ? "Việc Của Tôi" :
     (pathname === "/board" || pathname.startsWith("/board")) ? "Board Công Việc" :
     pathname === "/timesheet" ? "Bảng Giờ Công (Timesheet)" :
+    pathname === "/mobile" ? "Mobile & QR Hub" :
+    pathname.endsWith("/docs") ? "Tài Liệu Dự Án (Docs)" :
     pathname === "/portfolio" ? "Tổng Quan Dự Án & Mục Tiêu" :
     pathname === "/automations" ? "Tự Động Hóa (Automation)" :
     pathname === "/security" ? "Bảo Mật Doanh Nghiệp" :
@@ -615,7 +617,8 @@ export function AppShell({
   const isMyWorkPage = pathname === "/my-work" || pathname.startsWith("/my-work");
   // Trang thuộc nhóm "Công việc" / "Hỗ trợ khách hàng" -> breadcrumb không hiển thị như trang con của dự án
   const isTicketsPage = pathname === "/tickets" || pathname.startsWith("/tickets/");
-  const isWorkspacePage = isBoardPage || isMyWorkPage || isTicketsPage || pathname === "/my-stats";
+  const isWorkspacePage =
+    isBoardPage || isMyWorkPage || isTicketsPage || pathname === "/my-stats" || pathname === "/timesheet" || pathname === "/mobile";
   const isProjectPage = mainNav.some((item) => pathname === item.href);
   const pinnedNavItems = pinnedHrefs
     .map((href) => allVisibleNavItems.find((item) => pinKeyOf(item.href) === href))

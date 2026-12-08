@@ -139,7 +139,7 @@ export function SlashEditor({
   );
 
   return (
-    <div className="relative flex flex-1 min-h-0 flex-col gap-2">
+    <div className="relative flex flex-1 min-h-0 min-w-0 flex-col gap-2">
       {selectedText && (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs">
           <span className="truncate text-foreground">
