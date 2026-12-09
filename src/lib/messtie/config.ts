@@ -16,7 +16,19 @@ export type MesstieConfig = {
   notifyOnComment: boolean;
   overdueReminder: boolean;
   overdueHour: number;
+  adminGroup: AdminGroupConfig;
 };
+
+/** Gửi tin vào nhóm Zalo quản trị theo tên nhóm (INTEGRATION.md §7.3), bật/tắt từng loại sự kiện. */
+export type AdminGroupConfig = {
+  name: string;
+  onTaskCreate: boolean;
+  onTaskStatus: boolean;
+  onProjectCreate: boolean;
+  onSprintCreate: boolean;
+  onProjectStatus: boolean;
+};
+export type AdminGroupEventKey = Exclude<keyof AdminGroupConfig, "name">;
 
 export async function getMesstieConfig(): Promise<MesstieConfig> {
   const s = await prisma.systemSetting.findUnique({
@@ -26,6 +38,8 @@ export async function getMesstieConfig(): Promise<MesstieConfig> {
       messtieKeyring: true, messtieCurrentKid: true, messtieNotifyOnAssign: true,
       messtieNotifyOnStatusChange: true, messtieNotifyOnComment: true,
       messtieOverdueReminder: true, messtieOverdueHour: true,
+      messtieAdminGroupName: true, messtieGroupOnTaskCreate: true, messtieGroupOnTaskStatus: true,
+      messtieGroupOnProjectCreate: true, messtieGroupOnSprintCreate: true, messtieGroupOnProjectStatus: true,
     },
   });
   return {
@@ -40,6 +54,14 @@ export async function getMesstieConfig(): Promise<MesstieConfig> {
     notifyOnComment: s?.messtieNotifyOnComment ?? false,
     overdueReminder: s?.messtieOverdueReminder ?? false,
     overdueHour: s?.messtieOverdueHour ?? 8,
+    adminGroup: {
+      name: (s?.messtieAdminGroupName || "").trim(),
+      onTaskCreate: !!s?.messtieGroupOnTaskCreate,
+      onTaskStatus: !!s?.messtieGroupOnTaskStatus,
+      onProjectCreate: !!s?.messtieGroupOnProjectCreate,
+      onSprintCreate: !!s?.messtieGroupOnSprintCreate,
+      onProjectStatus: !!s?.messtieGroupOnProjectStatus,
+    },
   };
 }
 
@@ -71,6 +93,7 @@ export async function getMesstiePublicConfig() {
     notifyOnComment: c.notifyOnComment,
     overdueReminder: c.overdueReminder,
     overdueHour: c.overdueHour,
+    adminGroup: c.adminGroup,
   };
 }
 
@@ -86,6 +109,7 @@ export type MesstieConfigUpdate = {
   notifyOnComment?: boolean;
   overdueReminder?: boolean;
   overdueHour?: number;
+  adminGroup?: Partial<AdminGroupConfig>;
 };
 
 export async function updateMesstieConfig(u: MesstieConfigUpdate): Promise<void> {
@@ -98,6 +122,15 @@ export async function updateMesstieConfig(u: MesstieConfigUpdate): Promise<void>
   if (u.notifyOnComment !== undefined) data.messtieNotifyOnComment = u.notifyOnComment;
   if (u.overdueReminder !== undefined) data.messtieOverdueReminder = u.overdueReminder;
   if (u.overdueHour !== undefined) data.messtieOverdueHour = u.overdueHour;
+  const ag = u.adminGroup;
+  if (ag) {
+    if (ag.name !== undefined) data.messtieAdminGroupName = ag.name.trim().normalize("NFC") || null;
+    if (ag.onTaskCreate !== undefined) data.messtieGroupOnTaskCreate = ag.onTaskCreate;
+    if (ag.onTaskStatus !== undefined) data.messtieGroupOnTaskStatus = ag.onTaskStatus;
+    if (ag.onProjectCreate !== undefined) data.messtieGroupOnProjectCreate = ag.onProjectCreate;
+    if (ag.onSprintCreate !== undefined) data.messtieGroupOnSprintCreate = ag.onSprintCreate;
+    if (ag.onProjectStatus !== undefined) data.messtieGroupOnProjectStatus = ag.onProjectStatus;
+  }
   if (u.clientSecret && !isMasked(u.clientSecret)) data.messtieClientSecret = encryptSecret(u.clientSecret.trim());
 
   const key = u.encryptionKey?.trim();

@@ -62,10 +62,17 @@ async function call<T>(method: "GET" | "POST", path: string, payload?: unknown, 
   }
 }
 
-/** Diễn giải lỗi theo mã HTTP (INTEGRATION.md §7.2) để admin biết cần làm gì. */
-function explain(status: number, serverMsg: string | undefined, fallback: string): string {
-  const hint =
-    status === 403 ? "Client chưa được bật quyền \"Cho phép gửi tin 1-1 qua số điện thoại\" trên KZ-Messtie (Clients → Sửa), hoặc client đang bị khóa"
+/** Diễn giải lỗi theo mã HTTP (INTEGRATION.md §7.2/§7.3) để admin biết cần làm gì. */
+function explain(status: number, serverMsg: string | undefined, fallback: string, kind: "phone" | "group" = "phone"): string {
+  const hint = kind === "group"
+    ? status === 403 ? "Nhóm nằm ngoài phạm vi gửi của client: cần quy tắc điều phối nhóm \"Được gửi\" khớp tên nhóm trên KZ-Messtie"
+      : status === 404 ? "Bot không tham gia nhóm nào có tên chính xác như vậy (phân biệt hoa thường và dấu)"
+      : status === 409 ? "Có nhiều nhóm trùng tên: đổi tên nhóm trên Zalo cho khác nhau"
+      : status === 400 ? "Dữ liệu không hợp lệ (tên nhóm rỗng/quá dài hoặc thiếu nội dung)"
+      : status === 502 ? "Zalo lỗi khi lấy danh sách nhóm, thử lại sau"
+      : status === 503 ? "Bot chưa kết nối Zalo"
+      : ""
+    : status === 403 ? "Client chưa được bật quyền \"Cho phép gửi tin 1-1 qua số điện thoại\" trên KZ-Messtie (Clients → Sửa), hoặc client đang bị khóa"
     : status === 404 ? "Số điện thoại chưa đăng ký Zalo hoặc người nhận đã tắt \"cho phép tìm kiếm bằng số điện thoại\" (kết quả được cache tới 10 phút)"
     : status === 400 ? "Dữ liệu không hợp lệ (số điện thoại sai định dạng hoặc thiếu nội dung)"
     : status === 502 ? "Zalo lỗi khi tra số (có thể bị giới hạn tần suất), thử lại sau vài phút"
@@ -74,18 +81,23 @@ function explain(status: number, serverMsg: string | undefined, fallback: string
   return [`HTTP ${status}`, hint, serverMsg && serverMsg !== hint ? `(${serverMsg})` : ""].filter(Boolean).join(": ").replace(": (", " (") || fallback;
 }
 
-export type SendTarget = { threadId: string } | { phone: string };
-export type SendResult = { id: number | null; threadId: string | null; recipientName: string | null };
+export type SendTarget = { threadId: string } | { phone: string } | { groupThreadId: string } | { groupName: string };
+export type SendResult = { id: number | null; threadId: string | null; recipientName: string | null; groupName: string | null };
 
 /**
- * Gửi tin 1-1 vào hàng đợi KZ-Messtie, theo threadId hoặc trực tiếp theo SĐT (§7.1/§7.2).
- * Kết quả gửi thật đến sau qua sự kiện delivery. Lỗi mang `status` HTTP (400/403/404 không được thử lại).
+ * Gửi tin vào hàng đợi KZ-Messtie: 1-1 theo threadId / SĐT (§7.1/§7.2), hoặc vào nhóm theo threadId nhóm / tên nhóm (§7.3).
+ * Kết quả gửi thật đến sau qua sự kiện delivery. Lỗi mang `status` HTTP (400/403/404/409 không được thử lại).
  */
 export async function messtieSend(target: SendTarget, text: string): Promise<SendResult> {
-  const payload = "threadId" in target ? { threadId: target.threadId, type: "user", text } : { phone: target.phone, text };
-  const { status, body } = await call<{ ok?: boolean; id?: number; threadId?: string; recipientName?: string | null; error?: string }>("POST", "/api/send", payload);
-  if (status !== 202 || !body.ok) throw new MesstieError(explain(status, body.error, "KZ-Messtie từ chối"), status);
-  return { id: body.id ?? null, threadId: body.threadId ?? null, recipientName: body.recipientName ?? null };
+  const payload =
+    "threadId" in target ? { threadId: target.threadId, type: "user", text }
+    : "phone" in target ? { phone: target.phone, text }
+    : "groupThreadId" in target ? { threadId: target.groupThreadId, type: "group", text }
+    : { groupName: target.groupName, text };
+  const kind = "groupThreadId" in target || "groupName" in target ? "group" : "phone";
+  const { status, body } = await call<{ ok?: boolean; id?: number; threadId?: string; recipientName?: string | null; groupName?: string | null; error?: string }>("POST", "/api/send", payload);
+  if (status !== 202 || !body.ok) throw new MesstieError(explain(status, body.error, "KZ-Messtie từ chối", kind), status);
+  return { id: body.id ?? null, threadId: body.threadId ?? null, recipientName: body.recipientName ?? null, groupName: body.groupName ?? null };
 }
 
 /** Tra SĐT → threadId + tên Zalo (không gửi). Context mã hóa không gồm query string. */

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { publish } from "@/lib/bus";
 import { checkRateLimit, createRateLimitResponse } from "@/lib/rate-limit";
-import { notifyTasksAssignedBulk, notifyTasksStatusChangedBulk } from "@/lib/notifications";
+import { notifyAdminGroup, notifyTasksAssignedBulk, notifyTasksStatusChangedBulk } from "@/lib/notifications";
 import { BULK_MAX_TASKS, type BulkDeleteResponse, type BulkUpdateResponse } from "@/lib/task-bulk";
 import { applyTaskPatches, changesToPatches, deleteTasks, dropUndo, getUndo, saveUndo } from "@/lib/task-bulk-server";
 
@@ -100,6 +100,11 @@ export async function PATCH(req: NextRequest) {
         source: "bulk",
       });
       notifyTasksStatusChangedBulk({ changes: changed.filter((c) => !c.newAssigneeId), actorId: user.id });
+      notifyAdminGroup({
+        kind: "TASK_STATUS",
+        changes: changed.flatMap((c) => (c.newStatus ? [{ taskId: c.taskId, oldStatus: c.oldStatus, newStatus: c.newStatus }] : [])),
+        actorId: user.id,
+      });
     }
 
     const response: BulkUpdateResponse = {

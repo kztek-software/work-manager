@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { canManageMembers } from "@/lib/permissions";
 import { checkUserPermission } from "@/lib/permissions-server";
+import { notifyAdminGroup } from "@/lib/notifications";
 import { publishTicketEvent } from "@/lib/tickets";
 import { computeAutoStatus } from "@/lib/ticket-status";
 
@@ -156,6 +157,10 @@ export async function PATCH(
         _count: { select: { tasks: true, members: true, customerTickets: true } },
       },
     });
+
+    if (status && status !== existingProject.status) {
+      notifyAdminGroup({ kind: "PROJECT_STATUS", projectId: resolvedProjectId, oldStatus: existingProject.status, newStatus: status, actorId: user.id });
+    }
 
     return NextResponse.json({ project: updatedProject });
   } catch (err: any) {

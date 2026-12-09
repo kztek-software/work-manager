@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { publish } from "@/lib/bus";
 import { canCreateTask } from "@/lib/permissions";
-import { notifyTaskAssigned } from "@/lib/notifications";
+import { notifyAdminGroup, notifyTaskAssigned } from "@/lib/notifications";
 import { checkUserPermission } from "@/lib/permissions-server";
 
 const taskInclude = {
@@ -204,6 +204,7 @@ export async function POST(
     }
 
     publish(projectId, { type: "TASK_CREATED", taskId: task.id, actorId: user.id });
+    notifyAdminGroup({ kind: "TASK_CREATED", taskId: task.id, actorId: user.id });
 
     // Gửi thông báo & Email giao việc nếu có người nhận
     if (task.assigneeId) {

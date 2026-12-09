@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { publish } from "@/lib/bus";
 import { statusMeta } from "@/lib/constants";
 import { canEditTask, canDeleteTask } from "@/lib/permissions";
-import { notifyTaskAssigned, notifyTaskStatusChanged } from "@/lib/notifications";
+import { notifyAdminGroup, notifyTaskAssigned, notifyTaskStatusChanged } from "@/lib/notifications";
 
 const taskInclude = {
   assignee: { select: { id: true, name: true, avatarColor: true } },
@@ -112,6 +112,10 @@ export async function PATCH(
   });
 
   publish(projectId, { type: "TASK_CHANGED", taskId, actorId: user.id });
+  // Nhóm quản trị: báo đổi trạng thái kể cả khi đồng thời giao việc (thông báo cá nhân chỉ gửi 1 loại)
+  if (d.status && d.status !== task.status) {
+    notifyAdminGroup({ kind: "TASK_STATUS", changes: [{ taskId, oldStatus: task.status, newStatus: d.status }], actorId: user.id });
+  }
 
   // Gửi thông báo & Email nếu có phân công người mới
   if (d.assigneeId && d.assigneeId !== task.assigneeId) {

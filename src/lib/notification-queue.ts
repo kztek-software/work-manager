@@ -13,6 +13,7 @@ import {
 } from "@/lib/mail";
 import { notifyUserViaMesstie } from "@/lib/messtie/notify";
 import { notifyUserViaDiscordDM, broadcastDiscordWebhook } from "@/lib/discord/notify";
+import { notifyAdminGroup, type AdminGroupEvent } from "@/lib/messtie/group";
 import { getUserNotificationPreference, isChannelEnabledForEvent } from "@/lib/notification-preferences";
 
 type CustomNotificationType =
@@ -27,6 +28,11 @@ type CustomNotificationType =
   | "IMPORT_RESULT";
 
 export type NotificationJob =
+  | {
+      // Tin vào nhóm Zalo quản trị (KZ-Messtie, gửi theo tên nhóm) — độc lập với thông báo cá nhân
+      type: "ADMIN_GROUP";
+      event: AdminGroupEvent;
+    }
   | {
       // Thông báo gộp: 1 người được giao nhiều việc trong 1 thao tác (Import / Sửa hàng loạt)
       type: "TASKS_ASSIGNED_BULK";
@@ -225,6 +231,9 @@ class NotificationQueue {
         break;
       case "CUSTOM_NOTIFICATION":
         await this.handleCustomNotification(job);
+        break;
+      case "ADMIN_GROUP":
+        await notifyAdminGroup(job.event);
         break;
     }
   }

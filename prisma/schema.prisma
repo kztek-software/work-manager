@@ -417,6 +417,14 @@ model SystemSetting {
   messtieOverdueReminder Boolean @default(false) // nhắc việc quá hạn (tin tổng hợp mỗi người, 1 lần/ngày)
   messtieOverdueHour     Int     @default(8) // giờ gửi (0-23, giờ Việt Nam)
   messtieOverdueLastRunOn String? // yyyy-mm-dd (giờ VN) của lần chạy gần nhất — chống gửi trùng
+  messtieAdminGroupName       String? // tên nhóm Zalo quản trị (khớp chính xác, INTEGRATION.md §7.3)
+  messtieAdminGroupThreadId   String? // cache threadId của nhóm, chỉ dùng khi tên khớp messtieAdminGroupThreadName
+  messtieAdminGroupThreadName String?
+  messtieGroupOnTaskCreate    Boolean @default(false)
+  messtieGroupOnTaskStatus    Boolean @default(false)
+  messtieGroupOnProjectCreate Boolean @default(false)
+  messtieGroupOnSprintCreate  Boolean @default(false)
+  messtieGroupOnProjectStatus Boolean @default(false)
 
 
   // Discord Integration Settings (Bot DM cá nhân + Webhook kênh chung)

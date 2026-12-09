@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { LABEL_COLORS, PROJECT_STATUSES } from "@/lib/constants";
 import { checkUserPermission } from "@/lib/permissions-server";
+import { notifyAdminGroup } from "@/lib/notifications";
 
 export async function GET(req: NextRequest) {
   try {
@@ -164,6 +165,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    notifyAdminGroup({ kind: "PROJECT_CREATED", projectId: project.id, actorId: user.id });
     return NextResponse.json({ project }, { status: 201 });
   } catch (err: any) {
     if (err instanceof Response && err.status === 401) {

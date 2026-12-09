@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { publish } from "@/lib/bus";
-import { notifyTaskAssigned } from "@/lib/notifications";
+import { notifyAdminGroup, notifyTaskAssigned } from "@/lib/notifications";
 import { addTicketComment, getTicketById, publishTicketEvent } from "@/lib/tickets";
 import { isTicketFinal, TICKET_FINAL_STATUSES } from "@/lib/ticket-status";
 import {
@@ -276,6 +276,7 @@ export async function POST(
       actorId: user.id,
     });
     publishTicketEvent({ type: "TICKET_UPDATED", ticketId, actorId: user.id }, projectId);
+    notifyAdminGroup({ kind: "TASK_CREATED", taskId: task.id, actorId: user.id });
 
     // Gửi thông báo & Email giao việc nếu có gán người
     if (task.assigneeId) {

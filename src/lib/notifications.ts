@@ -1,4 +1,5 @@
 ﻿import { notificationQueue } from "@/lib/notification-queue";
+import type { AdminGroupEvent } from "@/lib/messtie/group";
 
 export type NotificationType =
   | "ASSIGNED"
@@ -188,4 +189,17 @@ export function notifyTaskComment(params: {
     projectId: params.projectId,
     excludeUserIds: params.excludeUserIds,
   });
+}
+
+/**
+ * Tin vào NHÓM Zalo quản trị (KZ-Messtie §7.3): task mới, đổi trạng thái task, dự án mới, sprint mới,
+ * đổi trạng thái dự án. Bật/tắt từng loại trong Cài đặt → KZ-Messtie. Không chặn HTTP response.
+ */
+export function notifyAdminGroup(event: AdminGroupEvent): void {
+  if (event.kind === "TASK_STATUS") {
+    const changes = event.changes.filter((c) => c.newStatus && c.newStatus !== c.oldStatus);
+    if (changes.length === 0) return;
+    event = { ...event, changes };
+  }
+  notificationQueue.enqueue({ type: "ADMIN_GROUP", event });
 }

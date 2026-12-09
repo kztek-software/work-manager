@@ -176,7 +176,8 @@ Sau khi giải mã, mỗi sự kiện có dạng:
   "groupName": "KZTEK Hỗ trợ",
   "senderId": "9876543210987654321",
   "senderName": "Nguyễn Văn A",
-  "text": "@Bot kiểm tra đơn 123",
+  "text": "kiểm tra đơn 123",
+  "rawText": "@Bot kiểm tra đơn 123",
   "mentioned": true,
   "ts": 1767225600000,
   "ruleId": 7
@@ -189,6 +190,8 @@ Sau khi giải mã, mỗi sự kiện có dạng:
 | `type` | `group` hoặc `user` (1-1) |
 | `groupName` | Tên nhóm, `null` với tin 1-1 |
 | `senderId`, `senderName` | Người gửi |
+| `text` | Nội dung tin. Khi bot được tag, phần `@tên bot` đã được bỏ đi (các tag người khác giữ nguyên) |
+| `rawText` | Nội dung gốc, giữ nguyên phần `@tên bot` |
 | `mentioned` | Bot được tag trực tiếp (`@All` không tính) |
 | `msgId` | ID tin trên Zalo |
 | `ruleId` | Quy tắc điều phối đã khớp |
@@ -279,8 +282,8 @@ Sau khi `ready`, server tự đẩy các sự kiện đang chờ (kể cả nh�
 |---|---|---|
 | S → C | `{"type":"event","id":1234,"event":"message","createdAt":...,"data":{...}}` | Sự kiện (mục 4) |
 | C → S | `{"type":"ack","id":1234}` | Xác nhận đã nhận. **Bắt buộc** trong 30 giây, nếu không sự kiện được gửi lại |
-| C → S | `{"type":"send","reqId":"r1","message":{"threadId":"...","type":"group","text":"..."}}` | Gửi tin (như `/api/send`). Gửi qua số điện thoại: thay `threadId` bằng `"phone"` (mục 7.2) |
-| S → C | `{"type":"send_result","reqId":"r1","ok":true,"id":456,"threadId":"..."}` | Kết quả nhận vào hàng đợi (gửi qua `phone` có thêm `recipientName`); lỗi: `{"ok":false,"error":"..."}` |
+| C → S | `{"type":"send","reqId":"r1","message":{"threadId":"...","type":"group","text":"..."}}` | Gửi tin (như `/api/send`). Gửi qua số điện thoại: thay `threadId` bằng `"phone"` (mục 7.2); gửi vào nhóm theo tên: thay bằng `"groupName"` (mục 7.3) |
+| S → C | `{"type":"send_result","reqId":"r1","ok":true,"id":456,"threadId":"..."}` | Kết quả nhận vào hàng đợi (gửi qua `phone` có thêm `recipientName`, qua `groupName` có thêm `groupName`); lỗi: `{"ok":false,"error":"..."}` |
 | C → S | `{"type":"ping"}` | Kiểm tra kết nối → `{"type":"pong"}` |
 | S → C | `{"type":"error","error":"..."}` | Frame không hợp lệ (vd giải mã lỗi) |
 
@@ -314,7 +317,7 @@ Kết nối đã xác thực vẫn giữ khi token hết hạn; chỉ cần toke
 
 | Trường | Bắt buộc | Ghi chú |
 |---|---|---|
-| `threadId` | Có (hoặc `phone`, mục 7.2) | ID nhóm hoặc ID người nhận |
+| `threadId` | Có (hoặc `phone` mục 7.2, hoặc `groupName` mục 7.3) | ID nhóm hoặc ID người nhận |
 | `type` | Không | `user` (mặc định) hoặc `group` |
 | `text` | Có | Tối đa 10.000 ký tự |
 
@@ -460,14 +463,80 @@ async function sendByPhone(phone, text) {
 }
 ```
 
-### 7.3. Các API khác
+### 7.3. Gửi tin vào nhóm theo tên nhóm
+
+Dùng khi hệ thống của bạn chỉ biết **tên nhóm** (vd "KZTEK Hỗ trợ") mà chưa có `threadId` của nhóm, để **chủ động** nhắn vào nhóm. KZ-Messtie tìm trong các nhóm bot đang tham gia nhóm có tên **khớp chính xác** rồi gửi như tin nhóm bình thường.
+
+#### Điều kiện
+
+| # | Điều kiện | Không đạt |
+|---|---|---|
+| 1 | Bot là thành viên của nhóm | `404` |
+| 2 | Chỉ có **một** nhóm mang tên đó | `409` |
+| 3 | Client có quy tắc điều phối nhóm **Được gửi** khớp tên nhóm (mục 8) – giống gửi theo `threadId` | `403` |
+| 4 | Bot đang kết nối Zalo | `503` |
+
+#### Quy tắc so khớp tên
+
+- **Chính xác từng ký tự**: phân biệt hoa thường và dấu. `KZTEK Hỗ trợ` ≠ `kztek hỗ trợ` ≠ `KZTEK Ho tro`; không khớp một phần (`KZTEK` không khớp `KZTEK Hỗ trợ`).
+- Chỉ bỏ khoảng trắng ở **hai đầu** và chuẩn hóa Unicode (NFC – dấu tiếng Việt dựng sẵn hay tổ hợp đều coi là một).
+- Danh sách nhóm được cache 2 phút; nếu không thấy tên, KZ-Messtie hỏi lại Zalo một lần (nhóm vừa tham gia / vừa đổi tên vẫn gửi được).
+
+#### Gửi tin
+
+`POST /api/send`:
+
+```json
+{ "groupName": "KZTEK Hỗ trợ", "text": "Đã hoàn tất bảo trì hệ thống." }
+```
+
+| Trường | Bắt buộc | Ghi chú |
+|---|---|---|
+| `groupName` | Có | Tên nhóm, tối đa 200 ký tự. **Không** truyền kèm `threadId` hoặc `phone` |
+| `text` | Có | Tối đa 10.000 ký tự |
+| `type` | Không | Bỏ qua hoặc `group`. Truyền `user` → `400` |
+
+Response `202`:
+
+```json
+{ "ok": true, "queued": true, "id": 456, "threadId": "9876543210987654321", "type": "group", "groupName": "KZTEK Hỗ trợ" }
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `id` | Mã tin trong hàng đợi; kết quả cuối đến qua sự kiện `delivery` cùng `id` |
+| `threadId` | **ID nhóm.** Nên lưu `groupName → threadId` và lần sau gửi bằng `threadId` (`type: "group"`, mục 7.1) để không phụ thuộc tên nhóm |
+| `groupName` | Tên nhóm hiện tại trên Zalo |
+
+#### Qua WebSocket
+
+```json
+{ "type": "send", "reqId": "r1", "message": { "groupName": "KZTEK Hỗ trợ", "text": "Nội dung" } }
+```
+
+Kết quả: `{"type":"send_result","reqId":"r1","ok":true,"id":456,"threadId":"9876543210987654321","groupName":"KZTEK Hỗ trợ"}`; lỗi: `{"ok":false,"error":"..."}`.
+
+#### Mã lỗi
+
+| Mã | Khi nào | Nên xử lý |
+|---|---|---|
+| 400 | `groupName` rỗng / không phải chuỗi / quá dài; truyền kèm `threadId` hoặc `phone`; `type: "user"`; thiếu `text` | Sửa dữ liệu, **không** thử lại |
+| 403 | Nhóm nằm ngoài phạm vi gửi của client | Liên hệ quản trị KZ-Messtie thêm quy tắc |
+| 404 | Bot không tham gia nhóm nào có tên chính xác như vậy | Kiểm tra lại tên (dùng `GET /api/groups`), **không** thử lại |
+| 409 | Có nhiều nhóm trùng tên | Lấy `threadId` đúng nhóm từ `GET /api/groups` rồi gửi theo `threadId` |
+| 502 | Zalo lỗi khi lấy danh sách nhóm | Thử lại sau, có backoff |
+| 503 | Bot chưa kết nối Zalo | Thử lại sau |
+
+Lỗi `403`, `404`, `409` được tính là **bị từ chối** (mục 9) – không dùng API để dò tên nhóm.
+
+### 7.4. Các API khác
 
 Response đều là phong bì, GET dùng context `GET /path|res|-`:
 
 | Method | Đường dẫn | Kết quả |
 |---|---|---|
-| GET | `/api/status` | `{"status":"connected","detail":"","version":"1.0.0"}` – `connected` mới gửi/nhận được; `version` là phiên bản KZ-Messtie |
-| GET | `/api/groups` | Các nhóm trong phạm vi của client: `[{"id","name","canReceive","canSend"}]` |
+| GET | `/api/status` | `{"status":"connected","detail":"","version":"1.0.2"}` – `connected` mới gửi/nhận được; `version` là phiên bản KZ-Messtie |
+| GET | `/api/groups` | Các nhóm trong phạm vi của client: `[{"id","name","canReceive","canSend"}]` – dùng để lấy `threadId` / kiểm tra tên chính xác (mục 7.3) |
 | GET | `/api/lookup-phone?phone=...` | Tra số điện thoại → `threadId`, tên Zalo (mục 7.2) |
 
 Client gọi API quản trị → `403`.
@@ -482,7 +551,7 @@ Mỗi client có một hoặc nhiều **quy tắc** (quản trị cấu hình tr
 |---|---|
 | Phạm vi | **Tin nhóm** hoặc **Tin 1-1** |
 | Regex tên nhóm | (tin nhóm) Tên nhóm phải khớp, không phân biệt hoa thường. `.*` = mọi nhóm |
-| Regex nội dung | (tùy chọn) Nội dung tin phải khớp |
+| Regex nội dung | (tùy chọn) Nội dung tin phải khớp (khi bot được tag, khớp trên nội dung đã bỏ `@tên bot`) |
 | Chỉ khi bot được tag | (tùy chọn, tin nhóm) |
 | Được nhận / Được gửi | Hai quyền tách riêng |
 | Bật / tắt | |

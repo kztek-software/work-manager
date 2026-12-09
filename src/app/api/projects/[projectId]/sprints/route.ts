@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { publish } from "@/lib/bus";
 import { checkUserPermission } from "@/lib/permissions-server";
+import { notifyAdminGroup } from "@/lib/notifications";
 
 const createSchema = z.object({
   name: z.string().min(2).max(100),
@@ -67,5 +68,6 @@ export async function POST(
   });
 
   publish(projectId, { type: "SPRINT_CHANGED", actorId: user.id });
+  notifyAdminGroup({ kind: "SPRINT_CREATED", sprintId: sprint.id, actorId: user.id });
   return NextResponse.json({ sprint }, { status: 201 });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, RefreshCw, Save, Send, Waypoints } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, RefreshCw, Save, Send, Users, Waypoints } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -19,7 +19,24 @@ type PublicConfig = {
   notifyOnComment: boolean;
   overdueReminder: boolean;
   overdueHour: number;
+  adminGroup: AdminGroup;
 };
+type AdminGroup = {
+  name: string;
+  onTaskCreate: boolean;
+  onTaskStatus: boolean;
+  onProjectCreate: boolean;
+  onSprintCreate: boolean;
+  onProjectStatus: boolean;
+};
+type GroupEventKey = Exclude<keyof AdminGroup, "name">;
+const GROUP_EVENTS: { key: GroupEventKey; label: string }[] = [
+  { key: "onTaskCreate", label: "Task mới" },
+  { key: "onTaskStatus", label: "Thay đổi trạng thái task" },
+  { key: "onProjectCreate", label: "Dự án mới" },
+  { key: "onSprintCreate", label: "Sprint mới" },
+  { key: "onProjectStatus", label: "Thay đổi trạng thái dự án" },
+];
 type Connection = { ok: boolean; message: string } | null;
 
 const API = "/api/integrations/messtie";
@@ -33,6 +50,9 @@ export function MesstiePanel({ canEdit }: { canEdit: boolean }) {
   const [testing, setTesting] = useState(false);
   const [testPhone, setTestPhone] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [groupName, setGroupName] = useState("");
+  const [groupBlocked, setGroupBlocked] = useState<string | null>(null);
+  const [groupMsg, setGroupMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch(API);
@@ -40,6 +60,8 @@ export function MesstiePanel({ canEdit }: { canEdit: boolean }) {
     if (!res.ok) return setMsg({ ok: false, text: data.error || "Không tải được cấu hình" });
     setCfg(data.config);
     setConnection(data.connection);
+    setGroupBlocked(data.adminGroupBlocked ?? null);
+    setGroupName(data.config.adminGroup?.name ?? "");
     setForm((f) => ({ ...f, baseUrl: data.config.baseUrl, clientId: data.config.clientId, kid: data.config.currentKid }));
   }, []);
 
@@ -57,6 +79,27 @@ export function MesstiePanel({ canEdit }: { canEdit: boolean }) {
     if (!res.ok) return setMsg({ ok: false, text: data.error || "Không lưu được" });
     setMsg({ ok: true, text: "Đã lưu cấu hình" });
     setForm((f) => ({ ...f, clientSecret: "", encryptionKey: "" }));
+    await load();
+  }
+
+  async function saveGroup(patch: Partial<AdminGroup>) {
+    setSaving(true);
+    setGroupMsg(null);
+    const res = await fetch(API, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ adminGroup: patch }) });
+    const data = await res.json().catch(() => ({}));
+    setSaving(false);
+    if (!res.ok) return setGroupMsg({ ok: false, text: data.error || "Không lưu được" });
+    setGroupMsg({ ok: true, text: "Đã lưu cấu hình nhóm" });
+    await load();
+  }
+
+  async function testGroup() {
+    setTesting(true);
+    setGroupMsg(null);
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ testGroup: true }) });
+    const data = await res.json().catch(() => ({}));
+    setTesting(false);
+    setGroupMsg(res.ok ? { ok: true, text: data.message } : { ok: false, text: data.error || "Gửi thử thất bại" });
     await load();
   }
 
@@ -180,6 +223,60 @@ export function MesstiePanel({ canEdit }: { canEdit: boolean }) {
             </Button>
           </div>
           <div className="text-[11px] text-muted">Chỉ hỗ trợ số Việt Nam. Lỗi 400/403/404 khi gửi/tra số bị KZ-Messtie tính vào ngưỡng tự khóa client — đừng bấm lặp.</div>
+        </div>
+      </fieldset>
+
+      <fieldset disabled={!canEdit} className="lg:col-span-2 rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-4 shadow-sm min-w-0 m-0">
+        <div className="font-bold text-xs text-foreground flex items-center gap-2 border-b border-line/60 pb-3">
+          <Users className="h-4 w-4 text-accent" /> Gửi Tin Vào Nhóm Quản Trị
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-2 min-w-0">
+            <Label htmlFor="messtieAdminGroup" className="text-xs font-semibold">Tên nhóm Zalo</Label>
+            <div className="flex gap-2">
+              <Input id="messtieAdminGroup" placeholder="VD: KZTEK Quản trị dự án" maxLength={200} value={groupName} onChange={(e) => setGroupName(e.target.value)} className="text-xs" />
+              <Button size="sm" disabled={saving || groupName.trim() === (cfg?.adminGroup.name ?? "")} onClick={() => saveGroup({ name: groupName })} className="gap-1.5 text-xs shrink-0">
+                {saving ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Lưu
+              </Button>
+              <Button size="sm" variant="outline" onClick={testGroup} disabled={testing || !cfg?.enabled || !cfg?.adminGroup.name} className="gap-1.5 text-xs shrink-0">
+                {testing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Gửi thử
+              </Button>
+            </div>
+            <div className="text-[11px] text-muted">
+              Tên phải <strong>khớp chính xác</strong> tên nhóm trên Zalo (phân biệt hoa thường và dấu). Bot phải là thành viên nhóm, và client cần quy tắc điều phối nhóm <strong>Được gửi</strong> khớp tên nhóm trên KZ-Messtie. Không được có hai nhóm trùng tên.
+            </div>
+            {groupBlocked && (
+              <div className="text-[11px] font-medium text-accent flex items-start gap-1.5">
+                <AlertCircle className="h-3.5 w-3.5 mt-px shrink-0" />
+                <span>Đã tạm ngừng gửi tự động vì KZ-Messtie từ chối ({groupBlocked}), để tránh client bị khóa. Sửa cấu hình rồi bấm Lưu hoặc Gửi thử thành công để gửi lại.</span>
+              </div>
+            )}
+            {groupMsg && (
+              <div className={`text-xs font-medium flex items-center gap-1.5 ${groupMsg.ok ? "text-emerald-600" : "text-accent"}`}>
+                {groupMsg.ok ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />} {groupMsg.text}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2 min-w-0">
+            <Label className="text-xs font-semibold">Sự kiện gửi vào nhóm</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {GROUP_EVENTS.map((ev) => (
+                <label key={ev.key} className="flex items-center gap-2 text-xs cursor-pointer rounded-lg border border-line px-3 py-2 hover:bg-surface-2">
+                  <input
+                    type="checkbox"
+                    className="accent-[#F05922]"
+                    checked={cfg?.adminGroup[ev.key] ?? false}
+                    disabled={saving}
+                    onChange={(e) => saveGroup({ [ev.key]: e.target.checked })}
+                  />
+                  <strong>{ev.label}</strong>
+                </label>
+              ))}
+            </div>
+            <div className="text-[11px] text-muted">Mỗi sự kiện gửi một tin kèm link; đổi trạng thái hàng loạt được gộp thành một tin. Import Excel/Notion không gửi tin nhóm.</div>
+          </div>
         </div>
       </fieldset>
     </div>

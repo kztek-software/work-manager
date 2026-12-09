@@ -7,6 +7,7 @@ import { messtieLookupPhone, messtieSend, messtieStatus, MesstieError } from "@/
 import { runOverdueReminders } from "@/lib/messtie/overdue";
 import { normalizeVnPhone } from "@/lib/messtie/phone";
 import { prisma } from "@/lib/prisma";
+import { getAdminGroupBlock, resetAdminGroupBlock, sendToAdminGroup } from "@/lib/messtie/group";
 
 async function guard(write: boolean) {
   const user = await getSessionUser();
@@ -32,7 +33,9 @@ export async function GET() {
       connection = { ok: false, message: e instanceof Error ? e.message : "Không kết nối được" };
     }
   }
-  return NextResponse.json({ config, connection });
+  const blocked = getAdminGroupBlock();
+  const adminGroupBlocked = blocked && blocked.name === config.adminGroup.name ? blocked.reason : null;
+  return NextResponse.json({ config, connection, adminGroupBlocked });
 }
 
 const updateSchema = z.object({
@@ -47,6 +50,14 @@ const updateSchema = z.object({
   notifyOnComment: z.boolean().optional(),
   overdueReminder: z.boolean().optional(),
   overdueHour: z.number().int().min(0).max(23).optional(),
+  adminGroup: z.object({
+    name: z.string().max(200, "Tên nhóm tối đa 200 ký tự").optional(),
+    onTaskCreate: z.boolean().optional(),
+    onTaskStatus: z.boolean().optional(),
+    onProjectCreate: z.boolean().optional(),
+    onSprintCreate: z.boolean().optional(),
+    onProjectStatus: z.boolean().optional(),
+  }).optional(),
 });
 
 export async function PUT(req: NextRequest) {
@@ -56,13 +67,19 @@ export async function PUT(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Dữ liệu không hợp lệ" }, { status: 400 });
   try {
     await updateMesstieConfig(parsed.data);
+    if (parsed.data.adminGroup?.name !== undefined) resetAdminGroupBlock();
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Không lưu được" }, { status: 400 });
   }
   return NextResponse.json({ success: true, config: await getMesstiePublicConfig() });
 }
 
-const testSchema = z.object({ phone: z.string().max(30).optional(), lookupOnly: z.boolean().optional(), runOverdue: z.boolean().optional() });
+const testSchema = z.object({
+  phone: z.string().max(30).optional(),
+  lookupOnly: z.boolean().optional(),
+  runOverdue: z.boolean().optional(),
+  testGroup: z.boolean().optional(),
+});
 
 /** POST: gửi thử (hoặc chỉ tra số) theo SĐT nhập vào; để trống thì dùng SĐT trong hồ sơ của người đang đăng nhập. */
 export async function POST(req: NextRequest) {
@@ -76,6 +93,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(r
       ? { success: true, message: `Đã chạy nhắc việc quá hạn: ${r.users} người có việc trễ, ${r.sent} tin vào hàng đợi` }
       : { success: false, error: "Chưa bật KZ-Messtie hoặc chưa bật nhắc việc quá hạn" }, { status: r ? 200 : 400 });
+  }
+
+  if (parsed.data.testGroup) {
+    const r = await sendToAdminGroup("GROUP_TEST", `[KZTEK Work Management] Tin nhắn thử nghiệm gửi vào nhóm quản trị lúc ${new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}.`);
+    return NextResponse.json(r.ok
+      ? { success: true, message: `Đã đưa vào hàng đợi — gửi vào nhóm «${r.groupName}»` }
+      : { success: false, error: r.error }, { status: r.ok ? 200 : 400 });
   }
 
   let raw = parsed.data.phone?.trim();
