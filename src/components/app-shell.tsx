@@ -38,11 +38,13 @@ import {
   Bot,
   TrendingUp,
   CheckSquare,
+  GitBranch,
 } from "lucide-react";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { CommandPalette } from "@/components/desktop/command-palette";
 import { DiscordLinkModal } from "@/components/account/discord-link-modal";
+import { GithubLinkModal } from "@/components/account/github-link-modal";
 import { NotificationPreferencesModal } from "@/components/account/notification-preferences-modal";
 import { ShortcutsModal } from "@/components/desktop/shortcuts-modal";
 import { SmartWorkCalculator } from "@/components/desktop/smart-work-calculator";
@@ -150,6 +152,7 @@ export function AppShell({
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isDiscordLinkOpen, setIsDiscordLinkOpen] = useState(false);
+  const [isGithubLinkOpen, setIsGithubLinkOpen] = useState(false);
   const [isNotificationPrefsOpen, setIsNotificationPrefsOpen] = useState(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const [isScratchpadOpen, setIsScratchpadOpen] = useState(false);
@@ -317,6 +320,19 @@ export function AppShell({
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mở modal một lần theo kết quả redirect OAuth trên URL; URL bị xoá ngay sau đó nên không thể derive trong render
     setIsDiscordLinkOpen(true);
+    window.history.replaceState({}, "", window.location.pathname);
+  }, []);
+
+  // Kết quả redirect về từ GitHub OAuth callback (?github_oauth=connected|error)
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const githubOauthStatus = searchParams.get("github_oauth");
+    if (!githubOauthStatus) return;
+    if (githubOauthStatus === "error") {
+      alert(searchParams.get("github_oauth_message") || "Kết nối GitHub thất bại");
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mở modal một lần theo kết quả redirect OAuth trên URL; URL bị xoá ngay sau đó
+    setIsGithubLinkOpen(true);
     window.history.replaceState({}, "", window.location.pathname);
   }, []);
 
@@ -1054,6 +1070,18 @@ export function AppShell({
                       type="button"
                       onClick={() => {
                         setUserMenuOpen(false);
+                        setIsGithubLinkOpen(true);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-foreground hover:bg-surface-2 transition-colors cursor-pointer"
+                    >
+                      <GitBranch className="h-4 w-4 text-[#4A3F8C]" />
+                      <span>Kết nối GitHub</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false);
                         setIsNotificationPrefsOpen(true);
                       }}
                       className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-foreground hover:bg-surface-2 transition-colors cursor-pointer"
@@ -1428,6 +1456,9 @@ export function AppShell({
         isOpen={isDiscordLinkOpen}
         onClose={() => setIsDiscordLinkOpen(false)}
       />
+
+      {/* Modal tự liên kết tài khoản GitHub để commit/PR đứng tên đúng người */}
+      <GithubLinkModal isOpen={isGithubLinkOpen} onClose={() => setIsGithubLinkOpen(false)} />
 
       {/* Modal tùy chọn kênh nhận thông báo cá nhân (Email/Zalo/In-app) theo từng loại sự kiện */}
       <NotificationPreferencesModal

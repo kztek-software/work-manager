@@ -14,6 +14,8 @@ const updateUserSchema = z.object({
   teamId: z.string().nullable().optional(),
   phone: z.string().max(20).nullable().optional(),
   discordUserId: z.string().max(32).nullable().optional(),
+  // GitHub username (Admin nhập tay) — dùng gắn tác giả commit/PR; lưu chữ thường. Chuỗi rỗng/null = gỡ.
+  githubLogin: z.union([z.string().trim().toLowerCase().regex(/^[a-z0-9](?:[a-z0-9-]{0,38})$/, "GitHub username không hợp lệ"), z.literal("")]).nullable().optional(),
 });
 
 /**
@@ -36,7 +38,7 @@ export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
       return NextResponse.json({ error: "Dữ liệu cập nhật không hợp lệ" }, { status: 400 });
     }
 
-    const { name, email, title, avatarColor, role, isActive, teamId, phone, discordUserId } = parsed.data;
+    const { name, email, title, avatarColor, role, isActive, teamId, phone, discordUserId, githubLogin } = parsed.data;
 
     // Khoá tài khoản: không tự khoá chính mình, không khoá Quản trị viên đang hoạt động cuối cùng
     const isLocking = isActive === false && target.isActive;
@@ -85,6 +87,9 @@ export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
       discordUserId?: string | null;
       discordUsername?: string | null;
       discordLinkedAt?: Date | null;
+      githubLogin?: string | null;
+      githubUserId?: string | null;
+      githubLinkedAt?: Date | null;
       tokenVersion?: { increment: number };
     } = {};
 
@@ -119,6 +124,19 @@ export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
       updateData.discordLinkedAt = discordUserId ? new Date() : null;
     }
 
+    if (githubLogin !== undefined && (githubLogin || null) !== target.githubLogin) {
+      if (githubLogin) {
+        const owner = await prisma.user.findUnique({ where: { githubLogin }, select: { id: true } });
+        if (owner && owner.id !== userId) {
+          return NextResponse.json({ error: "GitHub username này đã liên kết với người dùng khác" }, { status: 400 });
+        }
+      }
+      // Nhập tay = chưa xác thực qua OAuth → bỏ githubUserId
+      updateData.githubLogin = githubLogin || null;
+      updateData.githubUserId = null;
+      updateData.githubLinkedAt = githubLogin ? new Date() : null;
+    }
+
     // Khoá tài khoản, đổi email hoặc đổi SĐT (link đã gửi tới email/Zalo cũ) -> huỷ các link Quên mật khẩu đang chờ
     const shouldInvalidateResetTokens =
       isActive === false ||
@@ -144,6 +162,8 @@ export const PATCH = withApiAuth<{ params: Promise<{ userId: string }> }>(
           discordUserId: true,
           discordUsername: true,
           discordLinkedAt: true,
+          githubLogin: true,
+          githubUserId: true,
           team: {
             select: {
               id: true,

@@ -120,9 +120,10 @@ export async function POST(req: NextRequest) {
 
     // Mỗi nhóm cấu hình gửi lên phải có quyền sửa tương ứng (ma trận phân quyền)
     const access = await getSettingsAccess(user);
-    // "zalo" (KZ-Messtie) có API lưu riêng (/api/integrations/messtie), không nằm trong cấu hình này
+    // "zalo" (KZ-Messtie) và "github" có API lưu riêng (/api/integrations/messtie, /api/integrations/github)
     const submitted = SETTINGS_SECTIONS.filter(
-      (section): section is Exclude<SettingsSection, "zalo"> => section !== "zalo" && parsed.data[section] !== undefined
+      (section): section is Exclude<SettingsSection, "zalo" | "github"> =>
+        section !== "zalo" && section !== "github" && parsed.data[section] !== undefined
     );
     if (submitted.length === 0) {
       return NextResponse.json({ error: "Không có nhóm cấu hình nào để lưu" }, { status: 400 });

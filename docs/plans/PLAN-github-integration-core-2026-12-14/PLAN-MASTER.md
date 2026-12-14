@@ -157,11 +157,11 @@ model GithubWebhookDelivery {
 ### Phase 2: Cấu hình & liên kết (UI quản trị)
 | # | Bước | Agent | Status |
 |---|------|-------|--------|
-| 2.1 | Thiết kế UI: tab Settings "GitHub", mục "Repositories" trong project, khối "Phát triển" trong task drawer, badge trên card | des | ⬜ |
-| 2.2 | Quyền mới `settings.github` (thêm vào `SETTINGS_SECTION_PERMISSIONS`), `project.repo.manage` | dev | ⬜ |
-| 2.3 | Settings panel GitHub: nhập App ID / private key / webhook secret, nút "Kiểm tra kết nối", danh sách repo đã cài App, log delivery (giống email-logs) | dev | ⬜ |
-| 2.4 | Project → Repositories: chọn repo của org, bật/tắt auto-transition, nút "Đồng bộ lại" | dev | ⬜ |
-| 2.5 | Tài khoản → "Kết nối GitHub" (OAuth của App, giống Discord) + admin gán tay `githubLogin` | dev | ⬜ |
+| 2.1 | Thiết kế UI: tab Settings "GitHub", mục "Repositories" trong project, khối "Phát triển" trong task drawer, badge trên card | des | 🟡 code xong, chờ test với GitHub App thật |
+| 2.2 | Quyền mới `settings.github` (thêm vào `SETTINGS_SECTION_PERMISSIONS`); gắn/gỡ repo dùng quyền có sẵn `projects.edit` | dev | 🟡 code xong, chờ test với GitHub App thật |
+| 2.3 | Settings panel GitHub: nhập App ID / private key / webhook secret, nút "Kiểm tra kết nối", danh sách repo đã cài App, log delivery (giống email-logs) | dev | 🟡 code xong, chờ test với GitHub App thật |
+| 2.4 | Project → Repositories: chọn repo của org, bật/tắt auto-transition, nút "Đồng bộ lại" | dev | 🟡 code xong, chờ test với GitHub App thật |
+| 2.5 | Tài khoản → "Kết nối GitHub" (OAuth của App, giống Discord) + admin gán tay `githubLogin` | dev | 🟡 code xong, chờ test với GitHub App thật |
 
 ### Phase 3: Hiển thị trên Task / Sprint / Project
 | # | Bước | Agent | Status |

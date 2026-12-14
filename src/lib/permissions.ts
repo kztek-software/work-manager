@@ -115,6 +115,7 @@ export const PERMISSION_CATEGORIES: PermissionCategory[] = [
       { key: "settings.notifications", name: "Quy tắc Thông báo", description: "Bật/tắt công tắc tổng gửi thông báo và cập nhật thời gian thực" },
       { key: "settings.zalo", name: "Tích hợp Zalo (KZ-Messtie)", description: "Sửa cấu hình KZ-Messtie và gửi tin Zalo thử nghiệm" },
       { key: "settings.discord", name: "Tích hợp Discord", description: "Sửa cấu hình Bot/Webhook Discord và gửi tin thử nghiệm" },
+      { key: "settings.github", name: "Tích hợp GitHub", description: "Sửa cấu hình GitHub App, xem nhật ký webhook và chạy đồng bộ" },
     ],
   },
 ];
@@ -126,6 +127,7 @@ export const SETTINGS_SECTION_PERMISSIONS = {
   notifications: "settings.notifications",
   zalo: "settings.zalo",
   discord: "settings.discord",
+  github: "settings.github",
 } as const;
 
 export type SettingsSection = keyof typeof SETTINGS_SECTION_PERMISSIONS;

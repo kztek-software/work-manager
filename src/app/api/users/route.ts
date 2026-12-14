@@ -14,6 +14,7 @@ const createUserSchema = z.object({
   teamId: z.string().optional().nullable(),
   phone: z.string().max(20).optional().nullable(),
   discordUserId: z.string().max(32).optional().nullable(),
+  githubLogin: z.union([z.string().trim().toLowerCase().regex(/^[a-z0-9](?:[a-z0-9-]{0,38})$/, "GitHub username không hợp lệ"), z.literal("")]).optional().nullable(),
 });
 
 /**
@@ -37,6 +38,8 @@ export const GET = withApiAuth(
         discordUserId: true,
         discordUsername: true,
         discordLinkedAt: true,
+        githubLogin: true,
+        githubUserId: true,
         team: {
           select: {
             id: true,
@@ -73,7 +76,7 @@ export const POST = withApiAuth(
       return NextResponse.json({ error: "Thông tin người dùng không hợp lệ" }, { status: 400 });
     }
 
-    const { name, email, password, title, avatarColor, role, teamId, phone, discordUserId } = parsed.data;
+    const { name, email, password, title, avatarColor, role, teamId, phone, discordUserId, githubLogin } = parsed.data;
 
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
@@ -85,6 +88,13 @@ export const POST = withApiAuth(
       const discordOwner = await prisma.user.findUnique({ where: { discordUserId } });
       if (discordOwner) {
         return NextResponse.json({ error: "Discord User ID này đã liên kết với người dùng khác" }, { status: 400 });
+      }
+    }
+
+    if (githubLogin) {
+      const githubOwner = await prisma.user.findUnique({ where: { githubLogin } });
+      if (githubOwner) {
+        return NextResponse.json({ error: "GitHub username này đã liên kết với người dùng khác" }, { status: 400 });
       }
     }
 
@@ -105,6 +115,8 @@ export const POST = withApiAuth(
         teamId: teamId || null,
         phone: phone || null,
         discordUserId: discordUserId || null,
+        githubLogin: githubLogin || null,
+        githubLinkedAt: githubLogin ? new Date() : null,
       },
       select: {
         id: true,

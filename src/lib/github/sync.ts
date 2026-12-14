@@ -151,3 +151,16 @@ export async function linkRepositoryToProject(projectId: string, fullName: strin
   });
   return repo;
 }
+
+/** Repo mà GitHub App được cấp quyền (để chọn gắn vào project). Tối đa 500 repo, bỏ repo đã archive. */
+export async function listInstallationRepositories(): Promise<{ fullName: string; isPrivate: boolean }[]> {
+  const out: { fullName: string; isPrivate: boolean }[] = [];
+  for (let page = 1; page <= 5; page++) {
+    const { data } = await githubRequest<{ repositories: { full_name: string; private: boolean; archived: boolean }[] }>(
+      `/installation/repositories?per_page=100&page=${page}`,
+    );
+    for (const r of data.repositories) if (!r.archived) out.push({ fullName: r.full_name, isPrivate: r.private });
+    if (data.repositories.length < 100) break;
+  }
+  return out.sort((a, b) => a.fullName.localeCompare(b.fullName));
+}

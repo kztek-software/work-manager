@@ -116,6 +116,8 @@ type UserItem = {
   discordUserId?: string | null;
   discordUsername?: string | null;
   discordLinkedAt?: string | null;
+  githubLogin?: string | null;
+  githubUserId?: string | null;
   team: {
     id: string;
     name: string;
@@ -215,6 +217,7 @@ export default function UsersManagementPage() {
   const [createColor, setCreateColor] = useState("#F05922");
   const [createPhone, setCreatePhone] = useState("");
   const [createDiscordUserId, setCreateDiscordUserId] = useState("");
+  const [createGithubLogin, setCreateGithubLogin] = useState("");
   const [creatingUser, setCreatingUser] = useState(false);
 
   const [editUserOpen, setEditUserOpen] = useState(false);
@@ -230,6 +233,7 @@ export default function UsersManagementPage() {
   const [editColor, setEditColor] = useState("#F05922");
   const [editPhone, setEditPhone] = useState("");
   const [editDiscordUserId, setEditDiscordUserId] = useState("");
+  const [editGithubLogin, setEditGithubLogin] = useState("");
   const [updatingUser, setUpdatingUser] = useState(false);
   const [sendCredentialsUser, setSendCredentialsUser] = useState<UserItem | null>(null);
 
@@ -480,6 +484,7 @@ export default function UsersManagementPage() {
           avatarColor: createColor,
           phone: createPhone.trim() || undefined,
           discordUserId: createDiscordUserId.trim() || undefined,
+          githubLogin: createGithubLogin.trim().replace(/^@/, "") || undefined,
         }),
       });
 
@@ -498,6 +503,7 @@ export default function UsersManagementPage() {
       setCreateTeamId(null);
       setCreatePhone("");
       setCreateDiscordUserId("");
+      setCreateGithubLogin("");
       loadAllData();
     } catch {
       toast.current?.show({ severity: "error", summary: "Lỗi", detail: "Lỗi kết nối máy chủ" });
@@ -518,6 +524,7 @@ export default function UsersManagementPage() {
     setEditColor(u.avatarColor);
     setEditPhone(u.phone || "");
     setEditDiscordUserId(u.discordUserId || "");
+    setEditGithubLogin(u.githubLogin || "");
     setEditUserOpen(true);
   }
 
@@ -550,6 +557,7 @@ export default function UsersManagementPage() {
       avatarColor: editColor,
       phone: editPhone.trim() || null,
       discordUserId: editDiscordUserId.trim() || null,
+      githubLogin: editGithubLogin.trim().replace(/^@/, "").toLowerCase() || null,
     };
 
 
@@ -567,6 +575,7 @@ export default function UsersManagementPage() {
           avatarColor: editColor,
           phone: editPhone.trim() || null,
           discordUserId: editDiscordUserId.trim() || null,
+          githubLogin: editGithubLogin.trim().replace(/^@/, "") || null,
         }),
       });
 
@@ -2093,6 +2102,27 @@ export default function UsersManagementPage() {
                 {editingUser.discordUsername
                   ? `Đã liên kết Discord: ${editingUser.discordUsername}`
                   : "Đã gắn Discord User ID (nhập tay, chưa xác thực qua OAuth)"}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1">
+            <Label className="text-xs font-semibold flex items-center gap-1">
+              GitHub username
+              <span className="text-[10px] text-muted font-normal normal-case">(để commit/PR đứng tên người này trong lịch sử task)</span>
+            </Label>
+            <Input
+              value={editingUser ? editGithubLogin : createGithubLogin}
+              onChange={(e) => (editingUser ? setEditGithubLogin(e.target.value) : setCreateGithubLogin(e.target.value))}
+              placeholder="VD: nguyenvana"
+              className="text-xs h-9 bg-surface-2 font-mono"
+            />
+            {editingUser?.githubLogin && (
+              <p className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1 pt-0.5">
+                <Hash className="h-3 w-3" />
+                {editingUser.githubUserId
+                  ? `Đã xác thực qua GitHub: @${editingUser.githubLogin}`
+                  : "Nhập tay, chưa xác thực qua GitHub"}
               </p>
             )}
           </div>
