@@ -199,6 +199,11 @@ Thông báo giao việc ──link──► GET /quick-start/{token}      (trang
   5. Đánh dấu token đã dùng
 ```
 
+**Bổ sung 2026-12-15:** dự án gắn nhiều repository → trang xác nhận bắt buộc chọn repository (không chọn sẵn);
+có ô **"Tạo từ nhánh"** (mặc định nhánh chính, gợi ý tối đa 500 nhánh lấy từ GitHub qua
+`POST /api/tasks/{taskId}/quick-start/branches`, gõ tay được nhánh khác). Nhánh gốc không tồn tại → báo lỗi, token được trả lại.
+Branch mới đã có sẵn → giữ nguyên, không tạo lại từ nhánh gốc.
+
 **Vì sao GET chỉ hiện trang xác nhận:** Zalo/Discord tự mở link để tạo preview, máy quét bảo mật mail cũng tự truy cập link → nếu GET thực hiện luôn thì task bị đổi trạng thái và branch bị tạo khi người dùng chưa bấm.
 
 **Token** (giống `PasswordResetToken`):

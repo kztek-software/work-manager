@@ -8,6 +8,7 @@ const bodySchema = z.object({
   token: z.string().min(20).max(64),
   repositoryId: z.string().min(1).max(50),
   branchName: z.string().min(1).max(200),
+  baseBranch: z.string().max(200).optional().nullable(),
 });
 
 /**
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tas
       userId: user.id,
       repositoryId: parsed.data.repositoryId,
       branchName: parsed.data.branchName,
+      baseBranch: parsed.data.baseBranch,
     });
     return NextResponse.json({ success: true, result });
   } catch (e) {

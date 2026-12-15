@@ -5,7 +5,7 @@ import { statusMeta } from "@/lib/constants";
 import { getAppBaseUrl } from "@/lib/system-config";
 import { notifyAdminGroup, notifyTaskStatusChanged } from "@/lib/notifications";
 import { getGithubConfig, isGithubApiReady } from "@/lib/github/config";
-import { GithubApiError, githubRequest } from "@/lib/github/client";
+import { GithubApiError, githubPaginate, githubRequest } from "@/lib/github/client";
 import { loadRepoContext, upsertBranch } from "@/lib/github/processor";
 import { buildBranchName } from "@/lib/github/task-ref";
 
@@ -117,17 +117,49 @@ export class QuickStartError extends Error {
   }
 }
 
-/** Quy tắc tên ref của git (rút gọn) + bắt buộc chứa mã task để webhook/đồng bộ tự liên kết lại. */
+/** Quy tắc tên ref của git (rút gọn). Dùng cho cả nhánh mới và nhánh gốc. */
+export function validateRefName(name: string): string | null {
+  if (name.length < 1 || name.length > 200) return "Tên nhánh phải từ 1 đến 200 ký tự";
+  if (!/^[A-Za-z0-9._\/-]+$/.test(name)) return "Tên nhánh chỉ gồm chữ không dấu, số và . _ / -";
+  if (/(^[\/.-])|([\/.]$)|\.\.|\/\/|\/\.|\.lock$|@\{/.test(name)) return "Tên nhánh không hợp lệ theo quy tắc của git";
+  return null;
+}
+
+/** Tên nhánh mới: quy tắc git + bắt buộc chứa mã task để webhook/đồng bộ tự liên kết lại. */
 export function validateBranchName(name: string, taskCode: string): string | null {
   if (name.length < 3 || name.length > 200) return "Tên branch phải từ 3 đến 200 ký tự";
-  if (!/^[A-Za-z0-9._\/-]+$/.test(name)) return "Tên branch chỉ gồm chữ không dấu, số và . _ / -";
-  if (/(^[\/.-])|([\/.]$)|\.\.|\/\/|\/\.|\.lock$|@\{/.test(name)) return "Tên branch không hợp lệ theo quy tắc của git";
+  const ref = validateRefName(name);
+  if (ref) return ref.replace("Tên nhánh", "Tên branch");
   if (!name.toUpperCase().includes(taskCode.toUpperCase())) return `Tên branch phải chứa mã task ${taskCode} để tự liên kết`;
   return null;
 }
 
+const BRANCH_LIST_PAGES = 5; // tối đa 500 nhánh — đủ cho gợi ý, nhánh khác vẫn gõ tay được
+
+/**
+ * Danh sách nhánh của 1 repo để chọn làm nhánh gốc (nhánh chính đứng đầu).
+ * Chỉ người đang dùng được link (token hợp lệ, đúng người được giao) mới xem được.
+ */
+export async function listQuickStartBranches(rawToken: string, userId: string, repositoryId: string) {
+  const info = await loadQuickStart(rawToken, userId);
+  if (!info.ok) throw new QuickStartError(409, "Link không còn dùng được");
+  const repo = info.repositories.find((r) => r.id === repositoryId);
+  if (!repo) throw new QuickStartError(400, "Repository không thuộc dự án");
+  try {
+    const rows = await githubPaginate<{ name: string }>(`/repos/${encPath(repo.fullName)}/branches`, { maxPages: BRANCH_LIST_PAGES });
+    const names = rows.map((b) => b.name).filter((n) => n !== repo.defaultBranch).sort((a, b) => a.localeCompare(b));
+    return { defaultBranch: repo.defaultBranch, branches: [repo.defaultBranch, ...names], truncated: rows.length >= BRANCH_LIST_PAGES * 100 };
+  } catch (e) {
+    if (e instanceof GithubApiError && (e.status === 403 || e.status === 404)) {
+      throw new QuickStartError(502, `GitHub App chưa có quyền đọc ${repo.fullName}`);
+    }
+    throw e;
+  }
+}
+
 export type QuickStartResult = {
   branchName: string;
+  baseBranch: string;
   branchUrl: string;
   repoFullName: string;
   alreadyExisted: boolean;
@@ -138,8 +170,10 @@ export type QuickStartResult = {
 
 const encPath = (s: string) => s.split("/").map(encodeURIComponent).join("/");
 
-/** Tạo branch từ default branch. Branch đã có → dùng lại (không lỗi). */
-async function ensureBranch(fullName: string, defaultBranch: string, branchName: string): Promise<{ sha: string; existed: boolean }> {
+class BaseBranchMissing extends Error {}
+
+/** Tạo branch từ nhánh gốc. Branch đã có → dùng lại (không lỗi). */
+async function ensureBranch(fullName: string, baseBranch: string, branchName: string): Promise<{ sha: string; existed: boolean }> {
   const repoPath = encPath(fullName);
   try {
     const { data: existing } = await githubRequest<{ object: { sha: string } }>(`/repos/${repoPath}/git/ref/heads/${encPath(branchName)}`);
@@ -147,7 +181,13 @@ async function ensureBranch(fullName: string, defaultBranch: string, branchName:
   } catch (e) {
     if (!(e instanceof GithubApiError && e.status === 404)) throw e;
   }
-  const { data: base } = await githubRequest<{ object: { sha: string } }>(`/repos/${repoPath}/git/ref/heads/${encPath(defaultBranch)}`);
+  let base: { object: { sha: string } };
+  try {
+    ({ data: base } = await githubRequest<{ object: { sha: string } }>(`/repos/${repoPath}/git/ref/heads/${encPath(baseBranch)}`));
+  } catch (e) {
+    if (e instanceof GithubApiError && e.status === 404) throw new BaseBranchMissing(baseBranch);
+    throw e;
+  }
   try {
     await githubRequest(`/repos/${repoPath}/git/refs`, { method: "POST", body: { ref: `refs/heads/${branchName}`, sha: base.object.sha } });
     return { sha: base.object.sha, existed: false };
@@ -164,6 +204,8 @@ export async function performQuickStart(params: {
   userId: string;
   repositoryId: string;
   branchName: string;
+  /** Nhánh gốc để tạo nhánh mới; bỏ trống = nhánh chính của repo */
+  baseBranch?: string | null;
 }): Promise<QuickStartResult> {
   const info = await loadQuickStart(params.rawToken, params.userId);
   if (!info.ok) {
@@ -185,6 +227,10 @@ export async function performQuickStart(params: {
   const branchName = params.branchName.trim();
   const invalid = validateBranchName(branchName, taskCode);
   if (invalid) throw new QuickStartError(400, invalid);
+  const baseBranch = params.baseBranch?.trim() || repo.defaultBranch;
+  const invalidBase = validateRefName(baseBranch);
+  if (invalidBase) throw new QuickStartError(400, `Nhánh gốc: ${invalidBase}`);
+  if (baseBranch === branchName) throw new QuickStartError(400, "Nhánh mới phải khác nhánh gốc");
 
   // Giữ chỗ token trước khi gọi GitHub: bấm 2 lần chỉ 1 lần chạy. Lỗi GitHub → trả token để thử lại.
   const claimed = await prisma.taskQuickActionToken.updateMany({
@@ -195,12 +241,13 @@ export async function performQuickStart(params: {
 
   let created: { sha: string; existed: boolean };
   try {
-    created = await ensureBranch(repo.fullName, repo.defaultBranch, branchName);
+    created = await ensureBranch(repo.fullName, baseBranch, branchName);
   } catch (e) {
     await prisma.taskQuickActionToken.update({ where: { id: info.tokenId }, data: { usedAt: null } });
+    if (e instanceof BaseBranchMissing) throw new QuickStartError(400, `Không tìm thấy nhánh gốc "${baseBranch}" trong ${repo.fullName}`);
     const msg =
       e instanceof GithubApiError && e.status === 404
-        ? `Không tìm thấy nhánh chính "${repo.defaultBranch}" hoặc GitHub App không có quyền ghi vào ${repo.fullName}`
+        ? `GitHub App không có quyền ghi vào ${repo.fullName}`
         : e instanceof GithubApiError && e.status === 403
           ? `GitHub App chưa được cấp quyền Contents: Read & write cho ${repo.fullName}`
           : `Không tạo được branch: ${e instanceof Error ? e.message : "lỗi không xác định"}`;
@@ -225,14 +272,15 @@ export async function performQuickStart(params: {
     const res = await prisma.task.updateMany({ where: { id: info.task.id, status: oldStatus }, data: { status: "IN_PROGRESS", completedAt: null } });
     statusChanged = res.count === 1;
   }
+  const branchPhrase = created.existed ? `dùng branch có sẵn ${branchName}` : `tạo branch ${branchName} từ ${baseBranch}`;
   await prisma.activity.create({
     data: {
       taskId: info.task.id,
       actorId: params.userId,
       action: statusChanged ? "STATUS_CHANGED" : "UPDATED",
       detail: statusChanged
-        ? `bắt đầu làm: chuyển từ ${statusMeta(oldStatus).label} sang ${statusMeta("IN_PROGRESS").label}, ${created.existed ? "dùng" : "tạo"} branch ${branchName} (${repo.fullName})`
-        : `${created.existed ? "liên kết" : "tạo"} branch ${branchName} (${repo.fullName})`,
+        ? `bắt đầu làm: chuyển từ ${statusMeta(oldStatus).label} sang ${statusMeta("IN_PROGRESS").label}, ${branchPhrase} (${repo.fullName})`
+        : `${created.existed ? "liên kết" : "tạo"} branch ${branchName}${created.existed ? "" : ` từ ${baseBranch}`} (${repo.fullName})`,
     },
   });
 
@@ -246,6 +294,7 @@ export async function performQuickStart(params: {
 
   return {
     branchName,
+    baseBranch,
     branchUrl: `${repo.htmlUrl}/tree/${encPath(branchName)}`,
     repoFullName: repo.fullName,
     alreadyExisted: created.existed,

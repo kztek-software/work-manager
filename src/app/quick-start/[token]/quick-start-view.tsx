@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, ArrowRight, Check, CheckCircle2, Copy, ExternalLink, GitBranch, Loader2, Play } from "lucide-react";
 import type { QuickStartInfo, QuickStartProblem, QuickStartResult } from "@/lib/github/quick-start";
 
@@ -28,12 +28,39 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 export function QuickStartView({ token, info, userName }: { token: string; info: QuickStartInfo; userName: string }) {
-  const [repositoryId, setRepositoryId] = useState(info.ok ? info.repositories[0]?.id ?? "" : "");
+  // Nhiều repository → bắt buộc người dùng tự chọn (không chọn sẵn để tránh tạo nhầm repo)
+  const [repositoryId, setRepositoryId] = useState(info.ok && info.repositories.length === 1 ? info.repositories[0].id : "");
   const [branchName, setBranchName] = useState(info.ok ? info.suggestedBranch : "");
+  const [baseBranch, setBaseBranch] = useState(info.ok && info.repositories.length === 1 ? info.repositories[0].defaultBranch : "");
+  const [branches, setBranches] = useState<{ repositoryId: string; names: string[]; truncated: boolean; error?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<QuickStartResult | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // Tải danh sách nhánh của repo đang chọn để gợi ý nhánh gốc
+  useEffect(() => {
+    if (!info.ok || !repositoryId) return;
+    let cancelled = false;
+    fetch(`/api/tasks/${info.task.id}/quick-start/branches`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, repositoryId }),
+    })
+      .then(async (r) => ({ ok: r.ok, data: await r.json().catch(() => ({})) }))
+      .then(({ ok, data }) => {
+        if (cancelled) return;
+        setBranches(
+          ok
+            ? { repositoryId, names: data.branches ?? [], truncated: !!data.truncated }
+            : { repositoryId, names: [], truncated: false, error: data.error || "Không tải được danh sách nhánh" },
+        );
+      })
+      .catch(() => !cancelled && setBranches({ repositoryId, names: [], truncated: false, error: "Không tải được danh sách nhánh" }));
+    return () => {
+      cancelled = true;
+    };
+  }, [info, repositoryId, token]);
 
   if (!info.ok) {
     const p = PROBLEM_TEXT[info.problem];
@@ -62,7 +89,7 @@ export function QuickStartView({ token, info, userName }: { token: string; info:
     const res = await fetch(`/api/tasks/${task.id}/quick-start`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, repositoryId, branchName }),
+      body: JSON.stringify({ token, repositoryId, branchName, baseBranch }),
     });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
@@ -89,7 +116,9 @@ export function QuickStartView({ token, info, userName }: { token: string; info:
             <h1 className="text-base font-bold text-[#251C53]">Đã bắt đầu {taskCode}</h1>
             <p className="text-xs text-muted mt-1">
               {result.statusChanged ? "Công việc chuyển sang Đang thực hiện. " : ""}
-              {result.alreadyExisted ? "Branch đã có sẵn trên GitHub, đã liên kết vào công việc." : "Đã tạo branch trên GitHub."}
+              {result.alreadyExisted
+                ? "Branch đã có sẵn trên GitHub (giữ nguyên, không tạo lại), đã liên kết vào công việc."
+                : <>Đã tạo branch trên {result.repoFullName} từ nhánh <span className="font-mono">{result.baseBranch}</span>.</>}
             </p>
           </div>
         </div>
@@ -134,23 +163,79 @@ export function QuickStartView({ token, info, userName }: { token: string; info:
       </div>
 
       {info.repositories.length > 1 ? (
-        <div className="space-y-1.5">
-          <label htmlFor="qsRepo" className="text-[11px] font-semibold text-muted">Repository</label>
-          <select
-            id="qsRepo"
-            value={repositoryId}
-            onChange={(e) => setRepositoryId(e.target.value)}
-            className="w-full h-10 rounded-lg border border-line bg-surface-2 px-3 text-xs font-mono"
-          >
-            {info.repositories.map((r) => (
-              <option key={r.id} value={r.id}>{r.fullName} (từ {r.defaultBranch})</option>
-            ))}
-          </select>
-        </div>
+        <fieldset className="space-y-1.5">
+          <legend className="text-[11px] font-semibold text-muted mb-1.5">
+            Chọn repository <span className="text-[#F05922]">*</span>
+          </legend>
+          {info.repositories.map((r) => {
+            const selected = r.id === repositoryId;
+            return (
+              <label
+                key={r.id}
+                className={`flex items-center gap-2.5 rounded-lg border px-3 py-2.5 cursor-pointer transition-colors ${
+                  selected ? "border-[#F05922] bg-[#FFAA80]/10" : "border-line hover:border-[#4A3F8C]"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="qsRepo"
+                  value={r.id}
+                  checked={selected}
+                  onChange={() => {
+                    setRepositoryId(r.id);
+                    setBaseBranch(r.defaultBranch);
+                    setError("");
+                  }}
+                  className="accent-[#F05922]"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-mono font-semibold text-[#251C53] truncate">{r.fullName}</span>
+                  <span className="block text-[10px] text-muted">Nhánh chính: {r.defaultBranch}</span>
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
       ) : (
         <div className="text-xs text-muted">
-          Repository: <span className="font-mono text-[#251C53]">{info.repositories[0].fullName}</span> · tạo từ{" "}
-          <span className="font-mono">{info.repositories[0].defaultBranch}</span>
+          Repository: <span className="font-mono text-[#251C53]">{info.repositories[0].fullName}</span>
+        </div>
+      )}
+
+      {repositoryId && (
+        <div className="space-y-1.5">
+          <label htmlFor="qsBase" className="text-[11px] font-semibold text-muted">Tạo từ nhánh</label>
+          <input
+            id="qsBase"
+            list="qsBaseList"
+            value={baseBranch}
+            onChange={(e) => setBaseBranch(e.target.value)}
+            onFocus={(e) => e.currentTarget.select()}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            placeholder={info.repositories.find((r) => r.id === repositoryId)?.defaultBranch}
+            className="w-full h-10 rounded-lg border border-line bg-surface-2 px-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#F05922]/30"
+          />
+          <datalist id="qsBaseList">
+            {(branches?.repositoryId === repositoryId ? branches.names : []).map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+          <div className="text-[10px] text-muted flex items-center gap-1">
+            {branches?.repositoryId !== repositoryId ? (
+              <>
+                <Loader2 className="h-3 w-3 animate-spin" /> Đang tải danh sách nhánh...
+              </>
+            ) : branches.error ? (
+              <span className="text-[#F05922]">{branches.error} — vẫn có thể gõ tên nhánh.</span>
+            ) : (
+              <>
+                <GitBranch className="h-3 w-3" /> Mặc định là nhánh chính. Gõ để tìm trong {branches.names.length}
+                {branches.truncated ? "+" : ""} nhánh.
+              </>
+            )}
+          </div>
         </div>
       )}
 
@@ -177,11 +262,12 @@ export function QuickStartView({ token, info, userName }: { token: string; info:
       <button
         type="button"
         onClick={start}
-        disabled={busy || !repositoryId || !branchName.trim()}
+        disabled={busy || !repositoryId || !branchName.trim() || !baseBranch.trim()}
         className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#F05922] hover:bg-[#F05922]/90 disabled:opacity-60 h-11 text-sm font-bold text-white cursor-pointer"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} Bắt đầu làm &amp; tạo branch
       </button>
+      {!repositoryId && <div className="text-center text-[11px] text-[#F05922] -mt-3">Chọn repository để tiếp tục</div>}
       <a href={info.taskUrl} className="block text-center text-[11px] text-[#4A3F8C] hover:text-[#F05922]">Chỉ xem công việc</a>
     </Shell>
   );
