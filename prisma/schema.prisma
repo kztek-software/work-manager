@@ -55,6 +55,7 @@ model User {
   gitCommits             GitCommit[]
   gitPullRequests        GitPullRequest[]
   taskGitLinks           TaskGitLink[]
+  quickActionTokens      TaskQuickActionToken[]
 }
 
 // Token đặt lại mật khẩu (Quên mật khẩu). Chỉ lưu sha256 của token — token thô chỉ nằm trong link gửi cho user.
@@ -218,17 +219,18 @@ model Task {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  sprint         Sprint?         @relation(fields: [sprintId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  assignee       User?           @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  creator        User            @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  labels         TaskLabel[]
-  comments       Comment[]
-  activity       Activity[]
-  subtasks       Subtask[]
-  attachments    Attachment[]
-  customerTicket CustomerTicket? @relation("TaskCustomerTicket")
-  gitLinks       TaskGitLink[]
+  project           Project                @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sprint            Sprint?                @relation(fields: [sprintId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assignee          User?                  @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  creator           User                   @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  labels            TaskLabel[]
+  comments          Comment[]
+  activity          Activity[]
+  subtasks          Subtask[]
+  attachments       Attachment[]
+  customerTicket    CustomerTicket?        @relation("TaskCustomerTicket")
+  gitLinks          TaskGitLink[]
+  quickActionTokens TaskQuickActionToken[]
 
   @@unique([projectId, number])
   @@index([projectId, status])
@@ -655,4 +657,25 @@ model GithubWebhookDelivery {
 
   @@index([status, nextAttemptAt])
   @@index([receivedAt])
+}
+
+// Link "Bắt đầu làm & tạo branch" gửi kèm thông báo giao việc (email / Zalo / Discord).
+// Chỉ lưu sha256 của token; token thô nằm trong link. Dùng 1 lần, hết hạn 7 ngày, chỉ người được giao dùng được
+// (kiểm tra cả Task.assigneeId lúc bấm → đổi người nhận là link cũ mất hiệu lực). Vẫn bắt buộc đăng nhập.
+model TaskQuickActionToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  taskId    String
+  userId    String
+  action    String    @default("START_WITH_BRANCH")
+  channel   String? // EMAIL | ZALO | DISCORD — kênh đã gửi link
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([taskId])
+  @@index([expiresAt])
 }

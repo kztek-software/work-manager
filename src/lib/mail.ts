@@ -59,6 +59,8 @@ export type TaskEmailPayload = {
   assigneeName: string;
   assigneeEmail: string;
   taskUrl?: string;
+  /** Link "Bắt đầu làm & tạo branch" (chỉ có khi dự án đã gắn repository GitHub) */
+  quickStartUrl?: string | null;
 };
 
 export type StatusChangeEmailPayload = {
@@ -539,6 +541,15 @@ export function generateTaskAssignedEmailHtml(payload: TaskEmailPayload): string
         🚀 Xem & Xử Lý Công Việc Ngay
       </a>
     </div>
+${payload.quickStartUrl ? `
+    <div style="text-align: center; margin: 0 0 16px 0;">
+      <a href="${escapeHtml(payload.quickStartUrl)}" target="_blank" style="display: inline-block; background: ${BRAND.primary}; color: #ffffff !important; text-decoration: none; font-size: 14px; font-weight: 700; padding: 12px 28px; border-radius: 8px;">
+        ▶ Bắt Đầu Làm &amp; Tạo Branch GitHub
+      </a>
+      <div style="font-size: 11px; color: ${BRAND.textMuted}; margin-top: 6px;">
+        Chuyển việc sang Đang thực hiện và tạo branch trên GitHub. Cần đăng nhập; link dùng 1 lần trong 7 ngày.
+      </div>
+    </div>` : ""}
 
     <div style="text-align: center; font-size: 12px; color: ${BRAND.textMuted};">
       Hoặc sao chép liên kết: <a href="${directLink}" style="color: ${BRAND.accent}; word-break: break-all;">${directLink}</a>
@@ -713,7 +724,7 @@ export async function sendTaskAssignedEmail(payload: TaskEmailPayload): Promise<
     toName: payload.assigneeName,
     subject,
     html,
-    text: `Bạn vừa được ${payload.assignorName} giao task ${taskCode}: ${payload.taskTitle}. Chi tiết: ${taskUrl}`,
+    text: `Bạn vừa được ${payload.assignorName} giao task ${taskCode}: ${payload.taskTitle}. Chi tiết: ${taskUrl}${payload.quickStartUrl ? `\nBắt đầu làm & tạo branch GitHub: ${payload.quickStartUrl}` : ""}`,
     type: "TASK_ASSIGNED",
     metadata: {
       taskId: payload.taskNumber,

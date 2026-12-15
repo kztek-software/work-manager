@@ -187,8 +187,9 @@ Thông báo giao việc ──link──► GET /quick-start/{token}      (trang
   1. GitHub: lấy SHA default branch → POST /git/refs  (422 "đã tồn tại" → dùng lại branch, không lỗi)
   2. Task: TODO/BACKLOG → IN_PROGRESS (không lùi nếu đã ở trạng thái sau), ghi Activity, TaskGitLink(BRANCH, MANUAL)
   3. bus.publish → board cập nhật realtime
-  4. Thông báo: trang kết quả hiện lệnh `git fetch origin && git checkout feature/IPK-123-slug` (nút sao chép)
-     + gửi lại lệnh đó qua kênh user đã nhận; nhóm Zalo quản trị nhận sự kiện TASK_STATUS sẵn có
+  4. Thông báo: trang kết quả hiện lệnh `git fetch origin && git checkout feature/IPK-123-slug` (nút sao chép);
+     người liên quan nhận thông báo đổi trạng thái như khi đổi tay (in-app / email / Zalo / Discord theo cấu hình),
+     nhóm Zalo quản trị nhận sự kiện TASK_STATUS. (Đã bỏ ý gửi lại lệnh checkout qua kênh riêng — trang kết quả đã có.)
   5. Đánh dấu token đã dùng
 ```
 
@@ -208,7 +209,7 @@ model TaskQuickActionToken {
   @@index([taskId])
 }
 ```
-- Bị vô hiệu khi task đổi assignee hoặc bị xóa. Có rate limit theo user (`rate-limit.ts`).
+- Bị vô hiệu khi task đổi assignee (kiểm tra Task.assigneeId lúc bấm) hoặc bị xóa (cascade). Trang login đã hỗ trợ `?from=` để quay lại link sau khi đăng nhập. Có rate limit theo user (`rate-limit.ts`).
 - Vẫn bắt buộc đăng nhập: token chỉ xác định việc cần làm, không thay cho phiên đăng nhập (giữ đúng chuẩn sau đợt bảo mật G0).
 
 **Tên branch:** `{feature|fix}/{KEY}-{number}-{slug}`; dùng `fix/` cho task type BUG, `feature/` cho loại còn lại; slug lấy từ tiêu đề (bỏ dấu tiếng Việt, tối đa 40 ký tự).
@@ -221,10 +222,10 @@ model TaskQuickActionToken {
 
 | # | Bước | Agent | Status |
 |---|------|-------|--------|
-| 5.1 | Model `TaskQuickActionToken` + `src/lib/github/quick-start.ts` (tạo/kiểm tra token, sinh tên branch, `createBranch` idempotent) | dev | ⬜ |
-| 5.2 | API `POST /api/tasks/[taskId]/quick-start` (đăng nhập + assignee + token, thực hiện 4 việc trong transaction phần DB; lỗi GitHub → không đổi trạng thái, trả lỗi rõ ràng) | dev | ⬜ |
-| 5.3 | Trang `/quick-start/[token]`: xác nhận → kết quả (lệnh checkout, link branch trên GitHub, link task); tối ưu cho trình duyệt trong app Zalo trên mobile | des + dev | ⬜ |
-| 5.4 | Gắn link vào email / Messtie / Discord trong `handleTaskAssigned`; tin phản hồi lệnh checkout qua cùng kênh | dev | ⬜ |
+| 5.1 | Model `TaskQuickActionToken` + `src/lib/github/quick-start.ts` (tạo/kiểm tra token, sinh tên branch, `createBranch` idempotent) | dev | 🟡 code xong, chờ db push + GitHub App thật |
+| 5.2 | API `POST /api/tasks/[taskId]/quick-start` (đăng nhập + assignee + token, thực hiện 4 việc trong transaction phần DB; lỗi GitHub → không đổi trạng thái, trả lỗi rõ ràng) | dev | 🟡 code xong, chờ db push + GitHub App thật |
+| 5.3 | Trang `/quick-start/[token]`: xác nhận → kết quả (lệnh checkout, link branch trên GitHub, link task); tối ưu cho trình duyệt trong app Zalo trên mobile | des + dev | 🟡 code xong, chờ db push + GitHub App thật |
+| 5.4 | Gắn link vào email / Messtie / Discord trong `handleTaskAssigned`; tin phản hồi lệnh checkout qua cùng kênh | dev | 🟡 code xong, chờ db push + GitHub App thật |
 | 5.5 | Test: bấm 2 lần, token hết hạn, người khác bấm, đổi assignee sau khi gửi, branch đã tồn tại, GitHub lỗi/hết quota, preview link không làm đổi trạng thái | tester | ⬜ |
 
 ### Phase 4: Kiểm thử & nghiệm thu

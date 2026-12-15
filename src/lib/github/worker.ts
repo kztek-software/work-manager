@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getGithubConfig, isGithubApiReady } from "@/lib/github/config";
 import { dispatchGithubEvent } from "@/lib/github/events";
 import { syncAllRepositories } from "@/lib/github/sync";
+import { cleanupQuickStartTokens } from "@/lib/github/quick-start";
 
 /**
  * Worker GitHub (chạy trong tiến trình Next, đặt hẹn giờ ở src/instrumentation.ts):
@@ -105,6 +106,7 @@ export async function runGithubJobs() {
     if (now - (g.__githubLastCleanup ?? 0) >= CLEANUP_INTERVAL_MS) {
       g.__githubLastCleanup = now;
       await cleanupOldDeliveries();
+      await cleanupQuickStartTokens();
     }
   } catch (err) {
     console.error("[GitHub] Lỗi job nền:", err);

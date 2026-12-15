@@ -207,7 +207,7 @@ export async function getGithubBotUserId(): Promise<string> {
 // Upsert dữ liệu git
 // ---------------------------------------------------------------------------
 
-async function upsertBranch(ctx: RepoContext, name: string, headSha: string | null) {
+export async function upsertBranch(ctx: RepoContext, name: string, headSha: string | null) {
   return prisma.gitBranch.upsert({
     where: { repositoryId_name: { repositoryId: ctx.repositoryId, name } },
     update: { headSha: headSha ?? undefined, deletedAt: null },

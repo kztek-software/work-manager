@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import type { QuickStartChannel } from "@/lib/github/quick-start";
 import { descriptionToPlainText } from "@/lib/task-description";
 import { publish } from "@/lib/bus";
 import { statusMeta } from "@/lib/constants";
@@ -108,6 +109,26 @@ const bulkTaskSelect = {
 } as const;
 
 /** Nội dung thông báo gộp: tối đa 5 dòng việc + tên dự án (1 thao tác có thể gồm nhiều dự án) */
+/**
+ * Link "Bắt đầu làm & tạo branch" cho thông báo giao 1 việc — mỗi kênh 1 token riêng.
+ * null khi dự án chưa gắn repo GitHub; lỗi tạo link không được làm hỏng thông báo chính.
+ */
+async function safeQuickStartLink(taskId: string, projectId: string, userId: string, channel: QuickStartChannel): Promise<string | null> {
+  try {
+    // import động: quick-start → notifications → notification-queue tạo vòng import nếu import tĩnh
+    const { createQuickStartLink } = await import("@/lib/github/quick-start");
+    return await createQuickStartLink({ id: taskId, projectId }, userId, channel);
+  } catch (err) {
+    console.error("[NotificationQueue] Không tạo được link bắt đầu làm:", err);
+    return null;
+  }
+}
+
+async function quickStartLine(taskId: string, projectId: string, userId: string, channel: QuickStartChannel): Promise<string | null> {
+  const url = await safeQuickStartLink(taskId, projectId, userId, channel);
+  return url ? `▶ Bắt đầu làm & tạo branch GitHub: ${url}` : null;
+}
+
 function summarizeBulkTasks(tasks: BulkTask[]) {
   // Hạn chót lưu 00:00 UTC -> lấy ngày/tháng theo UTC
   const fmtDue = (d: Date) => `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
@@ -330,6 +351,7 @@ class NotificationQueue {
           assigneeName: assignee.name,
           assigneeEmail: assignee.email,
           taskUrl: directTaskUrl,
+          quickStartUrl: await safeQuickStartLink(task.id, project.id, assignee.id, "EMAIL"),
         });
       }
 
@@ -343,6 +365,7 @@ class NotificationQueue {
             `Dự án: ${project.name}`,
             `Ưu tiên: ${task.priority}`,
             task.dueDate ? `Hạn chót: ${task.dueDate.toLocaleDateString("vi-VN")}` : null,
+            await quickStartLine(task.id, project.id, assignee.id, "ZALO"),
           ]
             .filter(Boolean)
             .join("\n"),
@@ -355,7 +378,7 @@ class NotificationQueue {
         await notifyUserViaDiscordDM(assignee, {
           type: "ASSIGNED",
           title: notifyTitle,
-          message: notifyMessage,
+          message: [notifyMessage, await quickStartLine(task.id, project.id, assignee.id, "DISCORD")].filter(Boolean).join("\n"),
         });
       }
 

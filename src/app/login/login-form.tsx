@@ -27,7 +27,15 @@ function completeLogin(token: string | undefined, mustChangePassword: boolean | 
   // Phiên chỉ dựa vào cookie — dọn token cũ từng lưu ở localStorage (bản cũ gửi nó qua
   // header Bearer, token hết hiệu lực sau khi đổi mật khẩu làm API trả 401).
   try { localStorage.removeItem("flowboard_session"); } catch {}
-  window.location.href = mustChangePassword ? "/change-password" : "/";
+  window.location.href = mustChangePassword ? "/change-password" : safeReturnPath();
+}
+
+// Quay lại trang trước khi phải đăng nhập (?from=..., vd link "Bắt đầu làm" trong thông báo).
+// Chỉ nhận đường dẫn nội bộ: bắt đầu bằng "/" nhưng không phải "//" hay "/\" (chặn open redirect).
+function safeReturnPath(): string {
+  const from = new URLSearchParams(window.location.search).get("from") || "";
+  if (!from.startsWith("/") || from.startsWith("//") || from.startsWith("/\\") || from.startsWith("/login")) return "/";
+  return from;
 }
 
 export default function LoginForm({ quickLoginAccounts }: { quickLoginAccounts: QuickLoginAccountProp[] }) {
