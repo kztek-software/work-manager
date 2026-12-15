@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { QuickStartChannel } from "@/lib/github/quick-start";
 import { descriptionToPlainText } from "@/lib/task-description";
 import { publish } from "@/lib/bus";
-import { statusMeta } from "@/lib/constants";
+import { PRIORITIES, statusMeta } from "@/lib/constants";
 import { getAppBaseUrl, getSystemConfig } from "@/lib/system-config";
 import {
   sendTaskAssignedEmail,
@@ -129,11 +129,6 @@ async function safeQuickStartLink(taskId: string, projectId: string, userId: str
     console.error("[NotificationQueue] Không tạo được link bắt đầu làm:", err);
     return null;
   }
-}
-
-async function quickStartLine(taskId: string, projectId: string, userId: string, channel: QuickStartChannel): Promise<string | null> {
-  const url = await safeQuickStartLink(taskId, projectId, userId, channel);
-  return url ? `▶ Bắt đầu làm & tạo branch GitHub: ${url}` : null;
 }
 
 function summarizeBulkTasks(tasks: BulkTask[]) {
@@ -365,21 +360,29 @@ class NotificationQueue {
         });
       }
 
-      // 4. Gửi Zalo qua KZ-Messtie (tin 1-1, kèm link việc) — chỉ khi user không tắt kênh Zalo cho loại này
+      // Nội dung tin nhắn giao việc dùng chung cho Zalo và Discord
+      const chatTitle = isSelf ? "Bạn đã tự nhận task" : "Bạn có task mới!";
+      const chatBody = async (channel: QuickStartChannel) => {
+        const quickStartUrl = await safeQuickStartLink(task.id, project.id, assignee.id, channel);
+        return [
+          isSelf
+            ? `Bạn đã tự nhận ${taskCode}: ${task.title}`
+            : `${actor.name} đã giao cho bạn ${taskCode}: ${task.title}`,
+          `Dự án: ${project.name}`,
+          `Ưu tiên: ${PRIORITIES.find((p) => p.id === task.priority)?.label ?? task.priority}`,
+          quickStartUrl ? `👉 Nhận task và xử lý ngay: ${quickStartUrl}` : null,
+          `👉 Xem chi tiết task: ${directTaskUrl}`,
+        ]
+          .filter(Boolean)
+          .join("\n");
+      };
+
+      // 4. Gửi Zalo qua KZ-Messtie (tin 1-1) — chỉ khi user không tắt kênh Zalo cho loại này
       if (isChannelEnabledForEvent(pref, "zalo", "ASSIGNED")) {
         await notifyUserViaMesstie(assignee, {
           type: "ASSIGNED",
-          title: notifyTitle,
-          message: [
-            notifyMessage,
-            `Dự án: ${project.name}`,
-            `Ưu tiên: ${task.priority}`,
-            task.dueDate ? `Hạn chót: ${task.dueDate.toLocaleDateString("vi-VN")}` : null,
-            await quickStartLine(task.id, project.id, assignee.id, "ZALO"),
-          ]
-            .filter(Boolean)
-            .join("\n"),
-          link: directTaskUrl,
+          title: `🔔 ${chatTitle}`,
+          message: await chatBody("ZALO"),
         });
       }
 
@@ -387,8 +390,8 @@ class NotificationQueue {
       if (isChannelEnabledForEvent(pref, "discord", "ASSIGNED")) {
         await notifyUserViaDiscordDM(assignee, {
           type: "ASSIGNED",
-          title: notifyTitle,
-          message: [notifyMessage, await quickStartLine(task.id, project.id, assignee.id, "DISCORD")].filter(Boolean).join("\n"),
+          title: chatTitle,
+          message: await chatBody("DISCORD"),
         });
       }
 
