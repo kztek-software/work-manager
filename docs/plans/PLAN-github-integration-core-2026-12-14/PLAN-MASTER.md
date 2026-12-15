@@ -164,13 +164,19 @@ model GithubWebhookDelivery {
 | 2.5 | Tài khoản → "Kết nối GitHub" (OAuth của App, giống Discord) + admin gán tay `githubLogin` | dev | 🟡 code xong, chờ test với GitHub App thật |
 
 ### Phase 3: Hiển thị trên Task / Sprint / Project
+> Đã làm: 3.1 khối "Phát triển (GitHub)" ở cột phải task dialog (`task-dev-panel.tsx`, API `/api/projects/[id]/tasks/[taskId]/git`);
+> 3.2 chip PR + số commit trên thẻ board (`task-git-summary.ts`, gắn vào 4 `taskInclude`);
+> 3.3 khối GitHub trong dialog chi tiết sprint (tính ở client từ task); 3.4 "Hoạt động code 30 ngày" + PR mở quá N ngày
+> trong dialog Repository của dự án (API `/api/projects/[id]/git-activity`, chỉ tính commit/PR có gắn task);
+> 3.5 job `TASK_GIT_EVENT`: PR merge / bị yêu cầu sửa → in-app + Zalo + Discord cho người được giao
+> (theo tùy chọn "Đổi trạng thái", không báo khi đồng bộ bù, không báo cho chính người merge/review).
 | # | Bước | Agent | Status |
 |---|------|-------|--------|
-| 3.1 | Task drawer – khối "Phát triển": branch, PR (trạng thái, review, +/-), commit gần nhất; nút **Sao chép tên branch** `feature/IPK-123-<slug>`; liên kết tay bằng URL; gỡ liên kết MANUAL | dev | ⬜ |
-| 3.2 | Board card: icon PR (mở / merged) + số commit | dev | ⬜ |
-| 3.3 | Sprint: số PR mở / merged / chờ review, task DONE nhưng còn PR mở (cảnh báo), task có PR merge nhưng chưa DONE | dev | ⬜ |
-| 3.4 | Project: hoạt động code 30 ngày, PR mở lâu > N ngày | dev | ⬜ |
-| 3.5 | Thông báo (tùy chọn): PR của task được merge / bị request changes → Messtie/Discord cho assignee | dev | ⬜ |
+| 3.1 | Task drawer – khối "Phát triển": branch, PR (trạng thái, review, +/-), commit gần nhất; nút **Sao chép tên branch** `feature/IPK-123-<slug>`; liên kết tay bằng URL; gỡ liên kết MANUAL | dev | ✅ 2026-12-15 |
+| 3.2 | Board card: icon PR (mở / merged) + số commit | dev | ✅ 2026-12-15 |
+| 3.3 | Sprint: số PR mở / merged / chờ review, task DONE nhưng còn PR mở (cảnh báo), task có PR merge nhưng chưa DONE | dev | ✅ 2026-12-15 |
+| 3.4 | Project: hoạt động code 30 ngày, PR mở lâu > N ngày | dev | ✅ 2026-12-15 |
+| 3.5 | Thông báo (tùy chọn): PR của task được merge / bị request changes → Messtie/Discord cho assignee | dev | ✅ 2026-12-15 |
 
 ### Phase 5: "Bắt đầu làm" từ thông báo (tạo branch nhanh)
 Người được giao việc bấm link trong thông báo (Email / Zalo KZ-Messtie / Discord DM) → hệ thống **chuyển task sang IN_PROGRESS + tạo branch trên GitHub + gửi thông báo kết quả**.

@@ -90,6 +90,13 @@ export type NotificationJob =
       link?: string | null;
       projectId?: string;
       allowSelf?: boolean;
+    }
+  | {
+      // GitHub: PR của task được merge / bị yêu cầu sửa → báo người được giao (Phase 3.5)
+      type: "TASK_GIT_EVENT";
+      pullRequestId: string;
+      event: "PR_MERGED" | "CHANGES_REQUESTED";
+      actorLogin?: string | null;
     };
 
 type BulkTask = {
@@ -252,6 +259,9 @@ class NotificationQueue {
         break;
       case "CUSTOM_NOTIFICATION":
         await this.handleCustomNotification(job);
+        break;
+      case "TASK_GIT_EVENT":
+        await this.handleTaskGitEvent(job);
         break;
       case "ADMIN_GROUP":
         await notifyAdminGroup(job.event);
@@ -909,6 +919,73 @@ class NotificationQueue {
       });
     } catch (err) {
       console.error("[NotificationQueue] Lỗi trong handleTaskComment:", err);
+    }
+  }
+
+  /**
+   * PR GitHub của task được merge / bị yêu cầu sửa → báo người được giao từng task liên kết
+   * (in-app / Zalo / Discord, theo tùy chọn "Đổi trạng thái" của người nhận). Bỏ qua khi người nhận
+   * chính là người merge / review (khớp GitHub username đã liên kết).
+   */
+  private async handleTaskGitEvent(job: {
+    pullRequestId: string;
+    event: "PR_MERGED" | "CHANGES_REQUESTED";
+    actorLogin?: string | null;
+  }): Promise<void> {
+    try {
+      const pr = await prisma.gitPullRequest.findUnique({
+        where: { id: job.pullRequestId },
+        select: {
+          number: true, title: true, htmlUrl: true, baseRef: true,
+          repository: { select: { fullName: true } },
+          taskLinks: {
+            select: {
+              task: {
+                select: {
+                  id: true, number: true, title: true, status: true,
+                  project: { select: { id: true, key: true } },
+                  assignee: { select: { id: true, name: true, email: true, phone: true, messtieThreadId: true, discordUserId: true, githubLogin: true } },
+                },
+              },
+            },
+          },
+        },
+      });
+      if (!pr) return;
+      const actorLogin = job.actorLogin?.toLowerCase() ?? null;
+      const actor = actorLogin
+        ? await prisma.user.findFirst({ where: { githubLogin: actorLogin }, select: { id: true, name: true } })
+        : null;
+      const actorName = actor?.name ?? (actorLogin ? `@${actorLogin}` : "GitHub");
+
+      for (const { task } of pr.taskLinks) {
+        const assignee = task.assignee;
+        if (!assignee || assignee.id === actor?.id) continue;
+        const code = `${task.project.key}-${task.number}`;
+        const title = job.event === "PR_MERGED" ? "Pull request đã được merge" : "Pull request cần sửa";
+        const message =
+          job.event === "PR_MERGED"
+            ? `${actorName} đã merge PR #${pr.number} "${pr.title}" vào ${pr.baseRef} (${code}: ${task.title})`
+              + (task.status !== "DONE" ? ` — nếu đã xong, hãy chuyển ${code} sang Hoàn thành.` : "")
+            : `${actorName} yêu cầu sửa PR #${pr.number} "${pr.title}" (${code}: ${task.title})`;
+        const pref = await getUserNotificationPreference(assignee.id);
+        const link = `/board?projects=${task.project.id}&taskId=${task.id}`;
+
+        if (isChannelEnabledForEvent(pref, "inApp", "STATUS_CHANGED")) {
+          await prisma.notification.create({
+            data: { userId: assignee.id, actorId: actor?.id ?? null, type: "STATUS_CHANGED", title, message, link },
+          });
+          publish(task.project.id, { type: "TASK_CHANGED", taskId: "notification", actorId: actor?.id ?? "system" });
+        }
+        if (isChannelEnabledForEvent(pref, "zalo", "STATUS_CHANGED")) {
+          await notifyUserViaMesstie(assignee, { type: "STATUS_CHANGED", title, message: `${message}\n${pr.htmlUrl}`, link: `${getAppBaseUrl()}${link}` });
+        }
+        if (isChannelEnabledForEvent(pref, "discord", "STATUS_CHANGED")) {
+          await notifyUserViaDiscordDM(assignee, { type: "STATUS_CHANGED", title, message: `${message}\n${pr.htmlUrl}` });
+        }
+      }
+    } catch (err) {
+      console.error("[NotificationQueue] Lỗi trong handleTaskGitEvent:", err);
     }
   }
 

@@ -55,6 +55,7 @@ import {
 import { TypeIcon } from "@/components/board/type-icon";
 import { PriorityIcon } from "@/components/board/priority-icon";
 import { NewTaskDialog } from "@/components/board/new-task-dialog";
+import { SprintGitSummary } from "./sprint-git-summary";
 import { RichMarkdown } from "@/components/ui/rich-markdown";
 import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-text-toolbar";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
@@ -865,6 +866,9 @@ export function SprintDetailDialog({
                 </div>
               </div>
             )}
+
+            {/* GitHub: PR mở / chờ review / đã merge + cảnh báo lệch trạng thái */}
+            <SprintGitSummary tasks={sprintTasks} projectKey={projectKey} onSelectTask={onSelectTask} />
 
             {/* Sprint Task Backlog Table / List */}
             <div className="space-y-2.5">

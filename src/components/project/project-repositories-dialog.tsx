@@ -5,6 +5,7 @@ import { Dialog } from "primereact/dialog";
 import { AlertCircle, ExternalLink, GitBranch, GitPullRequest, Loader2, Lock, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ProjectGitActivityPanel } from "./project-git-activity";
 
 type LinkedRepo = {
   repositoryId: string;
@@ -197,6 +198,9 @@ export function ProjectRepositoriesDialog({
                 </div>
               ))}
             </div>
+
+            {/* Hoạt động code 30 ngày + PR mở lâu */}
+            {state.repositories.length > 0 && <ProjectGitActivityPanel projectId={projectId} projectKey={projectKey} />}
 
             {/* Gắn repo mới */}
             {state.canManage && !state.ready && (

@@ -1,5 +1,6 @@
 import { memo } from "react";
-import { Calendar, MessageSquare, CheckSquare, AlertTriangle, Plus, Check, Phone } from "lucide-react";
+import { Calendar, MessageSquare, CheckSquare, AlertTriangle, Plus, Check, Phone, GitPullRequest, GitMerge, GitPullRequestDraft, GitPullRequestClosed, GitCommitHorizontal } from "lucide-react";
+import { summarizeTaskGit } from "@/lib/github/task-git-summary";
 import { descriptionToPlainText } from "@/lib/task-description";
 import { format } from "date-fns";
 import type { TaskDto, MemberDto, TaskProjectTag } from "@/lib/types";
@@ -178,6 +179,8 @@ function TaskCardComponent({
             </span>
           )}
 
+          <GitChips task={task} />
+
           {subtasks.length > 0 && (
             <span className="inline-flex items-center gap-1 rounded-md bg-surface-2 border border-line px-1.5 py-0.5 text-[10.5px] font-semibold text-muted">
               <CheckSquare className="h-3 w-3" />
@@ -222,6 +225,45 @@ function TaskCardComponent({
   );
 }
 
+const PR_CHIP = {
+  OPEN: { Icon: GitPullRequest, label: "PR đang mở", cls: "bg-[#4A3F8C] text-white border-[#4A3F8C]" },
+  MERGED: { Icon: GitMerge, label: "PR đã merge", cls: "bg-[#251C53] text-white border-[#251C53]" },
+  DRAFT: { Icon: GitPullRequestDraft, label: "PR nháp", cls: "bg-surface-2 text-muted border-line" },
+  CLOSED: { Icon: GitPullRequestClosed, label: "PR đã đóng", cls: "bg-surface-2 text-muted border-line" },
+} as const;
+
+/** Chip GitHub trên thẻ: trạng thái PR tiêu biểu + số commit đã liên kết. */
+function GitChips({ task }: { task: TaskDto }) {
+  const g = summarizeTaskGit(task.gitLinks, task._count?.gitLinks);
+  if (!g.prState && !g.commits) return null;
+  const chip = g.prState ? PR_CHIP[g.prState] : null;
+  return (
+    <>
+      {chip && (
+        <span
+          title={`${chip.label}${g.prCount > 1 ? ` (${g.prCount} PR)` : ""}`}
+          className={`inline-flex items-center gap-0.5 rounded-md border px-1.5 py-0.5 text-[10.5px] font-semibold ${chip.cls}`}
+        >
+          <chip.Icon className="h-3 w-3" />
+          {g.prCount > 1 ? g.prCount : null}
+        </span>
+      )}
+      {g.commits > 0 && (
+        <span
+          title={`${g.commits} commit GitHub`}
+          className="inline-flex items-center gap-0.5 rounded-md bg-surface-2 border border-line px-1.5 py-0.5 text-[10.5px] font-semibold text-muted"
+        >
+          <GitCommitHorizontal className="h-3 w-3" />
+          {g.commits}
+        </span>
+      )}
+    </>
+  );
+}
+
+const gitKey = (t: TaskDto) =>
+  `${(t.gitLinks ?? []).map((l) => `${l.pullRequest?.state}${l.pullRequest?.draft ? "d" : ""}`).join(",")}|${t._count?.gitLinks ?? 0}`;
+
 export const TaskCard = memo(TaskCardComponent, (prev, next) => {
   return (
     prev.overlay === next.overlay &&
@@ -236,6 +278,7 @@ export const TaskCard = memo(TaskCardComponent, (prev, next) => {
     prev.task.contactName === next.task.contactName &&
     prev.task.contactPhone === next.task.contactPhone &&
     prev.task._count?.comments === next.task._count?.comments &&
+    gitKey(prev.task) === gitKey(next.task) &&
     prev.task.subtasks?.length === next.task.subtasks?.length &&
     prev.task.labels?.length === next.task.labels?.length &&
     prev.members === next.members &&

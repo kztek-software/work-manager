@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { TASK_GIT_COMMIT_COUNT, TASK_GIT_PR_INCLUDE } from "@/lib/github/task-git-summary";
 import { requireUser } from "@/lib/auth";
 import { publish } from "@/lib/bus";
 import { canCreateTask } from "@/lib/permissions";
@@ -12,7 +13,8 @@ const taskInclude = {
   labels: { include: { label: true } },
   subtasks: true,
   attachments: true,
-  _count: { select: { comments: true } },
+  gitLinks: TASK_GIT_PR_INCLUDE,
+  _count: { select: { comments: true, gitLinks: TASK_GIT_COMMIT_COUNT } },
 } as const;
 
 export async function GET(

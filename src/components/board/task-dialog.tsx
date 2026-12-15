@@ -53,6 +53,7 @@ import { AssigneeQuickSelect } from "./assignee-quick-select";
 import { PriorityIcon } from "./priority-icon";
 import { LabelManagerDialog } from "./label-manager-dialog";
 import { TypeIcon } from "./type-icon";
+import { TaskDevPanel } from "./task-dev-panel";
 import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
 import {
@@ -826,6 +827,9 @@ export function TaskDialog({
                   />
                 </div>
               </div>
+
+              {/* Phát triển: branch / PR / commit GitHub (ẩn khi dự án chưa gắn repo) */}
+              <TaskDevPanel projectId={projectId} taskId={taskId} refreshKey={`${task.status}|${task.updatedAt}`} />
 
               {/* Người liên hệ & SĐT (Tùy chọn) */}
               <div className="rounded-lg border border-line bg-surface p-2.5 space-y-2">

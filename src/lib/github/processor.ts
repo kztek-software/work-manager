@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { publish } from "@/lib/bus";
 import { statusMeta } from "@/lib/constants";
-import { notifyAdminGroup, notifyTaskStatusChanged } from "@/lib/notifications";
+import { notifyAdminGroup, notifyTaskGitEvent, notifyTaskStatusChanged } from "@/lib/notifications";
 import { extractTaskRefs, type TaskRef } from "@/lib/github/task-ref";
 
 /**
@@ -63,6 +63,8 @@ export type GithubPullPayload = {
   head: { ref: string };
   base: { ref: string };
   user: { login: string } | null;
+  /** Chỉ có ở webhook khi PR đã merge */
+  merged_by?: { login: string } | null;
   additions?: number;
   deletions?: number;
 };
@@ -221,7 +223,7 @@ export async function upsertBranch(ctx: RepoContext, name: string, headSha: stri
   });
 }
 
-async function upsertCommit(ctx: RepoContext, c: NormalizedCommit) {
+export async function upsertCommit(ctx: RepoContext, c: NormalizedCommit) {
   const userId = await userIdByLogin(ctx, c.authorLogin);
   return prisma.gitCommit.upsert({
     where: { repositoryId_sha: { repositoryId: ctx.repositoryId, sha: c.sha } },
@@ -365,9 +367,13 @@ export async function processCommit(ctx: RepoContext, c: NormalizedCommit, branc
   }
 }
 
-/** Pull request (mở / sửa / đóng / merge / đồng bộ). */
-export async function processPullRequest(ctx: RepoContext, pr: NormalizedPullRequest) {
+/**
+ * Pull request (mở / sửa / đóng / merge / đồng bộ).
+ * `mergedBy`: GitHub login người merge (webhook có `merged_by`) — dùng cho thông báo.
+ */
+export async function processPullRequest(ctx: RepoContext, pr: NormalizedPullRequest, mergedBy?: string | null) {
   const userId = await userIdByLogin(ctx, pr.authorLogin);
+  const prev = await prisma.gitPullRequest.findUnique({ where: { githubId: pr.githubId }, select: { state: true } });
   const data = {
     number: pr.number,
     title: pr.title.slice(0, 500),
@@ -408,15 +414,24 @@ export async function processPullRequest(ctx: RepoContext, pr: NormalizedPullReq
       await advanceTask(ctx, t, "DONE", userId, `merge PR #${pr.number}`);
     }
   }
+  // Báo người được giao khi PR vừa được merge (không báo khi đồng bộ bù / liên kết tay)
+  if (!ctx.silent && pr.state === "MERGED" && prev?.state !== "MERGED") {
+    notifyTaskGitEvent({ pullRequestId: row.id, event: "PR_MERGED", actorLogin: mergedBy ?? null });
+  }
   return row;
 }
 
+
 /** Review PR: chỉ cập nhật trạng thái review. APPROVED / CHANGES_REQUESTED ghi đè; COMMENTED chỉ khi chưa có. */
-export async function processReview(ctx: RepoContext, pr: NormalizedPullRequest, reviewState: string) {
+export async function processReview(ctx: RepoContext, pr: NormalizedPullRequest, reviewState: string, reviewerLogin?: string | null) {
+  const before = await prisma.gitPullRequest.findUnique({ where: { githubId: pr.githubId }, select: { reviewState: true } });
   const row = await processPullRequest(ctx, pr);
   const state = reviewState.toUpperCase();
   if (state === "APPROVED" || state === "CHANGES_REQUESTED") {
     await prisma.gitPullRequest.update({ where: { id: row.id }, data: { reviewState: state } });
+    if (state === "CHANGES_REQUESTED" && before?.reviewState !== "CHANGES_REQUESTED" && !ctx.silent && pr.state === "OPEN") {
+      notifyTaskGitEvent({ pullRequestId: row.id, event: "CHANGES_REQUESTED", actorLogin: reviewerLogin ?? null });
+    }
   } else if (state === "COMMENTED") {
     await prisma.gitPullRequest.updateMany({ where: { id: row.id, reviewState: null }, data: { reviewState: state } });
   }

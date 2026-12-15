@@ -41,7 +41,12 @@ type PushPayload = {
 };
 
 type PullPayload = { action: string; pull_request: GithubPullPayload; repository: RepoPayload };
-type ReviewPayload = { action: string; review: { state: string }; pull_request: GithubPullPayload; repository: RepoPayload };
+type ReviewPayload = {
+  action: string;
+  review: { state: string; user?: { login: string } | null };
+  pull_request: GithubPullPayload;
+  repository: RepoPayload;
+};
 type InstallationReposPayload = {
   action: "added" | "removed";
   repositories_added?: { id: number }[];
@@ -105,7 +110,7 @@ async function handlePull(p: PullPayload): Promise<"DONE" | "IGNORED"> {
   const ctx = await loadRepoContext(p.repository.id);
   if (!ctx) return "IGNORED";
   await refreshRepoMeta(ctx, p.repository);
-  await processPullRequest(ctx, normalizePullRequest(p.pull_request));
+  await processPullRequest(ctx, normalizePullRequest(p.pull_request), p.pull_request.merged_by?.login ?? null);
   return "DONE";
 }
 
@@ -113,7 +118,7 @@ async function handleReview(p: ReviewPayload): Promise<"DONE" | "IGNORED"> {
   if (p.action !== "submitted") return "IGNORED";
   const ctx = await loadRepoContext(p.repository.id);
   if (!ctx) return "IGNORED";
-  await processReview(ctx, normalizePullRequest(p.pull_request), p.review.state);
+  await processReview(ctx, normalizePullRequest(p.pull_request), p.review.state, p.review.user?.login ?? null);
   return "DONE";
 }
 

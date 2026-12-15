@@ -68,7 +68,10 @@ export type TaskDto = {
     customerName: string;
     customerEmail: string;
   } | null;
-  _count: { comments: number; attachments?: number };
+  /** PR GitHub đã liên kết (chỉ trạng thái) — xem summarizeTaskGit */
+  gitLinks?: { pullRequest: { state: string; draft: boolean; reviewState?: string | null } | null }[];
+  /** gitLinks = số commit GitHub đã liên kết */
+  _count: { comments: number; attachments?: number; gitLinks?: number };
 };
 
 export type SprintDto = {

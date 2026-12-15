@@ -148,6 +148,17 @@ export function notifyTaskStatusChanged(params: {
 }
 
 /**
+ * GitHub: PR của task được merge / bị yêu cầu sửa → báo người được giao (Phase 3.5). Không chặn.
+ */
+export function notifyTaskGitEvent(params: {
+  pullRequestId: string;
+  event: "PR_MERGED" | "CHANGES_REQUESTED";
+  actorLogin?: string | null;
+}): void {
+  notificationQueue.enqueue({ type: "TASK_GIT_EVENT", ...params });
+}
+
+/**
  * Kích hoạt thông báo khi GẮN THẺ / TAG (@mention):
  * Đẩy vào Hàng đợi Bất đồng bộ ngầm (0ms, không chặn HTTP Response)
  */
