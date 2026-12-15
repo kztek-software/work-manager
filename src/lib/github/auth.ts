@@ -85,3 +85,35 @@ export async function getInstallationToken(cfg: GithubConfig, force = false): Pr
 export function clearInstallationTokenCache() {
   g.__githubInstallationToken = undefined;
 }
+
+export type AppPermissions = Record<string, string>;
+export type InstallationInfo = {
+  /** Quyền org owner đã duyệt cho installation (quyền thực tế đang dùng) */
+  permissions: AppPermissions;
+  events: string[];
+  repositorySelection: string;
+  /** Quyền/sự kiện App khai báo — khác installation nghĩa là còn yêu cầu quyền chưa được duyệt */
+  appPermissions: AppPermissions;
+  appEvents: string[];
+  appSlug: string;
+};
+
+/** Đọc quyền & sự kiện của App và của installation (dùng cho "Kiểm tra kết nối"). */
+export async function getInstallationInfo(cfg: GithubConfig): Promise<InstallationInfo> {
+  const jwt = await createAppJwt(cfg);
+  const installationId = await resolveInstallationId(cfg, jwt);
+  const [inst, app] = await Promise.all([
+    appRequest<{ permissions?: AppPermissions; events?: string[]; repository_selection?: string }>(
+      cfg, jwt, `/app/installations/${encodeURIComponent(installationId)}`,
+    ),
+    appRequest<{ permissions?: AppPermissions; events?: string[]; slug?: string }>(cfg, jwt, "/app"),
+  ]);
+  return {
+    permissions: inst.permissions ?? {},
+    events: inst.events ?? [],
+    repositorySelection: inst.repository_selection ?? "",
+    appPermissions: app.permissions ?? {},
+    appEvents: app.events ?? [],
+    appSlug: app.slug ?? "",
+  };
+}

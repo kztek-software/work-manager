@@ -5,6 +5,8 @@ import { getSessionUser } from "@/lib/auth";
 import { getSettingsAccess } from "@/lib/settings-access";
 import { getGithubConfig, getGithubPublicConfig, isGithubApiReady, updateGithubConfig } from "@/lib/github/config";
 import { githubRequest } from "@/lib/github/client";
+import { getInstallationInfo } from "@/lib/github/auth";
+import { evaluateGithubSetup, summarizeChecks, type ConnectionCheck } from "@/lib/github/diagnose";
 import { syncAllRepositories } from "@/lib/github/sync";
 import { processPendingDeliveries } from "@/lib/github/worker";
 
@@ -18,15 +20,23 @@ async function guard(write: boolean) {
   return { user };
 }
 
-async function checkConnection(): Promise<{ ok: boolean; message: string } | null> {
+type ConnectionResult = { ok: boolean; message: string; checks: ConnectionCheck[] };
+
+/** Kết nối + chẩn đoán quyền/sự kiện của App. null khi tích hợp đang tắt. */
+async function checkConnection(): Promise<ConnectionResult | null> {
   const cfg = await getGithubConfig();
   if (!cfg.enabled) return null;
-  if (!isGithubApiReady(cfg)) return { ok: false, message: "Chưa nhập đủ Organization, App ID và Private key" };
+  if (!isGithubApiReady(cfg)) return { ok: false, message: "Chưa nhập đủ Organization, App ID và Private key", checks: [] };
   try {
-    const { data } = await githubRequest<{ total_count: number }>("/installation/repositories?per_page=1", { cfg });
-    return { ok: true, message: `Đã kết nối org ${cfg.org} — App được cấp quyền ${data.total_count} repository` };
+    const [{ data }, info, linkedRepos] = await Promise.all([
+      githubRequest<{ total_count: number }>("/installation/repositories?per_page=1", { cfg }),
+      getInstallationInfo(cfg),
+      prisma.gitRepository.count({ where: { isActive: true, projects: { some: {} } } }),
+    ]);
+    const checks = evaluateGithubSetup(cfg, info, { repoCount: data.total_count, linkedRepos });
+    return { ...summarizeChecks(checks), checks };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Không kết nối được GitHub" };
+    return { ok: false, message: e instanceof Error ? e.message : "Không kết nối được GitHub", checks: [] };
   }
 }
 
@@ -102,7 +112,8 @@ export async function POST(req: NextRequest) {
   switch (parsed.data.action) {
     case "test": {
       const c = await checkConnection();
-      return NextResponse.json(c?.ok ? { success: true, message: c.message } : { success: false, error: c?.message }, { status: c?.ok ? 200 : 400 });
+      // Luôn 200 để UI hiển thị danh sách kiểm tra kể cả khi có lỗi
+      return NextResponse.json({ success: !!c?.ok, message: c?.message ?? "Tích hợp GitHub đang tắt", connection: c });
     }
     case "sync": {
       if (!isGithubApiReady(cfg)) return NextResponse.json({ error: "Chưa cấu hình đủ GitHub App" }, { status: 400 });

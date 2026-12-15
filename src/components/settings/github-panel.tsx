@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, GitBranch, History, Loader2, PlugZap, RefreshCw, RotateCcw, Save } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, GitBranch, XCircle, History, Loader2, PlugZap, RefreshCw, RotateCcw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -20,6 +20,8 @@ type PublicConfig = {
   hasClientSecret: boolean;
   lastSyncAt: string | null;
 };
+type ConnectionCheck = { key: string; level: "ok" | "warn" | "error"; label: string; detail: string };
+type Connection = { ok: boolean; message: string; checks?: ConnectionCheck[] };
 type Delivery = {
   id: string;
   event: string;
@@ -52,7 +54,7 @@ const STATUS_LABEL: Record<string, string> = {
 /** Tab GitHub: cấu hình GitHub App của tổ chức, webhook, liên kết tài khoản, nhật ký và đồng bộ. */
 export function GithubPanel({ canEdit }: { canEdit: boolean }) {
   const [cfg, setCfg] = useState<PublicConfig | null>(null);
-  const [connection, setConnection] = useState<{ ok: boolean; message: string } | null>(null);
+  const [connection, setConnection] = useState<Connection | null>(null);
   const [stats, setStats] = useState<Record<string, number>>({});
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [linkedRepos, setLinkedRepos] = useState(0);
@@ -102,6 +104,11 @@ export function GithubPanel({ canEdit }: { canEdit: boolean }) {
     const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
+    if (action === "test" && res.ok) {
+      // Kết quả chi tiết hiện trong danh sách kiểm tra phía trên
+      setConnection(data.connection ?? null);
+      return;
+    }
     setOpsMsg(res.ok ? { ok: true, text: data.message } : { ok: false, text: data.error || "Thao tác thất bại" });
     if (action !== "test") setTimeout(() => void load(), 1500);
   }
@@ -199,6 +206,25 @@ export function GithubPanel({ canEdit }: { canEdit: boolean }) {
           <div className={`text-xs font-bold flex items-start gap-1.5 ${connection.ok ? "text-emerald-600" : "text-accent"}`}>
             {connection.ok ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertCircle className="h-4 w-4 shrink-0" />} {connection.message}
           </div>
+        )}
+        {connection?.checks && connection.checks.length > 0 && (
+          <ul className="rounded-xl border border-line divide-y divide-line/60">
+            {connection.checks.map((c) => (
+              <li key={c.key} className="flex items-start gap-2 px-3 py-2">
+                {c.level === "ok" ? (
+                  <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0 text-emerald-600" />
+                ) : c.level === "warn" ? (
+                  <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-[#FFAA80]" />
+                ) : (
+                  <XCircle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-accent" />
+                )}
+                <div className="min-w-0">
+                  <div className={`text-xs font-semibold ${c.level === "error" ? "text-accent" : "text-[#251C53]"}`}>{c.label}</div>
+                  <div className="text-[11px] text-muted leading-snug break-words">{c.detail}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
 
         <div className="grid grid-cols-3 gap-2 text-center">
