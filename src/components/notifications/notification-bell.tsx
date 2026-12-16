@@ -4,17 +4,13 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import {
   Bell,
-  Check,
   CheckCheck,
-  ExternalLink,
   Mail,
-  Sparkles,
   AtSign,
   ClipboardList,
   MessageSquare,
   ArrowRightLeft,
   Trash2,
-  Filter,
   FileSpreadsheet,
 } from "lucide-react";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
@@ -144,52 +140,35 @@ export function NotificationBell({
     return `${d.getDate()}/${d.getMonth() + 1}`;
   }
 
+  // Loại thông báo: nhãn + icon + màu huy hiệu (gắn ở góc avatar, kiểu Jira)
   function getTypeBadge(type: string) {
     switch (type) {
       case "MENTIONED":
-        return {
-          label: "Nhắc đến (@)",
-          icon: <AtSign className="h-3 w-3" />,
-          color: "text-amber-400 bg-amber-500/15 border-amber-500/30",
-        };
+        return { label: "Nhắc đến bạn", Icon: AtSign, bg: "#F59E0B" };
       case "ASSIGNED":
-        return {
-          label: "Giao việc",
-          icon: <ClipboardList className="h-3 w-3" />,
-          color: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
-        };
+        return { label: "Giao việc", Icon: ClipboardList, bg: "#10B981" };
       case "TASK_ASSIGNED_BULK":
-        return {
-          label: "Giao nhiều việc",
-          icon: <ClipboardList className="h-3 w-3" />,
-          color: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
-        };
+        return { label: "Giao nhiều việc", Icon: ClipboardList, bg: "#10B981" };
       case "IMPORT_RESULT":
-        return {
-          label: "Kết quả import",
-          icon: <FileSpreadsheet className="h-3 w-3" />,
-          color: "text-accent bg-accent-subtle border-kz-orange/30",
-        };
+        return { label: "Kết quả import", Icon: FileSpreadsheet, bg: "#F05922" };
       case "COMMENTED":
-        return {
-          label: "Bình luận",
-          icon: <MessageSquare className="h-3 w-3" />,
-          color: "text-blue-400 bg-blue-500/15 border-blue-500/30",
-        };
+        return { label: "Bình luận", Icon: MessageSquare, bg: "#3B82F6" };
       case "TASK_STATUS_BULK":
       case "STATUS_CHANGED":
-        return {
-          label: "Đổi trạng thái",
-          icon: <ArrowRightLeft className="h-3 w-3" />,
-          color: "text-purple-400 bg-purple-500/15 border-purple-500/30",
-        };
+        return { label: "Đổi trạng thái", Icon: ArrowRightLeft, bg: "#8B5CF6" };
       default:
-        return {
-          label: "Thông báo",
-          icon: <Bell className="h-3 w-3" />,
-          color: "text-muted bg-line border-line",
-        };
+        return { label: "Thông báo", Icon: Bell, bg: "#4A3F8C" };
     }
+  }
+
+  // Nhóm theo ngày như Jira: Hôm nay / Hôm qua / Cũ hơn
+  function dayGroup(dateStr: string) {
+    const d = new Date(dateStr);
+    const startToday = new Date();
+    startToday.setHours(0, 0, 0, 0);
+    if (d >= startToday) return "Hôm nay";
+    if (d.getTime() >= startToday.getTime() - 86400000) return "Hôm qua";
+    return "Cũ hơn";
   }
 
   // Filter notifications
@@ -208,6 +187,22 @@ export function NotificationBell({
   const mentionCount = notifications.filter((n) => n.type === "MENTIONED" && !n.read).length;
   const commentCount = notifications.filter((n) => n.type === "COMMENTED" && !n.read).length;
   const statusCount = notifications.filter((n) => (n.type === "STATUS_CHANGED" || n.type === "TASK_STATUS_BULK") && !n.read).length;
+
+  const tabs: { id: FilterCategory; label: string; count: number }[] = [
+    { id: "ALL", label: "Tất cả", count: unreadCount },
+    { id: "ASSIGNED", label: "Giao việc", count: assignedCount },
+    { id: "MENTIONED", label: "Nhắc đến", count: mentionCount },
+    { id: "COMMENTED", label: "Bình luận", count: commentCount },
+    { id: "STATUS_CHANGED", label: "Trạng thái", count: statusCount },
+  ];
+
+  const groups: { label: string; items: NotificationItem[] }[] = [];
+  for (const n of filteredNotifications) {
+    const label = dayGroup(n.createdAt);
+    const last = groups[groups.length - 1];
+    if (last?.label === label) last.items.push(n);
+    else groups.push({ label, items: [n] });
+  }
 
   return (
     <>
@@ -237,237 +232,179 @@ export function NotificationBell({
             ref={panelRef}
             className={`fixed inset-x-3 top-14 sm:absolute sm:inset-x-auto sm:right-0 ${
               placement === "bottom" ? "sm:top-[calc(100%+8px)]" : "sm:bottom-full sm:mb-2"
-            } w-auto sm:w-[480px] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-line bg-surface-2 p-0 shadow-2xl z-50 animate-fade-in-up overflow-hidden ring-1 ring-black/50`}
+            } w-auto sm:w-[440px] max-w-[calc(100vw-1.5rem)] rounded-lg border border-line-strong bg-surface-2 p-0 shadow-2xl z-50 animate-fade-in-up overflow-hidden`}
           >
             {/* Header */}
-            <div className="border-b border-line p-3 bg-surface/90">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 font-bold text-xs text-foreground">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent/20 text-accent">
-                    <Bell className="h-3.5 w-3.5" />
-                  </div>
-                  <span>Trung Tâm Thông Báo</span>
-                  {unreadCount > 0 && (
-                    <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] text-accent font-bold border border-accent/30">
-                      {unreadCount} chưa đọc
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 text-xs">
-                  {unreadCount > 0 && (
+            <div className="px-4 pt-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-bold text-foreground">Thông báo</h2>
+                <div className="flex items-center gap-3">
+                  <label className="flex items-center gap-2 text-[12px] text-muted cursor-pointer select-none">
+                    Chỉ chưa đọc
                     <button
-                      onClick={markAllAsRead}
-                      className="text-[11px] text-accent hover:underline flex items-center gap-1 cursor-pointer font-semibold"
-                      title="Đánh dấu tất cả đã đọc"
+                      type="button"
+                      role="switch"
+                      aria-checked={onlyUnread}
+                      onClick={() => setOnlyUnread((v) => !v)}
+                      className={`relative h-4 w-7 rounded-full transition-colors cursor-pointer ${onlyUnread ? "bg-accent" : "bg-surface-3 border border-line-strong"}`}
                     >
-                      <CheckCheck className="h-3 w-3" /> Đọc hết
+                      <span
+                        className={`absolute top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-white shadow transition-all ${onlyUnread ? "left-[14px]" : "left-[2px]"}`}
+                      />
                     </button>
-                  )}
-
+                  </label>
                   <button
-                    onClick={() => setOnlyUnread((v) => !v)}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 ${
-                      onlyUnread ? "bg-accent text-white" : "bg-surface text-muted hover:text-foreground"
-                    }`}
+                    type="button"
+                    onClick={markAllAsRead}
+                    disabled={unreadCount === 0}
+                    className="h-7 w-7 flex items-center justify-center rounded-md text-muted hover:text-foreground hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    title="Đánh dấu tất cả đã đọc"
                   >
-                    <Filter className="h-2.5 w-2.5" /> Chưa đọc
+                    <CheckCheck className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              {/* Category Tabs */}
-              <div className="flex items-center justify-between gap-1 pt-2.5 mt-1 border-t border-line/60">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("ALL")}
-                  className={`flex-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all text-center justify-center cursor-pointer ${
-                    activeTab === "ALL"
-                      ? "bg-accent text-white shadow-sm shadow-accent/20"
-                      : "text-muted hover:text-foreground hover:bg-surface"
-                  }`}
-                >
-                  Tất cả ({notifications.length})
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("ASSIGNED")}
-                  className={`flex-1 px-1.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                    activeTab === "ASSIGNED"
-                      ? "bg-emerald-600 text-white shadow-sm"
-                      : "text-muted hover:text-foreground hover:bg-surface"
-                  }`}
-                >
-                  <ClipboardList className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Việc giao</span>
-                  {assignedCount > 0 && (
-                    <span className="ml-0.5 rounded-full bg-emerald-400/30 px-1 text-[9px]">
-                      {assignedCount}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("MENTIONED")}
-                  className={`flex-1 px-1.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                    activeTab === "MENTIONED"
-                      ? "bg-amber-600 text-white shadow-sm"
-                      : "text-muted hover:text-foreground hover:bg-surface"
-                  }`}
-                >
-                  <AtSign className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Gắn thẻ</span>
-                  {mentionCount > 0 && (
-                    <span className="ml-0.5 rounded-full bg-amber-400/30 px-1 text-[9px]">
-                      {mentionCount}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("COMMENTED")}
-                  className={`flex-1 px-1.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                    activeTab === "COMMENTED"
-                      ? "bg-blue-600 text-white shadow-sm"
-                      : "text-muted hover:text-foreground hover:bg-surface"
-                  }`}
-                >
-                  <MessageSquare className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Bình luận</span>
-                  {commentCount > 0 && (
-                    <span className="ml-0.5 rounded-full bg-blue-400/30 px-1 text-[9px]">
-                      {commentCount}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("STATUS_CHANGED")}
-                  className={`flex-1 px-1.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                    activeTab === "STATUS_CHANGED"
-                      ? "bg-purple-600 text-white shadow-sm"
-                      : "text-muted hover:text-foreground hover:bg-surface"
-                  }`}
-                >
-                  <ArrowRightLeft className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Trạng thái</span>
-                  {statusCount > 0 && (
-                    <span className="ml-0.5 rounded-full bg-purple-400/30 px-1 text-[9px]">
-                      {statusCount}
-                    </span>
-                  )}
-                </button>
+              {/* Tabs gạch chân */}
+              <div className="mt-2 flex items-center gap-4 overflow-x-auto no-scrollbar border-b border-line">
+                {tabs.map((t) => {
+                  const active = activeTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setActiveTab(t.id)}
+                      className={`relative flex shrink-0 items-center gap-1.5 pb-2 pt-1 text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                        active ? "text-accent" : "text-muted hover:text-foreground"
+                      }`}
+                    >
+                      {t.label}
+                      {t.count > 0 && (
+                        <span
+                          className={`rounded-full px-1.5 text-[10px] font-bold leading-4 ${
+                            active ? "bg-accent text-white" : "bg-surface-3 text-muted-light"
+                          }`}
+                        >
+                          {t.count > 99 ? "99+" : t.count}
+                        </span>
+                      )}
+                      {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-accent" />}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* List */}
-            <div className="max-h-84 overflow-y-auto divide-y divide-line/60">
+            <div className="max-h-[min(65vh,520px)] overflow-y-auto pb-1">
               {filteredNotifications.length === 0 ? (
-                <div className="p-8 text-center text-xs text-muted space-y-1.5">
-                  <Bell className="h-7 w-7 mx-auto text-muted/40 mb-1" />
-                  <p className="font-semibold text-foreground">Không có thông báo nào trong mục này</p>
-                  <p className="text-[11px] max-w-xs mx-auto">
-                    {onlyUnread
-                      ? "Bạn đã đọc hết các thông báo."
-                      : "Các hoạt động giao việc, nhắc tên (@) và bình luận sẽ hiển thị ở đây."}
+                <div className="px-6 py-12 text-center space-y-1.5">
+                  <Bell className="h-8 w-8 mx-auto text-muted/40 mb-2" />
+                  <p className="text-[13px] font-semibold text-foreground">
+                    {onlyUnread ? "Bạn đã đọc hết thông báo" : "Chưa có thông báo nào"}
+                  </p>
+                  <p className="text-[12px] text-muted max-w-xs mx-auto">
+                    Giao việc, nhắc tên (@), bình luận và đổi trạng thái sẽ hiển thị ở đây.
                   </p>
                 </div>
               ) : (
-                filteredNotifications.map((n) => {
-                  const badge = getTypeBadge(n.type);
-                  return (
-                    <div
-                      key={n.id}
-                      className={`p-3 transition-colors flex items-start gap-2.5 ${
-                        n.read ? "bg-transparent opacity-85" : "bg-accent/5 font-medium border-l-2 border-accent"
-                      } hover:bg-surface`}
-                    >
-                      <Avatar className="h-7 w-7 shrink-0 mt-0.5 border border-white/10">
-                        <AvatarFallback color={n.actor?.avatarColor || "#6366f1"} className="text-[9px] font-bold">
-                          {n.actor ? initials(n.actor.name) : "KZ"}
-                        </AvatarFallback>
-                      </Avatar>
-
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-1 mb-0.5">
-                          <div className="flex items-center gap-1.5 min-w-0">
+                groups.map((g) => (
+                  <section key={g.label}>
+                    <div className="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{g.label}</div>
+                    {g.items.map((n) => {
+                      const badge = getTypeBadge(n.type);
+                      const body = (
+                        <>
+                          <div className="relative shrink-0">
+                            <Avatar className="h-8 w-8">
+                              <AvatarFallback color={n.actor?.avatarColor || "#4A3F8C"} className="text-[10px] font-bold">
+                                {n.actor ? initials(n.actor.name) : "KZ"}
+                              </AvatarFallback>
+                            </Avatar>
                             <span
-                              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.2 text-[9px] font-bold border ${badge.color}`}
+                              className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full ring-2 ring-surface-2"
+                              style={{ backgroundColor: badge.bg }}
+                              title={badge.label}
                             >
-                              {badge.icon}
-                              {badge.label}
+                              <badge.Icon className="h-2.5 w-2.5 text-white" strokeWidth={2.5} />
                             </span>
-                            <span className="text-xs font-bold text-foreground truncate">{n.title}</span>
                           </div>
-                          <span className="text-[10px] text-muted shrink-0">{formatTime(n.createdAt)}</span>
-                        </div>
 
-                        <p
-                          className={`text-[11px] text-muted leading-relaxed break-words whitespace-pre-line ${
-                            n.type === "IMPORT_RESULT" ? "" : n.type === "TASK_ASSIGNED_BULK" || n.type === "TASK_STATUS_BULK" ? "line-clamp-6" : "line-clamp-2"
-                          }`}
-                        >
-                          {n.message}
-                        </p>
-
-                        <div className="flex items-center justify-between gap-2 mt-1.5">
+                          <div className="min-w-0 flex-1 pr-5">
+                            <div className={`text-[13px] leading-snug text-foreground ${n.read ? "font-normal" : "font-semibold"}`}>
+                              {n.title}
+                            </div>
+                            <p
+                              className={`mt-0.5 text-[12px] leading-relaxed text-muted-light break-words whitespace-pre-line ${
+                                n.type === "IMPORT_RESULT" ? "" : n.type === "TASK_ASSIGNED_BULK" || n.type === "TASK_STATUS_BULK" ? "line-clamp-6" : "line-clamp-2"
+                              }`}
+                            >
+                              {n.message}
+                            </p>
+                            <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted">
+                              <span>{badge.label}</span>
+                              <span>·</span>
+                              <span>{formatTime(n.createdAt)}</span>
+                            </div>
+                          </div>
+                        </>
+                      );
+                      const rowCls = `flex items-start gap-3 px-4 py-2.5 ${n.read ? "" : "bg-accent/[0.04]"}`;
+                      return (
+                        <div key={n.id} className="group relative hover:bg-surface-3/60 transition-colors">
                           {n.link ? (
                             <Link
                               href={n.link}
                               onClick={() => {
-                                markAsRead(n.id);
+                                if (!n.read) markAsRead(n.id);
                                 setOpen(false);
                               }}
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-accent hover:underline"
+                              className={rowCls}
                             >
-                              Mở công việc <ExternalLink className="h-2.5 w-2.5" />
+                              {body}
                             </Link>
                           ) : (
-                            <span />
+                            <div className={rowCls}>{body}</div>
                           )}
-
+                          {/* Chấm chưa đọc kiểu Jira — bấm để đánh dấu đã đọc */}
                           {!n.read && (
                             <button
+                              type="button"
                               onClick={() => markAsRead(n.id)}
-                              className="h-5 px-1.5 rounded bg-line hover:bg-line/80 text-[10px] font-semibold text-muted hover:text-foreground flex items-center gap-1 cursor-pointer transition-colors"
+                              className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full hover:bg-surface-3 cursor-pointer"
                               title="Đánh dấu đã đọc"
+                              aria-label="Đánh dấu đã đọc"
                             >
-                              <Check className="h-2.5 w-2.5" /> Đã đọc
+                              <span className="h-2 w-2 rounded-full bg-accent" />
                             </button>
                           )}
                         </div>
-                      </div>
-                    </div>
-                  );
-                })
+                      );
+                    })}
+                  </section>
+                ))
               )}
             </div>
 
-            {/* Footer with Email Outbox & Clear Read Action */}
-            <div className="p-2.5 border-t border-line bg-surface flex items-center justify-between gap-2">
+            {/* Footer */}
+            <div className="flex items-center justify-between gap-2 border-t border-line px-2 py-1.5">
               <button
                 type="button"
                 onClick={clearReadNotifications}
-                className="text-[10px] text-muted hover:text-accent flex items-center gap-1 cursor-pointer px-2 py-1 rounded hover:bg-line/40 transition-colors"
+                className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] text-muted hover:text-foreground hover:bg-surface-3 cursor-pointer transition-colors"
                 title="Xóa các thông báo đã đọc"
               >
-                <Trash2 className="h-3 w-3" /> Dọn đã đọc
+                <Trash2 className="h-3.5 w-3.5" /> Dọn đã đọc
               </button>
-
               <button
                 type="button"
                 onClick={() => {
                   setEmailModalOpen(true);
                   setOpen(false);
                 }}
-                className="text-[11px] font-bold text-accent hover:underline flex items-center gap-1.5 cursor-pointer py-1 px-3 rounded-lg hover:bg-accent/10 transition-colors"
+                className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] font-semibold text-muted hover:text-accent hover:bg-surface-3 cursor-pointer transition-colors"
               >
-                <Mail className="h-3.5 w-3.5 text-accent" />
-                Hộp Thư Gửi & Quản Lý Email Service
+                <Mail className="h-3.5 w-3.5" /> Hộp thư email
               </button>
             </div>
           </div>
