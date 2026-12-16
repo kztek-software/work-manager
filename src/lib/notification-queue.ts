@@ -788,8 +788,8 @@ class NotificationQueue {
         if (isChannelEnabledForEvent(pref, "zalo", "MENTIONED")) {
           await notifyUserViaMesstie(recipient, {
             type: "MENTIONED",
-            title: notifyTitle,
-            message: notifyMessage,
+            title: "",
+            message: `${author.name} đã nhắc đến bạn trong bình luận trên ${taskCode}. Nội dung:\n"${descriptionToPlainText(job.commentBody).trim()}"\nLink task: ${directTaskUrl}`,
           });
         }
 
@@ -895,8 +895,8 @@ class NotificationQueue {
         if (isChannelEnabledForEvent(pref, "zalo", "COMMENTED")) {
           await notifyUserViaMesstie(recipient, {
             type: "COMMENTED",
-            title: notifyTitle,
-            message: notifyMessage,
+            title: "",
+            message: `${author.name} đã bình luận trên ${project.key}-${task.number}. Nội dung:\n"${descriptionToPlainText(job.commentBody).trim()}"\nLink task: ${directTaskUrl}`,
           });
         }
 

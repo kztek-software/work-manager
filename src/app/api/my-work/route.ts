@@ -78,23 +78,24 @@ export async function GET() {
       })
     : [];
 
-  // Danh sách nhân sự các dự án để phân công nhanh
-  const projectMembers = isAdmin
-    ? await prisma.projectMember.findMany({
-        where: { projectId: { in: accessibleProjectIds } },
+  // Danh sách nhân sự các dự án: gắn thẻ (@mention) trong bình luận (mọi thành viên) và phân công nhanh (admin).
+  // Chỉ gồm dự án user truy cập được — cùng phạm vi với members của /api/board.
+  const projectMembers = await prisma.projectMember.findMany({
+    where: { projectId: { in: accessibleProjectIds } },
+    select: {
+      projectId: true,
+      role: true,
+      user: {
         select: {
-          projectId: true,
-          user: {
-            select: {
-              id: true,
-              name: true,
-              avatarColor: true,
-              title: true,
-            },
-          },
+          id: true,
+          name: true,
+          email: true,
+          avatarColor: true,
+          title: true,
         },
-      })
-    : [];
+      },
+    },
+  });
 
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -126,7 +127,7 @@ export async function GET() {
   return NextResponse.json({
     tasks,
     unassignedTasks,
-    projectMembers: projectMembers.map((m) => ({ projectId: m.projectId, user: m.user })),
+    projectMembers: projectMembers.map((m) => ({ projectId: m.projectId, role: m.role, user: m.user })),
     isAdmin,
     projects,
     stats: {
