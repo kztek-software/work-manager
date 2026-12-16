@@ -11,9 +11,14 @@ import type { GithubConfig } from "@/lib/github/config";
 export const OAUTH_COOKIE = "gh_oauth_state";
 export const OAUTH_CALLBACK_PATH = "/api/integrations/github/oauth/callback";
 
+/** Chỉ nhận đường dẫn nội bộ: "/..." nhưng không "//", không "\\" (trình duyệt coi "/\\host" như "//host"), không ký tự điều khiển. */
+function safeReturnPath(p: string): string {
+  return p.startsWith("/") && !p.startsWith("//") && !/[\\\u0000-\u001f\u007f]/.test(p) ? p : "/";
+}
+
 export function createOauthState(returnTo: string): { state: string; cookieValue: string } {
   const state = crypto.randomBytes(16).toString("hex");
-  const safeReturn = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
+  const safeReturn = safeReturnPath(returnTo);
   return { state, cookieValue: `${state}.${Buffer.from(safeReturn, "utf8").toString("base64url")}` };
 }
 
@@ -23,7 +28,7 @@ export function verifyOauthState(state: string | null, cookieValue: string | und
   const [nonce, encoded] = cookieValue.split(".");
   if (!nonce || nonce.length !== state.length || !crypto.timingSafeEqual(Buffer.from(nonce), Buffer.from(state))) return null;
   const returnTo = Buffer.from(encoded || "", "base64url").toString("utf8");
-  return returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/";
+  return safeReturnPath(returnTo);
 }
 
 export function buildGithubAuthorizeUrl(cfg: GithubConfig, redirectUri: string, state: string): string {

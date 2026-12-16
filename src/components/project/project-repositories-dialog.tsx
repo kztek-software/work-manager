@@ -23,6 +23,7 @@ type State = {
   enabled: boolean;
   ready: boolean;
   canManage: boolean;
+  canLink: boolean;
   repositories: LinkedRepo[];
   available?: AvailableRepo[];
   availableError?: string;
@@ -114,6 +115,7 @@ export function ProjectRepositoriesDialog({
   }, [state, query, linkedNames]);
 
   const canManage = !!state?.canManage && !!state?.ready;
+  const canLink = !!state?.canLink && !!state?.ready;
 
   return (
     <Dialog
@@ -184,14 +186,18 @@ export function ProjectRepositoriesDialog({
                       />
                       Tự chuyển trạng thái task
                     </label>
-                    {canManage && (
+                    {(canManage || canLink) && (
                       <span className="ml-auto flex gap-1">
-                        <Button size="sm" variant="outline" disabled={!!busy} onClick={() => resync(r)} className="h-7 text-[11px] gap-1">
-                          <RefreshCw className={`h-3 w-3 ${busy === `sync:${r.repositoryId}` ? "animate-spin" : ""}`} /> Đồng bộ
-                        </Button>
-                        <Button size="sm" variant="outline" disabled={!!busy} onClick={() => unlink(r)} className="h-7 text-[11px] gap-1 text-accent hover:text-accent">
-                          <Trash2 className="h-3 w-3" /> Gỡ
-                        </Button>
+                        {canManage && (
+                          <Button size="sm" variant="outline" disabled={!!busy} onClick={() => resync(r)} className="h-7 text-[11px] gap-1">
+                            <RefreshCw className={`h-3 w-3 ${busy === `sync:${r.repositoryId}` ? "animate-spin" : ""}`} /> Đồng bộ
+                          </Button>
+                        )}
+                        {canLink && (
+                          <Button size="sm" variant="outline" disabled={!!busy} onClick={() => unlink(r)} className="h-7 text-[11px] gap-1 text-accent hover:text-accent">
+                            <Trash2 className="h-3 w-3" /> Gỡ
+                          </Button>
+                        )}
                       </span>
                     )}
                   </div>
@@ -203,10 +209,10 @@ export function ProjectRepositoriesDialog({
             {state.repositories.length > 0 && <ProjectGitActivityPanel projectId={projectId} projectKey={projectKey} />}
 
             {/* Gắn repo mới */}
-            {state.canManage && !state.ready && (
+            {(state.canManage || state.canLink) && !state.ready && (
               <div className="text-xs text-muted">GitHub App chưa cấu hình đủ nên chưa gắn được repository.</div>
             )}
-            {canManage && (
+            {canLink && (
               <div className="space-y-2 pt-2 border-t border-line/60">
                 <div className="text-xs font-bold text-[#251C53]">Gắn repository</div>
                 <Input
@@ -238,8 +244,11 @@ export function ProjectRepositoriesDialog({
                 </div>
               </div>
             )}
-            {!state.canManage && (
-              <div className="text-[11px] text-muted">Bạn cần quyền Chỉnh sửa thông tin dự án để gắn hoặc gỡ repository.</div>
+            {!state.canLink && (
+              <div className="text-[11px] text-muted">
+                Gắn / gỡ repository cần quyền Tích hợp GitHub (quản trị hệ thống).
+                {!state.canManage && " Bật/tắt tự chuyển trạng thái và đồng bộ lại cần quyền Chỉnh sửa thông tin dự án."}
+              </div>
             )}
           </>
         )}

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { checkUserPermission } from "@/lib/permissions-server";
+import { getSettingsAccess } from "@/lib/settings-access";
 import { getGithubConfig, isGithubApiReady } from "@/lib/github/config";
 import { GithubApiError } from "@/lib/github/client";
 import { linkRepositoryToProject, listInstallationRepositories, syncRepository } from "@/lib/github/sync";
@@ -10,7 +11,9 @@ import { linkRepositoryToProject, listInstallationRepositories, syncRepository }
 /**
  * Repository GitHub gắn với project.
  *  - Xem: thành viên dự án (hoặc người có quyền xem tất cả dự án).
- *  - Gắn / gỡ / đổi cấu hình / đồng bộ lại: quyền "projects.edit" trên dự án.
+ *  - Bật/tắt tự chuyển trạng thái, đồng bộ lại: quyền "projects.edit" trên dự án.
+ *  - Gắn / gỡ repo (và xem danh sách repo của org): quyền hệ thống "settings.github" — repo private của nhóm khác
+ *    không được tự gắn vào dự án bất kỳ (gắn xong là đọc được PR/commit và tạo được branch trên repo đó).
  */
 
 type Ctx = { params: Promise<{ projectId: string }> };
@@ -21,14 +24,19 @@ async function access(projectId: string) {
   const project = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true } });
   if (!project) return { error: NextResponse.json({ error: "Không tìm thấy dự án" }, { status: 404 }) };
 
-  const [edit, viewAll, member] = await Promise.all([
+  const [edit, viewAll, member, settings] = await Promise.all([
     checkUserPermission(user.id, "projects.edit", projectId, user.role),
     checkUserPermission(user.id, "projects.view_all", projectId, user.role),
     prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId: user.id } }, select: { id: true } }),
+    getSettingsAccess(user),
   ]);
   const canView = edit.allowed || viewAll.allowed || !!member;
   if (!canView) return { error: NextResponse.json({ error: "Không có quyền truy cập dự án này" }, { status: 403 }) };
-  return { user, canManage: edit.allowed };
+  return { user, canManage: edit.allowed, canLink: settings.canEdit.github };
+}
+
+function denyLink() {
+  return NextResponse.json({ error: "Chỉ người có quyền Tích hợp GitHub mới gắn hoặc gỡ được repository" }, { status: 403 });
 }
 
 function denyManage() {
@@ -69,10 +77,11 @@ export async function GET(req: NextRequest, { params }: Ctx) {
     enabled: cfg.enabled,
     ready: isGithubApiReady(cfg),
     canManage: a.canManage,
+    canLink: a.canLink,
     repositories: await listLinked(projectId),
   };
 
-  if (req.nextUrl.searchParams.get("available") === "1" && a.canManage && isGithubApiReady(cfg)) {
+  if (req.nextUrl.searchParams.get("available") === "1" && a.canLink && isGithubApiReady(cfg)) {
     try {
       body.available = await listInstallationRepositories();
     } catch (e) {
@@ -89,7 +98,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   const { projectId } = await params;
   const a = await access(projectId);
   if (a.error) return a.error;
-  if (!a.canManage) return denyManage();
+  if (!a.canLink) return denyLink();
 
   const parsed = linkSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Tên repository không hợp lệ" }, { status: 400 });
@@ -143,7 +152,7 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
   const { projectId } = await params;
   const a = await access(projectId);
   if (a.error) return a.error;
-  if (!a.canManage) return denyManage();
+  if (!a.canLink) return denyLink();
 
   const repositoryId = req.nextUrl.searchParams.get("repositoryId") || "";
   const link = await prisma.projectRepository.findUnique({ where: { projectId_repositoryId: { projectId, repositoryId } } });

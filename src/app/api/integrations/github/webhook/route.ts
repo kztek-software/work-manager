@@ -4,6 +4,7 @@ import { getGithubConfig, isGithubWebhookReady } from "@/lib/github/config";
 import { HANDLED_EVENTS } from "@/lib/github/events";
 import { verifyGithubSignature } from "@/lib/github/webhook-signature";
 import { processPendingDeliveries } from "@/lib/github/worker";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
 
@@ -13,19 +14,29 @@ const MAX_BODY_BYTES = 5 * 1024 * 1024;
  * Chống trùng theo X-GitHub-Delivery (GitHub có thể gửi lại cùng một delivery).
  */
 export async function POST(req: NextRequest) {
+  // Chặn sớm (trước khi đọc DB / giải mã secret): request không mang đủ header GitHub hoặc gửi dồn dập
+  const signature = req.headers.get("x-hub-signature-256");
+  if (!signature || !req.headers.get("x-github-event") || !req.headers.get("x-github-delivery")) {
+    return NextResponse.json({ error: "Thiếu header GitHub" }, { status: 400 });
+  }
+  if (!checkRateLimit(`github-webhook:${getClientIp(req)}`, { maxRequests: 300 }).success) {
+    return NextResponse.json({ error: "Quá nhiều request" }, { status: 429 });
+  }
+  if (Number(req.headers.get("content-length") || 0) > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Payload quá lớn" }, { status: 413 });
+  }
+
   const cfg = await getGithubConfig();
   if (!isGithubWebhookReady(cfg)) {
     return NextResponse.json({ error: "Tích hợp GitHub chưa được bật" }, { status: 403 });
   }
 
-  if (Number(req.headers.get("content-length") || 0) > MAX_BODY_BYTES) {
+  // Đọc body theo stream, dừng khi vượt giới hạn (request chunked không có content-length)
+  const raw = await readBodyLimited(req, MAX_BODY_BYTES);
+  if (raw === null) {
     return NextResponse.json({ error: "Payload quá lớn" }, { status: 413 });
   }
-  const raw = await req.text();
-  if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: "Payload quá lớn" }, { status: 413 });
-  }
-  if (!verifyGithubSignature(raw, req.headers.get("x-hub-signature-256"), cfg.webhookSecret)) {
+  if (!verifyGithubSignature(raw, signature, cfg.webhookSecret)) {
     return NextResponse.json({ error: "Chữ ký không hợp lệ" }, { status: 401 });
   }
 
@@ -61,4 +72,23 @@ export async function POST(req: NextRequest) {
     processPendingDeliveries().catch((err) => console.error("[GitHub] Lỗi xử lý webhook:", err)),
   );
   return NextResponse.json({ accepted: true }, { status: 202 });
+}
+
+/** Đọc body tối đa `limit` byte; vượt → hủy stream và trả null. */
+async function readBodyLimited(req: NextRequest, limit: number): Promise<string | null> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
 }

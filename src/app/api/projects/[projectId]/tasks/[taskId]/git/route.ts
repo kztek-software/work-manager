@@ -4,12 +4,13 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { checkUserPermission } from "@/lib/permissions-server";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { canEditTask } from "@/lib/permissions";
 import { addManualLink, getTaskDevInfo, removeManualLink, TaskLinkError } from "@/lib/github/task-links";
 
 /**
  * Khối "Phát triển" của task (branch / PR / commit GitHub).
  *  - Xem: thành viên dự án hoặc người có quyền xem tất cả dự án.
- *  - Gắn / gỡ liên kết tay: thành viên dự án hoặc người có quyền chỉnh sửa dự án.
+ *  - Gắn / gỡ liên kết tay: thành viên được sửa task (không phải VIEWER) hoặc người có quyền chỉnh sửa dự án.
  */
 type Ctx = { params: Promise<{ projectId: string; taskId: string }> };
 
@@ -22,9 +23,9 @@ async function access(req: NextRequest, ctx: Ctx, write: boolean) {
 
   const member = await prisma.projectMember.findUnique({
     where: { projectId_userId: { projectId, userId: user.id } },
-    select: { id: true },
+    select: { role: true },
   });
-  if (!member) {
+  if (!member || (write && !canEditTask(member.role))) {
     const perm = await checkUserPermission(user.id, write ? "projects.edit" : "projects.view_all", projectId, user.role);
     if (!perm.allowed) return { error: NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 }) };
   }

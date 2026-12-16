@@ -93,6 +93,18 @@ export async function PUT(req: NextRequest) {
   if (pk && !/-----BEGIN (RSA )?PRIVATE KEY-----/.test(pk)) {
     return NextResponse.json({ error: "Private key phải là nội dung file .pem GitHub cấp (BEGIN RSA PRIVATE KEY)" }, { status: 400 });
   }
+  // Đổi máy chủ GitHub → secret đã lưu sẽ được gửi tới máy chủ mới; bắt buộc người sửa nhập lại secret
+  // (tránh người có quyền sửa nhưng không biết secret trỏ URL sang máy chủ khác để lấy JWT App / client secret).
+  const current = await getGithubConfig();
+  const norm = (u: string | undefined, dflt: string) => (u ?? "").trim().replace(/\/+$/, "") || dflt;
+  const fresh = (v: string | undefined) => !!v?.trim() && !/^[•*]+$/.test(v.trim());
+  const d = parsed.data;
+  if (d.apiBaseUrl !== undefined && norm(d.apiBaseUrl, "https://api.github.com") !== current.apiBaseUrl && current.privateKey && !fresh(d.privateKey)) {
+    return NextResponse.json({ error: "Đổi API URL cần nhập lại Private key" }, { status: 400 });
+  }
+  if (d.webUrl !== undefined && norm(d.webUrl, "https://github.com") !== current.webUrl && current.clientSecret && !fresh(d.clientSecret)) {
+    return NextResponse.json({ error: "Đổi Web URL cần nhập lại Client secret" }, { status: 400 });
+  }
   await updateGithubConfig(parsed.data);
   return NextResponse.json({ success: true, config: await getGithubPublicConfig() });
 }

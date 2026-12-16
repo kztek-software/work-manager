@@ -240,12 +240,17 @@ model TaskQuickActionToken {
 | 5.5 | Test: bấm 2 lần, token hết hạn, người khác bấm, đổi assignee sau khi gửi, branch đã tồn tại, GitHub lỗi/hết quota, preview link không làm đổi trạng thái | tester | ⬜ |
 
 ### Phase 4: Kiểm thử & nghiệm thu
+> Bảo mật (4.3) đã sửa: cache khóa giải mã + chặn sớm request thiếu header + rate limit 300/phút/IP ở webhook (M1);
+> đọc body theo stream, cắt ở 5 MB (M2); gắn/gỡ repo chỉ quyền `settings.github` (M3); đổi API URL / Web URL phải nhập lại
+> private key / client secret (M4); VIEWER không gắn/gỡ liên kết Git (L1); chặn `\` trong returnTo OAuth (L2).
+> Backlog: L3 thông điệp lỗi OAuth lấy từ URL, L4 GET cấu hình chỉ cho `settings.github`, L5 thu hồi token OAuth,
+> L6 dùng `sender.login` làm actor của push, L7 cấm khóa mã hóa mặc định ở production, L8 phát lại webhook sau 30 ngày.
 | # | Bước | Agent | Status |
 |---|------|-------|--------|
-| 4.1 | Test webhook bằng payload mẫu (chữ ký đúng/sai, gửi trùng, repo không gắn project, mã task sai) | tester | ⬜ |
-| 4.2 | Test thật với 1 repo nội bộ: branch → PR → review → merge, kiểm tra trạng thái + realtime | tester | ⬜ |
-| 4.3 | Review bảo mật: lộ secret ra client, quyền xem commit của repo private (chỉ thành viên project), rate limit webhook | leader | ⬜ |
-| 4.4 | Tài liệu `docs/integrations/github-integration-guide.md` (tạo GitHub App, quy ước đặt tên branch/commit) + nâng version | dev | ⬜ |
+| 4.1 | Test webhook bằng payload mẫu (chữ ký đúng/sai, gửi trùng, repo không gắn project, mã task sai) | tester | ✅ 2026-12-15 (23/23, gồm body > 5 MB và chunked) |
+| 4.2 | Test thật với 1 repo nội bộ: branch → PR → review → merge, kiểm tra trạng thái + realtime | tester | 🟡 2026-12-15: branch/commit/PR/review/PR đóng đạt 8/8 bằng payload thật GitHub phát lại (webhook URL public không tới được máy local); merge vào nhánh chính → DONE chưa test live |
+| 4.3 | Review bảo mật: lộ secret ra client, quyền xem commit của repo private (chỉ thành viên project), rate limit webhook | leader | ✅ 2026-12-15: sửa M1–M4, L1, L2; L3–L8 để backlog |
+| 4.4 | Tài liệu `docs/integrations/github-integration-guide.md` (tạo GitHub App, quy ước đặt tên branch/commit) + nâng version | dev | ✅ 2026-12-15 (v1.1.0) |
 
 ## Bảo mật & vận hành
 - Private key / webhook secret / client secret mã hóa bằng `crypto-secrets`; API settings chỉ trả về cờ "đã cấu hình", không trả giá trị.
