@@ -18,8 +18,14 @@ function getEncryptionKey(): Buffer {
     return Buffer.from(process.env.ENCRYPTION_KEY, "utf-8");
   }
   const secret = process.env.ENCRYPTION_KEY || process.env.AUTH_SECRET || "kztek-default-encryption-secret-key-change-in-prod";
-  return crypto.scryptSync(secret, "kztek-system-salt", 32);
+  // scrypt tốn ~25 ms CPU mỗi lần → cache theo secret (tránh chặn event loop, nhất là ở webhook public)
+  if (derivedKeyCache?.secret !== secret) {
+    derivedKeyCache = { secret, key: crypto.scryptSync(secret, "kztek-system-salt", 32) };
+  }
+  return derivedKeyCache.key;
 }
+
+let derivedKeyCache: { secret: string; key: Buffer } | null = null;
 
 /**
  * Kiểm tra chuỗi đã được mã hóa theo chuẩn enc:v1:... chưa

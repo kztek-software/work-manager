@@ -8,46 +8,54 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
+  id                 String    @id @default(cuid())
+  name               String
+  email              String    @unique
+  passwordHash       String
   // true khi mật khẩu do Admin khởi tạo/cấp lại — buộc người dùng đổi mật khẩu ở lần đăng nhập kế tiếp
-  mustChangePassword Boolean @default(false)
-  isActive           Boolean  @default(true)
-  tokenVersion       Int      @default(1)
-  avatarColor  String   @default("#6366f1")
-  title        String?
-  role         String   @default("MEMBER") // ADMIN | MEMBER | VIEWER
-  teamId       String?
-  phone        String? // Số điện thoại liên hệ - Admin nhập tay
+  mustChangePassword Boolean   @default(false)
+  isActive           Boolean   @default(true)
+  tokenVersion       Int       @default(1)
+  avatarColor        String    @default("#6366f1")
+  title              String?
+  role               String    @default("MEMBER") // ADMIN | MEMBER | VIEWER
+  teamId             String?
+  phone              String? // Số điện thoại liên hệ - Admin nhập tay
   // Zalo qua KZ-Messtie: threadId (uid Zalo) được cache sau lần gửi đầu tiên theo SĐT (không cần liên kết thủ công).
-  messtieThreadId String?   @unique
-  messtieLinkedAt DateTime?
+  messtieThreadId    String?   @unique
+  messtieLinkedAt    DateTime?
   messtieNoZaloPhone String? // SĐT (đã chuẩn hóa) từng bị KZ-Messtie trả 404 -> không gửi lại cho tới khi đổi SĐT
   // Discord user ID (snowflake) - liên kết qua OAuth2 "Kết nối Discord" (tự phục vụ) HOẶC Admin nhập tay
   // @unique — luồng liên kết gỡ liên kết cũ trước khi gắn.
-  discordUserId   String?   @unique
-  discordUsername String? // username Discord hiển thị, có được từ OAuth identify — chỉ để hiển thị UI
-  discordLinkedAt DateTime?
-  createdAt       DateTime @default(now())
+  discordUserId      String?   @unique
+  discordUsername    String? // username Discord hiển thị, có được từ OAuth identify — chỉ để hiển thị UI
+  discordLinkedAt    DateTime?
+  // GitHub: liên kết tài khoản để gắn tác giả commit/PR với user (OAuth của GitHub App hoặc Admin nhập tay)
+  githubLogin        String?   @unique
+  githubUserId       String?   @unique
+  githubLinkedAt     DateTime?
+  createdAt          DateTime  @default(now())
 
-  team                   Team?              @relation("TeamMembers", fields: [teamId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  ledTeams               Team[]             @relation("TeamLeader")
-  ownedProjects          Project[]          @relation("ProjectOwner")
+  team                   Team?                       @relation("TeamMembers", fields: [teamId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  ledTeams               Team[]                      @relation("TeamLeader")
+  ownedProjects          Project[]                   @relation("ProjectOwner")
   memberships            ProjectMember[]
-  assignedTasks          Task[]             @relation("TaskAssignee")
-  assignedTickets        CustomerTicket[]   @relation("TicketAssignee")
-  createdTasks           Task[]             @relation("TaskCreator")
+  assignedTasks          Task[]                      @relation("TaskAssignee")
+  assignedTickets        CustomerTicket[]            @relation("TicketAssignee")
+  createdTasks           Task[]                      @relation("TaskCreator")
   comments               Comment[]
   activities             Activity[]
   attachments            Attachment[]
-  receivedNotifications  Notification[]     @relation("UserNotifications")
-  triggeredNotifications Notification[]     @relation("ActorNotifications")
+  receivedNotifications  Notification[]              @relation("UserNotifications")
+  triggeredNotifications Notification[]              @relation("ActorNotifications")
   zaloMessageLogs        ZaloMessageLog[]
   discordMessageLogs     DiscordMessageLog[]
   notificationPreference UserNotificationPreference?
   passwordResetTokens    PasswordResetToken[]
+  gitCommits             GitCommit[]
+  gitPullRequests        GitPullRequest[]
+  taskGitLinks           TaskGitLink[]
+  quickActionTokens      TaskQuickActionToken[]
 }
 
 // Token đặt lại mật khẩu (Quên mật khẩu). Chỉ lưu sha256 của token — token thô chỉ nằm trong link gửi cho user.
@@ -110,8 +118,8 @@ model Team {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  leader      User?    @relation("TeamLeader", fields: [leaderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  members     User[]   @relation("TeamMembers")
+  leader  User?  @relation("TeamLeader", fields: [leaderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  members User[] @relation("TeamMembers")
 }
 
 model RoleDefinition {
@@ -130,7 +138,7 @@ model Notification {
   id        String   @id @default(cuid())
   userId    String
   actorId   String?
-  type      String   // ASSIGNED | STATUS_CHANGED | COMMENTED | DUE_SOON
+  type      String // ASSIGNED | STATUS_CHANGED | COMMENTED | DUE_SOON
   title     String
   message   String   @db.Text
   read      Boolean  @default(false)
@@ -154,13 +162,14 @@ model Project {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now()) @updatedAt
 
-  owner           User             @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  owner           User                @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   members         ProjectMember[]
   sprints         Sprint[]
   tasks           Task[]
   labels          Label[]
   customerTickets CustomerTicket[]
   attachments     Attachment[]
+  repositories    ProjectRepository[]
 }
 
 model ProjectMember {
@@ -190,36 +199,38 @@ model Sprint {
 }
 
 model Task {
-  id          String    @id @default(cuid())
-  projectId   String
-  sprintId    String?
-  number      Int
-  title       String
-  description String?   @db.Text
-  type        String    @default("TASK") // TASK | BUG | STORY | EPIC
-  status      String    @default("TODO") // BACKLOG | TODO | IN_PROGRESS | IN_REVIEW | DONE
-  priority    String    @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
-  storyPoints Int?
-  position    Float     @default(0)
+  id           String    @id @default(cuid())
+  projectId    String
+  sprintId     String?
+  number       Int
+  title        String
+  description  String?   @db.Text
+  type         String    @default("TASK") // TASK | BUG | STORY | EPIC
+  status       String    @default("TODO") // BACKLOG | TODO | IN_PROGRESS | IN_REVIEW | DONE
+  priority     String    @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
+  storyPoints  Int?
+  position     Float     @default(0)
   assigneeId   String?
   creatorId    String
   contactName  String?   @db.VarChar(120)
   contactPhone String?   @db.VarChar(50)
   dueDate      DateTime?
-  completedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  sprint         Sprint?         @relation(fields: [sprintId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  assignee       User?           @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  creator        User            @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  labels         TaskLabel[]
-  comments       Comment[]
-  activity       Activity[]
-  subtasks       Subtask[]
-  attachments    Attachment[]
-  customerTicket CustomerTicket? @relation("TaskCustomerTicket")
+  project           Project                @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sprint            Sprint?                @relation(fields: [sprintId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assignee          User?                  @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  creator           User                   @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  labels            TaskLabel[]
+  comments          Comment[]
+  activity          Activity[]
+  subtasks          Subtask[]
+  attachments       Attachment[]
+  customerTicket    CustomerTicket?        @relation("TaskCustomerTicket")
+  gitLinks          TaskGitLink[]
+  quickActionTokens TaskQuickActionToken[]
 
   @@unique([projectId, number])
   @@index([projectId, status])
@@ -290,47 +301,47 @@ model Activity {
 }
 
 model CustomerTicket {
-  id              String   @id @default(cuid())
-  trackingCode    String   @unique
-  projectId       String?
-  title           String
-  description     String   @db.Text
-  type            String   @default("BUG") // BUG | SUPPORT | INQUIRY | FEATURE_REQ
+  id                    String    @id @default(cuid())
+  trackingCode          String    @unique
+  projectId             String?
+  title                 String
+  description           String    @db.Text
+  type                  String    @default("BUG") // BUG | SUPPORT | INQUIRY | FEATURE_REQ
   // OPEN -> ACKNOWLEDGED -> TRIAGED -> IN_PROGRESS -> CLOSED | CANCELLED (xem src/lib/ticket-status.ts).
   // RESOLVED / REJECTED cũ được prisma/seed.ts chuyển thành CLOSED / CANCELLED.
-  status          String   @default("OPEN")
-  priority        String   @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
-  customerName    String
-  customerEmail   String
-  customerPhone   String?
-  customerCompany String?
-  environment     String?  @db.Text // Browser, OS, Device, Version
-  convertedTaskId String?  @unique
-  internalNotes   String?  @db.Text
+  status                String    @default("OPEN")
+  priority              String    @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
+  customerName          String
+  customerEmail         String
+  customerPhone         String?
+  customerCompany       String?
+  environment           String?   @db.Text // Browser, OS, Device, Version
+  convertedTaskId       String?   @unique
+  internalNotes         String?   @db.Text
   // Mô tả kết quả khi Đóng / Hủy (hiển thị cho khách). Giữ tên cột cũ để không phá dữ liệu.
-  resolutionNotes String?  @db.Text
+  resolutionNotes       String?   @db.Text
   // Thời điểm Đóng / Hủy (giữ tên cột cũ, dùng như closedAt)
-  resolvedAt      DateTime?
+  resolvedAt            DateTime?
   // Lý do Đóng / Hủy — giá trị trong TICKET_CLOSE_REASONS / TICKET_CANCEL_REASONS
-  closeReason     String?
-  closedById      String?
+  closeReason           String?
+  closedById            String?
   // Nhân viên mở chi tiết ticket lần đầu (OPEN -> ACKNOWLEDGED)
-  acknowledgedAt   DateTime?
-  acknowledgedById String?
+  acknowledgedAt        DateTime?
+  acknowledgedById      String?
   // Nhân viên xác nhận mức ưu tiên (mức khách chọn ở portal chỉ là gợi ý)
   priorityConfirmedAt   DateTime?
   priorityConfirmedById String?
   // Lần bắt đầu xử lý (-> IN_PROGRESS) — để stepper biết ticket Đã hủy đã từng được xử lý hay chưa
-  startedAt       DateTime?
+  startedAt             DateTime?
   // Người xử lý: thành viên dự án của ticket có quyền xử lý ticket
-  assigneeId      String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  assigneeId            String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  project       Project?         @relation(fields: [projectId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  convertedTask Task?            @relation("TaskCustomerTicket", fields: [convertedTaskId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  project       Project?        @relation(fields: [projectId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  convertedTask Task?           @relation("TaskCustomerTicket", fields: [convertedTaskId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   // Xóa tài khoản -> ticket mất người xử lý (không chặn việc xóa user)
-  assignee      User?            @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  assignee      User?           @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   comments      TicketComment[]
   attachments   Attachment[]
 
@@ -364,8 +375,8 @@ model Attachment {
   uploaderId String?
   fileName   String
   fileUrl    String   @db.Text
-  fileType   String   // image | video | document | other
-  fileSize   Int?     // bytes
+  fileType   String // image | video | document | other
+  fileSize   Int? // bytes
   mimeType   String?
   createdAt  DateTime @default(now())
 
@@ -380,43 +391,43 @@ model Attachment {
 }
 
 model SystemSetting {
-  id                   String   @id @default("default")
+  id           String  @id @default("default")
   // SMTP Settings
-  smtpHost             String?  @default("")
-  smtpPort             Int      @default(587)
-  smtpUser             String?  @default("")
-  smtpPass             String?  @default("")
-  smtpSecure           Boolean  @default(false)
-  smtpFrom             String   @default("no-reply@kztek.net")
-  smtpFromName         String   @default("KZTEK Work Management")
+  smtpHost     String? @default("")
+  smtpPort     Int     @default(587)
+  smtpUser     String? @default("")
+  smtpPass     String? @default("")
+  smtpSecure   Boolean @default(false)
+  smtpFrom     String  @default("no-reply@kztek.net")
+  smtpFromName String  @default("KZTEK Work Management")
 
   // Branding Settings
-  systemName           String   @default("KZTEK Work Management")
-  companyName          String   @default("CÔNG TY CỔ PHẦN CÔNG NGHỆ KZTEK")
-  hotline              String   @default("024 3782 2288")
-  supportEmail         String   @default("support@kztek.net")
-  website              String   @default("https://kztek.net")
-  appUrl               String   @default("http://localhost:3000")
+  systemName   String @default("KZTEK Work Management")
+  companyName  String @default("CÔNG TY CỔ PHẦN CÔNG NGHỆ KZTEK")
+  hotline      String @default("024 3782 2288")
+  supportEmail String @default("support@kztek.net")
+  website      String @default("https://kztek.net")
+  appUrl       String @default("http://localhost:3000")
 
   // Notification Rules
-  notifyOnAssign       Boolean  @default(true)
-  notifyOnStatusChange Boolean  @default(true)
-  notifyOnComment      Boolean  @default(true)
-  enableRealtimeSse    Boolean  @default(true)
+  notifyOnAssign       Boolean @default(true)
+  notifyOnStatusChange Boolean @default(true)
+  notifyOnComment      Boolean @default(true)
+  enableRealtimeSse    Boolean @default(true)
 
   // KZ-Messtie (hệ thống điều phối tin nhắn Zalo): work-manager là một "client". Secret + keyring mã hóa AES-GCM (crypto-secrets).
-  enableMesstie          Boolean @default(false)
-  messtieBaseUrl         String? // VD https://messtie.kztek.net
-  messtieClientId        String?
-  messtieClientSecret    String? @db.Text
-  messtieKeyring         String? @db.Text // JSON {kid: key base64}, mã hóa
-  messtieCurrentKid      String?
-  messtieNotifyOnAssign  Boolean @default(true)
+  enableMesstie               Boolean @default(false)
+  messtieBaseUrl              String? // VD https://messtie.kztek.net
+  messtieClientId             String?
+  messtieClientSecret         String? @db.Text
+  messtieKeyring              String? @db.Text // JSON {kid: key base64}, mã hóa
+  messtieCurrentKid           String?
+  messtieNotifyOnAssign       Boolean @default(true)
   messtieNotifyOnStatusChange Boolean @default(false)
-  messtieNotifyOnComment Boolean @default(false)
-  messtieOverdueReminder Boolean @default(false) // nhắc việc quá hạn (tin tổng hợp mỗi người, 1 lần/ngày)
-  messtieOverdueHour     Int     @default(8) // giờ gửi (0-23, giờ Việt Nam)
-  messtieOverdueLastRunOn String? // yyyy-mm-dd (giờ VN) của lần chạy gần nhất — chống gửi trùng
+  messtieNotifyOnComment      Boolean @default(false)
+  messtieOverdueReminder      Boolean @default(false) // nhắc việc quá hạn (tin tổng hợp mỗi người, 1 lần/ngày)
+  messtieOverdueHour          Int     @default(8) // giờ gửi (0-23, giờ Việt Nam)
+  messtieOverdueLastRunOn     String? // yyyy-mm-dd (giờ VN) của lần chạy gần nhất — chống gửi trùng
   messtieAdminGroupName       String? // tên nhóm Zalo quản trị (khớp chính xác, INTEGRATION.md §7.3)
   messtieAdminGroupThreadId   String? // cache threadId của nhóm, chỉ dùng khi tên khớp messtieAdminGroupThreadName
   messtieAdminGroupThreadName String?
@@ -426,24 +437,36 @@ model SystemSetting {
   messtieGroupOnSprintCreate  Boolean @default(false)
   messtieGroupOnProjectStatus Boolean @default(false)
 
-
   // Discord Integration Settings (Bot DM cá nhân + Webhook kênh chung)
-  enableDiscordIntegration    Boolean @default(false)
-  discordClientId             String? @default("") // OAuth2 Application (Client) ID - dùng cho "Kết nối Discord"
-  discordClientSecret         String? @default("")
-  discordBotToken             String? @default("") // Bot Token - dùng để gửi DM cá nhân qua REST API
-  discordWebhookUrl           String? @default("") // Discord Incoming Webhook URL - đăng tin vào 1 kênh chung
+  enableDiscordIntegration     Boolean @default(false)
+  discordClientId              String? @default("") // OAuth2 Application (Client) ID - dùng cho "Kết nối Discord"
+  discordClientSecret          String? @default("")
+  discordBotToken              String? @default("") // Bot Token - dùng để gửi DM cá nhân qua REST API
+  discordWebhookUrl            String? @default("") // Discord Incoming Webhook URL - đăng tin vào 1 kênh chung
   // Quy tắc gửi DM cá nhân (chỉ user đã tự liên kết Discord mới nhận)
-  notifyDiscordOnAssign       Boolean @default(false)
-  notifyDiscordOnStatusChange Boolean @default(false)
-  notifyDiscordOnComment      Boolean @default(false)
+  notifyDiscordOnAssign        Boolean @default(false)
+  notifyDiscordOnStatusChange  Boolean @default(false)
+  notifyDiscordOnComment       Boolean @default(false)
   // Quy tắc đăng vào kênh chung qua Webhook (độc lập với DM cá nhân, không phụ thuộc từng user)
   discordWebhookOnAssign       Boolean @default(false)
   discordWebhookOnStatusChange Boolean @default(false)
   discordWebhookOnComment      Boolean @default(false)
 
-  updatedAt            DateTime @default(now()) @updatedAt
-  updatedBy            String?  @default("Hệ thống (Mặc định)")
+  // GitHub (GitHub App của tổ chức). Private key / webhook secret / client secret mã hóa bằng crypto-secrets.
+  enableGithub         Boolean   @default(false)
+  githubApiBaseUrl     String? // mặc định https://api.github.com; GitHub Enterprise Server: https://<host>/api/v3
+  githubWebUrl         String? // mặc định https://github.com
+  githubOrg            String?
+  githubAppId          String?
+  githubAppPrivateKey  String?   @db.Text
+  githubWebhookSecret  String?   @db.Text
+  githubInstallationId String?
+  githubClientId       String?
+  githubClientSecret   String?   @db.Text
+  githubLastSyncAt     DateTime?
+
+  updatedAt DateTime @default(now()) @updatedAt
+  updatedBy String?  @default("Hệ thống (Mặc định)")
 }
 
 model DiscordMessageLog {
@@ -470,7 +493,7 @@ model ZaloMessageLog {
   id               String    @id @default(cuid())
   userId           String?
   zaloUserId       String? // threadId Zalo nhận tin (kênh MESSTIE)
-    channel          String // MESSTIE
+  channel          String // MESSTIE
   notificationType String? // ASSIGNED | STATUS_CHANGED | COMMENTED | MENTIONED | TEST
   content          String    @db.Text
   status           String    @default("PENDING") // PENDING | SENT | FAILED
@@ -486,4 +509,173 @@ model ZaloMessageLog {
   @@index([status])
 }
 
+// ============================================================
+// GitHub: repository / branch / commit / pull request và liên kết với task
+// ============================================================
 
+model GitRepository {
+  id            String    @id @default(cuid())
+  githubId      String    @unique // repo id của GitHub (không đổi khi đổi tên repo)
+  fullName      String // owner/repo
+  defaultBranch String    @default("main")
+  htmlUrl       String
+  isPrivate     Boolean   @default(true)
+  isActive      Boolean   @default(true) // false khi GitHub App bị gỡ khỏi repo
+  lastSyncedAt  DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  projects     ProjectRepository[]
+  branches     GitBranch[]
+  commits      GitCommit[]
+  pullRequests GitPullRequest[]
+
+  @@index([fullName])
+}
+
+// N-N: một project dùng nhiều repo, một repo dùng chung cho nhiều project
+model ProjectRepository {
+  projectId      String
+  repositoryId   String
+  autoTransition Boolean  @default(true) // tự chuyển trạng thái task theo branch/PR
+  createdAt      DateTime @default(now())
+
+  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  repository GitRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([projectId, repositoryId])
+  @@index([repositoryId])
+}
+
+model GitBranch {
+  id           String    @id @default(cuid())
+  repositoryId String
+  name         String
+  headSha      String?
+  htmlUrl      String
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  repository GitRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  taskLinks  TaskGitLink[]
+
+  @@unique([repositoryId, name])
+}
+
+model GitCommit {
+  id           String   @id @default(cuid())
+  repositoryId String
+  sha          String
+  message      String   @db.Text // chỉ lưu message, không lưu diff
+  authorName   String?
+  authorEmail  String?
+  authorLogin  String?
+  userId       String? // user work-manager khớp với tác giả (githubLogin)
+  htmlUrl      String
+  committedAt  DateTime
+  createdAt    DateTime @default(now())
+
+  repository GitRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user       User?         @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  taskLinks  TaskGitLink[]
+
+  @@unique([repositoryId, sha])
+  @@index([committedAt])
+}
+
+model GitPullRequest {
+  id           String    @id @default(cuid())
+  repositoryId String
+  githubId     String    @unique
+  number       Int
+  title        String
+  body         String?   @db.Text
+  state        String // OPEN | CLOSED | MERGED
+  draft        Boolean   @default(false)
+  headRef      String
+  baseRef      String
+  authorLogin  String?
+  userId       String?
+  htmlUrl      String
+  reviewState  String? // APPROVED | CHANGES_REQUESTED | COMMENTED
+  additions    Int?
+  deletions    Int?
+  openedAt     DateTime
+  mergedAt     DateTime?
+  closedAt     DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  repository GitRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user       User?         @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  taskLinks  TaskGitLink[]
+
+  @@unique([repositoryId, number])
+  @@index([state])
+}
+
+// Liên kết task <-> branch / commit / PR. Mỗi bản ghi chỉ trỏ đúng 1 trong 3 (theo kind).
+model TaskGitLink {
+  id            String   @id @default(cuid())
+  taskId        String
+  kind          String // BRANCH | COMMIT | PULL_REQUEST
+  branchId      String?
+  commitId      String?
+  pullRequestId String?
+  source        String   @default("AUTO") // AUTO (nhận diện mã task) | MANUAL (người dùng gắn tay)
+  closing       Boolean  @default(false) // PR có từ khóa đóng việc "fixes KEY-n"
+  createdById   String?
+  createdAt     DateTime @default(now())
+
+  task        Task            @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  branch      GitBranch?      @relation(fields: [branchId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  commit      GitCommit?      @relation(fields: [commitId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pullRequest GitPullRequest? @relation(fields: [pullRequestId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  createdBy   User?           @relation(fields: [createdById], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@unique([taskId, branchId])
+  @@unique([taskId, commitId])
+  @@unique([taskId, pullRequestId])
+  @@index([taskId])
+}
+
+// Nhật ký webhook GitHub: lưu trước, xử lý sau (worker trong instrumentation.ts). deliveryId chống xử lý trùng.
+model GithubWebhookDelivery {
+  id            String    @id @default(cuid())
+  deliveryId    String    @unique // header X-GitHub-Delivery
+  event         String // header X-GitHub-Event
+  action        String?
+  repoFullName  String?
+  payload       String?   @db.Text // xóa sau 30 ngày
+  status        String    @default("PENDING") // PENDING | DONE | FAILED | IGNORED
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  error         String?   @db.Text
+  receivedAt    DateTime  @default(now())
+  processedAt   DateTime?
+
+  @@index([status, nextAttemptAt])
+  @@index([receivedAt])
+}
+
+// Link "Bắt đầu làm & tạo branch" gửi kèm thông báo giao việc (email / Zalo / Discord).
+// Chỉ lưu sha256 của token; token thô nằm trong link. Dùng 1 lần, hết hạn 7 ngày, chỉ người được giao dùng được
+// (kiểm tra cả Task.assigneeId lúc bấm → đổi người nhận là link cũ mất hiệu lực). Vẫn bắt buộc đăng nhập.
+model TaskQuickActionToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  taskId    String
+  userId    String
+  action    String    @default("START_WITH_BRANCH")
+  channel   String? // EMAIL | ZALO | DISCORD — kênh đã gửi link
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([taskId])
+  @@index([expiresAt])
+}

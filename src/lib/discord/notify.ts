@@ -35,7 +35,7 @@ const EMBED_COLOR: Record<DiscordNotifyType, number> = {
 };
 
 const EMBED_ICON: Record<DiscordNotifyType, string> = {
-  ASSIGNED: "📌",
+  ASSIGNED: "🔔",
   STATUS_CHANGED: "🔄",
   COMMENTED: "💬",
   MENTIONED: "📣",

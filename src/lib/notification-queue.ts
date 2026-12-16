@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import type { QuickStartChannel } from "@/lib/github/quick-start";
 import { descriptionToPlainText } from "@/lib/task-description";
 import { publish } from "@/lib/bus";
-import { statusMeta } from "@/lib/constants";
+import { PRIORITIES, statusMeta } from "@/lib/constants";
 import { getAppBaseUrl, getSystemConfig } from "@/lib/system-config";
 import {
   sendTaskAssignedEmail,
@@ -89,6 +90,13 @@ export type NotificationJob =
       link?: string | null;
       projectId?: string;
       allowSelf?: boolean;
+    }
+  | {
+      // GitHub: PR của task được merge / bị yêu cầu sửa → báo người được giao (Phase 3.5)
+      type: "TASK_GIT_EVENT";
+      pullRequestId: string;
+      event: "PR_MERGED" | "CHANGES_REQUESTED";
+      actorLogin?: string | null;
     };
 
 type BulkTask = {
@@ -108,6 +116,21 @@ const bulkTaskSelect = {
 } as const;
 
 /** Nội dung thông báo gộp: tối đa 5 dòng việc + tên dự án (1 thao tác có thể gồm nhiều dự án) */
+/**
+ * Link "Bắt đầu làm & tạo branch" cho thông báo giao 1 việc — mỗi kênh 1 token riêng.
+ * null khi dự án chưa gắn repo GitHub; lỗi tạo link không được làm hỏng thông báo chính.
+ */
+async function safeQuickStartLink(taskId: string, projectId: string, userId: string, channel: QuickStartChannel): Promise<string | null> {
+  try {
+    // import động: quick-start → notifications → notification-queue tạo vòng import nếu import tĩnh
+    const { createQuickStartLink } = await import("@/lib/github/quick-start");
+    return await createQuickStartLink({ id: taskId, projectId }, userId, channel);
+  } catch (err) {
+    console.error("[NotificationQueue] Không tạo được link bắt đầu làm:", err);
+    return null;
+  }
+}
+
 function summarizeBulkTasks(tasks: BulkTask[]) {
   // Hạn chót lưu 00:00 UTC -> lấy ngày/tháng theo UTC
   const fmtDue = (d: Date) => `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
@@ -232,6 +255,9 @@ class NotificationQueue {
       case "CUSTOM_NOTIFICATION":
         await this.handleCustomNotification(job);
         break;
+      case "TASK_GIT_EVENT":
+        await this.handleTaskGitEvent(job);
+        break;
       case "ADMIN_GROUP":
         await notifyAdminGroup(job.event);
         break;
@@ -330,23 +356,33 @@ class NotificationQueue {
           assigneeName: assignee.name,
           assigneeEmail: assignee.email,
           taskUrl: directTaskUrl,
+          quickStartUrl: await safeQuickStartLink(task.id, project.id, assignee.id, "EMAIL"),
         });
       }
 
-      // 4. Gửi Zalo qua KZ-Messtie (tin 1-1, kèm link việc) — chỉ khi user không tắt kênh Zalo cho loại này
+      // Nội dung tin nhắn giao việc dùng chung cho Zalo và Discord
+      const chatTitle = isSelf ? "Bạn đã tự nhận task" : "Bạn có task mới!";
+      const chatBody = async (channel: QuickStartChannel) => {
+        const quickStartUrl = await safeQuickStartLink(task.id, project.id, assignee.id, channel);
+        return [
+          isSelf
+            ? `Bạn đã tự nhận ${taskCode}: ${task.title}`
+            : `${actor.name} đã giao cho bạn ${taskCode}: ${task.title}`,
+          `Dự án: ${project.name}`,
+          `Ưu tiên: ${PRIORITIES.find((p) => p.id === task.priority)?.label ?? task.priority}`,
+          quickStartUrl ? `👉 Nhận task và xử lý ngay: ${quickStartUrl}` : null,
+          `👉 Xem chi tiết task: ${directTaskUrl}`,
+        ]
+          .filter(Boolean)
+          .join("\n");
+      };
+
+      // 4. Gửi Zalo qua KZ-Messtie (tin 1-1) — chỉ khi user không tắt kênh Zalo cho loại này
       if (isChannelEnabledForEvent(pref, "zalo", "ASSIGNED")) {
         await notifyUserViaMesstie(assignee, {
           type: "ASSIGNED",
-          title: notifyTitle,
-          message: [
-            notifyMessage,
-            `Dự án: ${project.name}`,
-            `Ưu tiên: ${task.priority}`,
-            task.dueDate ? `Hạn chót: ${task.dueDate.toLocaleDateString("vi-VN")}` : null,
-          ]
-            .filter(Boolean)
-            .join("\n"),
-          link: directTaskUrl,
+          title: `🔔 ${chatTitle}`,
+          message: await chatBody("ZALO"),
         });
       }
 
@@ -354,8 +390,8 @@ class NotificationQueue {
       if (isChannelEnabledForEvent(pref, "discord", "ASSIGNED")) {
         await notifyUserViaDiscordDM(assignee, {
           type: "ASSIGNED",
-          title: notifyTitle,
-          message: notifyMessage,
+          title: chatTitle,
+          message: await chatBody("DISCORD"),
         });
       }
 
@@ -886,6 +922,73 @@ class NotificationQueue {
       });
     } catch (err) {
       console.error("[NotificationQueue] Lỗi trong handleTaskComment:", err);
+    }
+  }
+
+  /**
+   * PR GitHub của task được merge / bị yêu cầu sửa → báo người được giao từng task liên kết
+   * (in-app / Zalo / Discord, theo tùy chọn "Đổi trạng thái" của người nhận). Bỏ qua khi người nhận
+   * chính là người merge / review (khớp GitHub username đã liên kết).
+   */
+  private async handleTaskGitEvent(job: {
+    pullRequestId: string;
+    event: "PR_MERGED" | "CHANGES_REQUESTED";
+    actorLogin?: string | null;
+  }): Promise<void> {
+    try {
+      const pr = await prisma.gitPullRequest.findUnique({
+        where: { id: job.pullRequestId },
+        select: {
+          number: true, title: true, htmlUrl: true, baseRef: true,
+          repository: { select: { fullName: true } },
+          taskLinks: {
+            select: {
+              task: {
+                select: {
+                  id: true, number: true, title: true, status: true,
+                  project: { select: { id: true, key: true } },
+                  assignee: { select: { id: true, name: true, email: true, phone: true, messtieThreadId: true, discordUserId: true, githubLogin: true } },
+                },
+              },
+            },
+          },
+        },
+      });
+      if (!pr) return;
+      const actorLogin = job.actorLogin?.toLowerCase() ?? null;
+      const actor = actorLogin
+        ? await prisma.user.findFirst({ where: { githubLogin: actorLogin }, select: { id: true, name: true } })
+        : null;
+      const actorName = actor?.name ?? (actorLogin ? `@${actorLogin}` : "GitHub");
+
+      for (const { task } of pr.taskLinks) {
+        const assignee = task.assignee;
+        if (!assignee || assignee.id === actor?.id) continue;
+        const code = `${task.project.key}-${task.number}`;
+        const title = job.event === "PR_MERGED" ? "Pull request đã được merge" : "Pull request cần sửa";
+        const message =
+          job.event === "PR_MERGED"
+            ? `${actorName} đã merge PR #${pr.number} "${pr.title}" vào ${pr.baseRef} (${code}: ${task.title})`
+              + (task.status !== "DONE" ? ` — nếu đã xong, hãy chuyển ${code} sang Hoàn thành.` : "")
+            : `${actorName} yêu cầu sửa PR #${pr.number} "${pr.title}" (${code}: ${task.title})`;
+        const pref = await getUserNotificationPreference(assignee.id);
+        const link = `/board?projects=${task.project.id}&taskId=${task.id}`;
+
+        if (isChannelEnabledForEvent(pref, "inApp", "STATUS_CHANGED")) {
+          await prisma.notification.create({
+            data: { userId: assignee.id, actorId: actor?.id ?? null, type: "STATUS_CHANGED", title, message, link },
+          });
+          publish(task.project.id, { type: "TASK_CHANGED", taskId: "notification", actorId: actor?.id ?? "system" });
+        }
+        if (isChannelEnabledForEvent(pref, "zalo", "STATUS_CHANGED")) {
+          await notifyUserViaMesstie(assignee, { type: "STATUS_CHANGED", title, message: `${message}\n${pr.htmlUrl}`, link: `${getAppBaseUrl()}${link}` });
+        }
+        if (isChannelEnabledForEvent(pref, "discord", "STATUS_CHANGED")) {
+          await notifyUserViaDiscordDM(assignee, { type: "STATUS_CHANGED", title, message: `${message}\n${pr.htmlUrl}` });
+        }
+      }
+    } catch (err) {
+      console.error("[NotificationQueue] Lỗi trong handleTaskGitEvent:", err);
     }
   }
 

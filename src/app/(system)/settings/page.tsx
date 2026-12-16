@@ -32,12 +32,14 @@ import {
   Smartphone,
   Bot,
   Webhook,
+  GitBranch,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { MesstiePanel } from "@/components/settings/messtie-panel";
+import { GithubPanel } from "@/components/settings/github-panel";
 import { boardHref } from "@/lib/board-link";
 import { SETTINGS_SECTIONS, type SettingsSection } from "@/lib/permissions";
 import { APP_VERSION } from "@/lib/app-version";
@@ -46,7 +48,7 @@ type SettingsAccess = { canView: boolean; canEdit: Record<SettingsSection, boole
 
 const NO_ACCESS: SettingsAccess = {
   canView: false,
-  canEdit: { smtp: false, branding: false, notifications: false, zalo: false, discord: false },
+  canEdit: { smtp: false, branding: false, notifications: false, zalo: false, discord: false, github: false },
 };
 
 // Hiển thị đầu tab khi vai trò chỉ có quyền xem nhóm cấu hình này (ma trận phân quyền > Cấu hình & Cài đặt)
@@ -106,7 +108,7 @@ export default function AdminSettingsPage() {
   const router = useRouter();
   const projectId = useActiveProjectId();
 
-  const [activeTab, setActiveTab] = useState<"smtp" | "branding" | "notifications" | "messtie" | "discord" | "diagnostics">("smtp");
+  const [activeTab, setActiveTab] = useState<"smtp" | "branding" | "notifications" | "messtie" | "discord" | "github" | "diagnostics">("smtp");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
@@ -212,8 +214,8 @@ export default function AdminSettingsPage() {
         // Chỉ gửi các nhóm cấu hình được quyền sửa — server từ chối (403) nếu có nhóm không được phép
         body: JSON.stringify(
           Object.fromEntries(
-            // "zalo" (KZ-Messtie) có API lưu riêng, không thuộc cấu hình hệ thống này
-            SETTINGS_SECTIONS.filter((section): section is Exclude<SettingsSection, "zalo"> => section !== "zalo" && access.canEdit[section]).map((section) => [section, config[section]])
+            // "zalo" (KZ-Messtie) và "github" có API lưu riêng, không thuộc cấu hình hệ thống này
+            SETTINGS_SECTIONS.filter((section): section is Exclude<SettingsSection, "zalo" | "github"> => section !== "zalo" && section !== "github" && access.canEdit[section]).map((section) => [section, config[section]])
           )
         ),
       });
@@ -487,6 +489,18 @@ export default function AdminSettingsPage() {
               CHƯA BẬT
             </span>
           )}
+        </button>
+
+        <button
+          onClick={() => setActiveTab("github")}
+          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-all duration-200 cursor-pointer whitespace-nowrap rounded-t-xl ${
+            activeTab === "github"
+              ? "border-accent text-accent bg-accent/5 font-extrabold"
+              : "border-transparent text-muted hover:text-foreground hover:bg-surface-2"
+          }`}
+        >
+          <GitBranch className="h-4 w-4 shrink-0" />
+          <span>GitHub</span>
         </button>
 
         <button
@@ -1020,6 +1034,8 @@ export default function AdminSettingsPage() {
 
       {/* Tab: KZ-Messtie — hệ thống điều phối tin nhắn Zalo */}
       {activeTab === "messtie" && <MesstiePanel key="messtie" canEdit={access.canEdit.zalo} />}
+
+      {activeTab === "github" && <GithubPanel key="github" canEdit={access.canEdit.github} />}
 
       {/* Tab: Tích hợp Discord (Bot DM + Webhook kênh chung) */}
       {activeTab === "discord" && (

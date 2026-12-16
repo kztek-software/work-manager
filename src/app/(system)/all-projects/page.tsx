@@ -32,6 +32,7 @@ import {
   Crown,
   Loader2,
   X,
+  GitBranch,
 } from "lucide-react";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,7 @@ import { Toast } from "primereact/toast";
 import { Dropdown } from "primereact/dropdown";
 import { PROJECT_STATUSES, projectStatusMeta } from "@/lib/constants";
 import { MemberDialog } from "@/components/project/member-dialog";
+import { ProjectRepositoriesDialog } from "@/components/project/project-repositories-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ProjectAttachmentGallery } from "@/components/project/project-attachment-gallery";
 
@@ -166,6 +168,7 @@ export default function AllProjectsManagementPage() {
 
   // Member Management Dialog State
   const [memberDialogProjectId, setMemberDialogProjectId] = useState<string | null>(null);
+  const [repoDialogProject, setRepoDialogProject] = useState<{ id: string; key: string } | null>(null);
 
   async function loadProjectsData() {
     try {
@@ -897,6 +900,17 @@ export default function AllProjectsManagementPage() {
                             </button>
                           </Tooltip>
 
+                          {/* GitHub Repositories Button */}
+                          <Tooltip content="Repository GitHub của dự án" side="top">
+                            <button
+                              type="button"
+                              onClick={() => setRepoDialogProject({ id: p.id, key: p.key })}
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-[#4A3F8C] hover:bg-[#B8B3D6]/30 transition-all cursor-pointer shrink-0"
+                            >
+                              <GitBranch className="h-4 w-4" />
+                            </button>
+                          </Tooltip>
+
                           {/* Edit Project Button */}
                           <Tooltip content="Chỉnh sửa thông tin & chuyển giao chủ dự án" side="top">
                             <button
@@ -1152,6 +1166,17 @@ export default function AllProjectsManagementPage() {
             }
           }}
           onMembersChanged={() => loadProjectsData()}
+        />
+      )}
+
+      {repoDialogProject && (
+        <ProjectRepositoriesDialog
+          projectId={repoDialogProject.id}
+          projectKey={repoDialogProject.key}
+          open={!!repoDialogProject}
+          onOpenChange={(open) => {
+            if (!open) setRepoDialogProject(null);
+          }}
         />
       )}
     </div>
