@@ -38,7 +38,7 @@ const TaskDialog = dynamic(() => import("@/components/board/task-dialog").then((
 interface MyWorkData {
   tasks: (TaskDto & { project: ProjectDto })[];
   unassignedTasks?: (TaskDto & { project: ProjectDto })[];
-  projectMembers?: { projectId: string; user: { id: string; name: string; avatarColor: string; title: string | null } }[];
+  projectMembers?: { projectId: string; role: string; user: { id: string; name: string; email: string; avatarColor: string; title: string | null } }[];
   isAdmin?: boolean;
   projects: ProjectDto[];
   stats: {
@@ -858,7 +858,7 @@ export function MyWorkView({ userId }: { userId: string }) {
           members={
             data?.projectMembers
               ?.filter((m) => m.projectId === activeOpenTask.projectId)
-              .map((m) => ({ id: m.user.id, role: "MEMBER", user: m.user })) || []
+              .map((m) => ({ id: m.user.id, role: m.role, user: m.user })) || []
           }
           labels={activeOpenTask.labels?.map((l) => l.label) || []}
           sprints={[]}
