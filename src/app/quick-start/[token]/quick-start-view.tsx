@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AlertCircle, ArrowRight, Check, CheckCircle2, Copy, ExternalLink, GitBranch, Loader2, Play } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AlertCircle, ArrowRight, Check, CheckCircle2, ChevronDown, Copy, ExternalLink, GitBranch, Loader2, Play, Search } from "lucide-react";
 import type { QuickStartInfo, QuickStartProblem, QuickStartResult } from "@/lib/github/quick-start";
 
 const PROBLEM_TEXT: Record<QuickStartProblem, { title: string; detail: string }> = {
@@ -67,13 +67,13 @@ export function QuickStartView({ token, info, userName }: { token: string; info:
     return (
       <Shell>
         <div className="flex items-start gap-3">
-          <AlertCircle className="h-6 w-6 text-[#F05922] shrink-0" />
+          <AlertCircle className="h-6 w-6 text-accent shrink-0" />
           <div>
-            <h1 className="text-base font-bold text-[#251C53]">{p.title}</h1>
+            <h1 className="text-base font-bold text-foreground">{p.title}</h1>
             <p className="text-xs text-muted mt-1 leading-relaxed">{p.detail}</p>
           </div>
         </div>
-        <a href={info.taskUrl ?? "/"} className="flex items-center justify-center gap-1.5 rounded-xl border border-line h-10 text-xs font-bold text-[#251C53] hover:bg-surface-2">
+        <a href={info.taskUrl ?? "/"} className="flex items-center justify-center gap-1.5 rounded-xl border border-line h-10 text-xs font-bold text-foreground hover:bg-surface-2">
           {info.taskUrl ? "Mở công việc" : "Về trang chủ"} <ArrowRight className="h-3.5 w-3.5" />
         </a>
       </Shell>
@@ -113,7 +113,7 @@ export function QuickStartView({ token, info, userName }: { token: string; info:
         <div className="flex items-start gap-3">
           <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0" />
           <div>
-            <h1 className="text-base font-bold text-[#251C53]">Đã bắt đầu {taskCode}</h1>
+            <h1 className="text-base font-bold text-foreground">Đã bắt đầu {taskCode}</h1>
             <p className="text-xs text-muted mt-1">
               {result.statusChanged ? "Công việc chuyển sang Đang thực hiện. " : ""}
               {result.alreadyExisted
@@ -126,25 +126,25 @@ export function QuickStartView({ token, info, userName }: { token: string; info:
         <div className="space-y-1.5">
           <div className="text-[11px] font-semibold text-muted">Lấy branch về máy</div>
           <div className="flex items-stretch gap-2">
-            <code className="flex-1 min-w-0 rounded-lg bg-[#251C53] text-white text-[11px] font-mono px-3 py-2.5 break-all select-all">
+            <code className="flex-1 min-w-0 rounded-lg bg-surface-3 text-foreground border border-line text-[12px] font-mono px-3 py-2.5 break-all select-all">
               {result.checkoutCommand}
             </code>
             <button
               type="button"
               onClick={() => copy(result.checkoutCommand)}
-              className="shrink-0 w-10 flex items-center justify-center rounded-lg border border-line hover:border-[#F05922] cursor-pointer"
+              className="shrink-0 w-10 flex items-center justify-center rounded-lg border border-line hover:border-accent cursor-pointer"
               aria-label="Sao chép lệnh"
             >
-              {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4 text-[#4A3F8C]" />}
+              {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4 text-kz-ink" />}
             </button>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <a href={result.branchUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-line h-10 text-xs font-bold text-[#251C53] hover:bg-surface-2">
+          <a href={result.branchUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-line h-10 text-xs font-bold text-foreground hover:bg-surface-2">
             <GitBranch className="h-3.5 w-3.5" /> Xem branch <ExternalLink className="h-3 w-3" />
           </a>
-          <a href={result.taskUrl} className="flex items-center justify-center gap-1.5 rounded-xl bg-[#F05922] hover:bg-[#F05922]/90 h-10 text-xs font-bold text-white">
+          <a href={result.taskUrl} className="flex items-center justify-center gap-1.5 rounded-xl bg-accent hover:bg-accent-hover h-10 text-xs font-bold text-white">
             Mở công việc <ArrowRight className="h-3.5 w-3.5" />
           </a>
         </div>
@@ -152,28 +152,39 @@ export function QuickStartView({ token, info, userName }: { token: string; info:
     );
   }
 
+  const branchNames = branches?.repositoryId === repositoryId ? branches.names : [];
+  const branchesLoading = !!repositoryId && branches?.repositoryId !== repositoryId;
+  const canStart = !busy && !!repositoryId && !!branchName.trim() && !!baseBranch.trim();
+
   return (
     <Shell>
-      <div>
-        <div className="text-[11px] font-semibold text-[#4A3F8C]">{task.projectName} · {taskCode}</div>
-        <h1 className="text-base font-bold text-[#251C53] mt-0.5 leading-snug">{task.title}</h1>
-        <p className="text-xs text-muted mt-2">
-          Xin chào {userName}. Bấm nút dưới đây để chuyển công việc sang <strong>Đang thực hiện</strong> và tạo branch trên GitHub.
+      <div className="space-y-2">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-accent-subtle px-2.5 py-1 text-[11px] font-semibold text-accent">
+          <span className="font-mono">{taskCode}</span>
+          <span className="opacity-60">·</span>
+          <span className="truncate max-w-[14rem]">{task.projectName}</span>
+        </div>
+        <h1 className="text-lg font-bold text-foreground leading-snug">{task.title}</h1>
+        <p className="text-[13px] text-muted-light leading-relaxed">
+          Xin chào <span className="font-semibold text-foreground">{userName}</span>. Bấm nút bên dưới để chuyển công việc sang{" "}
+          <span className="font-semibold text-foreground">Đang thực hiện</span> và tạo branch trên GitHub.
         </p>
       </div>
 
+      <div className="h-px bg-line" />
+
       {info.repositories.length > 1 ? (
-        <fieldset className="space-y-1.5">
-          <legend className="text-[11px] font-semibold text-muted mb-1.5">
-            Chọn repository <span className="text-[#F05922]">*</span>
+        <fieldset className="space-y-2">
+          <legend className="text-xs font-semibold text-foreground mb-2">
+            <StepNo n={1} /> Chọn repository <span className="text-accent">*</span>
           </legend>
           {info.repositories.map((r) => {
             const selected = r.id === repositoryId;
             return (
               <label
                 key={r.id}
-                className={`flex items-center gap-2.5 rounded-lg border px-3 py-2.5 cursor-pointer transition-colors ${
-                  selected ? "border-[#F05922] bg-[#FFAA80]/10" : "border-line hover:border-[#4A3F8C]"
+                className={`flex items-center gap-3 rounded-xl border px-3.5 py-3 cursor-pointer transition-colors ${
+                  selected ? "border-accent bg-accent-subtle" : "border-line-strong bg-surface-2 hover:border-kz-orange/60"
                 }`}
               >
                 <input
@@ -186,89 +197,273 @@ export function QuickStartView({ token, info, userName }: { token: string; info:
                     setBaseBranch(r.defaultBranch);
                     setError("");
                   }}
-                  className="accent-[#F05922]"
+                  className="sr-only"
                 />
+                <span
+                  className={`h-4 w-4 shrink-0 rounded-full border-2 flex items-center justify-center ${
+                    selected ? "border-accent" : "border-muted"
+                  }`}
+                >
+                  {selected && <span className="h-2 w-2 rounded-full bg-accent" />}
+                </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-mono font-semibold text-[#251C53] truncate">{r.fullName}</span>
-                  <span className="block text-[10px] text-muted">Nhánh chính: {r.defaultBranch}</span>
+                  <span className="block text-[13px] font-mono font-semibold text-foreground truncate">{r.fullName}</span>
+                  <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
+                    <GitBranch className="h-3 w-3" /> Nhánh chính: <span className="font-mono">{r.defaultBranch}</span>
+                  </span>
                 </span>
               </label>
             );
           })}
         </fieldset>
       ) : (
-        <div className="text-xs text-muted">
-          Repository: <span className="font-mono text-[#251C53]">{info.repositories[0].fullName}</span>
+        <div className="flex items-center gap-2 rounded-xl border border-line-strong bg-surface-2 px-3.5 py-3 text-[13px]">
+          <span className="text-muted">Repository</span>
+          <span className="font-mono font-semibold text-foreground truncate">{info.repositories[0].fullName}</span>
         </div>
       )}
 
-      {repositoryId && (
+      <div className={`space-y-4 ${repositoryId ? "" : "opacity-50 pointer-events-none"}`} aria-disabled={!repositoryId}>
         <div className="space-y-1.5">
-          <label htmlFor="qsBase" className="text-[11px] font-semibold text-muted">Tạo từ nhánh</label>
-          <input
-            id="qsBase"
-            list="qsBaseList"
+          <div className="text-xs font-semibold text-foreground">
+            {info.repositories.length > 1 && <StepNo n={2} />} Tạo từ nhánh
+          </div>
+          <BranchPicker
             value={baseBranch}
-            onChange={(e) => setBaseBranch(e.target.value)}
-            onFocus={(e) => e.currentTarget.select()}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            placeholder={info.repositories.find((r) => r.id === repositoryId)?.defaultBranch}
-            className="w-full h-10 rounded-lg border border-line bg-surface-2 px-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#F05922]/30"
+            onChange={setBaseBranch}
+            options={branchNames}
+            loading={branchesLoading}
+            defaultBranch={info.repositories.find((r) => r.id === repositoryId)?.defaultBranch ?? ""}
+            disabled={!repositoryId}
           />
-          <datalist id="qsBaseList">
-            {(branches?.repositoryId === repositoryId ? branches.names : []).map((n) => (
-              <option key={n} value={n} />
-            ))}
-          </datalist>
-          <div className="text-[10px] text-muted flex items-center gap-1">
-            {branches?.repositoryId !== repositoryId ? (
+          <div className="text-[11px] text-muted flex items-center gap-1">
+            {!repositoryId ? (
+              "Chọn repository trước."
+            ) : branchesLoading ? (
               <>
                 <Loader2 className="h-3 w-3 animate-spin" /> Đang tải danh sách nhánh...
               </>
-            ) : branches.error ? (
-              <span className="text-[#F05922]">{branches.error} — vẫn có thể gõ tên nhánh.</span>
+            ) : branches?.error ? (
+              <span className="text-accent">{branches.error} — vẫn có thể gõ tên nhánh.</span>
             ) : (
               <>
-                <GitBranch className="h-3 w-3" /> Mặc định là nhánh chính. Gõ để tìm trong {branches.names.length}
-                {branches.truncated ? "+" : ""} nhánh.
+                Mặc định là nhánh chính · {branchNames.length}
+                {branches?.truncated ? "+" : ""} nhánh
               </>
             )}
           </div>
         </div>
-      )}
 
-      <div className="space-y-1.5">
-        <label htmlFor="qsBranch" className="text-[11px] font-semibold text-muted">Tên branch</label>
-        <input
-          id="qsBranch"
-          value={branchName}
-          onChange={(e) => setBranchName(e.target.value)}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          className="w-full h-10 rounded-lg border border-line bg-surface-2 px-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#F05922]/30"
-        />
-        <div className="text-[10px] text-muted">Giữ mã {taskCode} trong tên để commit / PR tự liên kết vào công việc.</div>
+        <div className="space-y-1.5">
+          <label htmlFor="qsBranch" className="block text-xs font-semibold text-foreground">
+            {info.repositories.length > 1 && <StepNo n={3} />} Tên branch mới
+          </label>
+          <input
+            id="qsBranch"
+            value={branchName}
+            onChange={(e) => setBranchName(e.target.value)}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            className="w-full h-11 rounded-xl border border-line-strong bg-surface-2 px-3.5 text-[13px] font-mono text-foreground focus:outline-none focus:border-accent focus:ring-2 focus:ring-kz-orange/25"
+          />
+          <div className="text-[11px] text-muted">
+            Giữ mã <span className="font-mono text-foreground">{taskCode}</span> trong tên để commit / PR tự liên kết vào công việc.
+          </div>
+        </div>
       </div>
 
       {error && (
-        <div className="rounded-lg bg-[#F05922]/10 border border-[#F05922]/25 p-2.5 text-[11px] text-[#F05922] font-semibold flex items-start gap-1.5">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-px" /> {error}
+        <div className="rounded-xl bg-kz-orange/10 border border-kz-orange/30 p-3 text-xs text-accent font-semibold flex items-start gap-1.5">
+          <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
 
+      <div className="space-y-2.5 pt-1">
+        <button
+          type="button"
+          onClick={start}
+          disabled={!canStart}
+          className="w-full flex items-center justify-center gap-2 rounded-xl bg-accent hover:bg-accent-hover disabled:bg-surface-3 disabled:text-muted disabled:cursor-not-allowed h-12 text-sm font-bold text-white cursor-pointer transition-colors"
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} Bắt đầu làm &amp; tạo branch
+        </button>
+        {!repositoryId && <div className="text-center text-xs text-accent">Chọn repository để tiếp tục</div>}
+        <a href={info.taskUrl} className="block text-center text-xs text-muted hover:text-accent underline-offset-2 hover:underline">
+          Chỉ xem công việc
+        </a>
+      </div>
+    </Shell>
+  );
+}
+
+function StepNo({ n }: { n: number }) {
+  return (
+    <span className="mr-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-surface-3 text-[10px] font-bold text-muted-light align-[1px]">
+      {n}
+    </span>
+  );
+}
+
+/**
+ * Ô chọn nhánh gốc: mở ra luôn hiện TẤT CẢ nhánh (không lọc theo giá trị đang chọn như <datalist>);
+ * chỉ lọc khi người dùng gõ vào ô tìm. Vẫn cho phép dùng tên nhánh gõ tay không có trong danh sách.
+ */
+function BranchPicker({
+  value,
+  onChange,
+  options,
+  loading,
+  defaultBranch,
+  disabled,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+  loading: boolean;
+  defaultBranch: string;
+  disabled: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // Nhánh chính luôn đứng đầu
+  const sorted = useMemo(
+    () => [...options].sort((a, b) => (a === defaultBranch ? -1 : b === defaultBranch ? 1 : 0)),
+    [options, defaultBranch],
+  );
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? sorted.filter((o) => o.toLowerCase().includes(q)) : sorted;
+  }, [sorted, query]);
+  const custom = query.trim() && !options.includes(query.trim()) ? query.trim() : "";
+  const items = custom ? [...filtered, custom] : filtered;
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  useEffect(() => {
+    listRef.current?.querySelector<HTMLElement>(`[data-idx="${active}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  function openList() {
+    if (disabled) return;
+    setQuery("");
+    setActive(Math.max(0, sorted.indexOf(value)));
+    setOpen(true);
+    setTimeout(() => searchRef.current?.focus(), 0);
+  }
+
+  function pick(v: string) {
+    onChange(v);
+    setOpen(false);
+  }
+
+  return (
+    <div ref={rootRef} className="relative">
       <button
         type="button"
-        onClick={start}
-        disabled={busy || !repositoryId || !branchName.trim() || !baseBranch.trim()}
-        className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#F05922] hover:bg-[#F05922]/90 disabled:opacity-60 h-11 text-sm font-bold text-white cursor-pointer"
+        onClick={() => (open ? setOpen(false) : openList())}
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`w-full h-11 flex items-center gap-2 rounded-xl border bg-surface-2 px-3.5 text-left cursor-pointer transition-colors ${
+          open ? "border-accent ring-2 ring-kz-orange/25" : "border-line-strong hover:border-kz-orange/60"
+        }`}
       >
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} Bắt đầu làm &amp; tạo branch
+        <GitBranch className="h-4 w-4 text-muted shrink-0" />
+        <span className="flex-1 min-w-0 truncate text-[13px] font-mono text-foreground">{value || defaultBranch}</span>
+        {value === defaultBranch && (
+          <span className="shrink-0 rounded-md bg-surface-3 px-1.5 py-0.5 text-[10px] font-semibold text-muted-light">mặc định</span>
+        )}
+        <ChevronDown className={`h-4 w-4 text-muted shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      {!repositoryId && <div className="text-center text-[11px] text-[#F05922] -mt-3">Chọn repository để tiếp tục</div>}
-      <a href={info.taskUrl} className="block text-center text-[11px] text-[#4A3F8C] hover:text-[#F05922]">Chỉ xem công việc</a>
-    </Shell>
+
+      {open && (
+        <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-line-strong bg-surface-2 shadow-xl">
+          <div className="flex items-center gap-2 border-b border-line px-3">
+            <Search className="h-3.5 w-3.5 text-muted shrink-0" />
+            <input
+              ref={searchRef}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActive(0);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setActive((i) => Math.min(i + 1, items.length - 1));
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActive((i) => Math.max(i - 1, 0));
+                } else if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (items[active]) pick(items[active]);
+                } else if (e.key === "Escape") {
+                  setOpen(false);
+                }
+              }}
+              placeholder="Tìm nhánh..."
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              className="h-10 flex-1 min-w-0 bg-transparent text-[13px] font-mono text-foreground placeholder:text-muted focus:outline-none"
+            />
+          </div>
+          <ul ref={listRef} role="listbox" className="max-h-64 overflow-y-auto py-1">
+            {loading && (
+              <li className="flex items-center gap-1.5 px-3.5 py-2.5 text-xs text-muted">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Đang tải...
+              </li>
+            )}
+            {!loading && items.length === 0 && <li className="px-3.5 py-2.5 text-xs text-muted">Không có nhánh nào.</li>}
+            {items.map((n, i) => {
+              const isCustom = custom && i === items.length - 1;
+              const selected = n === value;
+              return (
+                <li
+                  key={isCustom ? `__custom_${n}` : n}
+                  data-idx={i}
+                  role="option"
+                  aria-selected={selected}
+                  onMouseEnter={() => setActive(i)}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    pick(n);
+                  }}
+                  className={`mx-1 flex items-center gap-2 rounded-lg px-2.5 py-2 cursor-pointer ${i === active ? "bg-surface-3" : ""}`}
+                >
+                  <Check className={`h-3.5 w-3.5 shrink-0 ${selected ? "text-accent" : "invisible"}`} />
+                  <span className="flex-1 min-w-0 truncate text-[13px] font-mono text-foreground" title={n}>
+                    {isCustom ? (
+                      <>
+                        <span className="font-sans text-muted">Dùng nhánh </span>
+                        {n}
+                      </>
+                    ) : (
+                      n
+                    )}
+                  </span>
+                  {n === defaultBranch && !isCustom && (
+                    <span className="shrink-0 rounded-md bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-muted-light">mặc định</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }
