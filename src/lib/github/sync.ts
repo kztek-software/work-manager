@@ -13,11 +13,21 @@ import {
 
 /**
  * Đồng bộ bù qua REST API — chạy định kỳ (lỡ webhook, hoặc server không có URL public) và khi vừa gắn repo (backfill).
- * Phạm vi: toàn bộ branch, PR cập nhật từ `since`, commit trên default branch từ `since`.
- * Commit trên branch phụ chỉ đến qua webhook `push` (lấy hết sẽ tốn quota).
+ * Phạm vi: toàn bộ branch, PR cập nhật từ `since`, commit có mã task trên MỌI branch từ `since`.
+ * Tiết kiệm quota: chỉ quét commit của branch có head đổi kể từ lần quét trước (nhớ trong tiến trình; khởi động lại
+ * thì quét lại hết 1 lần), tối đa MAX_BRANCH_SCANS branch / lần — phần còn lại để lần sau.
  */
 
 const BACKFILL_DAYS = 90;
+const MAX_BRANCH_SCANS = 50;
+
+const g = globalThis as unknown as { __githubBranchHeads?: Map<string, Map<string, string>> };
+function branchHeads(repositoryId: string): Map<string, string> {
+  g.__githubBranchHeads ??= new Map();
+  let m = g.__githubBranchHeads.get(repositoryId);
+  if (!m) g.__githubBranchHeads.set(repositoryId, (m = new Map()));
+  return m;
+}
 
 type RepoApi = { id: number; full_name: string; default_branch: string; html_url: string; private: boolean };
 type BranchApi = { name: string; commit: { sha: string } };
@@ -75,26 +85,42 @@ export async function syncRepository(repositoryId: string, opts: { since?: Date;
     await processPullRequest(ctx, normalizePullRequest(p));
   }
 
-  // 3. Commit trên default branch từ `since`
-  const commits = await githubPaginate<CommitApi>(
-    `/repos/${full}/commits?sha=${encodeURIComponent(ctx.defaultBranch)}&since=${since.toISOString()}`,
-    { maxPages: 3 },
-  );
-  for (const c of commits.reverse()) {
-    await processCommit(
-      ctx,
-      {
-        sha: c.sha,
-        message: c.commit.message,
-        authorName: c.commit.author?.name,
-        authorEmail: c.commit.author?.email,
-        authorLogin: c.author?.login,
-        htmlUrl: c.html_url,
-        committedAt: new Date(c.commit.author?.date ?? Date.now()),
-      },
-      ctx.defaultBranch,
+  // 3. Commit trên mọi branch từ `since` — nhánh chính trước (commit "fixes KEY-n" lên nhánh chính → DONE),
+  //    commit đã xử lý ở branch trước thì bỏ qua.
+  const heads = branchHeads(ctx.repositoryId);
+  const defaultHead = branches.find((b) => b.name === ctx.defaultBranch);
+  const changed = branches.filter((b) => b.name !== ctx.defaultBranch && heads.get(b.name) !== b.commit.sha);
+  const toScan = [
+    ...(defaultHead ? [defaultHead] : [{ name: ctx.defaultBranch, commit: { sha: "" } }]),
+    ...changed.slice(0, MAX_BRANCH_SCANS),
+  ];
+  const seen = new Set<string>();
+  for (const b of toScan) {
+    const isDefault = b.name === ctx.defaultBranch;
+    const commits = await githubPaginate<CommitApi>(
+      `/repos/${full}/commits?sha=${encodeURIComponent(b.name)}&since=${since.toISOString()}`,
+      { maxPages: isDefault ? 3 : 1 },
     );
+    for (const c of commits.reverse()) {
+      if (seen.has(c.sha)) continue;
+      seen.add(c.sha);
+      await processCommit(
+        ctx,
+        {
+          sha: c.sha,
+          message: c.commit.message,
+          authorName: c.commit.author?.name,
+          authorEmail: c.commit.author?.email,
+          authorLogin: c.author?.login,
+          htmlUrl: c.html_url,
+          committedAt: new Date(c.commit.author?.date ?? Date.now()),
+        },
+        b.name,
+      );
+    }
+    if (b.commit.sha) heads.set(b.name, b.commit.sha);
   }
+  for (const name of heads.keys()) if (!names.has(name)) heads.delete(name);
 
   await prisma.gitRepository.update({ where: { id: repo.id }, data: { lastSyncedAt: startedAt } });
 }

@@ -56,7 +56,7 @@ function RemoveButton({ show, busy, onClick }: { show: boolean; busy: boolean; o
 
 /**
  * Khối "Phát triển" trong task: branch / pull request / commit GitHub đã liên kết,
- * sao chép tên branch gợi ý, liên kết tay bằng link GitHub.
+ * sao chép tên branch gợi ý, liên kết tay bằng mã commit hoặc link GitHub.
  * Ẩn hoàn toàn khi dự án chưa gắn repository và task chưa có liên kết nào.
  */
 export function TaskDevPanel({ projectId, taskId, refreshKey }: { projectId: string; taskId: string; refreshKey?: string }) {
@@ -166,7 +166,7 @@ export function TaskDevPanel({ projectId, taskId, refreshKey }: { projectId: str
             autoFocus
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="Dán link PR / commit / branch GitHub"
+            placeholder="Dán mã commit (SHA) hoặc link PR / commit / branch"
             className="h-7.5 text-[11px] bg-surface-2 px-2 rounded-md"
           />
           <Button type="submit" size="sm" disabled={busy || !url.trim()} className="h-7.5 px-2 text-[11px] bg-accent hover:bg-accent/90 text-white rounded-md">

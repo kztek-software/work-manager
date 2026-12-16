@@ -49,7 +49,7 @@ Người thực hiện:
 
 > ⚠️ Khi đổi quyền/sự kiện của App sau này, Owner phải vào **Organization → Settings → GitHub Apps → (App) → Review request** để chấp nhận, nếu không quyền mới chưa có hiệu lực.
 
-> Server không có URL public? Vẫn dùng được: hệ thống tự đồng bộ 15 phút/lần qua API (không nhận được commit trên branch phụ, trạng thái cập nhật chậm hơn).
+> Server không có URL public? Vẫn dùng được: hệ thống tự đồng bộ 15 phút/lần qua API (commit trên mọi nhánh vẫn được nhận, chỉ chậm tối đa 15 phút và không có thông báo tức thì).
 
 ---
 
@@ -93,12 +93,14 @@ Nhờ liên kết, hệ thống biết commit/PR nào của ai: lịch sử task
 | Ở đâu | Mẫu | Ví dụ |
 |---|---|---|
 | Tên branch | `feature/{MÃ}-{mô-tả}` · `fix/{MÃ}-{mô-tả}` (task loại Bug) | `feature/TZ-12-bo-loc-sprint` |
-| Message commit | Có mã task ở bất kỳ đâu | `TZ-12 thêm bộ lọc theo sprint` |
+| Message commit (trên **bất kỳ nhánh nào**) | Có mã task ở bất kỳ đâu; số 0 đứng đầu vẫn nhận (`TZ-01` = `TZ-1`) | `TZ-12 thêm bộ lọc theo sprint`, `fix TZ-01 lỗi đăng nhập` |
 | Tiêu đề / mô tả PR | Có mã task; thêm từ khóa đóng để tự hoàn thành | `TZ-12 Bộ lọc sprint` + mô tả `Closes TZ-12` |
 
 **Từ khóa đóng việc** (giống GitHub): `close/closes/closed`, `fix/fixes/fixed`, `resolve/resolves/resolved`, đứng ngay trước mã; nhiều mã: `Fixes TZ-12, TZ-13 và TZ-14`.
 
-Không đặt đúng quy ước? Trong task → khối **Phát triển (GitHub)** → dán URL PR/commit/branch để **liên kết tay**.
+Commit có mã task trên nhánh phụ → task sang *Đang làm*. Commit có từ khóa đóng (`fix TZ-01`) chỉ chuyển task sang *Hoàn thành* khi commit đó **lên nhánh chính** (push thẳng hoặc merge vào).
+
+Không đặt đúng quy ước? Trong task → khối **Phát triển (GitHub)** → dán **mã commit** (SHA, tối thiểu 7 ký tự, vd `a1b2c3d`) hoặc link PR / commit / branch để **liên kết tay**. Với mã commit, hệ thống tự tìm trong các repo của dự án; nếu trùng ở nhiều repo thì cần dán link commit đầy đủ.
 
 ---
 

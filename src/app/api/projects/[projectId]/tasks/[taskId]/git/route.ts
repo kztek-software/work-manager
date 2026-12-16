@@ -46,7 +46,7 @@ export async function GET(req: NextRequest, ctx: Ctx) {
   return NextResponse.json(info);
 }
 
-const postSchema = z.object({ url: z.string().trim().min(10).max(500) });
+const postSchema = z.object({ url: z.string().trim().min(7).max(500) });
 
 export async function POST(req: NextRequest, ctx: Ctx) {
   const a = await access(req, ctx, true);
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
   const rl = checkRateLimit(`task-git-link:${a.user.id}`, { maxRequests: 20, windowMs: 60_000 });
   if (!rl.success) return NextResponse.json({ error: "Thao tác quá nhanh, thử lại sau ít phút" }, { status: 429 });
   const parsed = postSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Hãy dán link pull request, commit hoặc branch" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "Hãy dán mã commit (SHA) hoặc link pull request / commit / branch" }, { status: 400 });
   try {
     const r = await addManualLink(a.taskId, parsed.data.url, a.user.id);
     return NextResponse.json({ success: true, message: `Đã liên kết ${r.label}` });

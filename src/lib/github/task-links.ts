@@ -155,12 +155,30 @@ export async function getTaskDevInfo(taskId: string): Promise<TaskDevInfo | null
 }
 
 /** Gắn tay 1 PR / commit / branch (URL GitHub) vào task. Repo phải đang gắn với dự án của task. */
+/** Mã commit dán tay: 7–40 ký tự hex (thuần, để test). */
+export function parseCommitSha(input: string): string | null {
+  const s = input.trim().toLowerCase();
+  return /^[0-9a-f]{7,40}$/.test(s) ? s : null;
+}
+
+type CommitApi = {
+  sha: string; html_url: string; author: { login: string } | null;
+  commit: { message: string; author: { name?: string; email?: string; date?: string } | null };
+};
+
+const repoApiPath = (fullName: string) => `/repos/${fullName.split("/").map(encodeURIComponent).join("/")}`;
+
+/**
+ * Liên kết tay: dán link PR / commit / branch GitHub, hoặc chỉ mã commit (SHA, tối thiểu 7 ký tự).
+ * Với mã commit: tìm trong mọi repo đang gắn với dự án; có ở nhiều repo → yêu cầu dán link đầy đủ.
+ */
 export async function addManualLink(taskId: string, rawUrl: string, userId: string) {
   const cfg = await getGithubConfig();
   if (!cfg.enabled || !isGithubApiReady(cfg)) throw new TaskLinkError(400, "Tích hợp GitHub chưa được bật hoặc chưa cấu hình đủ");
-  const parsed = parseGithubUrl(rawUrl, cfg.webUrl);
-  if (!parsed) {
-    throw new TaskLinkError(400, `Link không hợp lệ. Dán link pull request, commit hoặc branch trên ${cfg.webUrl}`);
+  const sha = parseCommitSha(rawUrl);
+  const parsedUrl = sha ? null : parseGithubUrl(rawUrl, cfg.webUrl);
+  if (!sha && !parsedUrl) {
+    throw new TaskLinkError(400, `Không nhận ra. Dán mã commit (SHA) hoặc link pull request / commit / branch trên ${cfg.webUrl}`);
   }
 
   const task = await prisma.task.findUnique({
@@ -171,16 +189,45 @@ export async function addManualLink(taskId: string, rawUrl: string, userId: stri
     },
   });
   if (!task) throw new TaskLinkError(404, "Không tìm thấy công việc");
-  const repo = task.project.repositories
-    .map((r) => r.repository)
-    .find((r) => r.fullName.toLowerCase() === parsed.fullName.toLowerCase());
-  if (!repo || !repo.isActive) {
-    throw new TaskLinkError(400, `Repository ${parsed.fullName} chưa được gắn với dự án này`);
-  }
-  const ctx = await loadRepoContext(repo.githubId, true);
-  if (!ctx) throw new TaskLinkError(400, `Repository ${parsed.fullName} đang ngừng theo dõi`);
+  const activeRepos = task.project.repositories.map((r) => r.repository).filter((r) => r.isActive);
 
-  const repoPath = `/repos/${ctx.fullName.split("/").map(encodeURIComponent).join("/")}`;
+  let parsed: ParsedGithubUrl;
+  let prefetchedCommit: CommitApi | null = null;
+  let ctx: NonNullable<Awaited<ReturnType<typeof loadRepoContext>>>;
+  if (sha) {
+    if (activeRepos.length === 0) throw new TaskLinkError(400, "Dự án chưa gắn repository GitHub nào");
+    const hits: { ctx: typeof ctx; data: CommitApi }[] = [];
+    for (const r of activeRepos) {
+      const c = await loadRepoContext(r.githubId, true);
+      if (!c) continue;
+      try {
+        const { data } = await githubRequest<CommitApi>(`${repoApiPath(c.fullName)}/commits/${encodeURIComponent(sha)}`, { cfg });
+        hits.push({ ctx: c, data });
+      } catch (e) {
+        // 404: không có trong repo này; 422: mã quá ngắn / trùng nhiều commit; 403: App không có quyền đọc
+        if (e instanceof GithubApiError && [403, 404, 409, 422].includes(e.status)) continue;
+        throw e;
+      }
+    }
+    if (hits.length === 0) {
+      throw new TaskLinkError(404, `Không tìm thấy commit ${sha} trong ${activeRepos.map((r) => r.fullName).join(", ")}`);
+    }
+    if (hits.length > 1) {
+      throw new TaskLinkError(409, `Mã ${sha} khớp commit ở nhiều repo (${hits.map((h) => h.ctx.fullName).join(", ")}) — hãy dán link commit đầy đủ`);
+    }
+    ctx = hits[0].ctx;
+    prefetchedCommit = hits[0].data;
+    parsed = { fullName: ctx.fullName, kind: "COMMIT", sha };
+  } else {
+    parsed = parsedUrl!;
+    const repo = activeRepos.find((r) => r.fullName.toLowerCase() === parsed.fullName.toLowerCase());
+    if (!repo) throw new TaskLinkError(400, `Repository ${parsed.fullName} chưa được gắn với dự án này`);
+    const c = await loadRepoContext(repo.githubId, true);
+    if (!c) throw new TaskLinkError(400, `Repository ${parsed.fullName} đang ngừng theo dõi`);
+    ctx = c;
+  }
+
+  const repoPath = repoApiPath(ctx.fullName);
   let target: { branchId: string } | { commitId: string } | { pullRequestId: string };
   let label: string;
   try {
@@ -190,10 +237,7 @@ export async function addManualLink(taskId: string, rawUrl: string, userId: stri
       target = { pullRequestId: row.id };
       label = `pull request #${data.number} "${data.title}"`;
     } else if (parsed.kind === "COMMIT") {
-      const { data } = await githubRequest<{
-        sha: string; html_url: string; author: { login: string } | null;
-        commit: { message: string; author: { name?: string; email?: string; date?: string } | null };
-      }>(`${repoPath}/commits/${encodeURIComponent(parsed.sha)}`, { cfg });
+      const data = prefetchedCommit ?? (await githubRequest<CommitApi>(`${repoPath}/commits/${encodeURIComponent(parsed.sha)}`, { cfg })).data;
       const row = await upsertCommit(ctx, {
         sha: data.sha, message: data.commit.message, authorName: data.commit.author?.name ?? null,
         authorEmail: data.commit.author?.email ?? null, authorLogin: data.author?.login ?? null,

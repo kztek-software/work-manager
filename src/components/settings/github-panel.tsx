@@ -257,7 +257,7 @@ export function GithubPanel({ canEdit }: { canEdit: boolean }) {
           <div>2. Quyền repository: <strong>Contents: Read &amp; write</strong>, <strong>Pull requests: Read</strong>, Metadata: Read.</div>
           <div>3. Đăng ký sự kiện: <strong>Push, Pull request, Pull request review</strong>. Nhập Webhook URL và secret ở trên.</div>
           <div>4. Tạo private key (.pem), cài App cho organization và chọn các repository cần dùng.</div>
-          <div>Server không có URL public? Vẫn dùng được: hệ thống tự đồng bộ 15 phút/lần (không nhận commit trên branch phụ).</div>
+          <div>Server không có URL public? Vẫn dùng được: hệ thống tự đồng bộ 15 phút/lần (commit trên mọi nhánh, chậm tối đa 15 phút).</div>
         </div>
 
         <div className="flex flex-wrap gap-2">
