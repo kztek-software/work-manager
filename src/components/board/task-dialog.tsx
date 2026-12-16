@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
-import { formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import Link from "next/link";
 import {
@@ -23,7 +24,6 @@ import {
   UserPlus,
   ChevronRight,
   Pencil,
-  Eye,
   FileText,
   X,
   User,
@@ -118,6 +118,8 @@ export function TaskDialog({
   const [currentUser, setCurrentUser] = useState<{ id: string; name: string } | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
+  const [savingDescription, setSavingDescription] = useState(false);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   // Sync state whenever task prop updates or dialog opens with a task.
   // Chỉ ghi đè form khi đổi sang task khác (task.id !== prevTask.id) để không
@@ -182,8 +184,9 @@ export function TaskDialog({
         handleSave();
         return;
       }
-      if (e.key === "Escape" && isEditingDescription) {
+      if (e.key === "Escape" && (isEditingDescription || previewImage)) {
         e.stopPropagation();
+        if (previewImage) return setPreviewImage(null);
         setIsEditingDescription(false);
         setDescriptionValue(task?.description ?? "");
       }
@@ -192,6 +195,7 @@ export function TaskDialog({
     return () => window.removeEventListener("keydown", handleTaskDialogKeyDown, true);
   }, [
     isEditingDescription,
+    previewImage,
     task,
     title,
     descriptionValue,
@@ -230,6 +234,40 @@ export function TaskDialog({
   const subtaskProgress = task.subtasks.length > 0 ? (doneSubtasks / task.subtasks.length) * 100 : 0;
   const statusInfo = STATUSES.find((s) => s.id === status);
   const isOverdue = isTaskOverdue({ dueDate, status });
+
+  // Lưu riêng phần mô tả (không đụng tới các trường khác đang sửa dở trong form)
+  async function saveDescription() {
+    if (!task) return;
+    const next = descriptionValue.trim();
+    if (next === (task.description || "").trim()) {
+      setIsEditingDescription(false);
+      return;
+    }
+    setSavingDescription(true);
+    try {
+      const res = await fetch(`/api/projects/${projectId}/tasks/${taskId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description: next || null }),
+      });
+      if (res.ok) {
+        setIsEditingDescription(false);
+        onChanged();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Không thể lưu mô tả");
+      }
+    } catch {
+      alert("Không thể lưu mô tả, thử lại sau");
+    } finally {
+      setSavingDescription(false);
+    }
+  }
+
+  function cancelDescriptionEdit() {
+    setDescriptionValue(task?.description ?? "");
+    setIsEditingDescription(false);
+  }
 
   async function handleSave() {
     if (!title.trim()) {
@@ -351,7 +389,7 @@ export function TaskDialog({
       closable={true}
       dismissableMask={true}
       closeOnEscape={true}
-      className="w-[96vw] max-w-5xl p-0 overflow-hidden border border-line bg-surface shadow-2xl rounded-2xl flex flex-col h-[90vh] max-h-[90vh]"
+      className="w-[96vw] max-w-[1400px] p-0 overflow-hidden border border-line bg-surface shadow-2xl rounded-2xl flex flex-col h-[90vh] max-h-[90vh]"
       contentClassName="p-0 overflow-hidden flex flex-col h-full bg-surface"
       header={null}
       showHeader={false}
@@ -371,7 +409,7 @@ export function TaskDialog({
           <div className="flex items-start justify-between gap-2.5 px-3.5 sm:px-4 py-1.5">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <span className="shrink-0 flex items-center gap-1.5 font-bold font-mono text-accent bg-accent/15 px-2 py-0.5 rounded-md border border-accent/30 text-xs">
-                <TypeIcon type={type} />#{task.number}
+                <TypeIcon type={type} size="md" />#{task.number}
               </span>
               <Input
                 value={title}
@@ -532,9 +570,9 @@ export function TaskDialog({
           </div>
         </div>
 
-        {/* ============ Body: Responsive 2 Columns (Compact, No Outer Scrollbar) ============ */}
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_370px] divide-y lg:divide-y-0 lg:divide-x divide-line overflow-hidden">
-          {/* Left Column: Description, Subtasks, Attachments, Comments Feed */}
+        {/* ============ Body: Responsive 3 Columns (Nội dung | Thuộc tính | Bình luận) ============ */}
+        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px_380px] divide-y lg:divide-y-0 lg:divide-x divide-line overflow-y-auto lg:overflow-hidden">
+          {/* Cột 1: Mô tả, Checklist, Tệp đính kèm */}
           <div className="flex flex-col min-w-0 h-full overflow-hidden bg-surface">
             <div className="flex-1 min-h-0 p-3 sm:p-3.5 flex flex-col gap-2.5 overflow-y-auto no-scrollbar">
               {/* Customer Ticket Origin Banner */}
@@ -562,71 +600,92 @@ export function TaskDialog({
                 </div>
               )}
 
-              {/* 1. Description Section */}
-              <div className="shrink-0 space-y-1 rounded-xl border border-line bg-surface p-2.5 sm:p-3 shadow-xs">
-                <div className="flex items-center justify-between">
+              {/* 1. Description Section — xem là xem; muốn sửa phải bấm nút "Chỉnh sửa" */}
+              <div className="shrink-0 space-y-2 rounded-xl border border-line bg-surface p-2.5 sm:p-3 shadow-xs">
+                <div className="flex items-center justify-between gap-2">
                   <Label className="text-[11.5px] font-bold text-foreground flex items-center gap-1.5">
                     <FileText className="h-3.5 w-3.5 text-accent" />
                     Mô tả chi tiết
-                  </Label>
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingDescription(!isEditingDescription)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent hover:underline cursor-pointer"
-                  >
-                    {isEditingDescription ? (
-                      <>
-                        <Eye className="h-3 w-3" />
-                        <span>Xem trước</span>
-                      </>
-                    ) : (
-                      <>
-                        <Pencil className="h-3 w-3" />
-                        <span>Chỉnh sửa</span>
-                      </>
+                    {isEditingDescription && (
+                      <span className="ml-1 rounded bg-accent-subtle px-1.5 py-0.5 text-[10px] font-semibold text-accent">Đang sửa</span>
                     )}
-                  </button>
+                  </Label>
+                  {!isEditingDescription && descriptionValue?.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingDescription(true)}
+                      className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-line-strong bg-surface-2 px-2.5 text-[11.5px] font-semibold text-foreground hover:border-kz-orange/60 hover:text-accent cursor-pointer transition-colors"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      Chỉnh sửa
+                    </button>
+                  )}
                 </div>
 
                 {isEditingDescription ? (
-                  <div className="space-y-1.5 animate-fade-in-up">
+                  <div className="space-y-2">
                     <WysiwygEditor
                       value={descriptionValue}
                       onChange={setDescriptionValue}
-                      placeholder="Thêm mô tả..."
-                      minHeight="90px"
+                      placeholder="Mô tả yêu cầu, bước thực hiện, tiêu chí hoàn thành... (dán ảnh trực tiếp vào đây)"
+                      minHeight="220px"
                       autoFocus
-                      borderless={true}
-                      onSave={() => setIsEditingDescription(false)}
-                      onCancel={() => {
-                        setDescriptionValue(task.description ?? "");
-                        setIsEditingDescription(false);
-                      }}
+                      onSave={saveDescription}
+                      onCancel={cancelDescriptionEdit}
+                      className="[&>div:last-child>div:last-child]:max-h-[55vh]"
                     />
-                    <div className="flex items-center justify-end pt-1">
-                      <Button
-                        type="button"
-                        onClick={() => setIsEditingDescription(false)}
-                        className="h-9 px-4 text-xs sm:text-sm font-bold bg-accent hover:bg-accent/90 text-white shadow-md shadow-accent/20 cursor-pointer gap-1.5 rounded-xl"
-                      >
-                        <Check className="h-4.5 w-4.5 mr-0.5" />
-                        <span>Xong</span>
-                      </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="hidden sm:inline text-[10.5px] text-muted">
+                        <kbd className="rounded border border-line bg-surface-2 px-1 font-mono">Ctrl</kbd>+
+                        <kbd className="rounded border border-line bg-surface-2 px-1 font-mono">Enter</kbd> để lưu ·{" "}
+                        <kbd className="rounded border border-line bg-surface-2 px-1 font-mono">Esc</kbd> để hủy
+                      </span>
+                      <div className="ml-auto flex items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={cancelDescriptionEdit}
+                          disabled={savingDescription}
+                          className="h-8 px-3 text-xs font-semibold border-line bg-surface hover:bg-surface-2 cursor-pointer rounded-lg"
+                        >
+                          Hủy
+                        </Button>
+                        <Button
+                          type="button"
+                          onClick={saveDescription}
+                          disabled={savingDescription}
+                          className="h-8 px-4 text-xs font-bold bg-accent hover:bg-accent/90 text-white cursor-pointer gap-1.5 rounded-lg"
+                        >
+                          {savingDescription ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                          Lưu mô tả
+                        </Button>
+                      </div>
                     </div>
                   </div>
-                ) : (
+                ) : descriptionValue?.trim() ? (
                   <div
-                    onClick={() => setIsEditingDescription(true)}
-                    className="p-2.5 sm:p-3 rounded-xl bg-surface-2/70 border border-line hover:border-line-strong transition-all min-h-[64px] max-h-[220px] overflow-y-auto cursor-pointer group relative text-xs"
+                    onClick={(e) => {
+                      // Bấm ảnh để phóng to — không chuyển sang chế độ sửa
+                      const img = (e.target as HTMLElement).closest("img");
+                      if (img?.src) setPreviewImage(img.src);
+                    }}
+                    className="rounded-lg bg-surface-2/60 border border-line px-3 py-2.5 max-h-[360px] overflow-y-auto text-xs [&_img]:cursor-zoom-in [&_img]:max-h-72 [&_img]:w-auto"
                   >
-                    {descriptionValue?.trim() ? (
-                      <RichMarkdown content={descriptionValue} members={members} />
-                    ) : (
-                      <p className="text-xs text-muted italic">Chưa có mô tả chi tiết. Nhấp vào đây để thêm nội dung...</p>
-                    )}
+                    <RichMarkdown content={descriptionValue} members={members} />
                   </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingDescription(true)}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-strong px-3 py-5 text-xs text-muted hover:border-kz-orange/60 hover:text-accent cursor-pointer transition-colors"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    Thêm mô tả
+                  </button>
                 )}
               </div>
+
+              {previewImage && <ImagePreview src={previewImage} onClose={() => setPreviewImage(null)} />}
 
               {/* 2. Danh sách việc con (Checklist) */}
               <div className="shrink-0 space-y-1.5 rounded-xl border border-line bg-surface p-2.5 sm:p-3 shadow-xs">
@@ -701,90 +760,10 @@ export function TaskDialog({
                   onAttachmentChanged={onChanged}
                 />
               </div>
-
-              {/* 4. Danh sách Bình luận & Lịch sử hoạt động (Cột Trái) */}
-              <div className="flex-1 min-h-[120px] flex flex-col space-y-1.5 pt-1.5 border-t border-line/60 overflow-hidden">
-                <div className="shrink-0 flex gap-1.5 border-b border-line pb-1">
-                  <button
-                    onClick={() => setTab("comments")}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                      tab === "comments" ? "bg-surface-2 text-accent shadow-sm" : "text-muted hover:text-foreground"
-                    }`}
-                  >
-                    <MessageSquare className="h-3.5 w-3.5" /> Bình luận ({comments.length})
-                  </button>
-                  <button
-                    onClick={() => setTab("activity")}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                      tab === "activity" ? "bg-surface-2 text-accent shadow-sm" : "text-muted hover:text-foreground"
-                    }`}
-                  >
-                    <History className="h-3.5 w-3.5" /> Lịch sử hoạt động
-                  </button>
-                </div>
-
-                <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 pr-0.5">
-                  {tab === "comments" ? (
-                    <>
-                      {comments.map((c) => (
-                        <div key={c.id} className="flex gap-2">
-                          <Avatar className="h-6 w-6 shrink-0 border border-white/10 mt-0.5">
-                            <AvatarFallback color={c.author.avatarColor} className="text-[8.5px] font-bold">
-                              {initials(c.author.name)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="min-w-0 flex-1 rounded-lg bg-surface-2/50 p-2 border border-line">
-                            <div className="mb-0.5 flex items-center justify-between">
-                              <span className="text-xs font-bold text-foreground">{c.author.name}</span>
-                              <span className="text-[10px] text-muted">{formatDistanceToNow(new Date(c.createdAt), { locale: vi, addSuffix: true })}</span>
-                            </div>
-                            <RenderCommentContent body={c.body} members={members} />
-                          </div>
-                        </div>
-                      ))}
-                      {comments.length === 0 && (
-                        <p className="text-xs text-muted py-2 text-center">Chưa có bình luận nào</p>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      {activity.map((a) => {
-                        const actorName = a.actor?.name || a.user?.name || "Thành viên";
-                        const avatarColor = a.actor?.avatarColor || a.user?.avatarColor;
-                        const detailText = a.detail || a.content || a.action || "đã cập nhật công việc";
-                        return (
-                          <div
-                            key={a.id}
-                            className="flex items-center justify-between gap-3 text-xs text-muted hover:bg-surface-2/40 px-1 py-0.5 rounded transition-colors"
-                          >
-                            <div className="flex items-center gap-2 min-w-0 flex-1">
-                              <Avatar className="h-5 w-5 shrink-0 border border-white/10">
-                                <AvatarFallback color={avatarColor} className="text-[8px] font-bold">
-                                  {initials(actorName)}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div className="min-w-0 flex-1 truncate">
-                                <span className="font-semibold text-foreground">{actorName}</span>{" "}
-                                <span className="text-muted">{detailText}</span>
-                              </div>
-                            </div>
-                            <span className="text-[10px] text-muted/80 shrink-0 text-right font-medium">
-                              {formatDistanceToNow(new Date(a.createdAt), { locale: vi, addSuffix: true })}
-                            </span>
-                          </div>
-                        );
-                      })}
-                      {activity.length === 0 && (
-                        <p className="text-xs text-muted py-2 text-center">Chưa có lịch sử hoạt động</p>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
             </div>
           </div>
 
-          {/* Right Column: Properties & Comment Composer (Compact) */}
+          {/* Cột 2: Thuộc tính */}
           <div className="h-full flex flex-col min-w-0 overflow-hidden bg-surface-2/30">
             <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3 sm:p-3.5 space-y-2.5">
               {!assigneeId && currentUser && (
@@ -972,18 +951,99 @@ export function TaskDialog({
                   )}
                 </div>
               </div>
+            </div>
+          </div>
 
-              {/* Ô soạn thảo bình luận (Cột Phải) */}
-              <div className="rounded-lg border border-line bg-surface p-2.5 space-y-1 shadow-sm">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted flex items-center gap-1.5">
-                  <MessageSquare className="h-3 w-3 text-accent" /> Viết bình luận trao đổi
-                </div>
-                <MentionCommentInput
-                  members={members}
-                  onSubmit={handleAddComment}
-                  placeholder="Viết bình luận... Gõ '@' để gắn thẻ"
-                />
+          {/* Cột 3: Bình luận & Lịch sử hoạt động + ô viết bình luận */}
+          <div className="h-full min-h-[420px] lg:min-h-0 flex flex-col min-w-0 overflow-hidden bg-surface">
+            <div className="flex-1 min-h-0 flex flex-col gap-1.5 p-3 sm:p-3.5 pb-2 overflow-hidden">
+              <div className="shrink-0 flex gap-1.5 border-b border-line pb-1">
+                <button
+                  onClick={() => setTab("comments")}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                    tab === "comments" ? "bg-surface-2 text-accent shadow-sm" : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  <MessageSquare className="h-3.5 w-3.5" /> Bình luận ({comments.length})
+                </button>
+                <button
+                  onClick={() => setTab("activity")}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                    tab === "activity" ? "bg-surface-2 text-accent shadow-sm" : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  <History className="h-3.5 w-3.5" /> Lịch sử hoạt động
+                </button>
               </div>
+
+              <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 pr-0.5">
+                {tab === "comments" ? (
+                  <>
+                    {comments.map((c) => (
+                      <div key={c.id} className="flex gap-2">
+                        <Avatar className="h-6 w-6 shrink-0 border border-white/10 mt-0.5">
+                          <AvatarFallback color={c.author.avatarColor} className="text-[8.5px] font-bold">
+                            {initials(c.author.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0 flex-1 rounded-lg bg-[#B8B3D6]/25 dark:bg-[#B8B3D6]/10 p-2 border border-[#B8B3D6]/60 dark:border-[#B8B3D6]/20">
+                          <div className="mb-0.5 flex items-center justify-between">
+                            <span className="text-xs font-bold text-foreground">{c.author.name}</span>
+                            <span className="text-[10px] text-muted">{formatDistanceToNow(new Date(c.createdAt), { locale: vi, addSuffix: true })}</span>
+                          </div>
+                          <RenderCommentContent body={c.body} members={members} />
+                        </div>
+                      </div>
+                    ))}
+                    {comments.length === 0 && (
+                      <p className="text-xs text-muted py-2 text-center">Chưa có bình luận nào</p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {activity.map((a) => {
+                      const actorName = a.actor?.name || a.user?.name || "Thành viên";
+                      const avatarColor = a.actor?.avatarColor || a.user?.avatarColor;
+                      const detailText = a.detail || a.content || a.action || "đã cập nhật công việc";
+                      return (
+                        <div
+                          key={a.id}
+                          className="flex items-start gap-2 text-xs hover:bg-surface-2/40 px-1 py-1 rounded transition-colors"
+                        >
+                          <Avatar className="h-5 w-5 shrink-0 border border-white/10 mt-0.5">
+                            <AvatarFallback color={avatarColor} className="text-[8px] font-bold">
+                              {initials(actorName)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0 flex-1">
+                            <div className="break-words whitespace-pre-wrap leading-relaxed">
+                              <span className="font-semibold text-foreground">{actorName}</span>{" "}
+                              <span className="text-muted">{detailText}</span>
+                            </div>
+                            <div className="mt-0.5 text-[10px] text-muted/80 font-medium">
+                              {format(new Date(a.createdAt), "HH:mm dd/MM/yyyy")} ·{" "}
+                              {formatDistanceToNow(new Date(a.createdAt), { locale: vi, addSuffix: true })}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {activity.length === 0 && (
+                      <p className="text-xs text-muted py-2 text-center">Chưa có lịch sử hoạt động</p>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="shrink-0 border-t border-line bg-surface-2/30 p-3 sm:p-3.5 pt-2.5 space-y-1">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted flex items-center gap-1.5">
+                <MessageSquare className="h-3 w-3 text-accent" /> Viết bình luận trao đổi
+              </div>
+              <MentionCommentInput
+                members={members}
+                onSubmit={handleAddComment}
+                placeholder="Viết bình luận... Gõ '@' để gắn thẻ"
+              />
             </div>
           </div>
         </div>
@@ -1000,5 +1060,41 @@ export function TaskDialog({
         />
       )}
     </>
+  );
+}
+
+/** Xem ảnh trong mô tả cỡ lớn (portal ra body để nằm trên Dialog). Esc / bấm nền để đóng. */
+function ImagePreview({ src, onClose }: { src: string; onClose: () => void }) {
+  return createPortal(
+    <div
+      className="fixed inset-0 flex items-center justify-center bg-black/85 p-4 cursor-zoom-out"
+      // PrimeReact tự tăng z-index của Dialog theo từng lớp mở -> dùng giá trị rất cao để luôn nằm trên
+      style={{ zIndex: 2147483000 }}
+      onClick={onClose}
+      role="dialog"
+      aria-label="Xem ảnh"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh người dùng chèn vào mô tả */}
+      <img src={src} alt="" className="max-h-full max-w-full rounded-lg object-contain shadow-2xl" />
+      <div className="absolute right-4 top-4 flex gap-2" onClick={(e) => e.stopPropagation()}>
+        <a
+          href={src}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20"
+        >
+          <ExternalLink className="h-3.5 w-3.5" /> Mở tab mới
+        </a>
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+          aria-label="Đóng"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 }

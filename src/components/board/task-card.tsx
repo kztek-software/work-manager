@@ -1,17 +1,11 @@
 import { memo } from "react";
-import { Calendar, MessageSquare, CheckSquare, AlertTriangle, Plus, Check, Phone, GitPullRequest, GitMerge, GitPullRequestDraft, GitPullRequestClosed, GitCommitHorizontal } from "lucide-react";
+import { Calendar, MessageSquare, CheckSquare, AlertTriangle, Plus, Phone, GitPullRequest, GitMerge, GitPullRequestDraft, GitPullRequestClosed, GitCommitHorizontal } from "lucide-react";
 import { summarizeTaskGit } from "@/lib/github/task-git-summary";
 import { descriptionToPlainText } from "@/lib/task-description";
 import { format } from "date-fns";
 import type { TaskDto, MemberDto, TaskProjectTag } from "@/lib/types";
 import { priorityMeta, typeMeta } from "@/lib/constants";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
 import { isTaskOverdue } from "./list-view/list-model";
 import { PriorityIcon } from "./priority-icon";
 import { TypeIcon } from "./type-icon";
@@ -38,87 +32,41 @@ function TaskCardComponent({
   const labels = task.labels ?? [];
   const doneSubtasks = subtasks.filter((s) => s.done).length;
   const isOverdue = isTaskOverdue(task);
-  const subtaskProgress = subtasks.length > 0 ? (doneSubtasks / subtasks.length) * 100 : 0;
   const isTicket = isTicketTask(task);
   const description = descriptionToPlainText(task.description);
 
+  const taskKey = projectTag ? `${projectTag.key}-${task.number}` : `#${task.number}`;
+  const isDone = task.status === "DONE";
+
   // The avatar/assignee slot doubles as a quick-assign trigger when members + onAssign are wired in.
   const assigneeSlot = task.assignee ? (
-    <Avatar className="h-[23px] w-[23px] ring-1 ring-black/5 dark:ring-white/10 border border-background shadow-xs shrink-0" title={`Phụ trách: ${task.assignee.name}`}>
+    <Avatar className="h-6 w-6 shrink-0" title={`Phụ trách: ${task.assignee.name}`}>
       <AvatarFallback color={task.assignee.avatarColor} className="text-[9.5px] font-bold">
         {initials(task.assignee.name)}
       </AvatarFallback>
     </Avatar>
   ) : (
     <div
-      className="flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full border border-dashed border-line-strong text-muted/70 hover:border-accent hover:text-accent transition-colors"
+      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-dashed border-line-strong text-muted/70"
       title="Chưa giao"
     >
       <Plus className="h-3 w-3" />
     </div>
   );
 
+  const metaChip = "inline-flex items-center gap-0.5 text-[11px] font-semibold text-muted";
+
   return (
     <div
-      className={`group relative rounded-xl border p-3 transition-all duration-200 ${
+      className={`group relative rounded-md p-3 transition-colors ${
         overlay
-          ? "rotate-2 scale-[1.03] shadow-2xl shadow-black/80 ring-2 ring-accent border-accent bg-surface/95 backdrop-blur-xl cursor-grabbing z-50 overflow-hidden"
-          : "border-line bg-surface/80 hover:bg-surface hover:border-line-strong hover:shadow-md shadow-xs cursor-grab active:cursor-grabbing active:scale-[0.98]"
+          ? "rotate-2 bg-board-card shadow-2xl shadow-black/60 ring-2 ring-accent cursor-grabbing z-50"
+          : "bg-board-card hover:bg-board-card-hover shadow-[0_1px_1px_rgba(0,0,0,0.25),0_0_1px_rgba(0,0,0,0.31)] cursor-grab active:cursor-grabbing"
       }`}
     >
-      {/* Priority strip — the single strong color cue on the card */}
-      <span className="absolute left-0 top-0 bottom-0 w-[2.5px] rounded-l-xl opacity-80" style={{ backgroundColor: priority.color }} />
-
-      {/* Drag affordance — purely visual, the whole card stays draggable */}
-      <div className="pointer-events-none absolute left-2.5 top-2.5 flex gap-0.5 opacity-0 group-hover:opacity-40 transition-opacity">
-        <span className="h-[3px] w-[3px] rounded-full bg-muted" />
-        <span className="h-[3px] w-[3px] rounded-full bg-muted" />
-        <span className="h-[3px] w-[3px] rounded-full bg-muted" />
-      </div>
-
-      {/* Top row: Type + code & Priority — thoáng đãng, không bị cắt cụt chữ loại việc */}
-      <div className="mb-1.5 flex items-center justify-between gap-1.5">
-        <div className="flex min-w-0 items-center gap-1.5" title={`Loại công việc: ${type.label}`}>
-          <div className="shrink-0" title={type.label}>
-            <TypeIcon type={task.type} />
-          </div>
-          {projectTag && (
-            <span
-              className="min-w-0 truncate rounded px-1 py-0.2 text-[9.5px] font-mono font-bold bg-surface-3 border border-line-strong text-muted-light"
-              title={`Dự án: ${projectTag.name}`}
-            >
-              {projectTag.key}
-            </span>
-          )}
-          <span className="shrink-0 text-[11px] font-mono font-bold text-muted group-hover:text-foreground transition-colors">
-            #{task.number}
-          </span>
-        </div>
-
-        {/* Cột hẹp (nhiều trường như task import): `contents` để badge ưu tiên là flex item của hàng và co trước
-            (cắt chữ, luôn giữ icon), hết chỗ mới cắt mã dự án bên trái — không tràn khỏi thẻ */}
-        <div className="contents">
-          {task.storyPoints != null && (
-            <span className="ml-auto shrink-0 whitespace-nowrap rounded-md bg-surface-2 border border-line px-1.5 py-0.5 text-[10px] font-mono font-bold text-muted">
-              {task.storyPoints} pts
-            </span>
-          )}
-          <span
-            className={`inline-flex min-w-[28px] shrink-[999] items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap shadow-2xs ${
-              task.storyPoints == null ? "ml-auto" : ""
-            }`}
-            style={{ backgroundColor: `${priority.color}18`, color: priority.color, border: `1px solid ${priority.color}40` }}
-            title={`Độ ưu tiên: ${priority.label}`}
-          >
-            <PriorityIcon priority={task.priority} className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">{priority.label}</span>
-          </span>
-        </div>
-      </div>
-
-      {/* Title with hover detail tooltip */}
+      {/* Tiêu đề — dòng đầu thẻ như Jira */}
       <h3
-        className="mb-1.5 text-[12.5px] sm:text-[13px] font-semibold text-foreground leading-snug group-hover:text-accent transition-colors line-clamp-2 [overflow-wrap:anywhere]"
+        className="text-[13px] sm:text-[13.5px] font-normal text-foreground leading-snug line-clamp-3 [overflow-wrap:anywhere]"
         title={
           description
             ? `${task.title}\n\n📄 Mô tả: ${description.length > 250 ? description.slice(0, 250) + "..." : description}`
@@ -128,108 +76,115 @@ function TaskCardComponent({
         {task.title}
       </h3>
 
-      {/* Labels — clean neutral palette, color reserved for bug/issue */}
+      {/* Nhãn dạng lozenge viết hoa */}
       {(isTicket || labels.length > 0) && (
-        <div className="mb-2 flex flex-wrap items-center gap-1">
+        <div className="mt-2 flex flex-wrap items-center gap-1">
           {isTicket && (
-            <span className="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono font-semibold bg-surface-2 text-accent border border-accent/30">
-              Ticket KH
-            </span>
+            <span className="rounded-[3px] px-1 py-px text-[10px] font-bold uppercase leading-4 bg-kz-orange text-white">Ticket KH</span>
           )}
-          {labels.slice(0, 3).map(({ label }) => {
-            const isBug = label.name.toLowerCase().includes("bug") || label.name.toLowerCase().includes("lỗi");
-            return (
-              <span
-                key={label.id}
-                title={label.name}
-                className={`max-w-full truncate rounded-md px-1.5 py-0.5 text-[10px] tracking-tight border font-medium ${
-                  isBug
-                    ? "bg-accent-subtle text-accent border-kz-orange/40 font-semibold"
-                    : "bg-surface-2 text-muted border-line/80 hover:bg-surface-3"
-                }`}
-              >
-                {label.name}
-              </span>
-            );
-          })}
+          {labels.slice(0, 3).map(({ label }) => (
+            <span
+              key={label.id}
+              title={label.name}
+              className="max-w-full truncate rounded-[3px] px-1 py-px text-[10px] font-bold uppercase leading-4 tracking-wide"
+              style={{ backgroundColor: `${label.color}33`, color: label.color }}
+            >
+              {label.name}
+            </span>
+          ))}
+          {labels.length > 3 && <span className="text-[10px] font-bold text-muted">+{labels.length - 3}</span>}
         </div>
       )}
 
-      {/* Footer: due date, comments, checklist chips + assignee — compact and tight */}
-      <div className="flex items-center justify-between gap-1.5 pt-2 border-t border-line/50">
-        <div className="flex flex-wrap items-center gap-1">
+      {(task.contactName || task.contactPhone) && (
+        <div
+          className="mt-2 flex items-center gap-1 text-[11px] text-muted"
+          title={`Người liên hệ: ${task.contactName || ""} ${task.contactPhone ? `(${task.contactPhone})` : ""}`}
+        >
+          <Phone className="h-3 w-3 shrink-0" />
+          <span className="truncate">{task.contactName || task.contactPhone}</span>
+        </div>
+      )}
+
+      {/* Hàng dưới: loại + mã việc | chỉ số + ưu tiên + người phụ trách */}
+      <div className="mt-2.5 flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5" title={`Loại công việc: ${type.label}`}>
+          <TypeIcon type={task.type} size="md" />
+          <span
+            className={`truncate text-[11.5px] font-semibold text-muted ${isDone ? "line-through" : ""}`}
+            title={projectTag ? `${projectTag.name} · ${taskKey}` : taskKey}
+          >
+            {taskKey}
+          </span>
+        </div>
+
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           {task.dueDate && (
             <span
-              className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ${
-                isOverdue
-                  ? "bg-accent-subtle text-accent border border-accent/30 font-bold"
-                  : "bg-surface-2 text-muted border border-line"
+              className={`inline-flex items-center gap-0.5 rounded-[3px] px-1 text-[11px] font-semibold ${
+                isOverdue ? "bg-accent-subtle text-accent" : "text-muted"
               }`}
+              title={isOverdue ? "Quá hạn" : "Hạn chót"}
             >
               {isOverdue ? <AlertTriangle className="h-3 w-3" /> : <Calendar className="h-3 w-3" />}
-              {isOverdue ? "Quá hạn " : ""}
               {format(new Date(task.dueDate), "dd/MM")}
             </span>
           )}
 
           {task._count.comments > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-surface-2 border border-line px-1.5 py-0.5 text-[10.5px] font-semibold text-muted">
+            <span className={metaChip} title={`${task._count.comments} bình luận`}>
               <MessageSquare className="h-3 w-3" />
               {task._count.comments}
             </span>
           )}
 
-          <GitChips task={task} />
-
           {subtasks.length > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-surface-2 border border-line px-1.5 py-0.5 text-[10.5px] font-semibold text-muted">
+            <span
+              className={`${metaChip} ${doneSubtasks === subtasks.length ? "text-emerald-500" : ""}`}
+              title={`Việc con: ${doneSubtasks}/${subtasks.length}`}
+            >
               <CheckSquare className="h-3 w-3" />
               {doneSubtasks}/{subtasks.length}
             </span>
           )}
 
-          {(task.contactName || task.contactPhone) && (
+          <GitChips task={task} />
+
+          {task.storyPoints != null && (
             <span
-              className="inline-flex items-center gap-1 rounded-md bg-blue-500/10 text-blue-500 border border-blue-500/20 px-1.5 py-0.5 text-[10px] font-semibold"
-              title={`Người liên hệ: ${task.contactName || ""} ${task.contactPhone ? `(${task.contactPhone})` : ""}`}
+              className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-surface-3 px-1.5 text-[10.5px] font-bold text-muted-light"
+              title={`${task.storyPoints} story points`}
             >
-              <Phone className="h-2.5 w-2.5" />
-              {task.contactName ? <span className="max-w-[70px] truncate">{task.contactName}</span> : "Liên hệ"}
+              {task.storyPoints}
             </span>
           )}
-        </div>
 
-        {members && onAssign ? (
-          <AssigneeQuickSelect
-            taskId={task.id}
-            currentAssigneeId={task.assigneeId ?? null}
-            currentAssignee={task.assignee ?? null}
-            members={members}
-            onAssign={onAssign}
-          />
-        ) : (
-          assigneeSlot
-        )}
+          <span title={`Độ ưu tiên: ${priority.label}`} className="inline-flex">
+            <PriorityIcon priority={task.priority} className="h-4 w-4" />
+          </span>
+
+          {members && onAssign ? (
+            <AssigneeQuickSelect
+              taskId={task.id}
+              currentAssigneeId={task.assigneeId ?? null}
+              currentAssignee={task.assignee ?? null}
+              members={members}
+              onAssign={onAssign}
+            />
+          ) : (
+            assigneeSlot
+          )}
+        </div>
       </div>
-
-      {/* Ambient checklist progress rail along the bottom edge */}
-      {subtasks.length > 0 && (
-        <div className="absolute left-0 right-0 bottom-0 h-[2.5px] bg-surface-2">
-          <div
-            className={`h-full transition-all duration-300 ${subtaskProgress === 100 ? "bg-emerald-500" : "bg-accent"}`}
-            style={{ width: `${subtaskProgress}%` }}
-          />
-        </div>
-      )}
     </div>
   );
 }
 
 const PR_CHIP = {
-  OPEN: { Icon: GitPullRequest, label: "PR đang mở", cls: "bg-[#4A3F8C] text-white border-[#4A3F8C]" },
-  MERGED: { Icon: GitMerge, label: "PR đã merge", cls: "bg-[#251C53] text-white border-[#251C53]" },
-  DRAFT: { Icon: GitPullRequestDraft, label: "PR nháp", cls: "bg-surface-2 text-muted border-line" },
-  CLOSED: { Icon: GitPullRequestClosed, label: "PR đã đóng", cls: "bg-surface-2 text-muted border-line" },
+  OPEN: { Icon: GitPullRequest, label: "PR đang mở", cls: "bg-kz-navy-2 text-white" },
+  MERGED: { Icon: GitMerge, label: "PR đã merge", cls: "bg-kz-lavender text-kz-navy" },
+  DRAFT: { Icon: GitPullRequestDraft, label: "PR nháp", cls: "text-muted" },
+  CLOSED: { Icon: GitPullRequestClosed, label: "PR đã đóng", cls: "text-muted" },
 } as const;
 
 /** Chip GitHub trên thẻ: trạng thái PR tiêu biểu + số commit đã liên kết. */
@@ -242,7 +197,7 @@ function GitChips({ task }: { task: TaskDto }) {
       {chip && (
         <span
           title={`${chip.label}${g.prCount > 1 ? ` (${g.prCount} PR)` : ""}`}
-          className={`inline-flex items-center gap-0.5 rounded-md border px-1.5 py-0.5 text-[10.5px] font-semibold ${chip.cls}`}
+          className={`inline-flex items-center gap-0.5 rounded-[3px] px-1 text-[11px] font-semibold ${chip.cls}`}
         >
           <chip.Icon className="h-3 w-3" />
           {g.prCount > 1 ? g.prCount : null}
@@ -251,7 +206,7 @@ function GitChips({ task }: { task: TaskDto }) {
       {g.commits > 0 && (
         <span
           title={`${g.commits} commit GitHub`}
-          className="inline-flex items-center gap-0.5 rounded-md bg-surface-2 border border-line px-1.5 py-0.5 text-[10.5px] font-semibold text-muted"
+          className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-muted"
         >
           <GitCommitHorizontal className="h-3 w-3" />
           {g.commits}

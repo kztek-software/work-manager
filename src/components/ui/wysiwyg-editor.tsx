@@ -360,13 +360,6 @@ export const WysiwygEditor = React.memo(function WysiwygEditor({
     };
   }, [updateActiveFormats]);
 
-  // Autofocus if requested
-  useEffect(() => {
-    if (autoFocus && editorRef.current) {
-      editorRef.current.focus();
-    }
-  }, [autoFocus]);
-
   // Sync external value to innerHTML ONLY when not focused (avoids cursor loss & re-render lag)
   useEffect(() => {
     if (!editorRef.current) return;
@@ -379,6 +372,22 @@ export const WysiwygEditor = React.memo(function WysiwygEditor({
       }
     }
   }, [value]);
+
+  // Autofocus — đặt SAU effect đổ nội dung: focus trước thì isFocusedRef = true làm effect trên bỏ qua
+  // -> mở chế độ sửa ra ô trống. Đưa con trỏ về cuối nội dung cũ.
+  useEffect(() => {
+    const el = editorRef.current;
+    if (!autoFocus || !el) return;
+    el.focus();
+    const sel = window.getSelection();
+    if (sel) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  }, [autoFocus]);
 
   // Clean up timer on unmount
   useEffect(() => {
@@ -712,13 +721,13 @@ export const WysiwygEditor = React.memo(function WysiwygEditor({
         borderless
           ? "border-none shadow-none bg-surface/60"
           : isFocused
-          ? "border border-accent ring-1 ring-accent/30 shadow-sm bg-surface-2/80 rounded-xl"
-          : "border border-line shadow-sm bg-surface-2/80 rounded-xl"
+          ? "border border-accent ring-1 ring-accent/30 shadow-sm bg-input-well rounded-xl"
+          : "border border-line-strong shadow-sm bg-input-well rounded-xl"
       } ${className}`}
     >
       {/* WYSIWYG Toolbar */}
       <div
-        className={`flex flex-wrap items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 bg-surface-2/80 border-b border-line/60 text-xs relative z-20 ${
+        className={`flex flex-wrap items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 bg-input-toolbar border-b border-line text-xs relative z-20 ${
           borderless ? "rounded-t-lg" : "rounded-t-xl"
         }`}
       >

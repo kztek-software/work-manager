@@ -21,6 +21,11 @@ const config: Config = {
         "surface-2": "var(--surface-2)",
         "surface-3": "var(--surface-3)",
         line: "var(--border)",
+        "board-col": "var(--board-col)",
+        "board-card": "var(--board-card)",
+        "board-card-hover": "var(--board-card-hover)",
+        "input-well": "var(--input-well)",
+        "input-toolbar": "var(--input-toolbar)",
         "line-strong": "var(--border-strong)",
         muted: {
           DEFAULT: "var(--muted)",

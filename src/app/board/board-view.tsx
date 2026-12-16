@@ -404,9 +404,9 @@ export function BoardView({
     [data?.projects]
   );
 
-  // Nhãn mã dự án trên thẻ task — chỉ khi xem nhiều dự án
+  // Mã dự án cho thẻ task (hiển thị dạng KEY-123 như Jira)
   const projectTags = useMemo<Record<string, TaskProjectTag> | undefined>(() => {
-    if (!data || data.projects.length <= 1) return undefined;
+    if (!data) return undefined;
     return Object.fromEntries(data.projects.map((p) => [p.id, { key: p.key, name: p.name }]));
   }, [data]);
 
@@ -874,14 +874,14 @@ export function BoardView({
         ) : (
           <div className="flex flex-1 gap-4 p-4 overflow-hidden">
             {[1, 2, 3, 4].map((col) => (
-              <div key={col} className="w-80 shrink-0 rounded-2xl border border-line bg-surface/40 p-2.5 space-y-3">
+              <div key={col} className="w-80 shrink-0 rounded-lg bg-board-col p-2 space-y-2">
                 <div className="flex items-center justify-between px-2 py-1">
                   <div className="h-4 w-24 rounded bg-surface-2 animate-pulse" />
                   <div className="h-4 w-6 rounded-full bg-surface-2 animate-pulse" />
                 </div>
                 <div className="space-y-2.5">
                   {[1, 2, 3].map((card) => (
-                    <div key={card} className="rounded-xl border border-line bg-surface/80 p-3.5 space-y-2.5">
+                    <div key={card} className="rounded-md bg-board-card p-3 space-y-2.5">
                       <div className="flex justify-between">
                         <div className="h-3 w-16 rounded bg-surface-2 animate-pulse" />
                         <div className="h-3 w-8 rounded bg-surface-2 animate-pulse" />
@@ -1156,7 +1156,7 @@ export function BoardView({
           <div
             ref={boardContainerRef}
             onScroll={handleBoardScroll}
-            className="flex flex-1 min-h-0 w-full gap-3 sm:gap-3.5 md:gap-4 overflow-x-auto p-2.5 sm:p-3 md:p-3.5 px-3 sm:px-4 snap-x snap-mandatory touch-pan-x no-scrollbar overflow-y-hidden select-none pb-3"
+            className="flex flex-1 min-h-0 w-full gap-2.5 sm:gap-3 overflow-x-auto p-2.5 sm:p-3 md:p-3.5 px-3 sm:px-4 snap-x snap-mandatory touch-pan-x no-scrollbar overflow-y-hidden select-none pb-3"
           >
             {STATUSES.map((status) => (
               <BoardColumn

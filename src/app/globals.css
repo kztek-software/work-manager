@@ -22,6 +22,13 @@
   /* Token KZTEK đổi theo theme: chữ "navy" đọc được trên nền tối / chữ cảnh báo trên nền peach */
   --kz-ink: #B8B3D6;
   --kz-warn-ink: #FFAA80;
+  /* Board kiểu Jira: nền cột & thẻ (thẻ nổi hơn cột) */
+  --board-col: #10141D;
+  --board-card: #1A2031;
+  --board-card-hover: #212841;
+  /* Nền ô soạn thảo / viết bình luận — tách khỏi nền modal */
+  --input-well: #080A10;
+  --input-toolbar: #1C2335;
 }
 
 /* ========================================================================= */
@@ -46,6 +53,11 @@
   --accent-emerald: #10B981;
   --kz-ink: #4A3F8C;
   --kz-warn-ink: #251C53;
+  --board-col: #F4F3F8;
+  --board-card: #FFFFFF;
+  --board-card-hover: #F0EDF7;
+  --input-well: #FFFFFF;
+  --input-toolbar: #ECE9F5;
 }
 
 /* ========================================================================= */

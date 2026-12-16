@@ -2,7 +2,7 @@
 
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { Plus, ListTodo } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import type { TaskDto, MemberDto, TaskProjectTag } from "@/lib/types";
 import { SortableTaskCard } from "./sortable-task-card";
 
@@ -33,44 +33,34 @@ export function BoardColumn({
   const { setNodeRef, isOver } = useDroppable({ id: status.id });
   const points = tasks.reduce((sum, t) => sum + (t.storyPoints ?? 0), 0);
 
+  const isDoneCol = status.id === "DONE";
+
   return (
     <div
       id={`board-col-${status.id}`}
-      // Kéo thẻ vào cột: tô viền cả cột (ring-inset nằm trong padding nên không bị thẻ che).
-      // Dùng kz-orange (hex) vì accent là var() -> modifier độ mờ /60 của Tailwind 3 không sinh CSS
-      className={`flex w-[84vw] sm:w-auto sm:flex-1 sm:min-w-[230px] md:min-w-[245px] shrink-0 sm:shrink-0 lg:shrink flex-col h-full max-h-full rounded-2xl border p-2 sm:p-2.5 backdrop-blur-sm shadow-xs transition-all overflow-hidden ${
-        isOver ? "border-kz-orange/70 ring-2 ring-inset ring-kz-orange/40 bg-kz-orange/5" : "border-line bg-surface/35"
+      // Kéo thẻ vào cột: tô viền cả cột (ring-inset). Dùng kz-orange (hex) vì accent là var() -> /60 không sinh CSS
+      className={`group/col flex w-[84vw] sm:w-auto sm:flex-1 sm:min-w-[240px] md:min-w-[260px] shrink-0 sm:shrink-0 lg:shrink flex-col h-full max-h-full rounded-lg px-1.5 pt-1 pb-1.5 transition-colors overflow-hidden ${
+        isOver ? "ring-2 ring-inset ring-kz-orange/50 bg-kz-orange/5" : "bg-board-col"
       }`}
     >
-      {/* Column Header */}
-      <div className="flex items-center justify-between px-2 py-1.5 mb-1.5 shrink-0">
-        <div className="flex items-center gap-1.5 sm:gap-2">
+      {/* Tiêu đề cột kiểu Jira: chữ hoa nhỏ + số lượng */}
+      <div className="flex items-center gap-2 px-2 pt-2.5 pb-2 shrink-0">
+        <span
+          className="truncate text-[11.5px] font-semibold uppercase tracking-wide text-muted"
+          title={status.label}
+        >
+          {status.label}
+        </span>
+        <span className="text-[11.5px] font-semibold text-muted">{tasks.length}</span>
+        {isDoneCol && <Check className="h-3.5 w-3.5 text-emerald-500" strokeWidth={3} />}
+        {points > 0 && (
           <span
-            className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full"
-            style={{ backgroundColor: status.color }}
-          />
-          <span className="text-[11.5px] sm:text-xs font-bold uppercase tracking-wider text-foreground">
-            {status.label}
-          </span>
-          <span className="rounded-full bg-surface-2 border border-line px-1.5 py-0.2 text-[9.5px] sm:text-[10px] font-bold text-muted">
-            {tasks.length}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1">
-          {points > 0 && (
-            <span className="rounded-md bg-surface-2/80 px-1.5 py-0.5 text-[9.5px] sm:text-[10px] font-mono font-semibold text-muted border border-line">
-              {points} pts
-            </span>
-          )}
-          <button
-            onClick={onAddTask}
-            className="h-6 w-6 rounded-lg flex items-center justify-center text-muted hover:bg-surface-2 hover:text-foreground cursor-pointer transition-colors"
-            title="Thêm task mới vào cột này"
+            className="ml-auto inline-flex h-4 items-center rounded-full bg-surface-3 px-1.5 text-[10.5px] font-bold text-muted-light"
+            title="Tổng story points"
           >
-            <Plus className="h-3.5 w-3.5" />
-          </button>
-        </div>
+            {points}
+          </span>
+        )}
       </div>
 
       {/* Task List / Drop Zone */}
@@ -78,8 +68,7 @@ export function BoardColumn({
         <div
           ref={setNodeRef}
           // Giữ overflow-y-auto: handler wheel trong board-view.tsx tìm cột qua closest(".overflow-y-auto")
-          // Trạng thái isOver vẽ ở khung cột bên ngoài (không đổi kích thước vùng thẻ)
-          className="board-column-scroll flex-1 min-h-0 space-y-2 overflow-y-auto overflow-x-hidden rounded-xl"
+          className="board-column-scroll flex-1 min-h-0 space-y-1 overflow-y-auto overflow-x-hidden px-0.5 pb-0.5"
         >
           {tasks.map((task) => {
             const readOnly = readOnlyProjectIds?.has(task.projectId) ?? false;
@@ -97,12 +86,19 @@ export function BoardColumn({
           })}
 
           {tasks.length === 0 && (
-            <div className="flex h-28 flex-col items-center justify-center rounded-xl border border-dashed border-line/80 p-3 text-center text-xs text-muted/60 space-y-1">
-              <ListTodo className="h-4.5 w-4.5 text-muted/40 mb-0.5" />
-              <span className="font-semibold text-muted text-[11.5px]">Chưa có công việc</span>
-              <span className="text-[9.5px] text-muted/70">Kéo thả thẻ vào đây hoặc bấm + để tạo mới</span>
+            <div className="flex h-24 items-center justify-center rounded-md border border-dashed border-line-strong px-3 text-center text-[11.5px] text-muted">
+              Kéo thả thẻ vào đây
             </div>
           )}
+
+          {/* Nút tạo nhanh cuối cột — hiện khi rê chuột vào cột (luôn hiện trên màn hình cảm ứng) */}
+          <button
+            onClick={onAddTask}
+            className="flex w-full items-center gap-1.5 rounded-md px-2 py-2 text-[13px] font-medium text-muted hover:bg-board-card-hover hover:text-foreground cursor-pointer transition-opacity sm:opacity-0 sm:group-hover/col:opacity-100 focus-visible:opacity-100"
+            title="Thêm task mới vào cột này"
+          >
+            <Plus className="h-4 w-4" /> Tạo công việc
+          </button>
         </div>
       </SortableContext>
     </div>

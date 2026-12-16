@@ -223,7 +223,7 @@ export const MentionCommentInput = React.memo(function MentionCommentInput({
       )}
 
       {/* Main Comment Textarea Box with Rich Toolbar */}
-      <div className="rounded-xl border border-line bg-surface-2/60 p-2 focus-within:border-accent transition-colors shadow-sm space-y-1.5">
+      <div className="rounded-xl border border-line-strong bg-input-well p-2 focus-within:border-accent focus-within:ring-1 focus-within:ring-kz-orange/30 transition-colors shadow-sm space-y-1.5">
         <RichTextToolbar
           textareaRef={textareaRef}
           value={text}

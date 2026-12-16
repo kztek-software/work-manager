@@ -413,7 +413,7 @@ function PriorityPill({ priority }: { priority: string }) {
       className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap"
       style={{ backgroundColor: `${meta.color}18`, color: meta.color, border: `1px solid ${meta.color}40` }}
     >
-      <PriorityIcon priority={priority} className="h-2.5 w-2.5" />
+      <PriorityIcon priority={priority} className="h-3.5 w-3.5" />
       {meta.label}
     </span>
   );

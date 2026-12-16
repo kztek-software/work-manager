@@ -43,8 +43,8 @@ function SortableTaskCardComponent({
       }}
       className={`cursor-grab active:cursor-grabbing select-none transition-all duration-150 ${
         isDragging
-          ? "opacity-30 scale-[0.98] border-2 border-dashed border-accent/60 rounded-xl bg-accent/10"
-          : "hover:-translate-y-0.5 hover:shadow-md"
+          ? "opacity-40 rounded-md outline-2 outline-dashed outline-kz-orange/60"
+          : ""
       }`}
     >
       <TaskCard task={task} members={members} onAssign={onAssign} projectTag={projectTag} />
