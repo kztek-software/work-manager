@@ -139,7 +139,7 @@ export function ViewSwitch({
 }
 
 // -----------------------------------------------------------------------------
-// Hàng header: bộ chọn dự án + trạng thái | Thành viên, Notion | Import, Task mới
+// Hàng header: bộ chọn dự án + trạng thái | Thành viên | Import, Task mới
 // -----------------------------------------------------------------------------
 export function BoardHeaderBar({
   projectPicker,

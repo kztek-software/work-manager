@@ -42,7 +42,7 @@ export function ShortcutsModal({ isOpen, onClose }: ShortcutsModalProps) {
         { keys: ["Alt", "L"], desc: "Sao chép nhanh liên kết Task / Mã phiếu hỗ trợ" },
         { keys: ["Alt", "C"], desc: "Chuyển đổi Ticket thành Task trên Board" },
         { keys: ["Alt", "D"], desc: "Điều phối Ticket sang dự án khác" },
-        { keys: ["Alt", "R"], desc: "Làm mới dữ liệu trong Notion Hub / Hộp thư Mail" },
+        { keys: ["Alt", "R"], desc: "Làm mới dữ liệu trong Hộp thư Mail" },
       ],
     },
     {

@@ -53,8 +53,6 @@ export type TaskDto = {
   contactName?: string | null;
   contactPhone?: string | null;
   dueDate: string | null;
-  notionUrl?: string | null;
-  notionPageId?: string | null;
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;

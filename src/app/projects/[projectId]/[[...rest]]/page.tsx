@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 // Trang lọc theo dự án: dự án truyền qua ?projectId
 const PROJECT_FILTER_PAGES = new Set(["dashboard", "sprints", "reports"]);
 // Trang không gắn dự án
-const GLOBAL_PAGES = new Set(["my-stats", "all-projects", "users", "settings", "notion"]);
+const GLOBAL_PAGES = new Set(["my-stats", "all-projects", "users", "settings"]);
 
 /**
  * Route cũ /projects/[projectId]/... đã bỏ — dự án giờ chỉ là tham số lọc trên route cấp ngoài

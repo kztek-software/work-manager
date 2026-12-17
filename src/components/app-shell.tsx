@@ -10,7 +10,6 @@ import {
   LogOut,
   Plus,
   ChevronDown,
-  ArrowRightLeft,
   Users,
   Check,
   FolderKanban,
@@ -413,12 +412,6 @@ export function AppShell({
       // Theo ma trận phân quyền nhóm "Cấu hình & Cài đặt Hệ thống" (xét theo vai trò hệ thống)
       visible: isAdmin || SETTINGS_PERMISSION_KEYS.some((key) => can(key)),
     },
-    {
-      href: "/notion",
-      label: "Tích Hợp Notion Hub",
-      icon: ArrowRightLeft,
-      visible: isAdmin || isOwner || can("notion.migrate"),
-    },
   ];
 
   async function logout() {
@@ -536,7 +529,6 @@ export function AppShell({
     pathname === "/reports" ? "Báo Cáo & KPI" :
     pathname === "/my-stats" ? "Thống Kê Công Việc" :
     pathname.startsWith("/tickets") ? "Ticket Khách Hàng" :
-    pathname.endsWith("/notion") ? "Tích Hợp Notion Hub" :
     pathname.endsWith("/users") ? "Người Dùng & Phân Quyền" :
     pathname.endsWith("/settings") ? "Cấu Hình Hệ Thống" :
     pathname.endsWith("/all-projects") ? "Tất Cả Dự Án" :

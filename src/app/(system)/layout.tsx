@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Trang cấp ngoài (không có [projectId] trên URL):
- * - Hệ thống & Tích hợp: /all-projects, /users, /settings, /notion
+ * - Hệ thống & Tích hợp: /all-projects, /users, /settings
  * - Quản lý dự án: /dashboard, /sprints, /reports (+ /my-stats) — dự án chỉ là tham số lọc ?projectId,
  *   page tự bọc ProjectScope (quyền theo dự án đang lọc).
  * Layout dùng 1 "dự án ngữ cảnh" cho quyền của sidebar — lấy theo cookie flowboard_active_project

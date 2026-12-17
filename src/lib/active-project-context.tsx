@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 
 /**
  * Dự án ngữ cảnh cho các trang cấp ngoài không có [projectId] trên URL
- * (nhóm "Hệ thống & Tích hợp": /all-projects, /users, /settings, /notion).
+ * (nhóm "Hệ thống & Tích hợp": /all-projects, /users, /settings).
  * Layout src/app/(system)/layout.tsx chọn dự án theo cookie flowboard_active_project.
  */
 const ActiveProjectContext = createContext<string | null>(null);

@@ -58,9 +58,6 @@ const TaskDialog = dynamic(() => import("@/components/board/task-dialog").then((
 const NewTaskDialog = dynamic(() => import("@/components/board/new-task-dialog").then((m) => m.NewTaskDialog), {
   ssr: false,
 });
-const NotionDialog = dynamic(() => import("@/components/notion/notion-dialog").then((m) => m.NotionDialog), {
-  ssr: false,
-});
 const MemberDialog = dynamic(() => import("@/components/project/member-dialog").then((m) => m.MemberDialog), {
   ssr: false,
 });
@@ -247,7 +244,6 @@ export function BoardView({
   const [importChooserOpen, setImportChooserOpen] = useState(false);
   // Task vừa import — để nhắc khi bộ lọc đang làm ẩn task mới
   const [importedTaskIds, setImportedTaskIds] = useState<string[]>([]);
-  const [notionOpen, setNotionOpen] = useState(false);
   const [memberOpen, setMemberOpen] = useState(false);
   const [activeMobileColumn, setActiveMobileColumn] = useState<string>("TODO");
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
@@ -537,10 +533,6 @@ export function BoardView({
       } else if (e.key === "/") {
         e.preventDefault();
         searchInputRef.current?.focus();
-      } else if ((e.key === "n" || e.key === "N") && singleProject) {
-        // Notion Hub gắn với 1 dự án -> chỉ mở khi Board đang xem đúng 1 dự án
-        e.preventDefault();
-        setNotionOpen(true);
       }
     }
     window.addEventListener("keydown", handleKeyDown);
@@ -976,7 +968,7 @@ export function BoardView({
           </>
         }
         projectActions={
-          // Thành viên & Notion Hub gắn với 1 dự án -> chỉ hiện khi đang xem đúng 1 dự án
+          // Thành viên gắn với 1 dự án -> chỉ hiện khi đang xem đúng 1 dự án
           singleProject ? (
             <>
               {/* Members Button */}
@@ -990,20 +982,6 @@ export function BoardView({
                 <Users className="h-3.5 w-3.5 text-accent" />
                 <span className="hidden sm:inline">Thành viên ({data.members.length})</span>
                 <span className="sm:hidden">{data.members.length}</span>
-              </Button>
-
-              {/* Notion Hub Button */}
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setNotionOpen(true)}
-                className="h-8.5 sm:h-9 px-2.5 sm:px-3 text-xs font-semibold border-neutral-700 bg-neutral-900 hover:bg-neutral-800 shadow-sm rounded-xl flex items-center gap-1.5 text-white"
-                title="Notion Hub"
-              >
-                <span className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded bg-neutral-800 text-[9px] sm:text-[10px] font-bold text-white border border-neutral-700">
-                  N
-                </span>
-                <span className="hidden sm:inline">Notion Hub</span>
               </Button>
             </>
           ) : null
@@ -1276,14 +1254,6 @@ export function BoardView({
 
       {singleProject && (
         <>
-          {/* Notion Live Hub Dialog */}
-          <NotionDialog
-            projectId={singleProject.id}
-            open={notionOpen}
-            onOpenChange={setNotionOpen}
-            onImportSuccess={loadBoard}
-          />
-
           {/* Member Management & RBAC Dialog */}
           <MemberDialog
             projectId={singleProject.id}

@@ -88,14 +88,6 @@ export const PERMISSION_CATEGORIES: PermissionCategory[] = [
     ],
   },
   {
-    id: "notion",
-    name: "Tích hợp & Di chuyển dữ liệu",
-    description: "Quyền kết nối và nhập dữ liệu từ bên ngoài",
-    permissions: [
-      { key: "notion.migrate", name: "Đồng bộ & Migrate Notion", description: "Kết nối Notion API và nhập dữ liệu vào Board" },
-    ],
-  },
-  {
     id: "system",
     name: "Quản trị Hệ thống",
     description: "Quyền quản trị cấp cao toàn hệ thống",
@@ -200,7 +192,6 @@ export const DEFAULT_ROLE_PRESETS: {
       "reports.view_overview", "reports.view_accounts", "reports.view_all_teams", "reports.export",
       "members.view", "members.add",
       "tickets.view", "tickets.reply", "tickets.convert",
-      "notion.migrate",
     ],
   },
   {

@@ -275,7 +275,7 @@ export function MesstiePanel({ canEdit }: { canEdit: boolean }) {
                 </label>
               ))}
             </div>
-            <div className="text-[11px] text-muted">Mỗi sự kiện gửi một tin kèm link; đổi trạng thái hàng loạt được gộp thành một tin. Import Excel/Notion không gửi tin nhóm.</div>
+            <div className="text-[11px] text-muted">Mỗi sự kiện gửi một tin kèm link; đổi trạng thái hàng loạt được gộp thành một tin. Import Excel không gửi tin nhóm.</div>
           </div>
         </div>
       </fieldset>
