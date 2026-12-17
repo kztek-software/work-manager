@@ -39,7 +39,7 @@ export async function GET(
   const member = await prisma.projectMember.findUnique({
     where: { projectId_userId: { projectId, userId: user.id } },
   });
-  if (!member) return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+  if (!member && user.role !== "ADMIN") return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
 
   const attachments = await prisma.attachment.findMany({
     where: { taskId },
@@ -63,7 +63,7 @@ export async function POST(
     const member = await prisma.projectMember.findUnique({
       where: { projectId_userId: { projectId, userId: user.id } },
     });
-    if (!member) return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+    if (!member && user.role !== "ADMIN") return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
 
     const contentType = req.headers.get("content-type") || "";
 
@@ -189,7 +189,7 @@ export async function DELETE(
     const member = await prisma.projectMember.findUnique({
       where: { projectId_userId: { projectId, userId: user.id } },
     });
-    if (!member) return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
+    if (!member && user.role !== "ADMIN") return NextResponse.json({ error: "Không có quyền truy cập" }, { status: 403 });
 
     const { searchParams } = new URL(req.url);
     const attachmentId = searchParams.get("attachmentId");
