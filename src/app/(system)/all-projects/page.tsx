@@ -905,7 +905,7 @@ export default function AllProjectsManagementPage() {
                             <button
                               type="button"
                               onClick={() => setRepoDialogProject({ id: p.id, key: p.key })}
-                              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-[#4A3F8C] hover:bg-[#B8B3D6]/30 transition-all cursor-pointer shrink-0"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-kz-ink hover:bg-[#B8B3D6]/30 transition-all cursor-pointer shrink-0"
                             >
                               <GitBranch className="h-4 w-4" />
                             </button>

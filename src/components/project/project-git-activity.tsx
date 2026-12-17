@@ -50,13 +50,13 @@ export function ProjectGitActivityPanel({ projectId, projectKey }: { projectId: 
 
   return (
     <div className="space-y-3 pt-2 border-t border-line/60">
-      <div className="text-xs font-bold text-[#251C53]">Hoạt động code 30 ngày</div>
+      <div className="text-xs font-bold text-foreground">Hoạt động code 30 ngày</div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {totals.map((t) => (
           <div key={t.label} className="rounded-lg border border-line px-2.5 py-1.5 flex items-center gap-2">
-            <t.Icon className="h-4 w-4 text-[#4A3F8C] shrink-0" />
+            <t.Icon className="h-4 w-4 text-kz-ink shrink-0" />
             <div>
-              <div className="text-base font-black leading-none text-[#251C53]">{t.value}</div>
+              <div className="text-base font-black leading-none text-foreground">{t.value}</div>
               <div className="text-[10px] text-muted">{t.label}</div>
             </div>
           </div>
@@ -102,7 +102,7 @@ export function ProjectGitActivityPanel({ projectId, projectKey }: { projectId: 
       {/* PR mở lâu */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <div className="text-xs font-bold text-[#251C53] flex items-center gap-1.5">
+          <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-accent" /> PR mở quá {staleDays} ngày ({data.stalePullRequests.length})
           </div>
           <select
@@ -137,7 +137,7 @@ export function ProjectGitActivityPanel({ projectId, projectKey }: { projectId: 
                   {p.authorLogin && <span>@{p.authorLogin}</span>}
                   <span>{p.reviewState === "APPROVED" ? "Đã duyệt, chưa merge" : p.reviewState === "CHANGES_REQUESTED" ? "Đang cần sửa" : "Chưa review"}</span>
                   {p.tasks.map((t) => (
-                    <span key={t.id} className="font-mono text-[#4A3F8C]" title={t.title}>
+                    <span key={t.id} className="font-mono text-kz-ink" title={t.title}>
                       {projectKey}-{t.number}
                     </span>
                   ))}

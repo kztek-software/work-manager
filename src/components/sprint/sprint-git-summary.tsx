@@ -22,16 +22,16 @@ export function SprintGitSummary({
   if (s.tasksWithPr === 0) return null;
 
   const stats = [
-    { label: "PR đang mở", value: s.prOpen, Icon: GitPullRequest, cls: "text-[#4A3F8C]" },
+    { label: "PR đang mở", value: s.prOpen, Icon: GitPullRequest, cls: "text-kz-ink" },
     {
       label: "Chờ review",
       value: s.prAwaitingReview,
       Icon: GitPullRequest,
-      cls: s.prAwaitingReview ? "text-[#F05922]" : "text-[#4A3F8C]",
+      cls: s.prAwaitingReview ? "text-[#F05922]" : "text-kz-ink",
       hint: s.prChangesRequested ? `${s.prChangesRequested} cần sửa` : undefined,
     },
     { label: "Nháp", value: s.prDraft, Icon: GitPullRequestDraft, cls: "text-muted" },
-    { label: "Đã merge", value: s.prMerged, Icon: GitMerge, cls: "text-[#251C53]" },
+    { label: "Đã merge", value: s.prMerged, Icon: GitMerge, cls: "text-foreground" },
   ];
 
   const warnings = [
@@ -75,7 +75,7 @@ export function SprintGitSummary({
                 title={t.title}
                 className="max-w-[260px] truncate rounded-md border border-line bg-surface px-1.5 py-0.5 text-[10.5px] font-semibold text-foreground hover:border-[#F05922] hover:text-[#F05922] cursor-pointer"
               >
-                <span className="font-mono text-[#4A3F8C]">{projectKey}-{t.number}</span> {t.title}
+                <span className="font-mono text-kz-ink">{projectKey}-{t.number}</span> {t.title}
               </button>
             ))}
           </div>

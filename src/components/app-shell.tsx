@@ -965,7 +965,7 @@ export function AppShell({
               {theme === "dark" ? (
                 <Sun className="h-4 w-4 text-yellow-400" />
               ) : (
-                <Moon className="h-4 w-4 text-[#4A3F8C]" />
+                <Moon className="h-4 w-4 text-kz-ink" />
               )}
             </button>
 
@@ -1074,7 +1074,7 @@ export function AppShell({
                       }}
                       className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-foreground hover:bg-surface-2 transition-colors cursor-pointer"
                     >
-                      <GitBranch className="h-4 w-4 text-[#4A3F8C]" />
+                      <GitBranch className="h-4 w-4 text-kz-ink" />
                       <span>Kết nối GitHub</span>
                     </button>
 

@@ -147,8 +147,8 @@ export function ProjectRepositoriesDialog({
           <>
             <div className="text-xs text-muted leading-relaxed">
               Đặt mã task trong tên branch, commit hoặc PR để tự liên kết — ví dụ branch{" "}
-              <code className="font-mono text-[#4A3F8C]">feature/{projectKey}-12-mo-ta</code>, PR có{" "}
-              <code className="font-mono text-[#4A3F8C]">fixes {projectKey}-12</code> sẽ chuyển task sang Hoàn thành khi merge.
+              <code className="font-mono text-kz-ink">feature/{projectKey}-12-mo-ta</code>, PR có{" "}
+              <code className="font-mono text-kz-ink">fixes {projectKey}-12</code> sẽ chuyển task sang Hoàn thành khi merge.
             </div>
 
             {/* Danh sách repo đã gắn */}
@@ -160,7 +160,7 @@ export function ProjectRepositoriesDialog({
                 <div key={r.repositoryId} className="rounded-xl border border-line p-3 space-y-2">
                   <div className="flex items-center gap-2 min-w-0">
                     {r.isPrivate && <Lock className="h-3.5 w-3.5 text-muted shrink-0" />}
-                    <a href={r.htmlUrl} target="_blank" rel="noreferrer" className="font-mono text-xs font-bold text-[#251C53] hover:text-accent truncate">
+                    <a href={r.htmlUrl} target="_blank" rel="noreferrer" className="font-mono text-xs font-bold text-foreground hover:text-accent truncate">
                       {r.fullName}
                     </a>
                     <ExternalLink className="h-3 w-3 text-muted shrink-0" />
@@ -214,7 +214,7 @@ export function ProjectRepositoriesDialog({
             )}
             {canLink && (
               <div className="space-y-2 pt-2 border-t border-line/60">
-                <div className="text-xs font-bold text-[#251C53]">Gắn repository</div>
+                <div className="text-xs font-bold text-foreground">Gắn repository</div>
                 <Input
                   placeholder="Tìm trong các repo GitHub App được cấp quyền, hoặc nhập owner/repo"
                   value={query}

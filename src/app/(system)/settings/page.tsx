@@ -57,7 +57,7 @@ function ReadOnlyNotice({ className = "" }: { className?: string }) {
     <div
       className={`rounded-xl border border-line bg-surface-2/60 p-3 text-xs text-muted font-medium flex items-center gap-2 ${className}`}
     >
-      <Lock className="h-3.5 w-3.5 shrink-0 text-[#4A3F8C]" />
+      <Lock className="h-3.5 w-3.5 shrink-0 text-kz-ink" />
       <span>Chế độ chỉ xem — vai trò của bạn chưa được cấp quyền sửa nhóm cấu hình này.</span>
     </div>
   );

@@ -39,8 +39,8 @@ const API = "/api/integrations/github";
 const STATUS_STYLE: Record<string, string> = {
   DONE: "bg-emerald-500/10 text-emerald-700 border-emerald-500/25",
   IGNORED: "bg-surface-2 text-muted border-line",
-  PENDING: "bg-[#B8B3D6]/30 text-[#4A3F8C] border-[#B8B3D6]",
-  PROCESSING: "bg-[#B8B3D6]/30 text-[#4A3F8C] border-[#B8B3D6]",
+  PENDING: "bg-[#B8B3D6]/30 text-kz-ink border-[#B8B3D6]",
+  PROCESSING: "bg-[#B8B3D6]/30 text-kz-ink border-[#B8B3D6]",
   FAILED: "bg-accent/10 text-accent border-accent/25",
 };
 const STATUS_LABEL: Record<string, string> = {
@@ -172,7 +172,7 @@ export function GithubPanel({ canEdit }: { canEdit: boolean }) {
         </div>
 
         <details className="text-xs">
-          <summary className="cursor-pointer font-semibold text-[#4A3F8C]">GitHub Enterprise Server (tự cài đặt)</summary>
+          <summary className="cursor-pointer font-semibold text-kz-ink">GitHub Enterprise Server (tự cài đặt)</summary>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
             <div className="space-y-1.5"><Label htmlFor="ghApi" className="text-xs font-semibold">API URL</Label>
               <Input id="ghApi" placeholder="https://api.github.com" value={form.apiBaseUrl} onChange={set("apiBaseUrl")} className="text-xs font-mono" /></div>
@@ -219,7 +219,7 @@ export function GithubPanel({ canEdit }: { canEdit: boolean }) {
                   <XCircle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-accent" />
                 )}
                 <div className="min-w-0">
-                  <div className={`text-xs font-semibold ${c.level === "error" ? "text-accent" : "text-[#251C53]"}`}>{c.label}</div>
+                  <div className={`text-xs font-semibold ${c.level === "error" ? "text-accent" : "text-foreground"}`}>{c.label}</div>
                   <div className="text-[11px] text-muted leading-snug break-words">{c.detail}</div>
                 </div>
               </li>
@@ -229,15 +229,15 @@ export function GithubPanel({ canEdit }: { canEdit: boolean }) {
 
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="rounded-xl border border-line p-2.5">
-            <div className="text-lg font-black text-[#251C53]">{linkedRepos}</div>
+            <div className="text-lg font-black text-foreground">{linkedRepos}</div>
             <div className="text-[10px] text-muted">Repo đã gắn dự án</div>
           </div>
           <div className="rounded-xl border border-line p-2.5">
-            <div className="text-lg font-black text-[#251C53]">{(stats.DONE ?? 0) + (stats.IGNORED ?? 0)}</div>
+            <div className="text-lg font-black text-foreground">{(stats.DONE ?? 0) + (stats.IGNORED ?? 0)}</div>
             <div className="text-[10px] text-muted">Webhook 24h</div>
           </div>
           <div className={`rounded-xl border p-2.5 ${failed24h ? "border-accent/40 bg-accent/5" : "border-line"}`}>
-            <div className={`text-lg font-black ${failed24h ? "text-accent" : "text-[#251C53]"}`}>{failed24h}</div>
+            <div className={`text-lg font-black ${failed24h ? "text-accent" : "text-foreground"}`}>{failed24h}</div>
             <div className="text-[10px] text-muted">Lỗi 24h</div>
           </div>
         </div>
@@ -285,7 +285,7 @@ export function GithubPanel({ canEdit }: { canEdit: boolean }) {
       <div className="lg:col-span-2 rounded-2xl border border-line bg-surface p-5 sm:p-6 space-y-3 shadow-sm min-w-0">
         <div className="font-bold text-xs text-foreground flex items-center justify-between border-b border-line/60 pb-3">
           <span className="flex items-center gap-2"><History className="h-4 w-4 text-accent" /> Nhật Ký Webhook (30 gần nhất)</span>
-          <button type="button" onClick={() => void load()} className="text-[11px] font-semibold text-[#4A3F8C] hover:text-accent flex items-center gap-1 cursor-pointer">
+          <button type="button" onClick={() => void load()} className="text-[11px] font-semibold text-kz-ink hover:text-accent flex items-center gap-1 cursor-pointer">
             <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Tải lại
           </button>
         </div>

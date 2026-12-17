@@ -140,7 +140,7 @@ export function TaskDevPanel({ projectId, taskId, refreshKey }: { projectId: str
               setAdding((v) => !v);
               setMsg(null);
             }}
-            className="text-[10.5px] font-bold text-[#4A3F8C] hover:text-accent flex items-center gap-0.5 cursor-pointer"
+            className="text-[10.5px] font-bold text-kz-ink hover:text-accent flex items-center gap-0.5 cursor-pointer"
           >
             <Plus className="h-3 w-3" /> Liên kết
           </button>
@@ -185,7 +185,7 @@ export function TaskDevPanel({ projectId, taskId, refreshKey }: { projectId: str
             return (
               <li key={pr.linkId} className="rounded-md border border-line/70 px-2 py-1.5">
                 <div className="flex items-start gap-1.5">
-                  <b.Icon className="h-3.5 w-3.5 mt-0.5 shrink-0 text-[#4A3F8C]" />
+                  <b.Icon className="h-3.5 w-3.5 mt-0.5 shrink-0 text-kz-ink" />
                   <a href={pr.htmlUrl} target="_blank" rel="noreferrer" className="min-w-0 flex-1 text-[11px] font-semibold text-foreground hover:text-accent leading-snug break-words">
                     #{pr.number} {pr.title}
                   </a>
@@ -242,7 +242,7 @@ export function TaskDevPanel({ projectId, taskId, refreshKey }: { projectId: str
             {info.commits.map((c) => (
               <li key={c.linkId} className="flex items-center gap-1.5 text-[11px]" title={`${c.authorName ?? c.authorLogin ?? ""} · ${ago(c.committedAt)}`}>
                 <GitCommitHorizontal className="h-3 w-3 shrink-0 text-muted" />
-                <a href={c.htmlUrl} target="_blank" rel="noreferrer" className="shrink-0 font-mono text-[#4A3F8C] hover:text-accent">
+                <a href={c.htmlUrl} target="_blank" rel="noreferrer" className="shrink-0 font-mono text-kz-ink hover:text-accent">
                   {c.sha.slice(0, 7)}
                 </a>
                 <span className="min-w-0 flex-1 truncate text-foreground">{c.message}</span>
