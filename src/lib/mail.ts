@@ -1,4 +1,5 @@
 import net from "node:net";
+import { ticketStatusLabelFor } from "@/lib/ticket-status";
 import tls from "node:tls";
 import { getEffectiveSmtpConfig, getAppBaseUrl } from "@/lib/system-config";
 
@@ -1289,6 +1290,8 @@ export type TicketCustomerEmailPayload = {
   staffName?: string | null;
   // Lý do Đóng / Hủy (email kết quả)
   closeReason?: string | null;
+  // Loại ticket -> nhãn trạng thái theo loại (vd: Đề xuất: Đã chấp nhận / Đã từ chối)
+  type?: string | null;
 };
 
 export const TICKET_STATUS_LABELS: Record<string, { label: string; color: string; bg: string }> = {
@@ -1329,7 +1332,8 @@ export function getTicketPortalUrl(trackingCode: string): string {
 }
 
 export function generateTicketCustomerEmailHtml(payload: TicketCustomerEmailPayload): string {
-  const status = TICKET_STATUS_LABELS[payload.status] || { label: payload.status, color: BRAND.primary, bg: "#EEECF7" };
+  const baseStatus = TICKET_STATUS_LABELS[payload.status] || { label: payload.status, color: BRAND.primary, bg: "#EEECF7" };
+  const status = payload.type ? { ...baseStatus, label: ticketStatusLabelFor(payload.status, payload.type, "customer") } : baseStatus;
   const portalUrl = getTicketPortalUrl(payload.trackingCode);
   const isResult = payload.kind === "RESULT";
   const heading = isResult ? "Kết quả xử lý yêu cầu hỗ trợ" : "Phản hồi mới từ đội ngũ kỹ thuật";
@@ -1386,7 +1390,9 @@ export function generateTicketCustomerEmailHtml(payload: TicketCustomerEmailPayl
 }
 
 export async function sendTicketCustomerEmail(payload: TicketCustomerEmailPayload): Promise<EmailLogEntry> {
-  const status = TICKET_STATUS_LABELS[payload.status]?.label || payload.status;
+  const status = payload.type
+    ? ticketStatusLabelFor(payload.status, payload.type, "customer")
+    : TICKET_STATUS_LABELS[payload.status]?.label || payload.status;
   const subject =
     payload.kind === "RESULT"
       ? `[KZTEK] Yêu cầu ${payload.trackingCode} — ${status}`

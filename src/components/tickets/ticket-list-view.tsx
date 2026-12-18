@@ -20,17 +20,22 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
 import { Paginator, type PaginatorPageChangeEvent } from "primereact/paginator";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { TicketDrawer } from "./ticket-drawer";
+import { TicketCreateDialog } from "./ticket-create-dialog";
 import type { CustomerTicketDto } from "@/lib/types";
 import type { TicketStats } from "@/lib/tickets";
-import { TICKET_STATUSES, TICKET_STATUS_META } from "@/lib/ticket-status";
+import {
+  TICKET_SOURCE_LABELS,
+  TICKET_STATUSES,
+  TICKET_STATUS_META,
+  TICKET_TYPE_META,
+  getTicketTypeMeta,
+  ticketSourceLabel,
+} from "@/lib/ticket-status";
 import { TicketStatusBadge } from "./ticket-status-ui";
 
 type TicketStatsState = TicketStats;
@@ -76,6 +81,7 @@ export function TicketListView({
   const [assigneeFilter, setAssigneeFilter] = useState("ALL");
   const [priorityFilter, setPriorityFilter] = useState("ALL");
   const [typeFilter, setTypeFilter] = useState("ALL");
+  const [sourceFilter, setSourceFilter] = useState("ALL");
 
   // Pagination State
   const [first, setFirst] = useState(0);
@@ -88,19 +94,6 @@ export function TicketListView({
 
   // Create Ticket Modal State
   const [createModalOpen, setCreateModalOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState("");
-  const [newDescription, setNewDescription] = useState("");
-  const [newType, setNewType] = useState<"BUG" | "SUPPORT" | "FEATURE_REQ" | "INQUIRY">("BUG");
-  const [newPriority, setNewPriority] = useState<"LOW" | "MEDIUM" | "HIGH" | "URGENT">("MEDIUM");
-  const [newCustomerName, setNewCustomerName] = useState("");
-  const [newCustomerEmail, setNewCustomerEmail] = useState("");
-  const [newCustomerPhone, setNewCustomerPhone] = useState("");
-  const [newCustomerCompany, setNewCustomerCompany] = useState("");
-  const [newEnvironment, setNewEnvironment] = useState("");
-  // Chỉ người điều phối mới chọn được dự án khi ghi nhận ticket ("" = chưa gán)
-  const [newProjectId, setNewProjectId] = useState("");
-  const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState("");
   const [createNotice, setCreateNotice] = useState("");
 
   async function fetchTickets() {
@@ -112,6 +105,7 @@ export function TicketListView({
       if (assigneeFilter !== "ALL") params.set("assignee", assigneeFilter);
       if (priorityFilter !== "ALL") params.set("priority", priorityFilter);
       if (typeFilter !== "ALL") params.set("type", typeFilter);
+      if (sourceFilter !== "ALL") params.set("source", sourceFilter);
       if (search.trim()) params.set("search", search.trim());
 
       const res = await fetch(`/api/tickets?${params.toString()}`);
@@ -203,12 +197,12 @@ export function TicketListView({
       return;
     }
     fetchTickets();
-  }, [projectFilter, statusFilter, assigneeFilter, priorityFilter, typeFilter]);
+  }, [projectFilter, statusFilter, assigneeFilter, priorityFilter, typeFilter, sourceFilter]);
 
   // Reset trang về 1 khi thay đổi bộ lọc hoặc tìm kiếm.
   // Điều chỉnh ngay trong lúc render (thay vì useEffect) để tránh render thừa
   // với danh sách đã phân trang sai — xem "Adjusting state when a prop changes".
-  const filterKey = `${projectFilter}|${statusFilter}|${assigneeFilter}|${priorityFilter}|${typeFilter}|${search}`;
+  const filterKey = `${projectFilter}|${statusFilter}|${assigneeFilter}|${priorityFilter}|${typeFilter}|${sourceFilter}|${search}`;
   const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
   if (filterKey !== prevFilterKey) {
     setPrevFilterKey(filterKey);
@@ -225,64 +219,17 @@ export function TicketListView({
     fetchTickets();
   }
 
-  async function handleCreateTicket(e: React.FormEvent) {
-    e.preventDefault();
-    setCreateError("");
-
-    if (!newCustomerName.trim() || !newCustomerEmail.trim() || !newTitle.trim() || !newDescription.trim()) {
-      setCreateError("Vui lòng điền đầy đủ các thông tin bắt buộc (*)");
-      return;
-    }
-
-    setCreating(true);
-    try {
-      const res = await fetch("/api/tickets", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          projectId: canAssign && newProjectId ? newProjectId : null,
-          title: newTitle.trim(),
-          description: newDescription.trim(),
-          type: newType,
-          priority: newPriority,
-          customerName: newCustomerName.trim(),
-          customerEmail: newCustomerEmail.trim(),
-          customerPhone: newCustomerPhone.trim() || null,
-          customerCompany: newCustomerCompany.trim() || null,
-          environment: newEnvironment.trim() || null,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setCreateError(data.error || "Không thể tạo ticket");
-      } else {
-        setCreateModalOpen(false);
-        // Reset form
-        setNewTitle("");
-        setNewDescription("");
-        setNewCustomerName("");
-        setNewCustomerEmail("");
-        setNewCustomerPhone("");
-        setNewCustomerCompany("");
-        setNewEnvironment("");
-        setNewProjectId("");
-        await fetchTickets();
-        if (canAssign) {
-          await refreshSelectedTicket(data.ticket.id);
-          setDrawerOpen(true);
-        } else {
-          // Ticket chưa gán dự án -> user không có quyền điều phối sẽ không thấy cho tới khi được gán
-          setCreateNotice(
-            `Đã ghi nhận ticket ${data.ticket.trackingCode}. Ticket đang chờ điều phối và sẽ hiển thị khi được gán vào dự án bạn tham gia.`
-          );
-        }
-      }
-    } catch (err) {
-      console.error("Lỗi tạo ticket:", err);
-      setCreateError("Lỗi kết nối máy chủ");
-    } finally {
-      setCreating(false);
+  async function handleTicketCreated(ticket: CustomerTicketDto) {
+    setCreateModalOpen(false);
+    await fetchTickets();
+    if (canAssign) {
+      await refreshSelectedTicket(ticket.id);
+      setDrawerOpen(true);
+    } else {
+      // Ticket chưa gán dự án -> user không có quyền điều phối sẽ không thấy cho tới khi được gán
+      setCreateNotice(
+        `Đã gửi ticket ${ticket.trackingCode}. Ticket đang chờ điều phối — theo dõi tại mục "Yêu cầu của tôi".`
+      );
     }
   }
 
@@ -312,7 +259,7 @@ export function TicketListView({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight">
-                  Ticket & Báo Lỗi Khách Hàng
+                  Ticket & Yêu Cầu
                 </h1>
                 {selectedProject && (
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F05922]/20 text-accent border border-[#F05922]/30">
@@ -321,7 +268,7 @@ export function TicketListView({
                 )}
               </div>
               <p className="text-xs text-muted">
-                Tiếp nhận sự cố từ portal công khai, phân loại và chuyển đổi trực tiếp sang Kanban Board.
+                Tiếp nhận sự cố, hỗ trợ, giải đáp, đề xuất tính năng từ khách hàng, cấp trên và nội bộ — phân loại và chuyển thành task.
               </p>
             </div>
           </div>
@@ -337,7 +284,6 @@ export function TicketListView({
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
 
-            {canCreate && (
             <Button
               type="button"
               onClick={() => {
@@ -347,9 +293,8 @@ export function TicketListView({
               className="h-9 px-4 bg-accent hover:bg-accent-hover text-white font-bold text-xs rounded-xl shadow-md shadow-[#F05922]/25 cursor-pointer flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>Ghi Nhận Ticket Mới</span>
+              <span>{canCreate ? "Tạo Ticket Mới" : "Gửi Yêu Cầu"}</span>
             </Button>
-            )}
           </div>
         </div>
 
@@ -546,13 +491,27 @@ export function TicketListView({
           <Dropdown
             value={typeFilter}
             options={[
-              { label: "Mọi loại lỗi", value: "ALL" },
-              { label: "Lỗi phần mềm", value: "BUG" },
-              { label: "Hỗ trợ kỹ thuật", value: "SUPPORT" },
-              { label: "Tính năng mới", value: "FEATURE_REQ" },
-              { label: "Hỏi đáp", value: "INQUIRY" },
+              { label: "Mọi loại", value: "ALL" },
+              ...Object.entries(TICKET_TYPE_META).map(([value, m]) => ({
+                label: `${m.label} (${stats.byType?.[value] ?? 0})`,
+                value,
+              })),
             ]}
             onChange={(e) => setTypeFilter(e.value)}
+            className="p-inputtext-sm h-8 text-xs font-semibold bg-surface-2 border border-line rounded-lg"
+          />
+
+          {/* Source filter */}
+          <Dropdown
+            value={sourceFilter}
+            options={[
+              { label: "Mọi nguồn", value: "ALL" },
+              ...Object.entries(TICKET_SOURCE_LABELS).map(([value, label]) => ({
+                label: `${label} (${stats.bySource?.[value] ?? 0})`,
+                value,
+              })),
+            ]}
+            onChange={(e) => setSourceFilter(e.value)}
             className="p-inputtext-sm h-8 text-xs font-semibold bg-surface-2 border border-line rounded-lg"
           />
 
@@ -598,7 +557,7 @@ export function TicketListView({
             <h3 className="text-sm font-bold text-foreground">Chưa có ticket nào phù hợp</h3>
             <p className="text-xs text-muted max-w-sm mx-auto">
               {canAssign
-                ? "Không tìm thấy ticket báo lỗi theo tiêu chí lọc hiện tại, hoặc chưa có khách hàng gửi báo lỗi."
+                ? "Không tìm thấy ticket theo tiêu chí lọc hiện tại, hoặc chưa có ticket nào được gửi."
                 : "Không có ticket phù hợp trong các dự án bạn tham gia. Ticket mới cần được điều phối vào dự án trước khi hiển thị ở đây."}
             </p>
           </div>
@@ -614,9 +573,9 @@ export function TicketListView({
                 <thead>
                   <tr className="border-b border-line bg-surface-2/80 text-muted font-bold uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-4">Mã Tra Cứu</th>
-                    <th className="py-3 px-4">Tiêu Đề Sự Cố</th>
+                    <th className="py-3 px-4">Tiêu Đề</th>
                     <th className="py-3 px-4">Dự Án Phụ Trách</th>
-                    <th className="py-3 px-4">Khách Hàng</th>
+                    <th className="py-3 px-4">Người Yêu Cầu</th>
                     <th className="py-3 px-4">Trạng Thái</th>
                     <th className="py-3 px-4">Người Xử Lý</th>
                     <th className="py-3 px-4">Ưu Tiên</th>
@@ -650,7 +609,12 @@ export function TicketListView({
                         {/* Title & Type */}
                         <td className="py-3.5 px-4 max-w-xs sm:max-w-md">
                           <div className="flex items-center gap-1.5">
-                            <TypeIcon className="w-3.5 h-3.5 text-muted shrink-0" />
+                            <span title={getTicketTypeMeta(t.type).label} className="shrink-0 inline-flex">
+                              <TypeIcon className="w-3.5 h-3.5 text-muted" />
+                            </span>
+                            <span className="shrink-0 px-1.5 rounded text-[9px] font-bold bg-[#4A3F8C]/20 text-[#B8B3D6] [[data-theme=light]_&]:text-[#4A3F8C] border border-[#4A3F8C]/40">
+                              {getTicketTypeMeta(t.type).shortLabel}
+                            </span>
                             <span className="font-bold text-foreground group-hover:text-accent transition-colors truncate">
                               {t.title}
                             </span>
@@ -680,12 +644,15 @@ export function TicketListView({
                         {/* Customer Info */}
                         <td className="py-3.5 px-4">
                           <div className="truncate font-medium text-foreground">{t.customerName}</div>
-                          <div className="truncate text-[10px] text-muted font-mono">{t.customerEmail}</div>
+                          <div className="truncate text-[10px] text-muted">
+                            <span className="font-semibold">{ticketSourceLabel(t.source)}</span>
+                            <span className="font-mono"> · {t.customerEmail}</span>
+                          </div>
                         </td>
 
                         {/* Status */}
                         <td className="py-3.5 px-4">
-                          <TicketStatusBadge status={t.status} />
+                          <TicketStatusBadge status={t.status} type={t.type} />
                         </td>
 
                         {/* Assignee */}
@@ -775,180 +742,15 @@ export function TicketListView({
         }}
       />
 
-      {/* ========================================================================= */}
-      {/* MODAL: TẠO TICKET BÁO LỖI NỘI BỘ (STAFF INTAKE MODAL)                    */}
-      {/* ========================================================================= */}
-      <Dialog
-        dismissableMask={true}
-        closeOnEscape={true}
-        header="Ghi Nhận Ticket Báo Lỗi Khách Hàng (Nội Bộ)"
+      {/* Tạo ticket: mọi user tự gửi yêu cầu; có tickets.create thì ghi nhận hộ người khác */}
+      <TicketCreateDialog
         visible={createModalOpen}
         onHide={() => setCreateModalOpen(false)}
-        className="w-full max-w-lg border border-line bg-surface rounded-2xl shadow-2xl"
-      >
-        <form onSubmit={handleCreateTicket} className="space-y-4 pt-2 text-xs">
-          {createError && (
-            <div className="p-3 rounded-xl bg-[#F05922]/10 border border-[#F05922]/30 text-accent">
-              {createError}
-            </div>
-          )}
-
-          {/* Chỉ người có quyền điều phối mới gán được dự án khi ghi nhận */}
-          {canAssign ? (
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Dự án phụ trách</Label>
-              <Dropdown
-                value={newProjectId}
-                options={[
-                  { label: "-- Chưa gán (chờ điều phối) --", value: "" },
-                  ...projectOptions.map((p) => ({ label: `${p.name} (${p.key})`, value: p.id })),
-                ]}
-                onChange={(e) => setNewProjectId(e.value)}
-                filter
-                filterPlaceholder="Tìm dự án..."
-                className="w-full h-8 text-xs font-medium bg-surface-2 border border-line rounded-lg"
-              />
-            </div>
-          ) : (
-            <div className="p-3 rounded-xl bg-surface-2 border border-line text-muted flex items-center gap-2">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-              <span>Ticket sẽ vào hàng chờ điều phối. Người có quyền điều phối sẽ gán dự án phụ trách.</span>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Tên khách hàng *</Label>
-              <Input
-                value={newCustomerName}
-                onChange={(e) => setNewCustomerName(e.target.value)}
-                placeholder="Nguyễn Văn A..."
-                className="h-8 bg-surface-2 text-xs"
-                required
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Email khách hàng *</Label>
-              <Input
-                type="email"
-                value={newCustomerEmail}
-                onChange={(e) => setNewCustomerEmail(e.target.value)}
-                placeholder="customer@domain.com..."
-                className="h-8 bg-surface-2 text-xs"
-                required
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Số điện thoại</Label>
-              <Input
-                value={newCustomerPhone}
-                onChange={(e) => setNewCustomerPhone(e.target.value)}
-                placeholder="0912..."
-                className="h-8 bg-surface-2 text-xs"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Đơn vị / Công ty</Label>
-              <Input
-                value={newCustomerCompany}
-                onChange={(e) => setNewCustomerCompany(e.target.value)}
-                placeholder="KZTEK..."
-                className="h-8 bg-surface-2 text-xs"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Phân loại</Label>
-              <Dropdown
-                value={newType}
-                options={[
-                  { label: "Báo lỗi phần mềm (BUG)", value: "BUG" },
-                  { label: "Hỗ trợ kỹ thuật (SUPPORT)", value: "SUPPORT" },
-                  { label: "Tính năng mới (FEATURE_REQ)", value: "FEATURE_REQ" },
-                  { label: "Hỏi đáp & Tư vấn (INQUIRY)", value: "INQUIRY" },
-                ]}
-                onChange={(e) => setNewType(e.value)}
-                className="w-full h-8 text-xs font-medium bg-surface-2 border border-line rounded-lg"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs font-semibold">Mức độ ưu tiên</Label>
-              <Dropdown
-                value={newPriority}
-                options={[
-                  { label: "Thấp (LOW)", value: "LOW" },
-                  { label: "Trung bình (MEDIUM)", value: "MEDIUM" },
-                  { label: "Cao (HIGH)", value: "HIGH" },
-                  { label: "Khẩn cấp (URGENT)", value: "URGENT" },
-                ]}
-                onChange={(e) => setNewPriority(e.value)}
-                className="w-full h-8 text-xs font-medium bg-surface-2 border border-line rounded-lg"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold">Tiêu đề sự cố *</Label>
-            <Input
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="Tóm tắt sự cố khách hàng phản ánh..."
-              className="h-8 bg-surface-2 text-xs font-semibold"
-              required
-            />
-          </div>
-
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold">Mô tả chi tiết *</Label>
-            <Textarea
-              value={newDescription}
-              onChange={(e) => setNewDescription(e.target.value)}
-              placeholder="Chi tiết phản ánh từ khách hàng..."
-              rows={3}
-              className="bg-surface-2 text-xs"
-              required
-            />
-          </div>
-
-          <div className="space-y-1">
-            <Label className="text-xs font-semibold">Môi trường / Thiết bị</Label>
-            <Input
-              value={newEnvironment}
-              onChange={(e) => setNewEnvironment(e.target.value)}
-              placeholder="VD: App mobile v2.1, iOS 17..."
-              className="h-8 bg-surface-2 text-xs"
-            />
-          </div>
-
-          <div className="pt-3 border-t border-line flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setCreateModalOpen(false)}
-            >
-              Hủy
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              disabled={creating}
-              className="bg-accent hover:bg-accent-hover text-white font-bold cursor-pointer"
-            >
-              {creating ? <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1" /> : <Plus className="w-3.5 h-3.5 mr-1" />}
-              <span>Lưu & Sinh Mã Tra Cứu</span>
-            </Button>
-          </div>
-        </form>
-      </Dialog>
+        canCreateForOthers={canCreate}
+        canAssign={canAssign}
+        projectOptions={projectOptions}
+        onCreated={handleTicketCreated}
+      />
     </div>
   );
 }

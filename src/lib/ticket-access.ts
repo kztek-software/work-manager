@@ -11,6 +11,8 @@ import { sendNotification } from "@/lib/notifications";
 import {
   checkTicketAction,
   isTicketFinal,
+  ticketSourceLabel,
+  ticketTypeLabel,
   type TicketActionName,
   type TicketActor,
   type TicketWorkflowState,
@@ -126,6 +128,8 @@ type TicketStateInput = {
   assigneeId?: string | null;
   acknowledgedAt?: Date | string | null;
   priorityConfirmedAt?: Date | string | null;
+  type?: string | null;
+  convertedTaskId?: string | null;
 };
 
 /** Người thực hiện hành động theo luồng trạng thái (xem checkTicketAction trong ticket-status.ts) */
@@ -155,6 +159,8 @@ export function getTicketCapabilities(
   const hasState = typeof t.status === "string";
   const state: TicketWorkflowState = {
     status: t.status || "",
+    type: t.type ?? null,
+    convertedTaskId: t.convertedTaskId ?? null,
     projectId,
     assigneeId: t.assigneeId ?? null,
     acknowledgedAt: t.acknowledgedAt ?? null,
@@ -269,7 +275,7 @@ export async function getTicketCoordinatorUserIds(): Promise<string[]> {
 
 /** Thông báo tới người điều phối (tickets.assign) khi có ticket mới chưa gán dự án */
 export async function notifyTicketCoordinators(
-  ticket: { id: string; title: string; trackingCode: string; customerName: string; customerEmail: string },
+  ticket: { id: string; title: string; trackingCode: string; customerName: string; customerEmail: string; type?: string; source?: string },
   options?: { actorId?: string; source?: string }
 ): Promise<void> {
   const coordinatorIds = await getTicketCoordinatorUserIds();
@@ -279,8 +285,8 @@ export async function notifyTicketCoordinators(
       userId,
       actorId: options?.actorId,
       type: "TICKET_CREATED",
-      title: `🎫 Báo lỗi mới: ${ticket.title}`,
-      message: `${options?.source || `Khách hàng ${ticket.customerName} (${ticket.customerEmail})`} vừa gửi ticket "${ticket.trackingCode}". Cần điều phối tới dự án phù hợp.`,
+      title: `🎫 ${ticketTypeLabel(ticket.type)} mới: ${ticket.title}`,
+      message: `${options?.source || `${ticketSourceLabel(ticket.source)} ${ticket.customerName} (${ticket.customerEmail})`} vừa gửi ticket "${ticket.trackingCode}". Cần điều phối tới dự án phù hợp.`,
       link: `/tickets?ticketId=${ticket.id}`,
     });
   }

@@ -35,14 +35,192 @@ export function ticketStatusLabel(status: string | null | undefined): string {
   return TICKET_STATUS_META[status as TicketStatus]?.label || status || "";
 }
 
+// ---------------------------------------------------------------------------
+// Loại ticket — mỗi loại có luồng & nhãn riêng (cùng bộ trạng thái trong DB):
+//   BUG (Sự cố), SUPPORT (Hỗ trợ): luồng đầy đủ ở đầu file.
+//   INQUIRY (Giải đáp): rút gọn — chỉ cần gán dự án là Đã phân loại (không bắt buộc xác nhận ưu tiên),
+//     không có bước Đang xử lý: trả lời xong là Đóng (từ mọi trạng thái chưa kết thúc).
+//   FEATURE_REQ (Đề xuất tính năng): IN_PROGRESS = "Đang xem xét"; Đóng = "Chấp nhận" (bắt buộc đã
+//     chuyển thành task backlog); Hủy = "Từ chối".
+// ---------------------------------------------------------------------------
+
+export const TICKET_TYPES = ["BUG", "SUPPORT", "INQUIRY", "FEATURE_REQ"] as const;
+export type TicketType = (typeof TICKET_TYPES)[number];
+
+export type TicketTypeMeta = {
+  label: string;
+  shortLabel: string;
+  // Mô tả ngắn cho người gửi chọn loại
+  hint: string;
+  titleLabel: string;
+  titlePlaceholder: string;
+  descriptionLabel: string;
+  descriptionPlaceholder: string;
+  // Có hỏi thông tin môi trường (phiên bản, thiết bị...) không
+  askEnvironment: boolean;
+  // Bắt buộc nhân viên xác nhận mức ưu tiên trước khi Đã phân loại
+  requirePriorityConfirm: boolean;
+  // Có bước Đang xử lý (start) không
+  hasInProgressStep: boolean;
+  // Đóng được từ trạng thái nào (ngoài IN_PROGRESS)
+  closeFromAnyOpenStatus: boolean;
+  // Phải chuyển thành task trước khi Đóng
+  requireConvertedTaskToClose: boolean;
+  // Loại task khi chuyển ticket thành task
+  taskType: "BUG" | "TASK" | "STORY";
+  // Nhãn trạng thái khác nhãn chung
+  statusLabels: Partial<Record<TicketStatus, string>>;
+  actionLabels: { start: string; claimAndStart: string; close: string; cancel: string };
+  closeReasons: readonly string[];
+  cancelReasons: readonly string[];
+};
+
+const COMMON_CANCEL_REASONS = ["Trùng lặp", "Người gửi rút yêu cầu", "Không đủ thông tin", "Ngoài phạm vi hỗ trợ", "Khác"] as const;
+
+export const TICKET_TYPE_META: Record<TicketType, TicketTypeMeta> = {
+  BUG: {
+    label: "Xử lý sự cố",
+    shortLabel: "Sự cố",
+    hint: "Phần mềm / thiết bị báo lỗi, hoạt động sai",
+    titleLabel: "Tiêu đề sự cố",
+    titlePlaceholder: "Tóm tắt sự cố đang gặp...",
+    descriptionLabel: "Mô tả chi tiết sự cố",
+    descriptionPlaceholder: "Các bước gây lỗi, hiện tượng, thời điểm xảy ra...",
+    askEnvironment: true,
+    requirePriorityConfirm: true,
+    hasInProgressStep: true,
+    closeFromAnyOpenStatus: false,
+    requireConvertedTaskToClose: false,
+    taskType: "BUG",
+    statusLabels: {},
+    actionLabels: { start: "Bắt đầu xử lý", claimAndStart: "Nhận & bắt đầu xử lý", close: "Đóng ticket", cancel: "Hủy ticket" },
+    closeReasons: ["Đã khắc phục", "Đã hướng dẫn / giải đáp", "Hoạt động đúng thiết kế", "Không tái hiện được", "Khác"],
+    cancelReasons: COMMON_CANCEL_REASONS,
+  },
+  SUPPORT: {
+    label: "Hỗ trợ",
+    shortLabel: "Hỗ trợ",
+    hint: "Cần hỗ trợ cài đặt, cấu hình, thao tác, dữ liệu",
+    titleLabel: "Nội dung cần hỗ trợ",
+    titlePlaceholder: "Tóm tắt việc cần hỗ trợ...",
+    descriptionLabel: "Mô tả yêu cầu hỗ trợ",
+    descriptionPlaceholder: "Cần hỗ trợ việc gì, ở đâu, thời hạn mong muốn...",
+    askEnvironment: true,
+    requirePriorityConfirm: true,
+    hasInProgressStep: true,
+    closeFromAnyOpenStatus: false,
+    requireConvertedTaskToClose: false,
+    taskType: "TASK",
+    statusLabels: { IN_PROGRESS: "Đang hỗ trợ" },
+    actionLabels: { start: "Bắt đầu hỗ trợ", claimAndStart: "Nhận & bắt đầu hỗ trợ", close: "Hoàn tất hỗ trợ", cancel: "Hủy yêu cầu" },
+    closeReasons: ["Đã hỗ trợ xong", "Đã hướng dẫn người gửi tự thực hiện", "Khác"],
+    cancelReasons: COMMON_CANCEL_REASONS,
+  },
+  INQUIRY: {
+    label: "Giải đáp",
+    shortLabel: "Giải đáp",
+    hint: "Hỏi thông tin, cách sử dụng, chính sách",
+    titleLabel: "Câu hỏi",
+    titlePlaceholder: "Bạn muốn hỏi điều gì?",
+    descriptionLabel: "Nội dung câu hỏi",
+    descriptionPlaceholder: "Mô tả rõ câu hỏi, bối cảnh...",
+    askEnvironment: false,
+    requirePriorityConfirm: false,
+    hasInProgressStep: false,
+    closeFromAnyOpenStatus: true,
+    requireConvertedTaskToClose: false,
+    taskType: "TASK",
+    statusLabels: { CLOSED: "Đã giải đáp" },
+    actionLabels: { start: "Bắt đầu xử lý", claimAndStart: "Nhận giải đáp", close: "Đã giải đáp — Đóng", cancel: "Hủy câu hỏi" },
+    closeReasons: ["Đã giải đáp", "Đã chuyển thành yêu cầu khác", "Khác"],
+    cancelReasons: COMMON_CANCEL_REASONS,
+  },
+  FEATURE_REQ: {
+    label: "Đề xuất tính năng",
+    shortLabel: "Đề xuất",
+    hint: "Đề xuất tính năng mới / cải tiến",
+    titleLabel: "Tên đề xuất",
+    titlePlaceholder: "Tóm tắt tính năng / cải tiến đề xuất...",
+    descriptionLabel: "Mô tả đề xuất",
+    descriptionPlaceholder: "Vấn đề hiện tại, giải pháp mong muốn, lợi ích mang lại...",
+    askEnvironment: false,
+    requirePriorityConfirm: true,
+    hasInProgressStep: true,
+    closeFromAnyOpenStatus: false,
+    requireConvertedTaskToClose: true,
+    taskType: "STORY",
+    statusLabels: { IN_PROGRESS: "Đang xem xét", CLOSED: "Đã chấp nhận", CANCELLED: "Đã từ chối" },
+    actionLabels: { start: "Bắt đầu xem xét", claimAndStart: "Nhận & bắt đầu xem xét", close: "Chấp nhận đề xuất", cancel: "Từ chối đề xuất" },
+    closeReasons: ["Đưa vào kế hoạch phát triển", "Khác"],
+    cancelReasons: [
+      "Đã có sẵn tính năng",
+      "Không phù hợp định hướng sản phẩm",
+      "Chi phí / nguồn lực không cho phép",
+      "Trùng lặp",
+      "Người gửi rút đề xuất",
+      "Khác",
+    ],
+  },
+};
+
+/** Meta theo loại; loại lạ (dữ liệu cũ) -> coi như Sự cố */
+export function getTicketTypeMeta(type: string | null | undefined): TicketTypeMeta {
+  return TICKET_TYPE_META[type as TicketType] || TICKET_TYPE_META.BUG;
+}
+
+export function ticketTypeLabel(type: string | null | undefined): string {
+  return getTicketTypeMeta(type).label;
+}
+
+// Nguồn gửi ticket — chỉ là nhãn để lọc / thống kê
+export const TICKET_SOURCES = ["CUSTOMER", "MANAGER", "INTERNAL", "PARTNER", "OTHER"] as const;
+export type TicketSource = (typeof TICKET_SOURCES)[number];
+
+export const TICKET_SOURCE_LABELS: Record<TicketSource, string> = {
+  CUSTOMER: "Khách hàng",
+  MANAGER: "Cấp trên",
+  INTERNAL: "Thành viên nội bộ",
+  PARTNER: "Đối tác",
+  OTHER: "Khác",
+};
+
+// Nguồn mà người dùng tự gửi yêu cầu (không có tickets.create) được chọn
+export const TICKET_SELF_SOURCES: readonly TicketSource[] = ["INTERNAL", "MANAGER"];
+
+export function ticketSourceLabel(source: string | null | undefined): string {
+  return TICKET_SOURCE_LABELS[source as TicketSource] || TICKET_SOURCE_LABELS.CUSTOMER;
+}
+
+/** Nhãn trạng thái theo loại ticket (vd: Đề xuất: Đang xử lý -> Đang xem xét) */
+export function ticketStatusLabelFor(
+  status: string | null | undefined,
+  type: string | null | undefined,
+  audience: "staff" | "customer" = "staff"
+): string {
+  const override = getTicketTypeMeta(type).statusLabels[status as TicketStatus];
+  if (override) return override;
+  const meta = TICKET_STATUS_META[status as TicketStatus];
+  if (!meta) return status || "";
+  return audience === "customer" ? meta.customerLabel : meta.label;
+}
+
 // Các bước của stepper (luồng chính, CANCELLED hiển thị riêng ở bước cuối)
 export const TICKET_STEPPER: TicketStatus[] = ["OPEN", "ACKNOWLEDGED", "TRIAGED", "IN_PROGRESS", "CLOSED"];
 
+/** Các bước stepper theo loại (Giải đáp không có bước Đang xử lý) */
+export function ticketStepperFor(type: string | null | undefined): TicketStatus[] {
+  return getTicketTypeMeta(type).hasInProgressStep ? TICKET_STEPPER : TICKET_STEPPER.filter((s) => s !== "IN_PROGRESS");
+}
+
 /** Vị trí bước trên stepper (CANCELLED dùng chung bước cuối) */
-export function ticketStepIndex(status: string | null | undefined): number {
-  if (status === "CANCELLED") return TICKET_STEPPER.length - 1;
-  const idx = TICKET_STEPPER.indexOf(status as TicketStatus);
-  return idx < 0 ? 0 : idx;
+export function ticketStepIndex(status: string | null | undefined, type?: string | null): number {
+  const steps = ticketStepperFor(type);
+  if (status === "CANCELLED") return steps.length - 1;
+  const idx = steps.indexOf(status as TicketStatus);
+  if (idx >= 0) return idx;
+  // Giải đáp đang ở IN_PROGRESS (vd: đổi loại khi đang xử lý) -> hiển thị ở bước Đã phân loại
+  if (status === "IN_PROGRESS") return steps.indexOf("TRIAGED");
+  return 0;
 }
 
 export const TICKET_PRIORITY_LABELS: Record<string, string> = {
@@ -52,20 +230,11 @@ export const TICKET_PRIORITY_LABELS: Record<string, string> = {
   URGENT: "Khẩn cấp",
 };
 
-export const TICKET_CLOSE_REASONS = [
-  "Đã khắc phục",
-  "Đã hướng dẫn / giải đáp",
-  "Hoạt động đúng thiết kế",
-  "Khác",
-] as const;
-
-export const TICKET_CANCEL_REASONS = [
-  "Trùng lặp",
-  "Khách hàng rút yêu cầu",
-  "Không đủ thông tin",
-  "Ngoài phạm vi hỗ trợ",
-  "Khác",
-] as const;
+/** Lý do Đóng / Hủy hợp lệ của 1 loại ticket */
+export function ticketReasonsFor(type: string | null | undefined, action: "close" | "cancel"): readonly string[] {
+  const meta = getTicketTypeMeta(type);
+  return action === "close" ? meta.closeReasons : meta.cancelReasons;
+}
 
 const NAMED_ENTITIES: Record<string, string> = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
@@ -129,11 +298,20 @@ export class TicketWorkflowError extends Error {
 
 export type TicketWorkflowState = {
   status: string;
+  // Loại ticket quyết định luồng (thiếu -> coi như Sự cố)
+  type?: string | null;
+  convertedTaskId?: string | null;
   projectId: string | null;
   assigneeId: string | null;
   acknowledgedAt: Date | string | null;
   priorityConfirmedAt: Date | string | null;
 };
+
+/** Đã phân loại = có dự án + (nếu loại yêu cầu) nhân viên đã xác nhận mức ưu tiên */
+export function isTicketClassified(state: Pick<TicketWorkflowState, "type" | "projectId" | "priorityConfirmedAt">): boolean {
+  if (!state.projectId) return false;
+  return !getTicketTypeMeta(state.type).requirePriorityConfirm || Boolean(state.priorityConfirmedAt);
+}
 
 /**
  * Trạng thái tự động theo điều kiện hiện tại của ticket (không áp dụng cho ticket đã Đóng/Hủy):
@@ -148,8 +326,7 @@ export function computeAutoStatus(state: TicketWorkflowState): { status: string;
   if (isTicketFinal(status) || !TICKET_STATUSES.includes(status as TicketStatus)) {
     return { status, markAcknowledged: false };
   }
-  // Đã phân loại = có dự án + nhân viên đã xác nhận mức ưu tiên
-  const classified = Boolean(state.projectId && state.priorityConfirmedAt);
+  const classified = isTicketClassified(state);
 
   if (!classified && (status === "TRIAGED" || status === "IN_PROGRESS")) {
     return { status: "ACKNOWLEDGED", markAcknowledged: !state.acknowledgedAt };
@@ -168,8 +345,8 @@ export function computeAutoStatus(state: TicketWorkflowState): { status: string;
  * đã phân loại + có người xử lý -> IN_PROGRESS; đã phân loại -> TRIAGED; còn lại -> ACKNOWLEDGED.
  */
 export function computeReopenStatus(state: Omit<TicketWorkflowState, "status">): TicketStatus {
-  const classified = Boolean(state.projectId && state.priorityConfirmedAt);
-  if (classified && state.assigneeId) return "IN_PROGRESS";
+  const classified = isTicketClassified(state);
+  if (classified && state.assigneeId && getTicketTypeMeta(state.type).hasInProgressStep) return "IN_PROGRESS";
   if (classified) return "TRIAGED";
   return "ACKNOWLEDGED";
 }
@@ -206,6 +383,7 @@ export function checkTicketAction(
   const isAssignee = Boolean(state.assigneeId) && state.assigneeId === actor.userId;
   // Người xử lý chỉ có quyền thao tác khi VẪN là thành viên dự án có quyền xử lý ticket
   const isActiveAssignee = isAssignee && actor.isEligibleHandler && actor.canWrite;
+  const typeMeta = getTicketTypeMeta(state.type);
 
   switch (action) {
     case "confirm_priority":
@@ -238,6 +416,9 @@ export function checkTicketAction(
       return { ok: true };
 
     case "start":
+      if (!typeMeta.hasInProgressStep) {
+        return fail(409, `Ticket loại ${typeMeta.label} không có bước xử lý riêng — trả lời xong hãy Đóng ticket`);
+      }
       if (!isActiveAssignee && !actor.canAssign) {
         return fail(
           403,
@@ -264,9 +445,18 @@ export function checkTicketAction(
             : "Chỉ người xử lý, người điều phối hoặc người có quyền Đóng ticket mới được thực hiện"
         );
       }
-      // Đóng = đã xử lý xong -> chỉ từ Đang xử lý. Hủy được ở mọi trạng thái chưa kết thúc.
-      if (action === "close" && state.status !== "IN_PROGRESS") {
-        return fail(409, "Chỉ đóng được ticket đang xử lý. Nếu không xử lý, hãy dùng Hủy ticket.");
+      // Đóng = đã xử lý xong -> chỉ từ Đang xử lý (Giải đáp: mọi trạng thái chưa kết thúc).
+      // Hủy được ở mọi trạng thái chưa kết thúc.
+      if (action === "close") {
+        if (!typeMeta.closeFromAnyOpenStatus && state.status !== "IN_PROGRESS") {
+          return fail(
+            409,
+            `Chỉ ${typeMeta.actionLabels.close.toLowerCase()} được khi ticket ở trạng thái ${ticketStatusLabelFor("IN_PROGRESS", state.type)}. Nếu không thực hiện, hãy dùng ${typeMeta.actionLabels.cancel}.`
+          );
+        }
+        if (typeMeta.requireConvertedTaskToClose && !state.convertedTaskId) {
+          return fail(409, "Cần chuyển đề xuất thành task (đưa vào backlog) trước khi chấp nhận");
+        }
       }
       return { ok: true };
 

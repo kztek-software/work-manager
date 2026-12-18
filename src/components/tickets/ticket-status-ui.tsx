@@ -2,7 +2,12 @@
 
 import { Check, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { TICKET_STEPPER, TICKET_STATUS_META, ticketStepIndex, type TicketStatus } from "@/lib/ticket-status";
+import {
+  ticketStatusLabelFor,
+  ticketStepIndex,
+  ticketStepperFor,
+  type TicketStatus,
+} from "@/lib/ticket-status";
 
 // ---------------------------------------------------------------------------
 // Hiển thị trạng thái ticket dùng chung: badge (danh sách / drawer) và stepper (drawer / portal khách hàng).
@@ -21,15 +26,17 @@ export const TICKET_STATUS_BADGE_CLASS: Record<TicketStatus, string> = {
 
 export function TicketStatusBadge({
   status,
+  type,
   customer = false,
   className,
 }: {
   status: string;
+  // Loại ticket -> nhãn riêng (vd: Đề xuất: Đang xem xét / Đã chấp nhận / Đã từ chối)
+  type?: string | null;
   // true -> dùng nhãn dành cho khách hàng
   customer?: boolean;
   className?: string;
 }) {
-  const meta = TICKET_STATUS_META[status as TicketStatus];
   return (
     <span
       className={cn(
@@ -38,17 +45,14 @@ export function TicketStatusBadge({
         className
       )}
     >
-      {meta ? (customer ? meta.customerLabel : meta.label) : status}
+      {ticketStatusLabelFor(status, type, customer ? "customer" : "staff")}
     </span>
   );
 }
 
-const CUSTOMER_STEP_LABELS: Record<string, string> = {
+// Nhãn bước riêng cho khách (còn lại lấy theo loại ticket)
+const CUSTOMER_STEP_LABELS: Partial<Record<string, string>> = {
   OPEN: "Mới / Tiếp nhận",
-  ACKNOWLEDGED: "Đã tiếp nhận",
-  TRIAGED: "Đã phân loại",
-  IN_PROGRESS: "Đang xử lý",
-  CLOSED: "Đã đóng",
 };
 
 type StepState = "done" | "current" | "pending" | "cancelled";
@@ -58,14 +62,19 @@ type TicketProgress = { acknowledged: boolean; triaged: boolean; started: boolea
  * Trạng thái từng bước. Ticket Đã hủy: chỉ đánh dấu ✓ các mốc thực sự đã đi qua (progress từ server),
  * bước cuối là "Đã hủy", các bước chưa qua để trống.
  */
-function computeStepStates(status: string, progress?: TicketProgress | null): StepState[] {
-  const last = TICKET_STEPPER.length - 1;
+function computeStepStates(status: string, steps: TicketStatus[], type?: string | null, progress?: TicketProgress | null): StepState[] {
+  const last = steps.length - 1;
   if (status === "CANCELLED") {
-    const reached = [true, Boolean(progress?.acknowledged), Boolean(progress?.triaged), Boolean(progress?.started)];
-    return TICKET_STEPPER.map((_, idx) => (idx === last ? "cancelled" : reached[idx] ? "done" : "pending"));
+    const reachedBy: Partial<Record<TicketStatus, boolean>> = {
+      OPEN: true,
+      ACKNOWLEDGED: Boolean(progress?.acknowledged),
+      TRIAGED: Boolean(progress?.triaged),
+      IN_PROGRESS: Boolean(progress?.started),
+    };
+    return steps.map((step, idx) => (idx === last ? "cancelled" : reachedBy[step] ? "done" : "pending"));
   }
-  const current = ticketStepIndex(status);
-  return TICKET_STEPPER.map((step, idx) =>
+  const current = ticketStepIndex(status, type);
+  return steps.map((step, idx) =>
     idx < current || (idx === current && step === "CLOSED") ? "done" : idx === current ? "current" : "pending"
   );
 }
@@ -111,22 +120,35 @@ function StepDot({ state, idx, size }: { state: StepState; idx: number; size: "s
  */
 export function TicketStatusStepper({
   status,
+  type,
   progress,
   customer = false,
   compact = false,
 }: {
   status: string;
+  // Loại ticket: Giải đáp không có bước Đang xử lý; nhãn bước theo loại
+  type?: string | null;
   progress?: TicketProgress | null;
   customer?: boolean;
   compact?: boolean;
 }) {
-  const states = computeStepStates(status, progress);
+  const steps = ticketStepperFor(type);
+  const states = computeStepStates(status, steps, type, progress);
+  const audience = customer ? "customer" : "staff";
   const labelOf = (step: TicketStatus, state: StepState) =>
-    state === "cancelled" ? "Đã hủy" : customer ? CUSTOMER_STEP_LABELS[step] : TICKET_STATUS_META[step].label;
+    state === "cancelled"
+      ? ticketStatusLabelFor("CANCELLED", type, audience)
+      : (customer && CUSTOMER_STEP_LABELS[step]) || ticketStatusLabelFor(step, type, audience);
 
   return (
-    <ol className={cn("flex flex-col sm:grid sm:grid-cols-5", compact ? "gap-1.5" : "gap-2 sm:gap-3")}>
-      {TICKET_STEPPER.map((step, idx) => {
+    <ol
+      className={cn(
+        "flex flex-col sm:grid",
+        steps.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-5",
+        compact ? "gap-1.5" : "gap-2 sm:gap-3"
+      )}
+    >
+      {steps.map((step, idx) => {
         const state = states[idx];
         return (
           <li

@@ -19,6 +19,7 @@ import {
 } from "@/lib/ticket-access";
 import { notifyCustomerAboutTicket } from "@/lib/ticket-mail";
 import { acknowledgeTicketOnView, applyAutoStatusTransitions } from "@/lib/ticket-workflow";
+import { notifyTicketCreatorStatusChange } from "@/lib/ticket-notify";
 import {
   checkTicketAction,
   hasInlineDataUri,
@@ -27,6 +28,10 @@ import {
   TICKET_FINAL_STATUSES,
   TICKET_PRIORITY_LABELS,
   TicketWorkflowError,
+  TICKET_SOURCES,
+  TICKET_TYPES,
+  ticketSourceLabel,
+  ticketTypeLabel,
 } from "@/lib/ticket-status";
 
 // GET /api/tickets/[ticketId] -> Chi tiết ticket cho nhân viên (id hoặc mã tra cứu).
@@ -64,7 +69,8 @@ export async function GET(
 const updateTicketSchema = z.object({
   // Lưu mức ưu tiên = nhân viên xác nhận ưu tiên (kể cả khi giữ nguyên giá trị)
   priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(),
-  type: z.enum(["BUG", "SUPPORT", "INQUIRY", "FEATURE_REQ"]).optional(),
+  type: z.enum(TICKET_TYPES).optional(),
+  source: z.enum(TICKET_SOURCES).optional(),
   internalNotes: z
     .string()
     .refine((v) => !hasInlineDataUri(v), { message: INLINE_DATA_URI_ERROR })
@@ -127,6 +133,13 @@ export async function PATCH(
     }
     if (changesProject && isTicketFinal(row.status)) {
       return NextResponse.json({ error: "Ticket đã đóng / hủy, không thể đổi dự án" }, { status: 409 });
+    }
+    // Đổi loại -> đổi luồng: không cho đổi khi ticket đã kết thúc
+    const current = await prisma.customerTicket.findUnique({ where: { id: row.id }, select: { type: true, source: true } });
+    const changesType = ticketUpdates.type !== undefined && ticketUpdates.type !== current?.type;
+    const changesSource = ticketUpdates.source !== undefined && ticketUpdates.source !== current?.source;
+    if (changesType && isTicketFinal(row.status)) {
+      return NextResponse.json({ error: "Ticket đã đóng / hủy, không thể đổi loại" }, { status: 409 });
     }
     if (priority !== undefined) {
       const check = checkTicketAction("confirm_priority", row, actor);
@@ -192,6 +205,23 @@ export async function PATCH(
         }
         if (hasFieldUpdates) {
           await updateTicket(row.id, ticketUpdates, user.id, writeOptions);
+          const changeNotes = [
+            changesType ? `loại: ${ticketTypeLabel(current?.type)} → ${ticketTypeLabel(ticketUpdates.type)}` : "",
+            changesSource ? `nguồn: ${ticketSourceLabel(current?.source)} → ${ticketSourceLabel(ticketUpdates.source)}` : "",
+          ].filter(Boolean);
+          if (changeNotes.length > 0) {
+            await addTicketComment(
+              {
+                ticketId: row.id,
+                authorName: user.name,
+                isStaff: true,
+                isInternalOnly: true,
+                message: `[Phân loại] ${user.name} đã đổi ${changeNotes.join(", ")}.`,
+                actorId: user.id,
+              },
+              writeOptions
+            );
+          }
         }
         if (newComment) {
           await addTicketComment(
@@ -207,7 +237,7 @@ export async function PATCH(
             writeOptions
           );
         }
-        if (changesProject || priority !== undefined) {
+        if (changesProject || priority !== undefined || changesType) {
           await applyAutoStatusTransitions(tx, row.id, actorRef);
         }
       });
@@ -216,6 +246,11 @@ export async function PATCH(
         return NextResponse.json({ error: err.message }, { status: err.httpStatus });
       }
       throw err;
+    }
+
+    // Điều phối / xác nhận ưu tiên / đổi loại có thể tự chuyển trạng thái -> báo người tạo ticket
+    if (changesProject || priority !== undefined || changesType) {
+      notifyTicketCreatorStatusChange({ ticketId: row.id, fromStatus: row.status, actor: actorRef });
     }
 
     if (changesProject || priority !== undefined || hasFieldUpdates || newComment) {
