@@ -31,12 +31,13 @@ import { FileUploadZone, type UploadedFileItem } from "@/components/ui/file-uplo
 import { RichMarkdown } from "@/components/ui/rich-markdown";
 import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-text-toolbar";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
+import { TICKET_TYPE_META } from "@/lib/ticket-status";
 
 const typeOptions = [
-  { id: "BUG", label: "Lỗi phần mềm", icon: Bug, color: "text-accent bg-accent-subtle border-accent/30" },
-  { id: "SUPPORT", label: "Hỗ trợ kỹ thuật", icon: HelpCircle, color: "text-blue-600 bg-blue-500/15 border-blue-500/30" },
-  { id: "FEATURE_REQ", label: "Đề xuất tính năng", icon: Sparkles, color: "text-purple-600 bg-purple-500/15 border-purple-500/30" },
-  { id: "INQUIRY", label: "Hỏi đáp & Tư vấn", icon: MessageSquare, color: "text-cyan-600 bg-cyan-500/15 border-cyan-500/30" },
+  { id: "BUG", label: TICKET_TYPE_META.BUG.label, icon: Bug, color: "text-accent bg-accent-subtle border-accent/30" },
+  { id: "SUPPORT", label: TICKET_TYPE_META.SUPPORT.label, icon: HelpCircle, color: "text-blue-600 bg-blue-500/15 border-blue-500/30" },
+  { id: "FEATURE_REQ", label: TICKET_TYPE_META.FEATURE_REQ.label, icon: Sparkles, color: "text-purple-600 bg-purple-500/15 border-purple-500/30" },
+  { id: "INQUIRY", label: TICKET_TYPE_META.INQUIRY.label, icon: MessageSquare, color: "text-cyan-600 bg-cyan-500/15 border-cyan-500/30" },
 ] as const;
 
 const priorityOptions = [
@@ -56,6 +57,7 @@ export default function CustomerPortalPage() {
   // Form state
   const [type, setType] = useState<"BUG" | "SUPPORT" | "FEATURE_REQ" | "INQUIRY">("BUG");
   const [priority, setPriority] = useState<"LOW" | "MEDIUM" | "HIGH" | "URGENT">("MEDIUM");
+  const typeInfo = TICKET_TYPE_META[type];
   const [customerName, setCustomerName] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -104,11 +106,11 @@ export default function CustomerPortalPage() {
       return;
     }
     if (!title.trim() || title.trim().length < 3) {
-      setError("Tiêu đề sự cố cần ít nhất 3 ký tự");
+      setError(`${typeInfo.titleLabel} cần ít nhất 3 ký tự`);
       return;
     }
     if (!description.trim() || description.trim().length < 5) {
-      setError("Vui lòng mô tả chi tiết sự cố gặp phải");
+      setError(`Vui lòng nhập ${typeInfo.descriptionLabel.toLowerCase()}`);
       return;
     }
 
@@ -127,7 +129,7 @@ export default function CustomerPortalPage() {
           customerCompany: customerCompany.trim() || null,
           title: title.trim(),
           description: description.trim(),
-          environment: environment.trim() || null,
+          environment: typeInfo.askEnvironment ? environment.trim() || null : null,
           attachments: attachments.map((a) => ({
             fileName: a.fileName,
             fileUrl: a.fileUrl,
@@ -185,7 +187,7 @@ export default function CustomerPortalPage() {
                   Khách Hàng
                 </span>
               </div>
-              <p className="text-[11px] text-muted hidden sm:block">Trung tâm tiếp nhận & xử lý sự cố kỹ thuật</p>
+              <p className="text-[11px] text-muted hidden sm:block">Trung tâm tiếp nhận yêu cầu & hỗ trợ</p>
             </div>
           </Link>
 
@@ -206,13 +208,13 @@ export default function CustomerPortalPage() {
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-2 border border-line text-xs text-muted-light">
             <FileCheck className="w-3.5 h-3.5 text-accent" />
-            <span>Phản hồi & Xử lý sự cố kỹ thuật 24/7</span>
+            <span>Tiếp nhận sự cố, hỗ trợ, giải đáp & đề xuất 24/7</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">
             Cổng Báo Cáo Sự Cố & Hỗ Trợ Kỹ Thuật
           </h1>
           <p className="text-xs sm:text-sm text-muted max-w-xl mx-auto leading-relaxed">
-            Gửi yêu cầu báo lỗi, sự cố hoặc thắc mắc trực tiếp tới trung tâm kỹ thuật KZTEK. Bạn sẽ nhận được mã tra cứu riêng biệt để theo dõi tiến độ xử lý trực tuyến.
+            Gửi báo cáo sự cố, yêu cầu hỗ trợ, câu hỏi hoặc đề xuất tính năng trực tiếp tới trung tâm kỹ thuật KZTEK. Bạn sẽ nhận được mã tra cứu riêng biệt để theo dõi tiến độ xử lý trực tuyến.
           </p>
 
           {/* Quick Tracking Search Bar */}
@@ -312,9 +314,9 @@ export default function CustomerPortalPage() {
                   Biểu mẫu tiếp nhận trực tuyến
                 </span>
               </div>
-              <h2 className="text-xl font-bold text-foreground tracking-tight">Gửi Yêu Cầu Hỗ Trợ / Báo Cáo Sự Cố</h2>
+              <h2 className="text-xl font-bold text-foreground tracking-tight">Gửi Yêu Cầu Tới KZTEK</h2>
               <p className="text-xs sm:text-sm text-muted mt-1">
-                Vui lòng cung cấp chi tiết sự cố để đội ngũ kỹ thuật KZTEK kiểm tra và khắc phục nhanh nhất.
+                Báo sự cố, cần hỗ trợ, đặt câu hỏi hoặc đề xuất tính năng — chọn đúng loại để được chuyển tới bộ phận phù hợp.
               </p>
             </div>
 
@@ -326,9 +328,9 @@ export default function CustomerPortalPage() {
                 </div>
               )}
 
-              {/* 1. Loại sự cố (Type) */}
+              {/* 1. Loại yêu cầu (Type) */}
               <div className="space-y-2">
-                <Label className="text-xs font-bold text-foreground">Phân loại sự cố</Label>
+                <Label className="text-xs font-bold text-foreground">Loại yêu cầu</Label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {typeOptions.map((t) => {
                     const active = type === t.id;
@@ -350,6 +352,7 @@ export default function CustomerPortalPage() {
                     );
                   })}
                 </div>
+                <p className="text-[11px] text-muted">{typeInfo.hint}</p>
               </div>
 
               {/* 2. Mức độ ưu tiên (Priority) */}
@@ -409,13 +412,17 @@ export default function CustomerPortalPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-foreground">Số điện thoại liên hệ</Label>
+                  <Label className="text-xs font-bold text-foreground">Số điện thoại (Zalo)</Label>
                   <Input
+                    type="tel"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="0912 345 678..."
                     className="h-10 bg-surface-2 border-line text-xs"
                   />
+                  <p className="text-[10px] text-muted leading-snug">
+                    Cung cấp số điện thoại đăng ký Zalo để nhận thông báo tiếp nhận & tiến độ hỗ trợ qua Zalo.
+                  </p>
                 </div>
 
                 <div className="space-y-1.5">
@@ -429,17 +436,17 @@ export default function CustomerPortalPage() {
                 </div>
               </div>
 
-              {/* 4. Chi tiết sự cố */}
+              {/* 4. Nội dung yêu cầu (nhãn theo loại) */}
               <div className="space-y-4 pt-2 border-t border-line/60">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-foreground flex items-center gap-1">
-                    <span>Tóm tắt sự cố (Tiêu đề ngắn gọn)</span>
+                    <span>{typeInfo.titleLabel}</span>
                     <span className="text-accent">*</span>
                   </Label>
                   <Input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Ví dụ: Không thể xuất báo cáo ra file Excel trên giao diện..."
+                    placeholder={typeInfo.titlePlaceholder}
                     className="h-10 bg-surface-2 border-line text-xs font-semibold"
                     required
                   />
@@ -448,7 +455,7 @@ export default function CustomerPortalPage() {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-bold text-foreground flex items-center gap-1">
-                      <span>Mô tả chi tiết & Các bước tái hiện lỗi</span>
+                      <span>{typeInfo.descriptionLabel}</span>
                       <span className="text-accent">*</span>
                     </Label>
                     <span className="text-[10px] text-muted">1. 2. 3., in đậm, màu trực quan</span>
@@ -458,7 +465,11 @@ export default function CustomerPortalPage() {
                     uploadUrl="/api/tickets/public/upload"
                     value={description}
                     onChange={setDescription}
-                    placeholder="Mô tả cụ thể: 1. Bạn đang thao tác ở màn hình nào? 2. Các bước thực hiện gây ra lỗi? 3. Kết quả mong đợi và kết quả thực tế xảy ra? (Định dạng trực quan: in đậm, màu chữ, 1. 2. 3....)"
+                    placeholder={
+                      type === "BUG"
+                        ? "Mô tả cụ thể: 1. Bạn đang thao tác ở màn hình nào? 2. Các bước thực hiện gây ra lỗi? 3. Kết quả mong đợi và kết quả thực tế xảy ra? (Định dạng trực quan: in đậm, màu chữ, 1. 2. 3....)"
+                        : typeInfo.descriptionPlaceholder
+                    }
                     minHeight="120px"
                   />
                 </div>
@@ -469,10 +480,15 @@ export default function CustomerPortalPage() {
                   files={attachments}
                   onChange={setAttachments}
                   maxFiles={8}
-                  label="Đính kèm hình ảnh, video quay lỗi hoặc tài liệu (Khuyên dùng)"
-                  helperText="Kéo thả hoặc tải lên ảnh chụp màn hình, video quay lỗi hoặc file log để kỹ thuật xử lý nhanh nhất"
+                  label={type === "BUG" ? "Đính kèm hình ảnh, video quay lỗi hoặc tài liệu (Khuyên dùng)" : "Đính kèm hình ảnh hoặc tài liệu (Tùy chọn)"}
+                  helperText={
+                    type === "BUG"
+                      ? "Kéo thả hoặc tải lên ảnh chụp màn hình, video quay lỗi hoặc file log để kỹ thuật xử lý nhanh nhất"
+                      : "Kéo thả hoặc tải lên ảnh chụp màn hình, tài liệu minh họa"
+                  }
                 />
 
+                {typeInfo.askEnvironment && (
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
                     <Laptop className="w-3.5 h-3.5 text-muted" />
@@ -485,6 +501,7 @@ export default function CustomerPortalPage() {
                     className="h-10 bg-surface-2 border-line text-xs"
                   />
                 </div>
+                )}
               </div>
 
               {/* Error Banner at bottom near submit button */}

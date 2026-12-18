@@ -22,6 +22,7 @@ import {
   Loader2,
   X,
   LifeBuoy,
+  Send,
   Shield,
   Clock,
   UserCheck,
@@ -384,9 +385,13 @@ export function AppShell({
   ];
 
   // Nhóm riêng "Hỗ trợ khách hàng": Ticket Khách Hàng (/tickets — module riêng, dự án chỉ là thuộc tính/bộ lọc)
-  const supportNav = (canViewTickets ?? can("tickets.view"))
-    ? [{ href: "/tickets", label: "Ticket Khách Hàng", icon: LifeBuoy }]
-    : [];
+  // "Yêu cầu của tôi" (/my-tickets): mọi user đều gửi & theo dõi ticket của mình
+  const supportNav = [
+    ...((canViewTickets ?? can("tickets.view"))
+      ? [{ href: "/tickets", label: "Ticket & Yêu Cầu", icon: LifeBuoy }]
+      : []),
+    { href: "/my-tickets", label: "Yêu Cầu Của Tôi", icon: Send },
+  ];
 
   const systemNav = [
     {
@@ -520,7 +525,7 @@ export function AppShell({
   // Check if active page is inside each collapsible section
   const hasActiveInWork = workspaceNav.some((item) => pathname.startsWith(item.href));
   const hasActiveInProject = mainNav.some((item) => pathname === item.href);
-  const hasActiveInSupport = supportNav.length > 0 && pathname.startsWith("/tickets");
+  const hasActiveInSupport = pathname.startsWith("/tickets") || pathname.startsWith("/my-tickets");
   const hasActiveInSystem = systemNav.some((item) => item.visible && pathname === item.href);
 
   // Compute current page label once — used for both breadcrumb text and title tooltip
@@ -544,7 +549,7 @@ export function AppShell({
   const isBoardPage = pathname === "/board" || pathname.startsWith("/board");
   const isMyWorkPage = pathname === "/my-work" || pathname.startsWith("/my-work");
   // Trang thuộc nhóm "Công việc" / "Hỗ trợ khách hàng" -> breadcrumb không hiển thị như trang con của dự án
-  const isTicketsPage = pathname === "/tickets" || pathname.startsWith("/tickets/");
+  const isTicketsPage = pathname === "/tickets" || pathname.startsWith("/tickets/") || pathname.startsWith("/my-tickets");
   const isWorkspacePage = isBoardPage || isMyWorkPage || isTicketsPage || pathname === "/my-stats";
   const isProjectPage = mainNav.some((item) => pathname === item.href);
   const pinnedNavItems = pinnedHrefs

@@ -38,6 +38,7 @@ export function notifyCustomerAboutTicket(params: {
         select: {
           trackingCode: true,
           title: true,
+          type: true,
           status: true,
           customerName: true,
           customerEmail: true,
@@ -51,6 +52,7 @@ export function notifyCustomerAboutTicket(params: {
         kind: params.kind,
         trackingCode: ticket.trackingCode,
         title: ticket.title,
+        type: ticket.type,
         status: params.snapshot?.status ?? ticket.status,
         customerName: ticket.customerName,
         customerEmail: ticket.customerEmail,

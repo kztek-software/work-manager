@@ -36,7 +36,7 @@ import { RichMarkdown } from "@/components/ui/rich-markdown";
 import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-text-toolbar";
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
 import type { CustomerTicketDto, TicketCommentDto } from "@/lib/types";
-import { isTicketFinal, TICKET_FINISHED_CUSTOMER_MESSAGE } from "@/lib/ticket-status";
+import { getTicketTypeMeta, isTicketFinal, TICKET_FINISHED_CUSTOMER_MESSAGE, TICKET_TYPE_META } from "@/lib/ticket-status";
 import { TicketStatusBadge, TicketStatusStepper } from "@/components/tickets/ticket-status-ui";
 
 export default function TicketTrackingPage({
@@ -143,10 +143,10 @@ export default function TicketTrackingPage({
   };
 
   const typeMeta: Record<string, { label: string; icon: any }> = {
-    BUG: { label: "Lỗi phần mềm", icon: Bug },
-    SUPPORT: { label: "Hỗ trợ kỹ thuật", icon: Wrench },
-    FEATURE_REQ: { label: "Đề xuất tính năng", icon: Sparkles },
-    INQUIRY: { label: "Hỏi đáp & Tư vấn", icon: HelpCircle },
+    BUG: { label: TICKET_TYPE_META.BUG.label, icon: Bug },
+    SUPPORT: { label: TICKET_TYPE_META.SUPPORT.label, icon: Wrench },
+    FEATURE_REQ: { label: TICKET_TYPE_META.FEATURE_REQ.label, icon: Sparkles },
+    INQUIRY: { label: TICKET_TYPE_META.INQUIRY.label, icon: HelpCircle },
   };
 
   return (
@@ -214,7 +214,7 @@ export default function TicketTrackingPage({
                     <span className="font-mono text-xs font-black text-accent bg-[#F05922]/15 px-2 py-0.5 rounded border border-[#F05922]/30">
                       {ticket.trackingCode}
                     </span>
-                    <TicketStatusBadge status={ticket.status} customer className="text-[11px]" />
+                    <TicketStatusBadge status={ticket.status} type={ticket.type} customer className="text-[11px]" />
                     <span className={`text-[11px] font-bold px-2 py-0.5 rounded border ${priorityMeta[ticket.priority]?.color}`}>
                       Ưu tiên: {priorityMeta[ticket.priority]?.label || ticket.priority}
                     </span>
@@ -240,7 +240,7 @@ export default function TicketTrackingPage({
 
               {/* Progress Stepper: Mới/Tiếp nhận → Đã tiếp nhận → Đã phân loại → Đang xử lý → Đã đóng (hoặc Đã hủy) */}
               <div className="pt-2">
-                <TicketStatusStepper status={ticket.status} progress={ticket.progress} customer />
+                <TicketStatusStepper status={ticket.status} type={ticket.type} progress={ticket.progress} customer />
               </div>
             </div>
 
@@ -293,7 +293,7 @@ export default function TicketTrackingPage({
                 {/* Description Box */}
                 <div className="p-6 rounded-2xl border border-line bg-surface/90 shadow-xl space-y-3">
                   <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                    <span>Mô tả chi tiết sự cố</span>
+                    <span>{getTicketTypeMeta(ticket.type).descriptionLabel}</span>
                   </h3>
                   <div className="p-4 rounded-xl bg-surface-2 border border-line text-xs sm:text-sm leading-relaxed text-foreground">
                     <RichMarkdown content={ticket.description} />

@@ -44,11 +44,14 @@ import { RichTextToolbar, handleRichTextKeyDown } from "@/components/ui/rich-tex
 import { WysiwygEditor } from "@/components/ui/wysiwyg-editor";
 import type { CustomerTicketDto, SprintDto, MemberDto } from "@/lib/types";
 import {
-  TICKET_CANCEL_REASONS,
-  TICKET_CLOSE_REASONS,
   TICKET_PRIORITY_LABELS,
+  TICKET_SOURCE_LABELS,
+  TICKET_TYPE_META,
+  getTicketTypeMeta,
   htmlToPlainText,
   isTicketFinal,
+  ticketReasonsFor,
+  ticketStatusLabelFor,
 } from "@/lib/ticket-status";
 import { TicketStatusBadge, TicketStatusStepper } from "./ticket-status-ui";
 
@@ -140,6 +143,8 @@ export function TicketDrawer({
       setPriority(ticket.priority);
       setInternalNotes(ticket.internalNotes || "");
       setConvertCustomTitle(`[${ticket.trackingCode}] ${ticket.title}`);
+      // Đề xuất tính năng -> mặc định đưa vào Backlog
+      if (prevTicket?.id !== ticket.id) setConvertStatus(ticket.type === "FEATURE_REQ" ? "BACKLOG" : "TODO");
       setTargetProjectId(ticket.projectId || "");
       // Đổi ticket hoặc đổi dự án đã gán -> sprint/thành viên cũ không còn đúng
       if (prevTicket?.id !== ticket.id || prevTicket?.projectId !== ticket.projectId) {
@@ -486,6 +491,21 @@ export function TicketDrawer({
     })),
   ];
   const isMine = Boolean(ticket.assigneeId) && ticket.assigneeId === currentUserId;
+  const typeMeta = getTicketTypeMeta(ticket.type);
+  const typeOptions = Object.entries(TICKET_TYPE_META).map(([value, m]) => ({ label: m.label, value }));
+  const sourceOptions = Object.entries(TICKET_SOURCE_LABELS).map(([value, label]) => ({ label, value }));
+  // Đổi loại / nguồn: người xử lý ticket; đổi loại không áp dụng cho ticket đã kết thúc
+  const canEditType = Boolean(caps?.canWrite) && !final && busyAction === null;
+  const canEditSource = Boolean(caps?.canWrite) && busyAction === null;
+  async function changeClassification(field: "type" | "source", value: string) {
+    if (!ticket || value === ticket[field]) return;
+    setBusyAction(field);
+    try {
+      if (await patchTicket({ [field]: value })) onTicketUpdated();
+    } finally {
+      setBusyAction(null);
+    }
+  }
 
   return (
     <>
@@ -536,7 +556,7 @@ export function TicketDrawer({
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Trạng thái</span>
-                <TicketStatusBadge status={ticket.status} />
+                <TicketStatusBadge status={ticket.status} type={ticket.type} />
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {caps?.canStart && (
@@ -548,7 +568,7 @@ export function TicketDrawer({
                     className="h-8 px-3 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-lg cursor-pointer gap-1.5"
                   >
                     {busyAction === "start" ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <PlayCircle className="w-3.5 h-3.5" />}
-                    <span>Bắt đầu xử lý</span>
+                    <span>{typeMeta.actionLabels.start}</span>
                   </Button>
                 )}
                 {caps?.canClose && (
@@ -561,7 +581,7 @@ export function TicketDrawer({
                     className="h-8 px-3 text-xs font-bold rounded-lg cursor-pointer gap-1.5 border-emerald-500/50 text-emerald-400 [[data-theme=light]_&]:text-emerald-700 hover:bg-emerald-500/10"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Đóng ticket</span>
+                    <span>{typeMeta.actionLabels.close}</span>
                   </Button>
                 )}
                 {caps?.canCancel && (
@@ -574,7 +594,7 @@ export function TicketDrawer({
                     className="h-8 px-3 text-xs font-bold rounded-lg cursor-pointer gap-1.5 border-slate-500/50 text-slate-300 [[data-theme=light]_&]:text-slate-600 hover:bg-slate-500/10"
                   >
                     <XCircle className="w-3.5 h-3.5" />
-                    <span>Hủy ticket</span>
+                    <span>{typeMeta.actionLabels.cancel}</span>
                   </Button>
                 )}
                 {caps?.canReopen && (
@@ -592,12 +612,27 @@ export function TicketDrawer({
                 )}
               </div>
             </div>
-            <TicketStatusStepper status={ticket.status} progress={ticket.progress} compact />
+            <TicketStatusStepper status={ticket.status} type={ticket.type} progress={ticket.progress} compact />
             {!final && ticket.status !== "TRIAGED" && ticket.status !== "IN_PROGRESS" && (
               <p className="text-[11px] text-muted">
                 Ticket tự động chuyển sang <strong className="text-foreground">Đã phân loại</strong> khi đã{" "}
-                <span className={priorityConfirmed ? "line-through" : ""}>xác nhận mức ưu tiên</span> và{" "}
+                {typeMeta.requirePriorityConfirm && (
+                  <>
+                    <span className={priorityConfirmed ? "line-through" : ""}>xác nhận mức ưu tiên</span> và{" "}
+                  </>
+                )}
                 <span className={ticket.projectId ? "line-through" : ""}>gán dự án phụ trách</span>.
+              </p>
+            )}
+            {!final && !typeMeta.hasInProgressStep && (
+              <p className="text-[11px] text-muted">
+                Loại <strong className="text-foreground">{typeMeta.label}</strong>: không có bước xử lý riêng — trả lời
+                người gửi xong thì bấm <strong className="text-foreground">{typeMeta.actionLabels.close}</strong>.
+              </p>
+            )}
+            {!final && typeMeta.requireConvertedTaskToClose && !ticket.convertedTaskId && (
+              <p className="text-[11px] text-muted">
+                Đề xuất cần được <strong className="text-foreground">chuyển thành task (Backlog)</strong> trước khi chấp nhận.
               </p>
             )}
           </div>
@@ -611,7 +646,7 @@ export function TicketDrawer({
             >
               <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
                 <span className="font-bold text-foreground">
-                  {ticket.status === "CLOSED" ? "Lý do đóng" : "Lý do hủy"}: {ticket.closeReason || "—"}
+                  {ticketStatusLabelFor(ticket.status, ticket.type)} — Lý do: {ticket.closeReason || "—"}
                 </span>
                 {ticket.closedAt && (
                   <span className="text-[10px] text-muted font-mono">{format(new Date(ticket.closedAt), "HH:mm dd/MM/yyyy")}</span>
@@ -625,9 +660,33 @@ export function TicketDrawer({
             </div>
           )}
 
-          {/* Thông tin phân loại: ưu tiên, dự án, người xử lý */}
+          {/* Thông tin phân loại: loại, nguồn, ưu tiên, dự án, người xử lý */}
           <div className="p-4 rounded-xl border border-line bg-surface-2/70 flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-4 flex-wrap">
+              {/* Loại ticket: quyết định luồng xử lý */}
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted block">Loại</span>
+                <Dropdown
+                  value={ticket.type}
+                  options={typeOptions}
+                  onChange={(e) => changeClassification("type", e.value)}
+                  disabled={!canEditType}
+                  className="h-8 text-xs font-bold bg-surface-3 border border-line rounded-lg"
+                />
+              </div>
+
+              {/* Nguồn gửi: chỉ là nhãn */}
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted block">Nguồn</span>
+                <Dropdown
+                  value={ticket.source || "CUSTOMER"}
+                  options={sourceOptions}
+                  onChange={(e) => changeClassification("source", e.value)}
+                  disabled={!canEditSource}
+                  className="h-8 text-xs font-bold bg-surface-3 border border-line rounded-lg"
+                />
+              </div>
+
               {/* Mức ưu tiên: mức khách chọn chỉ là gợi ý, nhân viên phải xác nhận */}
               <div className="space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted block">Ưu tiên</span>
@@ -664,7 +723,11 @@ export function TicketDrawer({
                       : "text-amber-400 [[data-theme=light]_&]:text-amber-700"
                   }`}
                 >
-                  {priorityConfirmed ? "Đã xác nhận" : "Gợi ý từ khách hàng — chưa xác nhận"}
+                  {priorityConfirmed
+                    ? "Đã xác nhận"
+                    : typeMeta.requirePriorityConfirm
+                    ? "Gợi ý từ người gửi — chưa xác nhận"
+                    : "Không bắt buộc xác nhận"}
                 </span>
               </div>
 
@@ -700,16 +763,20 @@ export function TicketDrawer({
                       size="sm"
                       variant="outline"
                       disabled={busyAction !== null}
-                      onClick={() => postAction({ action: "claim", start: ticket.status === "TRIAGED" })}
+                      onClick={() => postAction({ action: "claim", start: ticket.status === "TRIAGED" && typeMeta.hasInProgressStep })}
                       className="h-8 px-2.5 text-xs font-bold rounded-lg cursor-pointer gap-1 border-[#F05922]/50 text-[#FFAA80] [[data-theme=light]_&]:text-[#C2410C] hover:bg-[#F05922]/10"
                       title={
-                        ticket.status === "TRIAGED"
-                          ? "Nhận ticket về mình và chuyển sang Đang xử lý"
+                        ticket.status === "TRIAGED" && typeMeta.hasInProgressStep
+                          ? `Nhận ticket về mình và chuyển sang ${ticketStatusLabelFor("IN_PROGRESS", ticket.type)}`
                           : "Nhận ticket về mình xử lý"
                       }
                     >
                       {busyAction === "claim" ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Hand className="w-3.5 h-3.5" />}
-                      <span>{ticket.status === "TRIAGED" ? "Nhận & bắt đầu xử lý" : "Nhận xử lý"}</span>
+                      <span>
+                        {ticket.status === "TRIAGED" && typeMeta.hasInProgressStep
+                          ? typeMeta.actionLabels.claimAndStart
+                          : "Nhận xử lý"}
+                      </span>
                     </Button>
                   )}
                 </div>
@@ -801,7 +868,10 @@ export function TicketDrawer({
               {/* Customer Contact Details */}
               <div className="p-4 rounded-xl border border-line bg-surface-2/40 space-y-2.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted block">
-                  Thông tin khách hàng báo lỗi
+                  Người yêu cầu · {TICKET_SOURCE_LABELS[ticket.source as keyof typeof TICKET_SOURCE_LABELS] || "Khách hàng"}
+                  {ticket.createdBy && (
+                    <span className="normal-case font-semibold"> — ghi nhận bởi {ticket.createdBy.name}</span>
+                  )}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="flex items-center gap-2 text-foreground">
@@ -829,7 +899,7 @@ export function TicketDrawer({
 
               {/* Issue Description */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-white block">Chi tiết sự cố:</span>
+                <span className="text-xs font-bold text-white block">{typeMeta.descriptionLabel}:</span>
                 <div className="p-4 rounded-xl bg-surface-2 border border-line text-xs sm:text-sm text-foreground leading-relaxed">
                   <RichMarkdown content={ticket.description} />
                 </div>
@@ -847,7 +917,7 @@ export function TicketDrawer({
                       attachments={ticket.attachments}
                       canDelete={canWrite}
                       onDelete={handleDeleteAttachment}
-                      title="Tệp đính kèm / Ảnh / Video sự cố"
+                      title="Tệp đính kèm / Ảnh / Video"
                     />
                   </div>
                 )}
@@ -1123,7 +1193,7 @@ export function TicketDrawer({
       <Dialog
         dismissableMask={false}
         closeOnEscape={true}
-        header={finishKind === "cancel" ? "Hủy Ticket" : "Đóng Ticket"}
+        header={finishKind === "cancel" ? typeMeta.actionLabels.cancel : typeMeta.actionLabels.close}
         visible={finishKind !== null}
         onHide={() => setFinishKind(null)}
         className="w-full max-w-xl border border-line bg-surface rounded-2xl shadow-2xl"
@@ -1140,7 +1210,7 @@ export function TicketDrawer({
             <Label className="text-xs font-bold">{finishKind === "cancel" ? "Lý do hủy *" : "Lý do đóng *"}</Label>
             <Dropdown
               value={finishReason}
-              options={(finishKind === "cancel" ? TICKET_CANCEL_REASONS : TICKET_CLOSE_REASONS).map((r) => ({
+              options={ticketReasonsFor(ticket.type, finishKind === "cancel" ? "cancel" : "close").map((r) => ({
                 label: r,
                 value: r,
               }))}
@@ -1151,20 +1221,23 @@ export function TicketDrawer({
           </div>
 
           <div className="space-y-1">
-            <Label className="text-xs font-bold">Mô tả cho khách hàng *</Label>
+            <Label className="text-xs font-bold">Mô tả gửi người yêu cầu *</Label>
             <WysiwygEditor
               value={finishDescription}
               onChange={setFinishDescription}
               placeholder={
                 finishKind === "cancel"
-                  ? "Giải thích lý do hủy yêu cầu cho khách hàng..."
-                  : "Mô tả kết quả xử lý / hướng dẫn cho khách hàng..."
+                  ? "Giải thích lý do cho người yêu cầu..."
+                  : ticket.type === "INQUIRY"
+                  ? "Nội dung trả lời câu hỏi..."
+                  : ticket.type === "FEATURE_REQ"
+                  ? "Kế hoạch / phạm vi thực hiện đề xuất..."
+                  : "Mô tả kết quả xử lý / hướng dẫn cho người yêu cầu..."
               }
               minHeight="120px"
             />
             <p className="text-[10px] text-muted">
-              Lý do và mô tả hiển thị trên trang tra cứu của khách và được gửi qua email ngay sau khi{" "}
-              {finishKind === "cancel" ? "hủy" : "đóng"} ticket.
+              Lý do và mô tả hiển thị trên trang tra cứu và được gửi qua email cho người yêu cầu ngay sau khi xác nhận.
             </p>
           </div>
 
@@ -1186,7 +1259,7 @@ export function TicketDrawer({
               ) : (
                 <CheckCircle2 className="w-3.5 h-3.5" />
               )}
-              <span>{finishKind === "cancel" ? "Xác nhận hủy & gửi email" : "Xác nhận đóng & gửi email"}</span>
+              <span>Xác nhận & gửi email</span>
             </Button>
           </div>
         </div>

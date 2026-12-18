@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { hasInlineDataUri } from "@/lib/ticket-status";
+import { hasInlineDataUri, TICKET_SELF_SOURCES, TICKET_SOURCES, TICKET_TYPES } from "@/lib/ticket-status";
 import { getTickets, createTicket } from "@/lib/tickets";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -52,6 +52,7 @@ export async function GET(req: NextRequest) {
         status: searchParams.get("status") || "ALL",
         priority: searchParams.get("priority") || "ALL",
         type: searchParams.get("type") || "ALL",
+        source: searchParams.get("source") || "ALL",
         search: searchParams.get("search") || undefined,
         // Người xử lý: ALL | ME | NONE | <userId> (không phân biệt hoa thường với ALL/ME/NONE)
         assignee: normalizeAssigneeFilter(searchParams.get("assignee")),
@@ -86,19 +87,24 @@ const createInternalTicketSchema = z.object({
   title: z.string().min(3).max(200),
   description: z
     .string()
-    .min(5, "Mô tả sự cố phải có ít nhất 5 ký tự")
+    .min(5, "Mô tả phải có ít nhất 5 ký tự")
     .max(20000, "Mô tả quá dài (tối đa 20.000 ký tự)")
     .refine((v) => !hasInlineDataUri(v), { message: "Ảnh trong mô tả phải được tải lên, không nhúng trực tiếp. Vui lòng dán lại ảnh." }),
-  type: z.enum(["BUG", "SUPPORT", "INQUIRY", "FEATURE_REQ"]).default("BUG"),
+  type: z.enum(TICKET_TYPES).default("BUG"),
+  source: z.enum(TICKET_SOURCES).default("CUSTOMER"),
+  // true -> người gửi là chính user đang đăng nhập (tên/email lấy từ tài khoản)
+  asSelf: z.boolean().default(false),
   priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).default("MEDIUM"),
-  customerName: z.string().min(1).max(100),
-  customerEmail: z.string().email().max(150),
+  customerName: z.string().max(100).optional().nullable(),
+  customerEmail: z.string().max(150).optional().nullable(),
   customerPhone: z.string().max(30).optional().nullable(),
   customerCompany: z.string().max(150).optional().nullable(),
   environment: z.string().max(500).optional().nullable(),
 });
 
-// POST /api/tickets -> Nhân viên ghi nhận ticket thay khách hàng
+// POST /api/tickets -> Tạo ticket nội bộ:
+// - Mọi user đăng nhập: tự gửi yêu cầu (asSelf) — người gửi là chính mình, nguồn Nội bộ / Cấp trên.
+// - Có tickets.create: ghi nhận hộ người khác (khách hàng, đối tác...) với nguồn bất kỳ.
 export async function POST(req: NextRequest) {
   try {
     // Rate limit: 5 requests / phút / IP (giữ từ main)
@@ -113,23 +119,40 @@ export async function POST(req: NextRequest) {
 
     const user = await requireUser(req);
     const access = await getTicketAccess(user);
-    if (!canCreateTickets(access)) {
-      return NextResponse.json(
-        { error: "Bạn không có quyền thực hiện thao tác này (Yêu cầu quyền: tickets.create)" },
-        { status: 403 }
-      );
-    }
 
     const body = await req.json().catch(() => null);
     const parsed = createInternalTicketSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || "Tiêu đề, tên khách hàng và email là bắt buộc" },
+        { error: parsed.error.issues[0]?.message || "Tiêu đề, tên người yêu cầu và email là bắt buộc" },
         { status: 400 }
       );
     }
 
-    const { projectId, ...data } = parsed.data;
+    const { projectId, asSelf, ...data } = parsed.data;
+    const canCreate = canCreateTickets(access);
+
+    if (asSelf) {
+      // Tự gửi: người yêu cầu = tài khoản đang đăng nhập; người không có tickets.create chỉ chọn nguồn Nội bộ / Cấp trên
+      if (!canCreate && !TICKET_SELF_SOURCES.includes(data.source)) {
+        return NextResponse.json({ error: "Nguồn gửi không hợp lệ" }, { status: 400 });
+      }
+      data.customerName = user.name;
+      data.customerEmail = user.email;
+    } else {
+      if (!canCreate) {
+        return NextResponse.json(
+          { error: "Bạn chỉ được gửi yêu cầu của chính mình (ghi nhận hộ người khác cần quyền tickets.create)" },
+          { status: 403 }
+        );
+      }
+      if (!data.customerName?.trim()) {
+        return NextResponse.json({ error: "Vui lòng nhập tên người yêu cầu" }, { status: 400 });
+      }
+      if (!z.string().email().safeParse(data.customerEmail).success) {
+        return NextResponse.json({ error: "Email người yêu cầu không hợp lệ" }, { status: 400 });
+      }
+    }
 
     // Chỉ người có tickets.assign mới được gán dự án ngay khi tạo
     if (projectId && !access.canAssign) {
@@ -145,13 +168,20 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const ticket = await createTicket({ ...data, projectId: projectId || null, actorId: user.id });
+    const ticket = await createTicket({
+      ...data,
+      customerName: data.customerName!.trim(),
+      customerEmail: data.customerEmail!,
+      projectId: projectId || null,
+      actorId: user.id,
+      createdById: user.id,
+    });
 
     // Ticket chưa gán dự án -> vào hàng chờ, báo cho người điều phối
     if (!ticket.projectId) {
       notifyTicketCoordinators(ticket, {
         actorId: user.id,
-        source: `${user.name} (ghi nhận nội bộ cho khách ${ticket.customerName})`,
+        source: asSelf ? user.name : `${user.name} (ghi nhận hộ ${ticket.customerName})`,
       }).catch((e) => console.error("Lỗi gửi thông báo ticket mới:", e));
     }
 

@@ -1,6 +1,6 @@
 import { publish, TICKETS_ROOM, type BoardEvent } from "@/lib/bus";
 import { prisma } from "@/lib/prisma";
-import { TICKET_FINAL_STATUSES, TicketWorkflowError } from "@/lib/ticket-status";
+import { TICKET_FINAL_STATUSES, TicketWorkflowError, isTicketClassified } from "@/lib/ticket-status";
 import type { CustomerTicketDto, TicketCommentDto, AttachmentDto } from "@/lib/types";
 import { randomInt } from "node:crypto";
 
@@ -11,6 +11,7 @@ const TICKET_INCLUDE = {
   project: { select: { id: true, name: true, key: true } },
   convertedTask: { select: { id: true, number: true, title: true, status: true, type: true } },
   assignee: { select: { id: true, name: true, avatarColor: true, title: true } },
+  createdBy: { select: { id: true, name: true } },
 };
 
 // Mã tra cứu: 8 ký tự ngẫu nhiên (bỏ ký tự dễ nhầm 0/O, 1/I) — 32^8 ≈ 1,1 nghìn tỷ tổ hợp, không lộ ngày tạo.
@@ -54,6 +55,10 @@ export type CreateTicketParams = {
   title: string;
   description: string;
   type?: string;
+  // Nguồn gửi (CUSTOMER | MANAGER | INTERNAL | PARTNER | OTHER) — portal luôn là CUSTOMER
+  source?: string;
+  // Tài khoản tạo ticket (null = khách gửi qua portal)
+  createdById?: string | null;
   priority?: string;
   customerName: string;
   customerEmail: string;
@@ -86,6 +91,8 @@ export async function createTicket(params: CreateTicketParams): Promise<Customer
       title: params.title,
       description: params.description,
       type: params.type || "BUG",
+      source: params.source || "CUSTOMER",
+      createdById: params.createdById || null,
       status: "OPEN",
       priority: params.priority || "MEDIUM",
       customerName: params.customerName,
@@ -141,6 +148,7 @@ export async function getTicketById(id: string, includeInternal = true): Promise
       project: { select: { id: true, name: true, key: true } },
       convertedTask: { select: { id: true, number: true, title: true, status: true, type: true } },
       assignee: { select: { id: true, name: true, avatarColor: true, title: true } },
+      ...(includeInternal ? { createdBy: { select: { id: true, name: true } } } : {}),
     }
   });
 
@@ -160,6 +168,9 @@ export type TicketStats = {
   unassigned: number;
   // Ticket đang chưa kết thúc mà user hiện tại là người xử lý
   mine: number;
+  // Số ticket theo loại / nguồn (trong phạm vi + bộ lọc dự án)
+  byType: Record<string, number>;
+  bySource: Record<string, number>;
 };
 
 /**
@@ -174,6 +185,7 @@ export async function getTickets(options: {
   status?: string;
   priority?: string;
   type?: string;
+  source?: string;
   search?: string;
   // Lọc người xử lý: "ALL" | "ME" | "NONE" (chưa có người xử lý) | userId
   assignee?: string;
@@ -191,6 +203,7 @@ export async function getTickets(options: {
   if (options.status && options.status !== "ALL") listAnd.push({ status: options.status });
   if (options.priority && options.priority !== "ALL") listAnd.push({ priority: options.priority });
   if (options.type && options.type !== "ALL") listAnd.push({ type: options.type });
+  if (options.source && options.source !== "ALL") listAnd.push({ source: options.source });
 
   const assignee = options.assignee || "ALL";
   if (assignee === "ME") listAnd.push({ assigneeId: options.currentUserId ?? "__none__" });
@@ -209,7 +222,7 @@ export async function getTickets(options: {
     });
   }
 
-  const [rows, allStatusCounts, unassignedCount, mineCount] = await Promise.all([
+  const [rows, allStatusCounts, unassignedCount, mineCount, typeCounts, sourceCounts] = await Promise.all([
     prisma.customerTicket.findMany({
       where: { AND: listAnd },
       orderBy: { createdAt: "desc" },
@@ -233,6 +246,8 @@ export async function getTickets(options: {
           },
         })
       : Promise.resolve(0),
+    prisma.customerTicket.groupBy({ by: ["type"], _count: { _all: true }, where: { AND: baseAnd } }),
+    prisma.customerTicket.groupBy({ by: ["source"], _count: { _all: true }, where: { AND: baseAnd } }),
   ]);
 
   const stats: TicketStats = {
@@ -245,6 +260,8 @@ export async function getTickets(options: {
     cancelled: 0,
     unassigned: unassignedCount,
     mine: mineCount,
+    byType: Object.fromEntries(typeCounts.map((r) => [r.type, r._count._all])),
+    bySource: Object.fromEntries(sourceCounts.map((r) => [r.source, r._count._all])),
   };
 
   for (const r of allStatusCounts) {
@@ -331,6 +348,7 @@ export async function updateTicket(
   data: {
     projectId?: string | null;
     type?: string;
+    source?: string;
     internalNotes?: string | null;
     convertedTaskId?: string | null;
   },
@@ -346,6 +364,7 @@ export async function updateTicket(
     data: {
       projectId: data.projectId !== undefined ? data.projectId : undefined,
       type: data.type,
+      source: data.source,
       internalNotes: data.internalNotes !== undefined ? data.internalNotes : undefined,
       convertedTaskId: data.convertedTaskId !== undefined ? data.convertedTaskId : undefined,
     },
@@ -476,6 +495,9 @@ function formatPrismaTicket(row: any, includeInternal: boolean): CustomerTicketD
     title: row.title,
     description: row.description,
     type: row.type,
+    source: row.source ?? "CUSTOMER",
+    createdById: row.createdById ?? null,
+    createdBy: row.createdBy ?? null,
     status: row.status,
     priority: row.priority,
     customerName: row.customerName,
@@ -503,7 +525,7 @@ function formatPrismaTicket(row: any, includeInternal: boolean): CustomerTicketD
     progress: {
       acknowledged: Boolean(row.acknowledgedAt) || (row.status !== "OPEN" && row.status !== "CANCELLED"),
       triaged:
-        Boolean(row.projectId && row.priorityConfirmedAt) ||
+        isTicketClassified(row) ||
         ["TRIAGED", "IN_PROGRESS", "CLOSED"].includes(row.status),
       started: Boolean(row.startedAt) || ["IN_PROGRESS", "CLOSED"].includes(row.status),
     },
@@ -534,6 +556,8 @@ export function toPublicTicketDto(ticket: CustomerTicketDto): CustomerTicketDto 
     priorityConfirmedById,
     closedById,
     capabilities,
+    createdById,
+    createdBy,
     ...rest
   } = ticket;
   /* eslint-enable @typescript-eslint/no-unused-vars */
@@ -544,4 +568,56 @@ export function toPublicTicketDto(ticket: CustomerTicketDto): CustomerTicketDto 
       .filter((c) => !c.isInternalOnly)
       .map((c) => ({ ...c, authorEmail: null })),
   };
+}
+
+// "Yêu cầu của tôi": ticket do user tạo trong hệ thống hoặc gửi bằng email tài khoản (qua portal).
+// Chỉ trả trường công khai — chi tiết & phản hồi xem ở trang tra cứu /portal/tickets/[mã].
+export type MyTicketDto = {
+  id: string;
+  trackingCode: string;
+  title: string;
+  type: string;
+  source: string;
+  status: string;
+  priority: string;
+  closeReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  closedAt: string | null;
+};
+
+export async function getMyTickets(user: { id: string; email: string }): Promise<MyTicketDto[]> {
+  const rows = await prisma.customerTicket.findMany({
+    where: {
+      OR: [{ createdById: user.id }, { customerEmail: { equals: user.email, mode: "insensitive" } }],
+    },
+    orderBy: { createdAt: "desc" },
+    take: 200,
+    select: {
+      id: true,
+      trackingCode: true,
+      title: true,
+      type: true,
+      source: true,
+      status: true,
+      priority: true,
+      closeReason: true,
+      createdAt: true,
+      updatedAt: true,
+      resolvedAt: true,
+    },
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    trackingCode: r.trackingCode,
+    title: r.title,
+    type: r.type,
+    source: r.source,
+    status: r.status,
+    priority: r.priority,
+    closeReason: r.closeReason,
+    createdAt: r.createdAt.toISOString(),
+    updatedAt: r.updatedAt.toISOString(),
+    closedAt: r.resolvedAt ? r.resolvedAt.toISOString() : null,
+  }));
 }

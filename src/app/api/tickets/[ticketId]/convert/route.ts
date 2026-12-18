@@ -5,7 +5,15 @@ import { requireUser } from "@/lib/auth";
 import { publish } from "@/lib/bus";
 import { notifyAdminGroup, notifyTaskAssigned } from "@/lib/notifications";
 import { addTicketComment, getTicketById, publishTicketEvent } from "@/lib/tickets";
-import { isTicketFinal, TICKET_FINAL_STATUSES } from "@/lib/ticket-status";
+import { getTicketTypeMeta, isTicketFinal, ticketSourceLabel, TICKET_FINAL_STATUSES } from "@/lib/ticket-status";
+
+// Nhãn gắn vào task theo loại ticket (giữ "Báo lỗi KH" cho sự cố để không tách nhãn cũ)
+const TASK_LABEL_BY_TICKET_TYPE: Record<string, string> = {
+  BUG: "Báo lỗi KH",
+  SUPPORT: "Yêu cầu hỗ trợ",
+  INQUIRY: "Giải đáp",
+  FEATURE_REQ: "Đề xuất tính năng",
+};
 import {
   findAccessibleTicket,
   getTicketAccess,
@@ -147,15 +155,16 @@ export async function POST(
     let task;
     try {
       task = await prisma.$transaction(async (tx) => {
-        // Tìm hoặc tạo nhãn "Báo lỗi KH"
+        // Tìm hoặc tạo nhãn theo loại ticket (vd: "Báo lỗi KH", "Đề xuất tính năng")
+        const labelName = TASK_LABEL_BY_TICKET_TYPE[ticket.type] || TASK_LABEL_BY_TICKET_TYPE.BUG;
         let customerLabel = await tx.label.findFirst({
-          where: { projectId, name: "Báo lỗi KH" },
+          where: { projectId, name: labelName },
         });
         if (!customerLabel) {
           customerLabel = await tx.label.create({
             data: {
               projectId,
-              name: "Báo lỗi KH",
+              name: labelName,
               color: "#F05922",
             },
           });
@@ -177,11 +186,13 @@ export async function POST(
 
         const taskTitle = d.customTitle?.trim() || `[${ticket.trackingCode}] ${ticket.title}`;
     
-        let detailedDescription = `### 🎫 Nguồn: Báo lỗi từ khách hàng (${ticket.trackingCode})\n`;
-        detailedDescription += `- **Khách hàng:** ${ticket.customerName} (${ticket.customerEmail}${ticket.customerPhone ? ` - ${ticket.customerPhone}` : ""})\n`;
+        const typeMeta = getTicketTypeMeta(ticket.type);
+        let detailedDescription = `### 🎫 Ticket ${typeMeta.label} — ${ticket.trackingCode}\n`;
+        detailedDescription += `- **Nguồn:** ${ticketSourceLabel(ticket.source)}\n`;
+        detailedDescription += `- **Người yêu cầu:** ${ticket.customerName} (${ticket.customerEmail}${ticket.customerPhone ? ` - ${ticket.customerPhone}` : ""})\n`;
         if (ticket.customerCompany) detailedDescription += `- **Đơn vị/Công ty:** ${ticket.customerCompany}\n`;
         if (ticket.environment) detailedDescription += `- **Môi trường/Thiết bị:** ${ticket.environment}\n`;
-        detailedDescription += `\n---\n\n### 📝 Chi tiết sự cố:\n${ticket.description}`;
+        detailedDescription += `\n---\n\n### 📝 ${typeMeta.descriptionLabel}:\n${ticket.description}`;
 
         // Tạo Task mới loại BUG trên Kanban Board
         const task = await tx.task.create({
@@ -190,7 +201,7 @@ export async function POST(
             number: taskNumber,
             title: taskTitle,
             description: detailedDescription,
-            type: "BUG",
+            type: typeMeta.taskType,
             status: d.status,
             priority: d.priority || ticket.priority || "MEDIUM",
             assigneeId: d.assigneeId || null,

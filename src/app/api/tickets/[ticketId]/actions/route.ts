@@ -5,8 +5,6 @@ import { getTicketById } from "@/lib/tickets";
 import { findAccessibleTicket, getTicketAccess, getTicketCapabilities, ticketRouteError } from "@/lib/ticket-access";
 import { performTicketAction, TicketWorkflowError } from "@/lib/ticket-workflow";
 import {
-  TICKET_CANCEL_REASONS,
-  TICKET_CLOSE_REASONS,
   htmlToPlainText,
   hasInlineDataUri,
   INLINE_DATA_URI_ERROR,
@@ -31,12 +29,13 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("start") }),
   z.object({
     action: z.literal("close"),
-    reason: z.enum(TICKET_CLOSE_REASONS, { message: "Vui lòng chọn lý do đóng ticket" }),
+    // Lý do hợp lệ theo loại ticket — kiểm tra trong performTicketAction
+    reason: z.string({ message: "Vui lòng chọn lý do đóng ticket" }).min(1, "Vui lòng chọn lý do đóng ticket").max(200),
     description: descriptionSchema,
   }),
   z.object({
     action: z.literal("cancel"),
-    reason: z.enum(TICKET_CANCEL_REASONS, { message: "Vui lòng chọn lý do hủy ticket" }),
+    reason: z.string({ message: "Vui lòng chọn lý do hủy ticket" }).min(1, "Vui lòng chọn lý do hủy ticket").max(200),
     description: descriptionSchema,
   }),
   z.object({ action: z.literal("reopen"), note: z.string().max(2000).optional() }),

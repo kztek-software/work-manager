@@ -267,6 +267,10 @@ export type CustomerTicketDto = {
   title: string;
   description: string;
   type: string; // BUG | SUPPORT | INQUIRY | FEATURE_REQ
+  // Nguồn gửi: CUSTOMER | MANAGER | INTERNAL | PARTNER | OTHER
+  source: string;
+  createdById?: string | null;
+  createdBy?: { id: string; name: string } | null;
   status: string; // OPEN | ACKNOWLEDGED | TRIAGED | IN_PROGRESS | CLOSED | CANCELLED (src/lib/ticket-status.ts)
   priority: string; // LOW | MEDIUM | HIGH | URGENT
   customerName: string;

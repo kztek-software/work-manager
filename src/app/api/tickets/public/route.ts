@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { hasInlineDataUri } from "@/lib/ticket-status";
+import { hasInlineDataUri, TICKET_TYPES } from "@/lib/ticket-status";
 import { createTicket } from "@/lib/tickets";
 import { notifyTicketCoordinators } from "@/lib/ticket-access";
 import { checkRateLimit, createRateLimitResponse, getClientIp } from "@/lib/rate-limit";
@@ -16,10 +16,10 @@ const publicTicketSchema = z.object({
   title: z.string().min(3, "Tiêu đề phải có ít nhất 3 ký tự").max(200),
   description: z
     .string()
-    .min(5, "Mô tả sự cố phải có ít nhất 5 ký tự")
+    .min(5, "Mô tả phải có ít nhất 5 ký tự")
     .max(20000, "Mô tả quá dài (tối đa 20.000 ký tự)")
     .refine((v) => !hasInlineDataUri(v), { message: "Ảnh trong mô tả phải được tải lên, không nhúng trực tiếp. Vui lòng dán lại ảnh." }),
-  type: z.enum(["BUG", "SUPPORT", "INQUIRY", "FEATURE_REQ"]).default("BUG"),
+  type: z.enum(TICKET_TYPES).default("BUG"),
   priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).default("MEDIUM"),
   customerName: z.string().min(2, "Họ và tên ít nhất 2 ký tự").max(100),
   customerEmail: z.string().email("Email không hợp lệ").max(150),
@@ -49,7 +49,7 @@ export async function GET() {
   });
 }
 
-// POST /api/tickets/public -> Gửi ticket báo lỗi từ khách hàng (Không cần chọn dự án)
+// POST /api/tickets/public -> Khách hàng gửi ticket (sự cố / hỗ trợ / giải đáp / đề xuất) (Không cần chọn dự án)
 export async function POST(req: NextRequest) {
   try {
     // Rate limit: 5 requests / phút / IP chống spam tickets
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     const rl = checkRateLimit(`ticket_public:${clientIp}`, { maxRequests: 5, windowMs: 60 * 1000 });
     if (!rl.success) {
       return createRateLimitResponse(
-        "Bạn đã gửi quá nhiều yêu cầu báo lỗi. Vui lòng thử lại sau 1 phút.",
+        "Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau 1 phút.",
         rl
       );
     }
@@ -77,6 +77,7 @@ export async function POST(req: NextRequest) {
       title: d.title,
       description: d.description,
       type: d.type,
+      source: "CUSTOMER",
       priority: d.priority,
       customerName: d.customerName,
       customerEmail: d.customerEmail,
@@ -110,7 +111,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Lỗi khi tạo ticket từ khách hàng:", error);
     return NextResponse.json(
-      { error: "Đã xảy ra lỗi khi gửi yêu cầu báo lỗi. Vui lòng thử lại." },
+      { error: "Đã xảy ra lỗi khi gửi yêu cầu. Vui lòng thử lại." },
       { status: 500 }
     );
   }

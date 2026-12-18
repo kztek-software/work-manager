@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { dispatchTicketToProject, getTicketById, publishTicketEvent } from "@/lib/tickets";
 import { applyAutoStatusTransitions } from "@/lib/ticket-workflow";
+import { notifyTicketCreatorStatusChange } from "@/lib/ticket-notify";
 import { isTicketFinal, TicketWorkflowError } from "@/lib/ticket-status";
 import { sendNotification } from "@/lib/notifications";
 import {
@@ -101,6 +102,7 @@ export async function PATCH(
       throw err;
     }
     publishTicketEvent({ type: "TICKET_UPDATED", ticketId: row.id, actorId: user.id }, targetProjectId, row.projectId);
+    notifyTicketCreatorStatusChange({ ticketId: row.id, fromStatus: row.status, actor: actorRef });
 
     const updatedTicket = await getTicketById(row.id, true);
 

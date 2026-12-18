@@ -4,6 +4,7 @@ import { sendNotification } from "@/lib/notifications";
 import { addTicketComment, publishTicketEvent, type TicketTx } from "@/lib/tickets";
 import { buildTicketActor, getTicketAccess, type TicketAccess } from "@/lib/ticket-access";
 import { notifyCustomerAboutTicket } from "@/lib/ticket-mail";
+import { notifyTicketCreatorStatusChange } from "@/lib/ticket-notify";
 import {
   TicketWorkflowError,
   checkTicketAction,
@@ -11,7 +12,9 @@ import {
   isTicketFinal,
   computeReopenStatus,
   TICKET_PRIORITY_LABELS,
-  ticketStatusLabel,
+  ticketReasonsFor,
+  ticketStatusLabelFor,
+  getTicketTypeMeta,
   type TicketActionName,
   type TicketWorkflowState,
 } from "@/lib/ticket-status";
@@ -30,6 +33,8 @@ export { TicketWorkflowError };
 const WORKFLOW_SELECT = {
   id: true,
   status: true,
+  type: true,
+  convertedTaskId: true,
   projectId: true,
   assigneeId: true,
   acknowledgedAt: true,
@@ -166,7 +171,7 @@ export async function applyAutoStatusTransitions(
       tx,
       ticketId,
       actor,
-      `[Trạng thái] Tự động chuyển từ "${ticketStatusLabel(t.status)}" sang "${ticketStatusLabel(next.status)}".`
+      `[Trạng thái] Tự động chuyển từ "${ticketStatusLabelFor(t.status, t.type)}" sang "${ticketStatusLabelFor(next.status, t.type)}".`
     );
   }
   return { status: next.status, changed: true, clearedAssigneeId };
@@ -192,6 +197,8 @@ export async function acknowledgeTicketOnView(ticketId: string, user: Actor): Pr
   if (changed) {
     const t = await prisma.customerTicket.findUnique({ where: { id: ticketId }, select: { projectId: true } });
     publishTicketEvent({ type: "TICKET_UPDATED", ticketId, actorId: user.id }, t?.projectId ?? null);
+    // Báo người tạo ticket: đã tiếp nhận (Zalo qua KZ-Messtie + in-app)
+    notifyTicketCreatorStatusChange({ ticketId, fromStatus: "OPEN", actor: user });
   }
   return changed;
 }
@@ -222,14 +229,21 @@ export async function performTicketAction(params: {
   // Snapshot kết quả lúc commit -> email cho khách không phụ thuộc lần đọc lại sau đó
   let resultSnapshot: { status: string; closeReason: string; resolutionNotes: string } | null = null;
   let projectIdForEvent: string | null = null;
+  let statusBefore: string | null = null;
 
   const finalStatus = await prisma.$transaction(async (tx) => {
     // Đọc + kiểm tra quyền/trạng thái TRONG transaction; mọi update đều có điều kiện theo dữ liệu đã đọc
     const current = await tx.customerTicket.findUnique({ where: { id: ticketId }, select: WORKFLOW_SELECT });
     if (!current) throw new TicketWorkflowError(404, "Không tìm thấy ticket");
     projectIdForEvent = current.projectId;
+    statusBefore = current.status;
 
     const state: TicketWorkflowState = current;
+    const typeMeta = getTicketTypeMeta(current.type);
+    // Lý do Đóng / Hủy phải thuộc danh sách của đúng loại ticket
+    if ((input.action === "close" || input.action === "cancel") && !ticketReasonsFor(current.type, input.action).includes(input.reason)) {
+      throw new TicketWorkflowError(400, `Vui lòng chọn lý do ${input.action === "close" ? typeMeta.actionLabels.close : typeMeta.actionLabels.cancel} hợp lệ`);
+    }
     const actor = buildTicketActor(access, current.projectId);
     // Người được giao (assign) phải đủ điều kiện — kiểm tra DB trước khi gọi luật thuần
     let targetEligible: boolean | undefined;
@@ -283,7 +297,12 @@ export async function performTicketAction(params: {
       }
       case "start": {
         await guardedUpdate(tx, ticketId, expected, { status: "IN_PROGRESS", startedAt: current.startedAt ?? now });
-        await addSystemComment(tx, ticketId, actorRef, `[Trạng thái] ${user.name} đã bắt đầu xử lý (Đã phân loại → Đang xử lý).`);
+        await addSystemComment(
+          tx,
+          ticketId,
+          actorRef,
+          `[Trạng thái] ${user.name}: ${typeMeta.actionLabels.start} (${ticketStatusLabelFor("TRIAGED", current.type)} → ${ticketStatusLabelFor("IN_PROGRESS", current.type)}).`
+        );
         break;
       }
       case "close":
@@ -300,7 +319,7 @@ export async function performTicketAction(params: {
           tx,
           ticketId,
           actorRef,
-          `[Trạng thái] ${user.name} đã ${input.action === "close" ? "đóng" : "hủy"} ticket — Lý do: ${input.reason}.`
+          `[Trạng thái] ${user.name}: ${input.action === "close" ? typeMeta.actionLabels.close : typeMeta.actionLabels.cancel} — Lý do: ${input.reason}.`
         );
         resultSnapshot = { status: nextStatus, closeReason: input.reason, resolutionNotes: input.description };
         break;
@@ -316,7 +335,7 @@ export async function performTicketAction(params: {
         });
         // Giữ lịch sử kết quả cũ trong comment nội bộ trước khi xóa khỏi ticket
         const history = [
-          `[Mở lại] ${user.name} đã mở lại ticket (${ticketStatusLabel(current.status)} → ${ticketStatusLabel(reopenStatus)}).`,
+          `[Mở lại] ${user.name} đã mở lại ticket (${ticketStatusLabelFor(current.status, current.type)} → ${ticketStatusLabelFor(reopenStatus, current.type)}).`,
           current.closeReason ? `Lý do trước đó: ${current.closeReason}.` : "",
           current.resolutionNotes ? `Mô tả kết quả trước đó:\n${current.resolutionNotes}` : "",
           input.note?.trim() ? `Ghi chú mở lại: ${input.note.trim()}` : "",
@@ -331,15 +350,24 @@ export async function performTicketAction(params: {
     let status = auto.status;
 
     // "Nhận & bắt đầu xử lý": ticket đã phân loại -> chuyển luôn sang Đang xử lý
-    if (input.action === "claim" && input.start && status === "TRIAGED") {
+    if (input.action === "claim" && input.start && status === "TRIAGED" && typeMeta.hasInProgressStep) {
       await guardedUpdate(tx, ticketId, { status: "TRIAGED", assigneeId: user.id }, { status: "IN_PROGRESS", startedAt: current.startedAt ?? now });
-      await addSystemComment(tx, ticketId, actorRef, `[Trạng thái] ${user.name} đã bắt đầu xử lý (Đã phân loại → Đang xử lý).`);
+      await addSystemComment(
+        tx,
+        ticketId,
+        actorRef,
+        `[Trạng thái] ${user.name}: ${typeMeta.actionLabels.start} (${ticketStatusLabelFor("TRIAGED", current.type)} → ${ticketStatusLabelFor("IN_PROGRESS", current.type)}).`
+      );
       status = "IN_PROGRESS";
     }
     return status;
   });
 
   publishTicketEvent({ type: "TICKET_UPDATED", ticketId, actorId: user.id }, projectIdForEvent);
+
+  if (statusBefore && statusBefore !== finalStatus) {
+    notifyTicketCreatorStatusChange({ ticketId, fromStatus: statusBefore, actor: actorRef });
+  }
 
   if (notifyAssigneeId) {
     notifyTicketAssignee(ticketId, notifyAssigneeId, user).catch((e) =>
