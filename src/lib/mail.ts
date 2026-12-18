@@ -132,6 +132,12 @@ function saveEmailLog(entry: EmailLogEntry) {
   }
 }
 
+/** Nội dung -> base64 chia dòng 76 ký tự nối bằng CRLF (RFC 2045), xuống dòng gốc chuẩn hóa về CRLF */
+function toBase64Lines(content: string): string {
+  const b64 = Buffer.from(content.replace(/\r?\n/g, "\r\n"), "utf8").toString("base64");
+  return b64.match(/.{1,76}/g)?.join("\r\n") ?? "";
+}
+
 /**
  * Gửi email qua SMTP socket chuẩn (RFC 5321) với hỗ trợ TLS/STARTTLS và AUTH LOGIN
  */
@@ -242,17 +248,19 @@ async function sendViaSmtpSocket(config: SmtpConfig, options: SendMailOptions): 
           `Date: ${new Date().toUTCString()}`,
           `Content-Type: multipart/alternative; boundary="${boundary}"`,
           "",
+          // Nội dung mã hóa base64 (dòng 76 ký tự, chỉ CRLF): tránh bare LF, dòng > 998 ký tự và dòng
+          // bắt đầu bằng "." — các lỗi khiến Exchange / Postfix mới từ chối hoặc cắt cụt email
           `--${boundary}`,
           `Content-Type: text/plain; charset=UTF-8`,
-          `Content-Transfer-Encoding: 8bit`,
+          `Content-Transfer-Encoding: base64`,
           "",
-          options.text || options.subject,
+          toBase64Lines(options.text || options.subject),
           "",
           `--${boundary}`,
           `Content-Type: text/html; charset=UTF-8`,
-          `Content-Transfer-Encoding: 8bit`,
+          `Content-Transfer-Encoding: base64`,
           "",
-          options.html,
+          toBase64Lines(options.html),
           "",
           `--${boundary}--`,
           ".",
@@ -329,7 +337,11 @@ export async function sendMail(options: SendMailOptions): Promise<EmailLogEntry>
       logEntry.status = "SENT";
       console.log(`\n✅ [EMAIL SENT VIA SMTP] to ${options.to} - Subject: ${options.subject}`);
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : String(err);
+      let errorMsg = err instanceof Error ? err.message : String(err);
+      // Gmail / Google Workspace từ chối mật khẩu thường: cần bật xác minh 2 bước và dùng Mật khẩu ứng dụng
+      if (/\b535\b/.test(errorMsg) && /gmail|google/i.test(config.host || "")) {
+        errorMsg += " — Gmail yêu cầu Mật khẩu ứng dụng (App Password 16 ký tự), không dùng mật khẩu đăng nhập thường.";
+      }
       logEntry.status = "FAILED";
       logEntry.error = errorMsg;
       console.error(`\n❌ [EMAIL SMTP FAILED] ${errorMsg} - Fallback to Outbox Log`);
