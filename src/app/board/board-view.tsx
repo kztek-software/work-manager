@@ -1220,6 +1220,7 @@ export function BoardView({
         <TaskDialog
           projectId={openTaskProject.id}
           projectName={openTaskProject.name}
+          projectKey={openTaskProject.key}
           taskId={openTask.id}
           tasks={data.tasks}
           members={membersByProject[openTaskProject.id] ?? []}

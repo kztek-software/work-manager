@@ -359,6 +359,8 @@ export function SprintsView() {
       {openTaskId && (
         <TaskDialog
           projectId={projectId}
+          projectName={projectName}
+          projectKey={tabData?.project?.key}
           taskId={openTaskId}
           tasks={tasks}
           members={members}

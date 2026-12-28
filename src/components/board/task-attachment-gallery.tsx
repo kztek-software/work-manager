@@ -21,6 +21,7 @@ import {
 import type { AttachmentDto } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "primereact/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 function formatFileSize(bytes?: number | null): string {
   if (!bytes || bytes <= 0) return "";
@@ -51,6 +52,9 @@ export function TaskAttachmentGallery({
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [previewMedia, setPreviewMedia] = useState<AttachmentDto | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<AttachmentDto | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const images = attachments.filter((a) => a.fileType === "image");
@@ -83,18 +87,33 @@ export function TaskAttachmentGallery({
     }
   }
 
-  async function deleteAttachment(attachmentId: string) {
-    if (!confirm("Bạn có chắc muốn xóa tệp này?")) return;
+  function deleteAttachment(attachment: AttachmentDto) {
+    setDeleteError(null);
+    setPendingDelete(attachment);
+  }
+
+  async function confirmDeleteAttachment() {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    setDeleteError(null);
     try {
       const res = await fetch(
-        `/api/projects/${projectId}/tasks/${taskId}/attachments?attachmentId=${attachmentId}`,
+        `/api/projects/${projectId}/tasks/${taskId}/attachments?attachmentId=${encodeURIComponent(pendingDelete.id)}`,
         { method: "DELETE" }
       );
-      if (res.ok) {
-        onAttachmentChanged();
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setDeleteError(data?.error || "Không xóa được tệp. Vui lòng thử lại.");
+        return;
       }
+      if (previewMedia?.id === pendingDelete.id) setPreviewMedia(null);
+      setPendingDelete(null);
+      onAttachmentChanged();
     } catch (err) {
       console.error("Lỗi khi xóa attachment:", err);
+      setDeleteError("Mất kết nối tới máy chủ. Vui lòng thử lại.");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -197,7 +216,7 @@ export function TaskAttachmentGallery({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        deleteAttachment(img.id);
+                        deleteAttachment(img);
                       }}
                       className="p-0.5 rounded bg-accent/80 hover:bg-accent-hover text-white cursor-pointer"
                       title="Xóa ảnh"
@@ -244,7 +263,7 @@ export function TaskAttachmentGallery({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        deleteAttachment(vid.id);
+                        deleteAttachment(vid);
                       }}
                       className="p-0.5 rounded bg-accent/80 hover:bg-accent-hover text-white cursor-pointer"
                       title="Xóa video"
@@ -310,7 +329,7 @@ export function TaskAttachmentGallery({
                   </a>
                   <button
                     type="button"
-                    onClick={() => deleteAttachment(doc.id)}
+                    onClick={() => deleteAttachment(doc)}
                     className="p-1 rounded hover:bg-accent/20 text-muted hover:text-accent cursor-pointer transition-colors"
                     title="Xóa tệp"
                   >
@@ -363,6 +382,40 @@ export function TaskAttachmentGallery({
           </div>
         </div>
       </Dialog>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={
+          pendingDelete?.fileType === "image" ? "Xóa ảnh này?" : pendingDelete?.fileType === "video" ? "Xóa video này?" : "Xóa tệp này?"
+        }
+        description="Tệp sẽ bị xóa khỏi công việc và không còn tải xuống được."
+        warning="Thao tác này không thể hoàn tác."
+        confirmLabel={pendingDelete?.fileType === "image" ? "Xóa ảnh" : pendingDelete?.fileType === "video" ? "Xóa video" : "Xóa tệp"}
+        busyLabel="Đang xóa…"
+        busy={deleting}
+        error={deleteError}
+        onConfirm={confirmDeleteAttachment}
+        onCancel={() => setPendingDelete(null)}
+      >
+        {pendingDelete && (
+          <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface-2 px-3 py-2">
+            {pendingDelete.fileType === "image" ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={pendingDelete.fileUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg border border-line object-cover" />
+            ) : (
+              <span className="h-10 w-10 shrink-0 rounded-lg border border-line bg-surface flex items-center justify-center">
+                {getFileIcon(pendingDelete.fileType, pendingDelete.fileName)}
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="break-all text-[13px] font-semibold text-foreground">{pendingDelete.fileName}</div>
+              {formatFileSize(pendingDelete.fileSize) && (
+                <div className="font-mono text-[10.5px] text-muted">{formatFileSize(pendingDelete.fileSize)}</div>
+              )}
+            </div>
+          </div>
+        )}
+      </ConfirmDialog>
     </div>
   );
 }
