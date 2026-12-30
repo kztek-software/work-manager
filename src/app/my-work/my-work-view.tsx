@@ -853,6 +853,7 @@ export function MyWorkView({ userId }: { userId: string }) {
         <TaskDialog
           projectId={activeOpenTask.projectId}
           projectName={activeOpenTask.project.name}
+          projectKey={activeOpenTask.project.key}
           taskId={activeOpenTask.id}
           tasks={[...(data?.tasks || []), ...(data?.unassignedTasks || [])]}
           members={

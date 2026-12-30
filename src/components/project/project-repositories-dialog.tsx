@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Dialog } from "primereact/dialog";
-import { AlertCircle, ExternalLink, GitBranch, GitPullRequest, Loader2, Lock, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { AlertCircle, ExternalLink, GitBranch, GitPullRequest, Loader2, Lock, Plus, RefreshCw, Trash2, Unlink } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ProjectGitActivityPanel } from "./project-git-activity";
@@ -50,6 +51,8 @@ export function ProjectRepositoriesDialog({
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [query, setQuery] = useState("");
+  const [repoToUnlink, setRepoToUnlink] = useState<LinkedRepo | null>(null);
+  const [unlinkError, setUnlinkError] = useState<string | null>(null);
 
   const api = `/api/projects/${projectId}/repositories`;
 
@@ -94,9 +97,34 @@ export function ProjectRepositoriesDialog({
     }
   }
 
-  async function unlink(r: LinkedRepo) {
-    if (!confirm(`Gỡ ${r.fullName} khỏi dự án? Các liên kết branch/commit/PR của repo này với task sẽ bị xóa.`)) return;
-    await call("DELETE", undefined, `?repositoryId=${encodeURIComponent(r.repositoryId)}`, `del:${r.repositoryId}`);
+  function unlink(r: LinkedRepo) {
+    setUnlinkError(null);
+    setRepoToUnlink(r);
+  }
+
+  // Gọi API riêng (không qua call()) để lỗi hiện ngay trong hộp xác nhận thay vì dưới hộp thoại chính
+  async function confirmUnlinkRepo() {
+    if (!repoToUnlink) return;
+    const r = repoToUnlink;
+    setBusy(`del:${r.repositoryId}`);
+    setUnlinkError(null);
+    setError("");
+    setInfo("");
+    try {
+      const res = await fetch(`${api}?repositoryId=${encodeURIComponent(r.repositoryId)}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setUnlinkError(data.error || "Không gỡ được repository. Vui lòng thử lại.");
+        return;
+      }
+      setState((s) => (s ? { ...s, repositories: data.repositories } : s));
+      setRepoToUnlink(null);
+      setInfo(`Đã gỡ ${r.fullName} khỏi dự án.`);
+    } catch {
+      setUnlinkError("Mất kết nối tới máy chủ. Vui lòng thử lại.");
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function resync(r: LinkedRepo) {
@@ -260,6 +288,38 @@ export function ProjectRepositoriesDialog({
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={repoToUnlink !== null}
+        icon={<Unlink />}
+        title="Gỡ repository khỏi dự án?"
+        description={
+          <>
+            Các liên kết branch/commit/PR của repo này với task sẽ bị xóa; commit mới có mã{" "}
+            <span className="font-mono font-semibold text-foreground">{projectKey}-…</span> sẽ không còn tự liên kết.
+          </>
+        }
+        warning="Gắn lại repo sẽ đồng bộ lại dữ liệu 90 ngày gần nhất."
+        confirmLabel="Gỡ repository"
+        busyLabel="Đang gỡ…"
+        busy={!!repoToUnlink && busy === `del:${repoToUnlink.repositoryId}`}
+        error={unlinkError}
+        onConfirm={confirmUnlinkRepo}
+        onCancel={() => setRepoToUnlink(null)}
+      >
+        {repoToUnlink && (
+          <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2">
+            <GitBranch className="h-4 w-4 shrink-0 text-muted" />
+            <span className="min-w-0 flex-1 break-all font-mono text-[12.5px] font-semibold text-foreground">{repoToUnlink.fullName}</span>
+            {repoToUnlink.isPrivate && <Lock className="h-3.5 w-3.5 shrink-0 text-muted" aria-label="Riêng tư" />}
+            {repoToUnlink.openPullRequests > 0 && (
+              <span className="flex shrink-0 items-center gap-1 rounded-md bg-surface-3 px-1.5 py-0.5 text-[10px] font-bold text-muted">
+                <GitPullRequest className="h-3 w-3" /> {repoToUnlink.openPullRequests} PR mở
+              </span>
+            )}
+          </div>
+        )}
+      </ConfirmDialog>
     </Dialog>
   );
 }

@@ -2,12 +2,14 @@
 
 import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
+import { copyText } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 import { format, formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import Link from "next/link";
 import {
   Trash2,
+  Copy,
   CheckSquare,
   Square,
   History,
@@ -46,6 +48,7 @@ import type {
   ActivityDto,
 } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, initials } from "@/components/ui/avatar";
@@ -68,6 +71,7 @@ import { isTicketTask } from "@/lib/ticket-status";
 export function TaskDialog({
   projectId,
   projectName,
+  projectKey,
   taskId,
   tasks,
   members,
@@ -78,6 +82,8 @@ export function TaskDialog({
 }: {
   projectId: string;
   projectName?: string;
+  /** Mã dự án (vd RPC) để ghép mã task RPC-66; thiếu thì hiển thị #66 */
+  projectKey?: string;
   taskId: string;
   tasks: TaskDto[];
   members: MemberDto[];
@@ -91,6 +97,12 @@ export function TaskDialog({
   const [activity, setActivity] = useState<ActivityDto[]>([]);
   const [newSubtask, setNewSubtask] = useState("");
   const [subtaskFeedback, setSubtaskFeedback] = useState<string | null>(null);
+  const [subtaskToDelete, setSubtaskToDelete] = useState<{ id: string; title: string; done: boolean } | null>(null);
+  const [deletingSubtask, setDeletingSubtask] = useState(false);
+  const [deleteSubtaskError, setDeleteSubtaskError] = useState<string | null>(null);
+  const [deleteTaskOpen, setDeleteTaskOpen] = useState(false);
+  const [deletingTask, setDeletingTask] = useState(false);
+  const [deleteTaskError, setDeleteTaskError] = useState<string | null>(null);
   const [tab, setTab] = useState<"comments" | "activity">("comments");
   const [saving, setSaving] = useState(false);
 
@@ -117,6 +129,15 @@ export function TaskDialog({
 
   const [currentUser, setCurrentUser] = useState<{ id: string; name: string } | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const subtaskInput = useRef<HTMLInputElement>(null);
+  const codeTimer = useRef<number | undefined>(undefined);
+  const linkTimer = useRef<number | undefined>(undefined);
+  const [codeError, setCodeError] = useState("");
+  useEffect(() => () => {
+    window.clearTimeout(codeTimer.current);
+    window.clearTimeout(linkTimer.current);
+  }, []);
+  const [codeCopied, setCodeCopied] = useState(false);
   const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [savingDescription, setSavingDescription] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
@@ -178,13 +199,16 @@ export function TaskDialog({
   useEffect(() => {
     if (!task) return;
     function handleTaskDialogKeyDown(e: KeyboardEvent) {
+      // Đang mở hộp xác nhận xóa: phím tắt của cửa sổ task không được chạy (Esc để hộp xác nhận tự xử lý)
+      const confirmOpen = deleteTaskOpen || subtaskToDelete !== null;
       if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "Enter")) {
-        e.preventDefault();
+        e.preventDefault(); // chặn hộp "Lưu trang" của trình duyệt cả khi đang mở hộp xác nhận
+        if (confirmOpen) return;
         e.stopPropagation();
         handleSave();
         return;
       }
-      if (e.key === "Escape" && (isEditingDescription || previewImage)) {
+      if (e.key === "Escape" && !confirmOpen && (isEditingDescription || previewImage)) {
         e.stopPropagation();
         if (previewImage) return setPreviewImage(null);
         setIsEditingDescription(false);
@@ -194,6 +218,8 @@ export function TaskDialog({
     window.addEventListener("keydown", handleTaskDialogKeyDown, true);
     return () => window.removeEventListener("keydown", handleTaskDialogKeyDown, true);
   }, [
+    deleteTaskOpen,
+    subtaskToDelete,
     isEditingDescription,
     previewImage,
     task,
@@ -312,24 +338,59 @@ export function TaskDialog({
     }
   }
 
-  async function deleteTask() {
-    if (!confirm("Bạn có chắc chắn muốn xóa vĩnh viễn task này?")) return;
-    onClose();
-    onChanged();
+  function askDeleteTask() {
+    setDeleteTaskError(null);
+    setDeleteTaskOpen(true);
+  }
+
+  // Chờ API xóa xong mới đóng & làm mới danh sách (trước đây đóng ngay và nuốt lỗi -> task "biến mất" rồi hiện lại)
+  async function confirmDeleteTask() {
+    setDeletingTask(true);
+    setDeleteTaskError(null);
     try {
-      await fetch(`/api/projects/${projectId}/tasks/${taskId}`, { method: "DELETE" });
+      const res = await fetch(`/api/projects/${projectId}/tasks/${taskId}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setDeleteTaskError(data?.error || "Không xóa được công việc. Vui lòng thử lại.");
+        return;
+      }
+      setDeleteTaskOpen(false);
+      onClose();
+      onChanged();
     } catch (err) {
       console.error("Lỗi xóa task:", err);
+      setDeleteTaskError("Mất kết nối tới máy chủ. Vui lòng thử lại.");
+    } finally {
+      setDeletingTask(false);
     }
   }
 
-  function copyLink() {
+  // Mã task dạng {Project.key}-{Task.number} — cùng định dạng GitHub dùng để nhận diện branch/commit/PR
+  const taskCode = task ? (projectKey ? `${projectKey}-${task.number}` : `#${task.number}`) : "";
+
+  async function copyTaskCode() {
+    if (!taskCode) return;
+    const copied = await copyText(taskCode);
+    window.clearTimeout(codeTimer.current);
+    setCodeCopied(copied);
+    setCodeError(copied ? "" : "Không sao chép được – hãy bôi đen mã để chép thủ công");
+    codeTimer.current = window.setTimeout(() => {
+      setCodeCopied(false);
+      setCodeError("");
+    }, copied ? 1800 : 2500);
+  }
+
+  async function copyLink() {
     const url = new URL(window.location.href);
     url.searchParams.set("taskId", taskId);
-    navigator.clipboard.writeText(url.toString()).then(() => {
-      setLinkCopied(true);
-      setTimeout(() => setLinkCopied(false), 1800);
-    });
+    const copied = await copyText(url.toString());
+    window.clearTimeout(linkTimer.current);
+    setLinkCopied(copied);
+    if (!copied) {
+      console.warn("Không sao chép được liên kết công việc");
+      return;
+    }
+    linkTimer.current = window.setTimeout(() => setLinkCopied(false), 1800);
   }
 
 
@@ -381,6 +442,38 @@ export function TaskDialog({
     }
   }
 
+  function askDeleteSubtask(subtask: { id: string; title: string; done: boolean }) {
+    setDeleteSubtaskError(null);
+    setSubtaskToDelete(subtask);
+  }
+
+  async function confirmDeleteSubtask() {
+    if (!subtaskToDelete) return;
+    setDeletingSubtask(true);
+    setDeleteSubtaskError(null);
+    try {
+      const res = await fetch(`/api/projects/${projectId}/tasks/${taskId}/subtasks/${subtaskToDelete.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok && res.status !== 404) {
+        const data = await res.json().catch(() => null);
+        setDeleteSubtaskError(data?.error || "Không xóa được việc con. Vui lòng thử lại.");
+        return;
+      }
+      setSubtaskToDelete(null);
+      // PrimeReact trả focus về nút thùng rác sau hiệu ứng đóng (~150ms) -> focus ô nhập sau mốc đó
+      setTimeout(() => subtaskInput.current?.focus(), 200);
+      setSubtaskFeedback(res.status === 404 ? "Việc con đã bị xóa trước đó" : "Đã xóa việc con ✓");
+      setTimeout(() => setSubtaskFeedback(null), 2500);
+      onChanged();
+    } catch (err) {
+      console.error("Lỗi xóa subtask:", err);
+      setDeleteSubtaskError("Mất kết nối tới máy chủ. Vui lòng thử lại.");
+    } finally {
+      setDeletingSubtask(false);
+    }
+  }
+
   return (
     <>
     <Dialog
@@ -408,8 +501,23 @@ export function TaskDialog({
 
           <div className="flex items-start justify-between gap-2.5 px-3.5 sm:px-4 py-1.5">
             <div className="flex min-w-0 flex-1 items-center gap-2">
-              <span className="shrink-0 flex items-center gap-1.5 font-bold font-mono text-accent bg-accent/15 px-2 py-0.5 rounded-md border border-accent/30 text-xs">
-                <TypeIcon type={type} size="md" />#{task.number}
+              <button
+                type="button"
+                onClick={copyTaskCode}
+                title={codeError || (codeCopied ? "Đã sao chép mã task" : `Sao chép mã task ${taskCode}`)}
+                aria-label={`Sao chép mã task ${taskCode}`}
+                className="group/code shrink-0 flex items-center gap-1.5 font-bold font-mono text-accent bg-kz-orange/15 px-2 py-1 sm:py-0.5 rounded-md border border-kz-orange/30 text-xs cursor-pointer transition-colors hover:bg-kz-orange/25 hover:border-kz-orange/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kz-orange/50"
+              >
+                <TypeIcon type={type} size="md" />
+                {taskCode}
+                {codeCopied ? (
+                  <Check className="h-3.5 w-3.5 text-current" />
+                ) : (
+                  <Copy className="h-3 w-3 opacity-50 transition-opacity group-hover/code:opacity-100" />
+                )}
+              </button>
+              <span role="status" aria-live="polite" className="sr-only">
+                {codeCopied ? `Đã sao chép ${taskCode}` : codeError}
               </span>
               <Input
                 value={title}
@@ -460,11 +568,14 @@ export function TaskDialog({
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
+                  <DropdownMenuItem onClick={copyTaskCode}>
+                    <Copy className="h-3.5 w-3.5" /> Sao chép mã task ({taskCode})
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={copyLink}>
                     <Link2 className="h-3.5 w-3.5" /> Sao chép liên kết (Alt+L)
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem destructive onClick={deleteTask}>
+                  <DropdownMenuItem destructive onClick={askDeleteTask}>
                     <Trash2 className="h-3.5 w-3.5" /> Xóa công việc
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -695,7 +806,7 @@ export function TaskDialog({
                       <CheckSquare className="h-3.5 w-3.5 text-accent" />
                       Danh sách việc con (Checklist)
                     </Label>
-                    <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">
+                    <span className="text-[9px] text-emerald-400 [[data-theme=light]_&]:text-emerald-700 font-semibold bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">
                       Tự động lưu
                     </span>
                   </div>
@@ -721,25 +832,40 @@ export function TaskDialog({
                 {task.subtasks.length > 0 && (
                   <div className="max-h-[85px] overflow-y-auto no-scrollbar space-y-0.5">
                     {task.subtasks.map((s) => (
-                      <button
+                      <div
                         key={s.id}
-                        onClick={() => toggleSubtask(s.id, s.done)}
-                        className="flex w-full items-center gap-2 rounded px-2 py-0.5 text-left text-xs hover:bg-surface transition-colors cursor-pointer group"
+                        className="flex w-full items-center gap-1 rounded text-xs hover:bg-surface-3 transition-colors group"
                       >
-                        {s.done ? (
-                          <CheckSquare className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                        ) : (
-                          <Square className="h-3.5 w-3.5 shrink-0 text-muted group-hover:text-foreground" />
-                        )}
-                        <span className={`min-w-0 flex-1 truncate ${s.done ? "text-muted line-through" : "text-foreground font-medium"}`}>
-                          {s.title}
-                        </span>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleSubtask(s.id, s.done)}
+                          className="flex min-w-0 flex-1 items-center gap-2 px-2 py-0.5 text-left cursor-pointer"
+                        >
+                          {s.done ? (
+                            <CheckSquare className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                          ) : (
+                            <Square className="h-3.5 w-3.5 shrink-0 text-muted group-hover:text-foreground" />
+                          )}
+                          <span className={`min-w-0 flex-1 truncate ${s.done ? "text-muted line-through" : "text-foreground font-medium"}`}>
+                            {s.title}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => askDeleteSubtask(s)}
+                          title="Xóa việc con"
+                          aria-label={`Xóa việc con ${s.title}`}
+                          className="mr-1 h-7 w-7 sm:h-6 sm:w-6 shrink-0 flex items-center justify-center rounded-md text-muted hover:text-accent hover:bg-kz-orange/10 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kz-orange/60 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     ))}
                   </div>
                 )}
                 <form onSubmit={addSubtask} className="flex gap-1.5 pt-0.5">
                   <Input
+                    ref={subtaskInput}
                     placeholder="Thêm mục việc con mới..."
                     value={newSubtask}
                     onChange={(e) => setNewSubtask(e.target.value)}
@@ -1059,6 +1185,81 @@ export function TaskDialog({
           onLabelsChanged={onChanged}
         />
       )}
+
+      <ConfirmDialog
+        open={deleteTaskOpen}
+        title="Xóa vĩnh viễn công việc này?"
+        description="Công việc sẽ bị xóa khỏi dự án, sprint và mọi báo cáo liên quan."
+        warning={
+          <>
+            Toàn bộ việc con, bình luận, tệp đính kèm và lịch sử của công việc cũng bị xóa.{" "}
+            <strong>Thao tác này không thể hoàn tác.</strong>
+          </>
+        }
+        confirmLabel="Xóa công việc"
+        busyLabel="Đang xóa…"
+        busy={deletingTask}
+        error={deleteTaskError}
+        onConfirm={confirmDeleteTask}
+        onCancel={() => setDeleteTaskOpen(false)}
+      >
+        <div className="rounded-xl border border-line bg-surface-2 px-3 py-2.5 space-y-2">
+          <div className="flex items-start gap-2">
+            <span className="mt-px flex shrink-0 items-center gap-1 font-mono text-[11px] font-bold text-muted">
+              <TypeIcon type={type} size="sm" />{taskCode}
+            </span>
+            <span className="min-w-0 flex-1 break-words text-[13px] font-semibold text-foreground">{task.title}</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold text-muted">
+            <span className="flex items-center gap-1 rounded-md bg-surface-3 px-1.5 py-0.5">
+              <CheckSquare className="h-3 w-3" /> {task.subtasks.length} việc con
+            </span>
+            <span className="flex items-center gap-1 rounded-md bg-surface-3 px-1.5 py-0.5">
+              <MessageSquare className="h-3 w-3" /> {comments.length} bình luận
+            </span>
+            <span className="flex items-center gap-1 rounded-md bg-surface-3 px-1.5 py-0.5">
+              <FileText className="h-3 w-3" /> {(task.attachments || []).length} tệp đính kèm
+            </span>
+          </div>
+        </div>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={subtaskToDelete !== null}
+        title="Xóa việc con này?"
+        description={
+          <>
+            Việc con sẽ bị xóa khỏi công việc <span className="font-semibold text-foreground">{task.title}</span>.
+          </>
+        }
+        warning="Thao tác này không thể hoàn tác."
+        confirmLabel="Xóa việc con"
+        busyLabel="Đang xóa…"
+        busy={deletingSubtask}
+        error={deleteSubtaskError}
+        onConfirm={confirmDeleteSubtask}
+        onCancel={() => setSubtaskToDelete(null)}
+      >
+        {subtaskToDelete && (
+          <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2">
+            {subtaskToDelete.done ? (
+              <CheckSquare className="h-4 w-4 shrink-0 text-emerald-400" />
+            ) : (
+              <Square className="h-4 w-4 shrink-0 text-muted" />
+            )}
+            <span
+              className={`min-w-0 flex-1 break-words text-[13px] ${subtaskToDelete.done ? "text-muted line-through" : "font-semibold text-foreground"}`}
+            >
+              {subtaskToDelete.title}
+            </span>
+            <span
+              className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${subtaskToDelete.done ? "bg-emerald-500/10 text-emerald-400 [[data-theme=light]_&]:text-emerald-700" : "bg-surface-3 text-muted"}`}
+            >
+              {subtaskToDelete.done ? "Đã xong" : "Chưa xong"}
+            </span>
+          </div>
+        )}
+      </ConfirmDialog>
     </>
   );
 }

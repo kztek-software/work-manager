@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Dialog } from "primereact/dialog";
 import { Check, ExternalLink, GitBranch, RefreshCw, ShieldOff, Unlink } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type GithubStatus = {
   linked: boolean;
@@ -21,6 +22,9 @@ export function GithubLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose:
   const [status, setStatus] = useState<GithubStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [confirmUnlink, setConfirmUnlink] = useState(false);
+  const [unlinking, setUnlinking] = useState(false);
+  const [unlinkError, setUnlinkError] = useState<string | null>(null);
 
   async function fetchStatus() {
     setLoading(true);
@@ -37,10 +41,28 @@ export function GithubLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose:
     }
   }
 
-  async function handleUnlink() {
-    if (!confirm("Hủy liên kết GitHub? Commit/PR mới của bạn sẽ không còn được ghi tên bạn trong lịch sử task.")) return;
-    await fetch("/api/account/github", { method: "DELETE" });
-    void fetchStatus();
+  function handleUnlink() {
+    setUnlinkError(null);
+    setConfirmUnlink(true);
+  }
+
+  async function confirmUnlinkGithub() {
+    setUnlinking(true);
+    setUnlinkError(null);
+    try {
+      const res = await fetch("/api/account/github", { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setUnlinkError(data?.error || "Không hủy được liên kết. Vui lòng thử lại.");
+        return;
+      }
+      setConfirmUnlink(false);
+      void fetchStatus();
+    } catch {
+      setUnlinkError("Mất kết nối tới máy chủ. Vui lòng thử lại.");
+    } finally {
+      setUnlinking(false);
+    }
   }
 
   return (
@@ -126,6 +148,25 @@ export function GithubLinkModal({ isOpen, onClose }: { isOpen: boolean; onClose:
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmUnlink}
+        icon={<Unlink />}
+        title="Hủy liên kết GitHub?"
+        description={
+          <>
+            Tài khoản <span className="font-semibold text-foreground">@{status?.login}</span> sẽ được gỡ khỏi hồ sơ của bạn.
+          </>
+        }
+        warning="Commit/PR mới của bạn sẽ không còn được ghi tên bạn trong lịch sử task. Bạn có thể liên kết lại bất cứ lúc nào."
+        confirmLabel="Hủy liên kết"
+        busyLabel="Đang hủy…"
+        cancelLabel="Giữ liên kết"
+        busy={unlinking}
+        error={unlinkError}
+        onConfirm={confirmUnlinkGithub}
+        onCancel={() => setConfirmUnlink(false)}
+      />
     </Dialog>
   );
 }
