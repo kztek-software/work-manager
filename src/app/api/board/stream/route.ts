@@ -63,6 +63,8 @@ export async function GET(req: NextRequest) {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
+      // Reverse proxy (nginx...) không được gom đệm luồng SSE
+      "X-Accel-Buffering": "no",
     },
   });
 }

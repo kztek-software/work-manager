@@ -134,16 +134,19 @@ export function AssigneeQuickSelect({
   useEffect(() => {
     if (!open) return;
 
-    const handleScrollOrResize = () => {
+    // Trang/cột phía sau cuộn -> menu lệch vị trí nên đóng; nhưng cuộn CHÍNH danh sách trong menu thì giữ nguyên
+    const handleScroll = (e: Event) => {
+      if (menuRef.current && e.target instanceof Node && menuRef.current.contains(e.target)) return;
       setOpen(false);
     };
+    const handleResize = () => setOpen(false);
 
-    window.addEventListener("scroll", handleScrollOrResize, true);
-    window.addEventListener("resize", handleScrollOrResize);
+    window.addEventListener("scroll", handleScroll, true);
+    window.addEventListener("resize", handleResize);
 
     return () => {
-      window.removeEventListener("scroll", handleScrollOrResize, true);
-      window.removeEventListener("resize", handleScrollOrResize);
+      window.removeEventListener("scroll", handleScroll, true);
+      window.removeEventListener("resize", handleResize);
     };
   }, [open]);
 
@@ -315,7 +318,7 @@ export function AssigneeQuickSelect({
               )}
 
               {/* Danh sách thành viên & Chưa giao việc: Rộng rãi, thoáng mắt */}
-              <div className="flex-1 overflow-y-auto space-y-2 pr-1 max-h-[300px]">
+              <div className="flex-1 overflow-y-auto overscroll-contain space-y-2 pr-1 max-h-[300px]">
                 {/* Option Chưa Giao Việc */}
                 {(!keyword || "chưa giao việc".includes(keyword.toLowerCase())) && (
                   <button

@@ -539,48 +539,114 @@ export function BoardView({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [openNewTask, openImport, singleProject, changeView, isList]);
 
-  // Realtime SSE — 1 kết nối cho toàn bộ dự án đang chọn
+  // Realtime SSE — 1 kết nối cho toàn bộ dự án đang chọn.
+  // - Ref giữ loadBoard mới nhất: kết nối chỉ mở lại khi đổi lựa chọn dự án.
+  // - Mất kết nối (server khởi động lại / deploy / mạng chập chờn) -> tự kết nối lại có backoff, không đóng hẳn.
+  // - Tab bị ẩn -> ngắt SSE để không giữ chỗ trong giới hạn 6 kết nối HTTP/1.1 mỗi origin khi mở nhiều tab;
+  //   hiện lại -> kết nối lại và tải lại Board 1 lần để bù sự kiện đã lỡ.
+  const loadBoardRef = useRef(loadBoard);
+  useEffect(() => {
+    loadBoardRef.current = loadBoard;
+  });
   useEffect(() => {
     if (!isClient) return;
-    const es = new EventSource(`/api/board/stream?projects=${encodeURIComponent(projectsParam)}`);
-    let errorCount = 0;
+    const url = `/api/board/stream?projects=${encodeURIComponent(projectsParam)}`;
+    let es: EventSource | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
     let reloadTimer: ReturnType<typeof setTimeout> | null = null;
+    let attempt = 0;
+    let missedEvents = false; // đã từng mất kết nối -> lần nối lại cần tải lại Board
+    let disposed = false;
 
-    es.onopen = () => {
-      errorCount = 0;
-      setConnected(true);
+    const scheduleReload = () => {
+      if (reloadTimer) clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(() => {
+        reloadTimer = null;
+        loadBoardRef.current();
+      }, 400);
     };
-    es.onerror = () => {
-      setConnected(false);
-      errorCount++;
-      // Server từ chối (401/403 -> CLOSED) hoặc lỗi lặp lại -> dừng hẳn, không để trình duyệt reconnect mãi
-      if (es.readyState === EventSource.CLOSED || errorCount >= 5) es.close();
-    };
-    es.onmessage = (event) => {
-      try {
-        const msg = JSON.parse(event.data);
-        if (msg.type === "CONNECTED") {
-          setConnected(true);
-          return;
-        }
-        // Sự kiện ticket khách hàng không làm thay đổi Board
-        if (typeof msg.type === "string" && msg.type.startsWith("TICKET_")) return;
-        // Gom nhiều sự kiện liên tiếp (nhiều dự án cùng lúc) thành 1 lần tải lại
-        if (reloadTimer) clearTimeout(reloadTimer);
-        reloadTimer = setTimeout(() => {
-          reloadTimer = null;
-          loadBoard();
-        }, 400);
-      } catch {
-        // ignore
+
+    const disconnect = () => {
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      if (es) {
+        es.close();
+        es = null;
       }
     };
 
-    return () => {
-      if (reloadTimer) clearTimeout(reloadTimer);
-      es.close();
+    const connect = () => {
+      disconnect();
+      if (disposed || document.visibilityState === "hidden") return;
+      const source = new EventSource(url);
+      es = source;
+
+      source.onopen = () => {
+        attempt = 0;
+        setConnected(true);
+        if (missedEvents) {
+          missedEvents = false;
+          scheduleReload();
+        }
+      };
+      source.onerror = () => {
+        setConnected(false);
+        missedEvents = true;
+        // Trình duyệt tự nối lại khi lỗi mạng (CONNECTING); chỉ tự lo khi đã CLOSED (502/401/...)
+        if (source.readyState !== EventSource.CLOSED) return;
+        source.close();
+        if (es === source) es = null;
+        const delay = Math.min(30000, 1000 * 2 ** attempt);
+        attempt++;
+        retryTimer = setTimeout(connect, delay);
+      };
+      source.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.type === "CONNECTED") {
+            setConnected(true);
+            return;
+          }
+          // Sự kiện ticket khách hàng không làm thay đổi Board
+          if (typeof msg.type === "string" && msg.type.startsWith("TICKET_")) return;
+          // Gom nhiều sự kiện liên tiếp (nhiều dự án cùng lúc) thành 1 lần tải lại
+          scheduleReload();
+        } catch {
+          // ignore
+        }
+      };
     };
-  }, [isClient, projectsParam, loadBoard]);
+
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        if (es) missedEvents = true;
+        disconnect();
+      } else if (!es) {
+        attempt = 0;
+        connect();
+      }
+    };
+    const onOnline = () => {
+      if (!es || es.readyState === EventSource.CLOSED) {
+        attempt = 0;
+        connect();
+      }
+    };
+
+    connect();
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("online", onOnline);
+
+    return () => {
+      disposed = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("online", onOnline);
+      if (reloadTimer) clearTimeout(reloadTimer);
+      disconnect();
+    };
+  }, [isClient, projectsParam]);
 
   // Không dùng MouseSensor: PointerSensor luôn nhận pointerdown trước nên MouseSensor không bao giờ kích hoạt
   const touchSensor = useSensor(TouchSensor, {
